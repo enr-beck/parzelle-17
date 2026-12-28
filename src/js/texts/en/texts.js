@@ -65,7 +65,8 @@ export const TEXTS_EN = {
 <li><i data-tool="can"></i><span><b>Water,</b> and do so every day. Dry vegetables do not grow overnight.</span></li>
 <li><i data-tool="basket"></i><span><b>Harvest,</b> free of charge. Vegetables are sold or given away in the shed.</span></li></ol>
 <p>Every action with a tool costs 1 energy and {minutes} minutes. Sleep in the shed and your energy is fully restored by morning. Once a day, the compost gives your seeds a head start at no cost.</p>
-<p>Now and then, hoeing turns up something that somebody is missing. Keep it, return it or report it? The register is kept in the folder.</p>`,
+<p>Now and then, hoeing turns up something that somebody is missing. Keep it, return it or report it? The register is kept in the folder.</p>
+<p>Should you prefer things calmer or more pressing, adjust the clock under “Rules” or on the start screen. It stands still during dialogues.</p>`,
     rulesTitle: "What Will Be Inspected",
     rules: `<ul class="situation"><li><b>Hedge:</b> no more than {hedge} m. It grows {growth}&nbsp;cm every night, the shears take off {cut}&nbsp;cm.</li>
 <li><b>Bed:</b> at least {required} of the {fields} squares are planted or were harvested this week.</li>

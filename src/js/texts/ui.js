@@ -131,6 +131,13 @@ export const UI = {
     ended: week => `Woche ${week}: Der Bescheid liegt vor`, transition: week => `Woche ${week} beginnt`, waiting: week => `Woche ${week} wartet`, finale: "Der Saisonbescheid liegt vor",
     welcome: "Willkommen zurück. Ihre Akte lag noch auf dem Tisch.",
   },
+  /* Gang der Uhr */
+  pace: {
+    button: name => `Uhr: ${name}`, title: "Gang der Vereinsuhr", names: { leisurely: "gemächlich", usual: "üblich", brisk: "verschärft" },
+    options: { leisurely: "Gemächlich, zum Lesen und Gestalten", usual: "Üblich, laut Satzung", brisk: "Verschärft, für Geübte" },
+    hint: (n, current) => `ein Tag dauert höchstens ${String(n).replace(".", ",")} ${n === 1 ? "Minute" : "Minuten"}${current ? ", so geht sie jetzt" : ""}`,
+    text: "<p>Die Uhr am Vereinsheim lässt sich verstellen. Frau Kowalke weiß davon und hat es als Wartung verbucht.</p><p>Energie, Wachstum und Regeln bleiben bei jedem Gang gleich. Er gilt für Woche und Saison und lässt sich jederzeit ändern.</p>",
+  },
   /* Spielstand auf ein anderes Gerät mitnehmen */
   transfer: {
     button: "Gerät wechseln", title: "Umzug der Akte", locale: "de-DE",

@@ -67,7 +67,8 @@ export const TEXTS = {
 <li><i data-tool="can"></i><span><b>Gießen,</b> und zwar jeden Tag. Trockenes Gemüse wächst über Nacht nicht.</span></li>
 <li><i data-tool="basket"></i><span><b>Ernten</b> kostet nichts. In der Laube wird das Gemüse verkauft oder verschenkt.</span></li></ol>
 <p>Jede Aktion mit einem Werkzeug kostet 1 Energie und {minutes} Minuten. Wer in der Laube schläft, hat morgens wieder volle Energie. Der Kompost gibt einmal am Tag kostenlos Vorsprung beim Wachsen.</p>
-<p>Ab und zu taucht beim Hacken etwas auf, das jemand vermisst. Behalten, zurückgeben oder melden? Das Register liegt im Aktenordner.</p>`,
+<p>Ab und zu taucht beim Hacken etwas auf, das jemand vermisst. Behalten, zurückgeben oder melden? Das Register liegt im Aktenordner.</p>
+<p>Wer es ruhiger oder eiliger mag, stellt unter „Ordnung“ oder auf dem Startbildschirm die Uhr um. In Dialogen steht sie still.</p>`,
     rulesTitle: "Was geprüft wird",
     rules: `<ul class="situation"><li><b>Hecke:</b> höchstens {hedge} m. Sie wächst jede Nacht {growth}&nbsp;cm, die Heckenschere kürzt um {cut}&nbsp;cm.</li>
 <li><b>Beet:</b> mindestens {required} der {fields} Felder sind bepflanzt oder wurden diese Woche beerntet.</li>
