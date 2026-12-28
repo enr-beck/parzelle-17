@@ -27,6 +27,7 @@ Feste Begriffe, damit nicht zwei Namen für dasselbe entstehen:
 | Aushang mit Wirkung | `noticeEffects` | Bescheid als Bild | `certificate` |
 | Vorlesestunde | `reading` | Lesezeichen | `books` |
 | Geräuschkulisse | `ambience` | Einspruch | `appeal` |
+| Gang der Uhr | `pace` | | |
 
 ## Befehle
 
