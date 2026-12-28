@@ -64,4 +64,56 @@ const SPIELWERTE = {
   GESCHENKE_PRO_TAG: 2,
   KUERBIS_FREUNDSCHAFT: 25,
   KUERBIS_DRUCK: -20,            // dafür deckt der Kürbis sicher einen Verstoß
+
+  /* ---------- Saisonmodus ----------
+     Alles hier gilt nur in der Saison. Die Werte oben gelten in beiden Modi. */
+  SAISON: {
+    WOCHEN: 8,
+    SPIELBAR: 3,                 // Etappe 1: nach dieser Woche ruht die Saison
+    NACHTRAEGE_MAX: 3,           // Woche 1 ohne, danach jede Woche einer mehr, der älteste läuft aus
+    ABMAHNUNGEN_MAX: 3,          // bei der letzten ist die Parzelle weg
+
+    // Szene der Woche: abends, wenn man an diesem Tag schlafen geht
+    SZENE_TAG: 4,
+    SZENE_UHR: 19 * 60 + 30,
+    SZENE_WARM: 42,              // ab dieser Beziehung verläuft die Szene freundlicher
+
+    // Übergang von Sonntagabend auf Montag
+    UNKRAUT: 0.5,                // Anteil der leeren, gehackten Felder, die wieder verwildern
+    HECKE_MONTAG_MIN: 95,        // so hoch ist die Hecke montags mindestens, damit der Mindestsichtschutz erreichbar bleibt
+    GELD_MONTAG_MIN: 10,         // Saatgutbeihilfe: darauf wird die Kasse montags aufgefüllt
+
+    // Beziehung: wächst langsamer, hat eine Obergrenze je Woche und kühlt beim Wochenwechsel ab
+    BEZIEHUNG_FAKTOR: 0.4,       // nur auf Zugewinne
+    BEZIEHUNG_HOECHSTENS: [55, 65, 75, 80, 85, 90, 95, 100],
+    BEZIEHUNG_WOCHENWECHSEL: -10,
+    DULDUNG_KOSTET: 25,          // ein übersehener Verstoß verbraucht Wohlwollen
+
+    // Spendendose in der Laube (ab Woche 2)
+    TISCHFONDS: 60,              // Ziel in €
+    TISCHFONDS_DANK: 16,         // Beziehungspunkte beim Erreichen (vor dem Faktor)
+    SPENDEN: [5, 10, 25],
+
+    // Neue Sorten. wasser = eine Wassergabe reicht so viele Nächte; ertraege und nachwuchs = trägt mehrfach,
+    // so viele Tage bis zur nächsten Ernte; bodengut = die nächste Aussaat auf dem Feld wächst einen Tag schneller
+    SORTEN: {
+      moehre:   { name: "Möhren",   einzahl: "Möhre",    mehrzahl: "Möhren",   tage: 4, saat: 2, verkauf: 7, geschenk: 11, wasser: 2, info: "Einmal gießen reicht zwei Nächte" },
+      zucchini: { name: "Zucchini", einzahl: "Zucchini", mehrzahl: "Zucchini", tage: 4, saat: 4, verkauf: 5, geschenk: 4,  ertraege: 3, nachwuchs: 2, info: "Trägt dreimal, alle zwei Tage" },
+      erbse:    { name: "Erbsen",   einzahl: "Erbse",    mehrzahl: "Erbsen",   tage: 3, saat: 2, verkauf: 6, geschenk: 8,  bodengut: true, info: "Die nächste Aussaat dort wächst einen Tag schneller" },
+    },
+
+    // Dekoration: Preis in €, höchstens so viele Stück. Der Blumentopf ist ab Woche 2 für alle da.
+    DEKO_AB_WOCHE: 2,
+    DEKO: {
+      topf:     { name: "Blumentopf",          preis: 8,  max: 12, info: "Drei nebeneinander zählen bei der Begehung extra" },
+      zwerg:    { name: "Halber Gartenzwerg",  preis: 20, max: 1,  info: "Rund um ihn verwildert beim Wochenwechsel nichts" },
+      igelhaus: { name: "Igelhaus",            preis: 25, max: 1,  info: "Jedes Tagesgespräch bringt etwas mehr", gespraech: 2 },
+      bank:     { name: "Gartenbank",          preis: 40, max: 1,  info: "Einmal täglich hinsetzen: 3 Energie zurück", energie: 3 },
+    },
+    GESTALTUNG_PUNKT: 2,         // Beziehungspunkte je Gestaltungspunkt bei der Begehung (ohne Faktor)
+    GESTALTUNG_ARTEN_MAX: 3,     // so viele verschiedene Dekorationen zählen
+
+    // Nach der Begehung von Woche 1, 2, 3 … zur Wahl: Sorte oder Dekoration
+    FREISCHALTUNGEN: [["moehre", "zwerg"], ["zucchini", "igelhaus"], ["erbse", "bank"]],
+  },
 };

@@ -2,6 +2,11 @@
 
 Ein gemütliches, humorvolles Gartenspiel für den Browser. Du übernimmst eine verwilderte Parzelle in der Kolonie „Abendfrieden e. V.“ und hast sieben Tage bis zur Begehung durch die Vorsitzende, Frau Kowalke.
 
+Es gibt zwei Modi:
+
+- **Einzelwoche:** sieben Tage, zwei zufällige Nachträge, ein Bescheid.
+- **Saison:** acht Wochen zu je etwa 10 Minuten, jederzeit unterbrechbar. Garten, Geld, Hecke und Beziehung bleiben, jede Woche kommt ein Nachtrag dazu, und Frau Kowalke taut langsam auf. Zurzeit sind die **Wochen 1 bis 3** spielbar.
+
 ## Spielen
 
 `index.html` im Browser öffnen. Es gibt keinen Build-Schritt und keine Abhängigkeiten.
@@ -11,18 +16,20 @@ Ein gemütliches, humorvolles Gartenspiel für den Browser. Du übernimmst eine 
 | WASD oder Pfeiltasten | Laufen |
 | E oder Klick | Benutzen, ernten, reden |
 | 1 bis 4 | Hacke, Gießkanne, Saatgut, Heckenschere |
+| 5 | Dekoration (Saison, ab Woche 2) |
 | R | Vereinsordnung und Pause |
 | F | Aktenordner |
 
-Spielstand und Aktenordner liegen im localStorage des Browsers.
+Spielstand und Aktenordner liegen im localStorage des Browsers. Einzelwoche (`parzelle17.v1`) und Saison (`parzelle17.saison.v1`) haben getrennte Spielstände, der Aktenordner sammelt beide.
 
 ## Dateien
 
 | Datei | Inhalt |
 |---|---|
-| `spielwerte.js` | Alle Werte zum Ausbalancieren, auch die Zusatzregeln |
+| `spielwerte.js` | Alle Werte zum Ausbalancieren, auch die Zusatzregeln. Alles zur Saison steht unter `SAISON` |
 | `gespraeche.js` | Gespräche und Aushänge (Neues immer ans Ende einer Liste) |
 | `texte.js` | Übrige längere Texte, auch die Kommentare der Begehung |
+| `saisontexte.js` | Texte der Saison: Szenen, Bescheide, Wochenwechsel, Dekoration |
 | `grafik.js` | Vektorgrafik auf Canvas |
 | `spiel.js` | Spiellogik, Bedienung, Dialoge |
 | `stil.css` | Gestaltung der Oberfläche |
@@ -45,6 +52,7 @@ npm test
 | `node regeln.js` | Zusatzregeln, Aktenordner, alte Spielstände | etwa 25 Sekunden |
 | `node texte.js` | Vier Wochen ohne wiederholte Texte | gut 1 Minute |
 | `node wochen.js` | Ganze Wochen bis zu allen fünf Ausgängen | 4 bis 5 Minuten |
+| `node saison.js` | Drei Saisonwochen, Übergang, Freischaltungen, Nachträge, Abmahnungen | etwa 2 bis 3 Minuten |
 
 Einzelne Wochen gehen schneller, zum Beispiel `node wochen.js faul laut`. Screenshots landen in `tests/bilder/`.
 

@@ -17,9 +17,18 @@ Woran man es merkt: Der Aktenordner (Taste F) zeigt begonnene und abgeschlossene
 - **Gestalten oder nur erfüllen?** Frau Kowalke kommentiert Reihen, Symmetrie und Vielfalt, belohnt sie aber nicht. Legen Spieler trotzdem Muster an, lohnt sich mehr Tiefe, zum Beispiel Dekoration.
 - **Handy:** Die Karte ist auf schmalen Bildschirmen klein.
 
-## Wenn die Zusatzregeln tragen: eine Saison
+## Saison
 
-Garten, Geld und Beziehung bleiben über 8 bis 12 Wochen erhalten. Jede Begehung bringt eine neue Regel, Belobigungen schalten Sorten und Dekoration frei, und die Geschichte mit Frau Kowalke geht weiter. Das braucht deutlich mehr Texte und Balancing.
+Etappe 1 (Wochen 1 bis 3) ist spielbar. Zu klären: Wollen Spieler nach Woche 3 wissen, wie es weitergeht? Der Aktenordner zeigt begonnene Saisons und abgeschlossene Saisonwochen.
+
+Lösungen beim Balancing, alle Werte unter `SAISON` in `spielwerte.js`:
+
+- **Ein Drittel bepflanzt:** Bestellt ist nur, was in der laufenden Woche gesät wurde. Pflanzen aus der Vorwoche bringen Ernte, zählen aber nicht. Leere Felder verwildern beim Wochenwechsel zur Hälfte.
+- **Geld:** Dekoration, dazu ein Tischfonds mit Bezug zur Geschichte. Die Spendendose nimmt jeden Betrag, damit ist auch der Nachtrag „Gemeinnützigkeit“ immer erfüllbar.
+- **Beziehung:** langsamerer Zuwachs, Obergrenze je Woche, Abkühlung beim Wochenwechsel. Ein übersehener Verstoß kostet Wohlwollen.
+- **Kürbis als Druckmittel:** wirkt genau einmal je Saison.
+
+Offen für Etappe 2: Wochen 4 bis 8, Große Begehung mit mindestens vier Ausgängen, weitere Freischaltungen und mindestens 20 neue Gespräche und Aushänge (der Vorrat reicht ohne Wiederholung für vier Wochen).
 
 ## Bewusst nicht im Prototyp
 
