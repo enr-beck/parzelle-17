@@ -6,6 +6,7 @@ export const MAP = {
   FENCE_X: 800, HEDGE_Y: 108, GAP_Y: 520, LOUNGER_Y: 270,
   HUT: { x: 28, y: 96, w: 172, h: 160, tx: 114, ty: 282 },
   COMPOST: { x: 52, y: 412, w: 116, h: 84, tx: 110, ty: 522 },
+  GATE: { x: 214, y: 574 },      // Gartentor zum Hauptweg, davor steht man
   // Plätze für Dekoration auf dem Rasen (nur Saison): Reihe unter dem Beet, dann links
   LAWN: [280, 340, 400, 460, 520, 580, 640, 700].map(x => [x, 562]).concat([[40, 320], [40, 380], [214, 432], [214, 492], [90, 562], [150, 562]]),
 };
@@ -260,7 +261,8 @@ export const Draw = (() => {
     [[-.8, "#d56a18"], [.8, "#c95f14"], [-.45, "#ec8423"], [.45, "#de7419"], [0, "#f5972f"]].forEach(([d, f]) => circle(c, x + d * r, y, r * .5, f, r * .8));
     circle(c, x - r * .5, y - r * .35, r * .12, "#ffd08a", r * .26, .3);
   }
-  function neighbor(c, discovered) {
+  /* look (ab dem zweiten Pachtjahr): was aus Günther wurde. building = Nebengebäude, straw = nur sein Strohkissen, trolley = zu Besuch, small = wächst nach, dann mit size */
+  function neighbor(c, discovered, look = {}) {
     // Liegestuhl
     const y = M.LOUNGER_Y; polygon(c, "#0002", [[856, y + 8], [940, y + 8], [940, y + 30], [860, y + 30]]);
     line(c, [[858, y + 22], [936, y - 14]], "#8a5a2a", 5); line(c, [[870, y - 6], [932, y + 24]], "#8a5a2a", 5);
@@ -268,7 +270,12 @@ export const Draw = (() => {
     // drei exakt ausgerichtete Töpfe
     [60, 114, 168].forEach(q => { polygon(c, "#b5532f", [[926, q], [948, q], [944, q + 20], [930, q + 20]]); roundRect(c, 923, q - 4, 28, 7, 2, "#d16a40"); [-8, 0, 8].forEach(d => { line(c, [[937, q - 4], [937 + d, q - 17]], "#4d7a2f", 2); circle(c, 937 + d, q - 19, 5, "#e65f7e"); circle(c, 937 + d, q - 19, 2, "#ffd84a"); }); });
     // Günther
-    const gy = M.GAP_Y; pumpkin(c, 888, gy, 40);
+    const gy = M.GAP_Y;
+    if (look.kind === "straw" || look.kind === "trolley") { circle(c, 890, gy + 32, 46, "#0002", 9); for (let i = 0; i < 46; i++) { const a = 850 + rnd(i + 5) * 78, b = gy + 22 + rnd(i + 65) * 14; line(c, [[a, b], [a + 14, b + (rnd(i) - .5) * 9]], i % 2 ? "#e9c65f" : "#cfa63f", 2.2); } if (look.kind === "straw") return; }
+    if (look.kind === "small") { circle(c, 890, gy + 26, 34, "#7a4b26", 9); pumpkin(c, 888, gy + 26 - look.size * .7, look.size); cap(c, 888, gy + 26 - look.size * 1.42, look.size / 40); line(c, [[930, gy + 30], [930, gy + 2]], "#8a5a2e", 3); roundRect(c, 914, gy - 12, 34, 17, 2, "#fff6dd"); c.fillStyle = "#38220f"; c.font = "700 11px 'Alegreya Sans',sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("4 kg", 931, gy - 3); return; }
+    pumpkin(c, 888, gy, 40);
+    if (look.kind === "trolley") { roundRect(c, 842, gy + 30, 92, 8, 2, "#8a5a2e"); [856, 920].forEach(a => { circle(c, a, gy + 42, 8, "#37453c"); circle(c, a, gy + 42, 3, "#a9b6bc"); }); }
+    if (look.kind === "building") { roundRect(c, 876, gy + 6, 24, 27, 2, "#4d7a2f"); circle(c, 895, gy + 20, 1.8, "#f6c445"); roundRect(c, 903, gy - 8, 30, 15, 2, "#2e4b2c"); c.fillStyle = "#ffe9b8"; c.font = "700 11px 'Alegreya Sans',sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("17 a", 918, gy); }
     if (!discovered) { c.fillStyle = "#4e7796"; c.beginPath(); c.moveTo(838, gy + 18); c.quadraticCurveTo(848, gy - 44, 892, gy - 46); c.quadraticCurveTo(938, gy - 40, 944, gy + 34); c.quadraticCurveTo(918, gy + 24, 898, gy + 38); c.quadraticCurveTo(872, gy + 14, 838, gy + 18); c.fill();
       line(c, [[866, gy - 30], [872, gy + 10]], "#3e6380", 2.5); line(c, [[912, gy - 34], [920, gy + 18]], "#6b95b3", 3); }
     else cap(c, 888, gy - 30, 1);
@@ -478,5 +485,5 @@ export const Draw = (() => {
     c.save(); c.translate(400, 212); c.rotate(-.07); roundRect(c, -52, -22, 104, 42, 3, "#fffdf4"); c.fillStyle = "#7d2f1d"; c.font = "700 30px 'Grenze Gotisch',serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("Günther", 0, 0); c.restore();
     polygon(c, "#dba866", [[0, 0], [62, 0], [40, 260], [0, 260]]); polygon(c, "#b57a3c", [[62, 0], [74, 0], [52, 260], [40, 260]]); polygon(c, "#eabf80", [[560, 0], [506, 0], [506, 260], [560, 260]]); polygon(c, "#b57a3c", [[498, 0], [506, 0], [506, 260], [498, 260]]);
   }
-  return { sky, ground, field, bedShade, light, lightColor, cloudShadows, butterflies, particle, foliage, plant, drop, pennant, lawnSpot, decor, hedge, hedgeTop, fence, neighbor, hut, compost, tool, player, kowalke, bubble, portrait, find, pumpkinImage, circle, rnd };
+  return { sky, ground, field, bedShade, light, lightColor, cloudShadows, butterflies, particle, foliage, plant, drop, pennant, lawnSpot, decor, hedge, hedgeTop, fence, neighbor, hut, compost, tool, player, kowalke, bubble, portrait, find, pumpkinImage, circle, rnd, roundRect, line, polygon, leaf, blades, daisy };
 })();

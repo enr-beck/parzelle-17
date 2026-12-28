@@ -55,6 +55,13 @@ const plantGarden = page => page.evaluate(() => {
     await desktop.keyboard.press("e"); await desktop.waitForFunction(() => parzelle17.dialogOpen);
     await desktop.mouse.move(0, 0); await shoot(desktop, "talk");
 
+    // Hauptweg im zweiten Pachtjahr: Der Aktenordner enthält dafür eine abgeschlossene erste Saison
+    const second = await open(browser, DESKTOP);
+    await second.evaluate(() => localStorage.setItem("parzelle17.records.v2", JSON.stringify({ started: 0, seen: {}, texts: {}, finds: {}, weeks: [], season: { started: 1, weeks: [], endings: ["deputy"], last: { ending: "deputy", pumpkin: "building", table: true, decor: [] } } })));
+    await second.reload(); await second.waitForFunction(() => parzelle17.startScreen); await play(second, "season");
+    await second.evaluate(() => { const s = parzelle17.state; Object.assign(s.season, { week: 3, pathSeen: true, fund: 60 }); Object.assign(s, { day: 3, clock: 11 * 60, place: "path", x: 640, y: 440 }); parzelle17.render(); });
+    await shoot(second, "path");
+
     const phone = await open(browser, PHONE);
     await play(phone, "season"); await plantGarden(phone); await phone.waitForTimeout(1000); await shoot(phone, "mobile");
   } finally { await browser.close(); }

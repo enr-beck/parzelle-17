@@ -1,6 +1,6 @@
 # Konzept: Rundgang durch die Gartenanlage
 
-Man verlässt die eigene Parzelle, geht den Hauptweg entlang und trifft andere Mitglieder. Gedacht für [Jahr 2, „Der Zweite Vorsitz“](lease-years.md#jahr-2-der-zweite-vorsitz). Noch nichts davon ist gebaut. Zahlen sind Startwerte und nicht durchgespielt, Zitate zeigen nur den Ton.
+Man verlässt die eigene Parzelle, geht den Hauptweg entlang und trifft andere Mitglieder. Gedacht für [Jahr 2, „Der Zweite Vorsitz“](lease-years.md#jahr-2-der-zweite-vorsitz). **Gebaut ist Stufe B mit allen drei Nachbarn.** Die Zahlen stehen unter `PATH` in `src/js/balance.js`, dort gilt der aktuelle Stand. Neu und noch nicht gebaut sind die [weiteren Gärten](#weitere-gärten-in-jahr-3-und-4).
 
 ## Kurz gesagt
 
@@ -9,7 +9,7 @@ Man verlässt die eigene Parzelle, geht den Hauptweg entlang und trifft andere M
 - Als Zweiter Vorsitz kommt man **privat** oder **dienstlich**. Beides zugleich geht nicht.
 - Frau Kowalke bleibt die Hauptfigur: Jeder Nachbar weiß etwas über sie, das sie selbst nie sagen würde.
 
-**Empfehlung:** ja, aber nur in Jahr 2 und nur mit drei Nachbarn. In Jahr 1 bleibt das Tor zu („Es klemmt. Der Antrag auf Öl läuft.“). Dort lebt das Spiel davon, dass außer Frau Kowalke niemand da ist. Umso mehr ist es ein Ereignis, wenn das Tor aufgeht.
+Das Tor geht erst in Jahr 2 auf, und zwar zu drei Nachbarn. In Jahr 1 bleibt das Tor zu („Es klemmt. Der Antrag auf Öl läuft.“). Dort lebt das Spiel davon, dass außer Frau Kowalke niemand da ist. Umso mehr ist es ein Ereignis, wenn das Tor aufgeht.
 
 ## Ablauf
 
@@ -86,7 +86,9 @@ Die Neuerungen kommen einzeln, damit Jahr 2 nicht mit einem Berg Regeln anfängt
 | 3 | Dienstgänge | die Zwölf kommt dazu, sie hat sich selbst angezeigt |
 | 4 | nichts | Die Nachbarn fragen vorsichtig, ob Sie „geeignet“ wären (§ 22) |
 | 5 | Gemeinsamer Rundgang | alle drei, mit Frau Kowalke |
-| 6 | Große Begehung | Alle drei haben schriftlich Stellung genommen. Die Zwölf in dreifacher Ausfertigung. |
+| 6 | nichts | alle drei |
+| 7 | nichts | alle drei |
+| 8 | Große Begehung | Alle drei haben schriftlich Stellung genommen. Die Zwölf in dreifacher Ausfertigung. |
 
 ## Umfang
 
@@ -104,19 +106,39 @@ Die Neuerungen kommen einzeln, damit Jahr 2 nicht mit einem Berg Regeln anfängt
 - **Spielstand:** neue Felder nur in `state.season`, mit Ersatzwert. Geladen wird immer im eigenen Garten.
 - **Tests:** Ein Bot, der nie jemanden besucht, muss Jahr 2 ohne Abmahnung schaffen können. Ein zweiter, der jeden Nutzen mitnimmt, darf es nicht wesentlich leichter haben.
 
-**Vorschlag zum Bauen:** zuerst das Tor, den Hauptweg und nur die Neun. Kommen Testspieler freiwillig ein drittes Mal zu ihr, folgen die Vier und die Zwölf.
+Gebaut wurden alle drei Nachbarn auf einmal.
+
+## Weitere Gärten in Jahr 3 und 4
+
+Mehr Abwechslung durch mehr Gärten, aber nicht alle auf einmal: Jedes Jahr kommen zwei dazu, die alten bleiben besuchbar. So lernt man höchstens zwei neue Leute auf einmal kennen, und der Weg wird mit den Jahren länger. Vorschlag, noch nicht beschlossen:
+
+| | Die Elf (Jahr 3) | Die Zwei (Jahr 3) | Die Acht (Jahr 4) | Die Drei (Jahr 4) |
+|---|---|---|---|---|
+| **Garten** | Archiv unter Planen, jedes Beet mit Jahreszahl | Bühne aus Paletten, Notenständer im Lauch | Kies, Kakteen und ein Gästebuch für Kakteen | Schläuche, Rinnen und 41 Eimer |
+| **Marotte** | erinnert sich an alles, jedes Mal anders | probt mit dem Chor, der nur ein Lied kann | gießt grundsätzlich nicht und spricht darüber | fängt jeden Tropfen auf, auch fremde |
+| **Nutzen** | **Zeitzeugnis:** verrät das Motiv der nächsten Woche | **Begleitmusik:** Eine Störung der Mittagsruhe wird diese Woche überhört | **Verzicht:** schenkt fünf ungenutzte Kannen | **Leitung:** gießt heute eine Beetreihe |
+| **Preis** | dauert zwei Stunden, es gibt Dias | Man muss mitsingen. Frau Kowalke hört es. | Ein Kaktus zieht in Pflege, auf ein Rasenfeld | Es tropft unterwegs: Die Hecke wächst 4 cm. |
+| **Weiß über Frau Kowalke** | war 1962 dabei und erinnert sich an den Salat | Ihr Platz in der zweiten Stimme ist seit 2009 frei. Es steht ein Stuhl darauf. | Sie hat ihr einmal einen Kaktus geschenkt, „der braucht niemanden“. Er blüht jedes Jahr an Horsts Geburtstag. | Die Regenrinne hat Horst gebaut. Sie ist undicht, und Frau Kowalke verbietet, sie zu reparieren. |
+
+Dabei gilt:
+
+- **Weiterhin ein Besuch am Tag.** Mehr Gärten bringen Auswahl, nicht mehr Pflichten.
+- **Alte Nachbarn haben je Jahr ein paar neue Gespräche,** sonst werden sie zur Kulisse. Grob vier je Nachbar und Jahr.
+- **Kein Nutzen ist nötig,** um eine Regel zu erfüllen, das bleibt auch in Jahr 4 so.
+- **Höchstens sieben Gärten.** Danach kennt man niemanden mehr richtig.
+
+Technisch ist der Weg darauf vorbereitet: Ein Eintrag bei den Werten, eine Zeichnung und die Texte genügen, die Karte verlängert sich von selbst und der Blick läuft mit. Der größte Posten sind die Texte, etwa 1.500 Wörter je Garten und Sprache.
 
 ## Risiken
 
 | Risiko | Gegenmittel |
 |---|---|
 | Frau Kowalke wird eine von vielen | siehe oben, dazu höchstens drei Nachbarn |
-| Jahr 2 wird zu voll | Die wöchentliche Gegenbegehung bei Frau Kowalke entfällt zugunsten der Dienstgänge. Sie kommt nur noch in Woche 6 vor. |
+| Jahr 2 wird zu voll | Die wöchentliche Gegenbegehung bei Frau Kowalke entfällt zugunsten der Dienstgänge. Sie kommt nur noch in der letzten Woche vor. |
 | Besuche werden Pflichtprogramm | Kein Nutzen ist nötig, um eine Regel zu erfüllen. |
 | Gespräche wiederholen sich | Ist nichts Neues da, gibt es nur einen Gruß und den Nutzen, mit weniger Klicks. |
 
 ## Zu entscheiden
 
-- **Begehbarer Hauptweg oder nur Auswahl am Tor?** Vorschlag: begehbar.
-- **Kommt der Rundgang in Jahr 3 und 4 wieder?** Vorschlag: ja, mit denselben drei Nachbarn. Beim Fest könnten sie dabei sein, statt nur schriftlich zu gratulieren.
-- **Tragen die Nachbarn Namen?** Vorschlag: nein, nur Nummern. In Woche 5 stellt sich heraus, dass Frau Kowalke alle Vornamen kennt.
+- **Kommen in Jahr 3 und 4 je zwei Gärten dazu?** Vorschlag: ja, siehe oben. Beim Fest könnten sie dabei sein, statt nur schriftlich zu gratulieren.
+- **Tragen die Nachbarn Namen?** Gebaut sind nur Nummern. In Woche 5 stellt sich heraus, dass Frau Kowalke alle Vornamen kennt.

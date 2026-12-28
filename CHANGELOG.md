@@ -4,6 +4,17 @@ All notable changes to Parzelle 17. The format follows [Keep a Changelog](https:
 
 Only what players notice is listed here, as the game shows it under “What’s new?”. Every pull request with visible changes gets the next patch version, in the order in which they are merged. Headings have a time in UTC and a title. The German version is [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## [0.1.26] - 2026-12-28 23:45 UTC - The second lease year
+
+### Added
+- A second lease year of eight weeks. It opens once a first season has ended, unless the plot was lost, and it remembers how that season went. ([#35](https://github.com/enr-beck/parzelle-17/pull/35))
+- One now holds office. From week 2 one issues the amendments oneself: three drafts to choose from, each with a rule and something in return. ([#35](https://github.com/enr-beck/parzelle-17/pull/35))
+- The garden gate opens in the second year. Three members live along the main path. One may call on one of them each day, privately or on official business. ([#35](https://github.com/enr-beck/parzelle-17/pull/35))
+- Five further endings, and a new novel to read aloud on Tuesdays. ([#35](https://github.com/enr-beck/parzelle-17/pull/35))
+
+### Changed
+- After an ending, “Start a new season” first asks which lease year one would like. ([#35](https://github.com/enr-beck/parzelle-17/pull/35))
+
 ## [0.1.25] - 2026-12-28 22:21 UTC - What’s new?
 
 ### Added

@@ -4,7 +4,7 @@ const fs = require("fs"), os = require("os"), path = require("path");
 const esbuild = require("esbuild");
 const { chromium, PAGE_URL, ok, finish, image, press, dialogShown } = require("./helpers");
 
-const TEXT_FILES = [["texts", "TEXTS"], ["conversations", "TEXT_POOL"], ["season-texts", "SEASON_TEXTS"], ["ui", "UI"]];
+const TEXT_FILES = [["texts", "TEXTS"], ["conversations", "TEXT_POOL"], ["season-texts", "SEASON_TEXTS"], ["second-year", "SECOND_YEAR"], ["ui", "UI"]];
 /* Diese Angaben stehen nur in der deutschen Fassung und gelten für beide */
 const SHARED = { image: 1, when: 1, remember: 1, pumpkin: 1, mood: 1, style: 1, p: 1 };
 

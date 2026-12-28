@@ -8,6 +8,7 @@ Auf dem Startbildschirm wählst du zwischen zwei Modi. Beide haben einen eigenen
 
 - **Einzelwoche:** sieben Tage, zwei zufällige Nachträge, ein Bescheid.
 - **Saison:** acht Wochen zu je etwa 10 Minuten, jederzeit unterbrechbar. Garten, Geld, Hecke und Beziehung bleiben, jede Woche kommt ein Nachtrag dazu, höchstens drei gelten gleichzeitig, und Frau Kowalke taut langsam auf. Nach jeder Begehung ohne Abmahnung gibt es eine neue Sorte oder Dekoration. Am Ende steht die Große Begehung mit sechs möglichen Ausgängen.
+- **Zweites Pachtjahr:** acht weitere Wochen als Saison, sobald die erste zu Ende gespielt ist und die Parzelle nicht verloren ging. Du bist jetzt Zweiter Vorsitz: Du erlässt die Nachträge selbst, jeder bringt auch einen Vorteil. Und das Gartentor geht auf. Dahinter liegt der Hauptweg mit drei Nachbarn, die du privat oder dienstlich besuchst. Fünf eigene Ausgänge.
 
 In beiden Modi liegt in der Laube ein Formularblock: Einmal je Woche lässt sich gegen Gebühr eine Ausnahme beantragen. Frau Kowalke genehmigt, lehnt ab oder genehmigt etwas anderes.
 
@@ -16,6 +17,8 @@ Gegen eine Abmahnung ist ein Einspruch möglich: Wer noch weiß, was in der Woch
 | Startbildschirm | Gespräch am Zaun | Auf dem Handy |
 |:---:|:---:|:---:|
 | <img src="https://enr-beck.github.io/parzelle-17/screenshots/start.png" width="340" alt="Startbildschirm mit der Wahl zwischen einer Woche und einer Saison"> | <img src="https://enr-beck.github.io/parzelle-17/screenshots/talk.png" width="340" alt="Gespräch mit Frau Kowalke und mehreren Antworten"> | <img src="https://enr-beck.github.io/parzelle-17/screenshots/mobile.png" width="150" alt="Handyansicht hochkant mit Laube und Beet"> |
+
+![Der Hauptweg im zweiten Pachtjahr: drei sehr verschiedene Gärten hinter einem Zaun, davor die Spielfigur](https://enr-beck.github.io/parzelle-17/screenshots/path.png)
 
 An ein bis zwei Tagen je Woche gilt Frau Kowalkes Aushang wirklich: Genehmigter Regen gießt zum Beispiel alle Beete, lässt aber auch die Hecke schneller wachsen.
 
@@ -68,10 +71,11 @@ Spielstand und Aktenordner liegen im localStorage des Browsers. Einzelwoche (`pa
 | `src/index.html` | Grundgerüst der Seite |
 | `src/css/style.css` | Gestaltung der Oberfläche |
 | `src/js/main.js` | Einstieg, bindet alle übrigen Skripte ein |
-| `src/js/balance.js` | Alle Werte zum Ausbalancieren, auch die Zusatzregeln. Alles zur Saison steht unter `SEASON` |
+| `src/js/balance.js` | Alle Werte zum Ausbalancieren, auch die Zusatzregeln. Alles zur Saison steht unter `SEASON`, was in späteren Pachtjahren anders ist, unter `SEASON.YEARS` |
 | `src/js/game.js` | Spiellogik, Bedienung, Dialoge |
 | `src/js/language.js` | Wählt die Sprache und stellt die Texte bereit |
 | `src/js/graphics.js` | Vektorgrafik auf Canvas |
+| `src/js/path.js` | Hauptweg: Karte, Gärten und Bilder der Nachbarn. Weitere Gärten lassen sich anhängen |
 | `src/js/sound.js` | Geräuschkulisse, Gießkanne und Heckenschere, im Browser erzeugt, ohne Tondateien |
 | `src/js/certificate.js` | Bescheid als Bild: zeichnen, teilen, speichern |
 | `src/js/transfer.js` | Spielstand als Datei verpacken, teilen und wieder auspacken |
@@ -81,6 +85,7 @@ Spielstand und Aktenordner liegen im localStorage des Browsers. Einzelwoche (`pa
 | `src/js/sw.js` | Service Worker für das Spielen ohne Netz |
 | `src/js/texts/conversations.js` | Gespräche und Aushänge (Neues immer ans Ende einer Liste) |
 | `src/js/texts/season-texts.js` | Texte der Saison: Szenen, Bescheide, Wochenwechsel, Dekoration, Rückblick und Ausgänge |
+| `src/js/texts/second-year.js` | Texte des zweiten Pachtjahrs: Nachbarn, Entwürfe, Szenen, Fortsetzungsroman und Ausgänge |
 | `src/js/texts/texts.js` | Übrige längere Texte, auch die Kommentare der Begehung |
 | `src/js/texts/ui.js` | Knöpfe, Hinweise, kurze Meldungen, Namen von Gemüse und Dekoration |
 | `src/js/texts/en/` | Englische Fassung derselben Dateien, nur die Texte |
@@ -90,8 +95,8 @@ Spielstand und Aktenordner liegen im localStorage des Browsers. Einzelwoche (`pa
 | `CHANGELOG.md`, `CHANGELOG.de.md` | Was sich mit jeder Version für Spieler geändert hat. Der Build bindet beide ins Spiel ein |
 | `CLAUDE.md` | Regeln und Stolperfallen für die Arbeit mit Claude Code, auch ein Wörterbuch der Namen |
 | `planning/backlog.md` | Backlog: geplante Aufgaben, offene Fragen und Vorschläge |
-| `planning/lease-years.md` | Konzepte für weitere Pachtjahre, noch nicht beschlossen |
-| `planning/colony-walk.md` | Konzept für einen Rundgang durch die Gartenanlage in Jahr 2, noch nicht beschlossen |
+| `planning/lease-years.md` | Konzepte für die Pachtjahre 2 bis 4. Jahr 2 ist gebaut, 3 und 4 sind noch nicht beschlossen |
+| `planning/colony-walk.md` | Konzept für den Rundgang durch die Gartenanlage, in Jahr 2 gebaut, mit Vorschlägen für weitere Gärten |
 
 Ordner, Dateien und alle Namen im Code sind englisch. Deutsch sind die Kommentare und diese Dokumentation. Die Texte im Spiel gibt es in beiden Sprachen.
 
@@ -124,6 +129,7 @@ npm test
 | `node tests/texts.js` | Vier Wochen ohne wiederholte Texte | gut 1 Minute |
 | `node tests/weeks.js` | Ganze Wochen bis zu allen fünf Ausgängen | 4 bis 5 Minuten |
 | `node tests/season.js` | Alle acht Saisonwochen, Übergang, Freischaltungen, Nachträge, Abmahnungen, Einspruch, Fortsetzungsgeschichte, Finale mit allen Ausgängen | etwa 4 bis 5 Minuten |
+| `node tests/second-year.js` | Zweites Pachtjahr: Freischaltung, Entwürfe, Hauptweg, Nachbarn, alle Ausgänge, eine Fassung auf Englisch. Zwei Bots gärtnern alle acht Wochen, einer ohne und einer mit Besuchen | 1 bis 2 Minuten |
 | `node tests/incompatible-saves.js` | Hinweis bei Spielständen, die nicht mehr passen | wenige Sekunden |
 | `node tests/transfer.js` | Spielstand mitnehmen: Datei erzeugen, einlesen, falsche Dateien ablehnen | wenige Sekunden |
 | `node tests/language.js` | Übersetzung vollständig, Sprachwahl, eine Woche in beiden Modi und das Finale auf Englisch | gut 1 Minute |

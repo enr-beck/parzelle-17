@@ -22,6 +22,8 @@ Woran man es merkt: Der Aktenordner (Taste F) zeigt begonnene und abgeschlossene
 - **Bleibt nach Woche 5 zu viel Geld übrig?** Beim Bot war es so. Seitdem kosten Anträge in der Laube Geld, je Woche etwas mehr. Stellt jemand welche, und lohnen sie sich?
 - **Ist das Freundschaftsende zu leicht?** Ein Bot, der täglich freundlich antwortet, liegt jede Woche an der Obergrenze der Beziehung.
 
+- **Ist das zweite Pachtjahr zu leicht?** Ein sorgfältiger Bot schafft alle acht Wochen ohne Verstoß und liegt jede Woche an der Obergrenze der Beziehung, mit und ohne Besuche. Mit Menschen ist es nicht geprüft.
+
 ## Vorschläge
 
 Noch nicht entschieden.
@@ -32,8 +34,8 @@ Noch nicht entschieden.
 
 ### Später, falls die Saison ankommt
 
-12. **Weitere Pachtjahre** (groß je Jahr). Drei Saisons, die sich an den Ausgang der ersten erinnern: Der Zweite Vorsitz, Das nachgeholte Jubiläum und Das Sparjahr. Ausgearbeitet in [lease-years.md](lease-years.md). Erst sinnvoll, wenn Testspieler die acht Wochen freiwillig zu Ende spielen.
-13. **Rundgang durch die Gartenanlage** (groß). In Jahr 2 geht man auf den Hauptweg und besucht drei Nachbarn, privat oder dienstlich. Ausgearbeitet in [colony-walk.md](colony-walk.md).
+12. **Pachtjahr 3 und 4** (groß je Jahr): Das nachgeholte Jubiläum und Das Sparjahr. Ausgearbeitet in [lease-years.md](lease-years.md). Erst sinnvoll, wenn Testspieler Jahr 2 freiwillig zu Ende spielen.
+13. **Mehr Gärten am Hauptweg** (mittel je Garten). In Jahr 3 und 4 kommen je zwei Nachbarn dazu. Ausgearbeitet in [colony-walk.md](colony-walk.md#weitere-gärten-in-jahr-3-und-4).
 
 ## Entschieden
 
@@ -74,6 +76,15 @@ Dreizehn gibt es, Werte unter `EXTRA_RULES` in `src/js/balance.js`. Alle dreizeh
 - **Grußpflicht:** ein beantwortetes Gespräch an allen sieben Tagen. Die Laube erinnert vor dem Schlafen daran.
 - **Feierabendgebot:** Ab 18 Uhr zählt jeder Handgriff mit Werkzeug, einer wird hingenommen. Ernten und Dekorieren bleiben erlaubt.
 
+### Zweites Pachtjahr
+
+Werte unter `SEASON.YEARS` in `src/js/balance.js`:
+
+- **Acht Wochen (Enricos Entscheidung), zwei Nachträge zugleich.** Der älteste läuft aus und ruht dann eine Woche. Jedes Paar lässt sich erfüllen, `node tests/second-year.js drafts` prüft das.
+- **Ein Besuch am Tag,** auf dem Hauptweg steht die Uhr. Kein Nutzen eines Nachbarn ist nötig, um eine Regel zu erfüllen.
+- **Ein versäumter Dienstgang** ist kein Verstoß. Wer Nachbarn besucht, aber nicht mit Frau Kowalke spricht, verliert etwas Wohlwollen.
+- **Die dritte Abmahnung** kostet nur das Amt, nicht die Parzelle.
+
 ### Fundsachen
 
 Alle Werte stehen unter `FINDS` in `src/js/balance.js`:
@@ -101,4 +112,4 @@ Der Stand wandert als Datei, weil es keinen Server gibt. Beim Einlesen ersetzt e
 
 ### Bewusst nicht im Prototyp
 
-Weitere Figuren, Jahreszeiten, Vereinsversammlungen, Handwerk, Mehrspieler. Die Vorschläge oben halten sich daran, mit einer Ausnahme: Ab Jahr 2 sind weitere Figuren denkbar, siehe Rundgang.
+Jahreszeiten, Vereinsversammlungen, Handwerk, Mehrspieler. Weitere Figuren gibt es erst ab dem zweiten Pachtjahr, im ersten bleibt Frau Kowalke allein.

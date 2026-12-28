@@ -2,6 +2,17 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben) und Zahl der Einträge stimmen mit dem Original überein, nur die Verweise auf Pull Requests fehlen. `tests/changelog.js` vergleicht beide.
 
+## [0.1.26] - 2026-12-28 23:45 UTC - Das zweite Pachtjahr
+
+### Neu
+- Ein zweites Pachtjahr mit acht Wochen. Es steht offen, sobald eine erste Saison zu Ende ist, außer nach dem Verlust der Parzelle, und es erinnert sich an deren Ausgang.
+- Sie haben jetzt selbst ein Amt. Ab Woche 2 erlassen Sie die Nachträge: Drei Entwürfe stehen zur Wahl, jeder mit einer Regel und einer Gegenleistung.
+- Im zweiten Jahr geht das Gartentor auf. Am Hauptweg wohnen drei Mitglieder. Eines davon dürfen Sie täglich besuchen, privat oder dienstlich.
+- Fünf weitere Ausgänge und ein neuer Roman zum Vorlesen am Dienstag.
+
+### Geändert
+- „Eine neue Saison beginnen“ fragt nach einem Ausgang zuerst, welches Pachtjahr es sein soll.
+
 ## [0.1.25] - 2026-12-28 22:21 UTC - Was ist neu?
 
 ### Neu

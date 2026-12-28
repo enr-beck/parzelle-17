@@ -3,10 +3,12 @@
 import { TEXTS as TEXTS_DE } from "./texts/texts.js";
 import { TEXT_POOL as TEXT_POOL_DE } from "./texts/conversations.js";
 import { SEASON_TEXTS as SEASON_TEXTS_DE } from "./texts/season-texts.js";
+import { SECOND_YEAR as SECOND_YEAR_DE } from "./texts/second-year.js";
 import { UI as UI_DE } from "./texts/ui.js";
 import { TEXTS_EN } from "./texts/en/texts.js";
 import { TEXT_POOL_EN } from "./texts/en/conversations.js";
 import { SEASON_TEXTS_EN } from "./texts/en/season-texts.js";
+import { SECOND_YEAR_EN } from "./texts/en/second-year.js";
 import { UI_EN } from "./texts/en/ui.js";
 
 const KEY = "parzelle17.language", LANGUAGES = ["de", "en"];
@@ -29,7 +31,7 @@ const overlay = (de, en) => en === undefined ? de
 export const LANGUAGE = detect();
 const localize = (de, en) => LANGUAGE === "en" ? overlay(de, en) : de;
 export const TEXTS = localize(TEXTS_DE, TEXTS_EN), TEXT_POOL = localize(TEXT_POOL_DE, TEXT_POOL_EN);
-export const SEASON_TEXTS = localize(SEASON_TEXTS_DE, SEASON_TEXTS_EN), UI = localize(UI_DE, UI_EN);
+export const SEASON_TEXTS = localize(SEASON_TEXTS_DE, SEASON_TEXTS_EN), UI = localize(UI_DE, UI_EN), SECOND_YEAR = localize(SECOND_YEAR_DE, SECOND_YEAR_EN);
 
 /* Der Spielstand enthält keine Texte und wird beim Verlassen der Seite gespeichert */
 export const otherLanguage = LANGUAGE === "en" ? "de" : "en";

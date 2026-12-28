@@ -1,27 +1,28 @@
 # Konzepte für weitere Pachtjahre
 
-Drei Pachtjahre, die auf die erste Saison folgen könnten. Alles hier ist ein Vorschlag, nichts davon ist beschlossen oder gebaut. Zahlen sind Startwerte und noch nicht durchgespielt. Zitate zeigen den Ton, sie sind keine fertigen Texte.
+Drei Pachtjahre, die auf die erste Saison folgen. **Jahr 2 ist gebaut**, samt [Rundgang](colony-walk.md). Seine Zahlen stehen unter `SEASON.YEARS` in `src/js/balance.js`, dort gilt der aktuelle Stand. Jahr 3 und 4 sind Vorschläge und noch nicht beschlossen, ihre Zahlen sind nicht durchgespielt. Zitate zeigen den Ton, sie sind keine fertigen Texte.
 
 ## Überblick
 
-| | Jahr 1 (gibt es) | Jahr 2: Der Zweite Vorsitz | Jahr 3: Das nachgeholte Jubiläum | Jahr 4: Das Sparjahr |
+| | Jahr 1 (gibt es) | Jahr 2 (gibt es): Der Zweite Vorsitz | Jahr 3: Das nachgeholte Jubiläum | Jahr 4: Das Sparjahr |
 |---|---|---|---|---|
 | **Sie sind** | Neumitglied | Vorstand | Gestalter | Nachbar in der Not |
 | **Neue Spielidee** | Regeln einhalten | Regeln selbst erlassen | Beete nach Motiv anlegen | Wasser einteilen und teilen |
 | **Frage der Geschichte** | Lässt sie jemanden herein? | Kann sie etwas abgeben? | Kann sie zurückblicken? | Was geben Sie füreinander auf? |
 | **Schwierigkeit** | mittel | mittel | leicht | schwer |
+| **Neue Gärten am Hauptweg** | keine, das Tor klemmt | die Neun, die Vier, die Zwölf | die Elf, die Zwei | die Acht, die Drei |
 | **Am Ende bleibt** | das Du | ein zweites Klemmbrett | ein Fotoalbum Ihres Gartens | ein Tor im Zaun |
 
 Die Jahre hängen ursächlich zusammen: Im zweiten Jahr lernt Frau Kowalke, nicht alles allein zu machen. Deshalb traut sie sich im dritten an ein Fest. Das Fest kostet alles Geld, und deshalb wird im vierten gespart.
 
-**Empfehlung:** mit Jahr 2 anfangen, und zwar erst, wenn Testspieler die erste Saison freiwillig zu Ende spielen. Jahr 2 dreht das Grundprinzip des Spiels um und nutzt dabei am meisten, was schon da ist.
+**Empfehlung:** Jahr 3 erst bauen, wenn Testspieler Jahr 2 freiwillig zu Ende spielen.
 
 ## Was für alle Jahre gilt
 
-- **Sechs Wochen statt acht.** Eine neue Spielidee trägt vermutlich keine acht Wochen, und es spart ein Viertel der Szenen. Jahr 1 bleibt bei acht.
+- **Länge:** Jahr 1 und 2 haben acht Wochen. Für Jahr 3 und 4 sind unten sechs ausgearbeitet, das ist noch offen.
 - **Eine neue Spielidee je Jahr.** Hecke, Drittel und Mittagsruhe bleiben. Was neu dazukommt, ersetzt etwas anderes, damit es nicht immer schwerer wird.
 - **Jedes Jahr ist für sich spielbar.** Früheres verändert Szenen und Anspielungen, aber nie die Startchancen.
-- **Weitere Figuren erst ab Jahr 2:** drei Nachbarn am Hauptweg, siehe [Rundgang](colony-walk.md). Jahr 1 bleibt allein bei Frau Kowalke.
+- **Weitere Figuren erst ab Jahr 2:** Den Anfang machen drei Nachbarn am Hauptweg. Jedes weitere Jahr könnte zwei Gärten dazubringen, die alten bleiben besuchbar, siehe [Rundgang](colony-walk.md#weitere-gärten-in-jahr-3-und-4). Jahr 1 bleibt allein bei Frau Kowalke.
 - **Weiterhin nicht dabei:** Jahreszeiten, Vereinsversammlungen, Handwerk, Mehrspieler. Der Bezirksverband schreibt nur Briefe. Jedes Pachtjahr spielt im Sommer: „Der Winter wurde vertagt.“
 - **Das Du gilt dienstags von 16 bis 18 Uhr.** Wer die erste Saison per Du beendet hat, wird sonst weiter gesiezt: „Im Dienst bleibt es beim Sie. Ich komme sonst durcheinander und genehmige etwas.“ So müssen nicht alle Texte doppelt geschrieben werden, und das Du bleibt etwas Besonderes.
 
@@ -71,7 +72,7 @@ Die Regeln kennt man aus Jahr 1, neu sind die Wahl und die Gegenleistung. Es gel
 
 **Rundgang:** Einmal am Tag geht man durchs Gartentor auf den Hauptweg und besucht eine von drei Parzellen, privat oder dienstlich. Jeder Nachtrag freut einen Nachbarn und trifft einen anderen. Ausgearbeitet in [colony-walk.md](colony-walk.md).
 
-**Gegenbegehung:** Bei der Großen Begehung in Woche 6 prüft erst sie Sie, danach prüfen Sie ihre Parzelle. Das ist eine Szene mit einem Befund und denselben drei Möglichkeiten wie beim Dienstgang: *notieren*, *husten und umblättern* oder *helfen, bevor es jemand sieht*. Der erste Fehler ist eine Falle („Der dritte Topf steht schief. Ich wollte nur wissen, ob Sie hinsehen.“). Der zweite ist echt.
+**Gegenbegehung:** Bei der Großen Begehung in Woche 8 prüft erst sie Sie, danach prüfen Sie ihre Parzelle. Das ist eine Szene mit einem Befund und denselben drei Möglichkeiten wie beim Dienstgang: *notieren*, *husten und umblättern* oder *helfen, bevor es jemand sieht*. Der erste Fehler ist eine Falle („Der dritte Topf steht schief. Ich wollte nur wissen, ob Sie hinsehen.“). Der zweite ist echt.
 
 ### Geschichte
 
@@ -84,7 +85,9 @@ Der rote Faden: Frau Kowalke hat einmal § 22 geschrieben, „Der Vorsitz endet,
 | 3 | **§ 22** | Der Bezirksverband hat den Paragrafen gefunden und fragt freundlich, ob Sie geeignet seien. |
 | 4 | **Antrag der Vorsitzenden** | Zum ersten Mal beantragt sie selbst etwas, bei Ihnen: einen Tag ohne Klemmbrett. |
 | 5 | **Der freie Tag** | Sie weiß nicht, wohin mit den Händen. Also geht sie mit auf den Rundgang, zum ersten Mal ohne Klemmbrett. Es gefällt ihr, und das erschreckt sie. |
-| 6 | **Große Begehung** | Diesmal zu zweit. Danach ist über § 22 zu entscheiden. |
+| 6 | **Überzogen** | Es klopft nicht. Sie hat die Mittagsruhe um fünf Stunden verschlafen, und es ist nichts passiert. Das ist das Schlimme daran. |
+| 7 | **Frage vierzig** | Der Bezirksverband will ein Gutachten über Sie. Die letzte Frage kann sie nicht beantworten: ob man sie danach noch braucht. |
+| 8 | **Große Begehung** | Diesmal zu zweit. Danach ist über § 22 zu entscheiden. |
 
 ### Ausgänge
 
@@ -223,7 +226,7 @@ Das Vorlesen bringt auch hier keine Beziehungspunkte. Ein Einspruch hat wie in J
 
 ## Technische Vorarbeit
 
-Vor dem ersten neuen Jahr, einmalig und ohne Wirkung im Spiel (mittel):
+Mit Jahr 2 erledigt, für Jahr 3 und 4 genügt ein weiterer Eintrag je Jahr:
 
 1. **Jahre trennen.** `SEASON` in `balance.js` und `SEASON_TEXTS` gelten heute für die eine Saison. Beide brauchen eine Fassung je Jahr, `state.season.year` wählt sie aus und ist 1, wenn es fehlt.
 2. **Ausgänge je Jahr.** `ending()` und `seasonFinale()` prüfen feste Dinge wie Tischfonds und Günther. Bedingungen und Seiten gehören zum jeweiligen Jahr.
@@ -235,16 +238,18 @@ Vor dem ersten neuen Jahr, einmalig und ohne Wirkung im Spiel (mittel):
 
 ## Reihenfolge
 
-1. Mit Menschen testen, ob die erste Saison zu Ende gespielt wird.
-2. Erledigt: Symmetriegebot, Grußpflicht und Feierabendgebot gibt es schon in Jahr 1 und in der Einzelwoche.
-3. Technische Vorarbeit.
-4. Jahr 2, zuerst Woche 1 bis 3 wie damals bei der ersten Saison, dann der Rest. Vom Rundgang zuerst nur Tor, Hauptweg und die Neun.
-5. Jahr 3 und danach Jahr 4, jeweils nur, wenn das vorige ankommt.
+1. Erledigt: Jahr 2 mit acht Wochen, Hauptweg und drei Nachbarn.
+2. Mit Menschen testen, ob beide Jahre zu Ende gespielt werden.
+3. Jahr 3 und danach Jahr 4, jeweils nur, wenn das vorige ankommt.
+
+## Für Jahr 2 geklärt
+
+- **Acht Wochen,** nicht sechs. So hat Enrico es am 28.12.2026 entschieden.
+- **Spielbar** nach jeder beendeten ersten Saison, außer nach der dritten Abmahnung. Das ist noch Claudes Vorschlag.
 
 ## Zu entscheiden
 
-- **Sechs Wochen oder acht?** Vorschlag: sechs.
-- **Ab wann ist Jahr 2 spielbar?** Vorschlag: nach jeder beendeten ersten Saison, außer nach der dritten Abmahnung.
+- **Haben auch Jahr 3 und 4 acht Wochen?** Dann fehlen je zwei Szenen, in Jahr 3 zwei Motive und zwei freie Bilder auf dem Film.
 - **Darf Horst so viel Raum bekommen wie in Jahr 3?** Es ist das ruhigste und traurigste der drei Jahre.
 - **Ist nach Jahr 4 Schluss?** Vorschlag: ja, mit dem Tor.
 - **Gründungsjahr 1962** steht bisher nirgends im Spiel, nur der Vorfall. Es wäre damit festgelegt.

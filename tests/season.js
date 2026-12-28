@@ -286,7 +286,7 @@ async function endings(b) {
     ["lost", "Neuvergabe der Parzelle 17", { relationship: 30, pumpkin: "friend", season: { scenes: kind, warnings: 2 } }, one],
   ];
   for (const [i, [id, title, past, changes]] of cases.entries()) {
-    if (i) await b.option("neue Saison"); if (i) await b.option("acht Wochen"); else await b.begin();
+    if (i) { await b.option("neue Saison"); if (await b.title() === "Welches Pachtjahr?") await b.option("erste Jahr"); await b.option("acht Wochen"); } else await b.begin();
     await b.jumpTo(8, past); await b.shortWeek(true, changes); if (id !== "lost") ok("Woche 8 führt zum Rückblick statt zu einer Freischaltung", (await b.page.textContent("#dialog-options")).includes("Rückblick"));
     const pages = []; do { await b.option(); await dialogShown(b.page); pages.push(await b.text()); } while ((await b.state()).phase === "finale" && pages.length < 15);
     ok(`Ausgang ${id}: ${title}`, await b.title() === title && !pages.some(t => /undefined|NaN|\{/.test(t))); await image(b.page, `ending_${i}_${id}`);
