@@ -53,7 +53,7 @@ export const UI_EN = {
   steps: {
     label: (i, n) => `Step ${i} of ${n}:`,
     hoe: "Take the hoe (1), hoe a square (E)", seed: "Sow something there (3, then E)", can: "Water it, or nothing will grow (2, then E)", talk: "Say hello to Frau Kowalke at the fence", sleep: "Carry on gardening, then sleep in the shed",
-    sale: "<b>Produce in the basket:</b> sell it or give it away at the shed", decor: "<b>New:</b> take a decoration (5), place it on soil or lawn (E)",
+    sale: "<b>Produce in the basket:</b> sell it or give it away at the shed", decor: "<b>New:</b> take a decoration (5), place it on soil or lawn (E)", gate: "<b>New:</b> the garden gate at the bottom left opens. Beyond it lies the main path",
   },
   hint: { walk: "Walk with WASD, arrow keys or click", walkTouch: "Tap to walk there", energy: ", 1 energy", loud: "Careful, that is loud!", afterHours: "Careful, the tools are off duty!" },
 
@@ -88,7 +88,7 @@ export const UI_EN = {
 
   bylaws: {
     title: "Association Rules, Abridged", good: "in order", bad: "objectionable",
-    warnings: (n, max) => `<b>Formal warnings:</b> ${n}. At number ${max}, the plot is gone.`,
+    warnings: (n, max) => `<b>Formal warnings:</b> ${n}. At number ${max}, the plot is gone.`, warningsOffice: (n, max) => `<b>Formal warnings:</b> ${n}. At number ${max}, the office is gone.`,
     leniency: "<b>Discretion of the Chair:</b> If Frau Kowalke is benevolent (white mark on the bar), she will overlook one breach. Conversations and vegetables help, noise does not.",
     leniencySeason: " During the season, looking the other way costs a great deal of goodwill.",
     compost: n => `<b>Compost:</b> ${n} portions once a day, free of charge. They make the next seeds you sow grow one day faster.`,
@@ -109,7 +109,7 @@ export const UI_EN = {
     title: "Folder for Plot 17", open: "View the folder", button: "Folder", close: "Close the folder",
     times: n => `received ${times(n)}`, notYet: "Not yet issued", stamp: t => `Stamp “${t}”`,
     kept: n => `observed ${times(n)}`, neverKept: "never yet observed", notIssued: "Not yet adopted", unknown: "Reference number unknown",
-    endings: (n, all) => `Season endings: ${n} of ${all}`, reached: n => `reached ${times(n)}`, notReached: "Not yet reached", sealed: "File sealed",
+    endings: (n, all) => `Season endings: ${n} of ${all}`, secondEndings: (n, all) => `Endings of the second year: ${n} of ${all}`, reached: n => `reached ${times(n)}`, notReached: "Not yet reached", sealed: "File sealed",
     ruleKept: "observed", ruleBroken: "breached",
     week: n => `Week ${n}`, seasonWeek: (season, week) => `Season ${season}, Week ${week}`,
     summary: (started, done) => `Weeks started: <b>${started}</b>, completed: <b>${done}</b>.`,
@@ -157,7 +157,27 @@ export const UI_EN = {
     week: "Restart the week", weekText: "Your present garden will be forgotten entirely. Frau Kowalke will act as if she knew nothing about it.",
     season: "Restart the season", seasonText: "This season’s garden, cash, relations and formal warnings will be forgotten entirely. Frau Kowalke will do her best.",
   },
-  handover: { title: "Notice of Assignment", accept: "I accept the plot", titleSeason: "Notice of Assignment for One Season", acceptSeason: "I accept the plot for eight weeks", acceptSeasonHint: "you can pause at any time" },
+  handover: { title: "Notice of Assignment", accept: "I accept the plot", titleSeason: "Notice of Assignment for One Season", acceptSeason: "I accept the plot for eight weeks", acceptSeasonHint: "you can pause at any time", titleSecond: "Appointment as Second Chair", acceptSecond: "I take up the office" },
+
+  /* Zweites Pachtjahr */
+  years: {
+    title: "Which Year of the Lease?", text: "<p>Either year may be played on its own. There is only one saved game for the season: it is not replaced until you accept the plot.</p>",
+    second: "The second year of the lease", secondHint: "six weeks, with an office of your own", first: "The first year once more", firstHint: "eight weeks, from the beginning", take: "Take up the second year of the lease",
+    status: t => `Second year, ${t}`,
+  },
+  drafts: {
+    title: week => `Week ${week}: Three Drafts`, enact: t => `Enact: ${t}`, benefit: "In return:", pleases: t => `Pleases: ${t}`, hits: t => `Inconveniences: ${t}`,
+  },
+  gate: { open: "Through the garden gate to the main path", shut: "Rattle the garden gate", stuck: "The gate is stuck. The application for a new hinge is being processed.", home: "Back to your own garden" },
+  path: {
+    talk: t => `Address ${t} at the fence`, absent: t => `${t} is not receiving visitors yet. One can hear as much, but there is nobody to be seen.`, bench: "Look at the bench", benchLook: "One bench, two seats, no sign. Somebody has forgotten to prohibit something.",
+    stages: ["You know one another by sight.", "You are tolerated. That is a great deal, here.", "You are invited. No date is given, which means: always."], stage: ["acquainted", "tolerated", "invited"],
+    private: "Have a private chat", duty: "Conduct an official round", dutyDone: "completed for this week", takes: n => n === 60 ? "takes one hour" : `takes ${n / 60} hours`, later: "Walk on",
+    silent: "You stand side by side at the fence for a while. Everything has been said, and rather well.", trade: "Not today", goodbye: "Goodbye", busy: "I understand",
+    found: t => `Official round: ${t}`, note: "Make a note", noteHint: "pleases Frau Kowalke, costs trust", cough: "Cough and turn the page", coughHint: "earns trust, Frau Kowalke will hear it", help: "Lend a hand before anyone sees", helpHint: n => `${n} energy, nothing will be left to note down`,
+    freeSeeds: n => `Three unmarked packets: your next ${n} sowings are free of charge.`, loophole: "Number Four’s word is in the form. This application will not be rejected.",
+    neighbors: "On the main path:", hours: until => `<b>Main path:</b> one visit a day, outside the Midday Quiet and until ${until}. On the day of the inspection the gate remains closed.`,
+  },
 
   hut: {
     title: "The Shed", basket: t => `In the basket: ${t}.`, empty: "It smells of wood, coffee and statutes. Harvested vegetables can be sold or given away here.",
@@ -165,7 +185,7 @@ export const UI_EN = {
     gift: "Pack a gift basket for Frau Kowalke", giftRefused: "she no longer accepts them", giftEnough: "enough gifts for today", giftResting: "she is resting",
     coffee: "Drink a coffee", coffeeHint: "an hour goes by", coffeeDone: time => `Coffee, black, noiseless. It is ${time}.`,
     donate: "Donation tin", donateHint: "Clubhouse, Miscellaneous",
-    wait: "Wait for the inspection", waitHint: "ends the week", sleep: "Go to sleep", sleepEnergy: n => `${n} energy left`, sleepHint: "ends the day", sleepNoGreeting: "Careful, no talk at the fence yet today", leave: "Back outside",
+    wait: "Wait for the inspection", waitHint: "ends the week", sleep: "Go to sleep", sleepEnergy: n => `${n} energy left`, sleepHint: "ends the day", sleepUnnoticed: "Careful, you were on the main path but not at the fence", sleepNoGreeting: "Careful, no talk at the fence yet today", leave: "Back outside",
   },
   application: {
     apply: "File an application", fee: n => `${money(n)} fee`, used: "already filed this week",
@@ -237,7 +257,7 @@ export const UI_EN = {
     overlooked: "overlooked", breach: "breach", met: "compliant", exempt: "by exemption",
     harvests: "Total harvests", cash: "Cash box, final balance", relationship: "Relations with Frau Kowalke", newAmendments: "with new amendments",
     harvestsWeek: "Harvests this week", cashWeek: "Cash", warnings: "Formal warnings", warningsOf: (n, max) => `${n} of ${max}`,
-    title: (week, t) => `Week ${week}: ${t}`, handInKey: "Hand in the key", review: "Review the season", hangUp: "Hang up the warning", choose: "Choose a privilege",
+    title: (week, t) => `Week ${week}: ${t}`, handInKey: "Hand in the key", handInBoard: "Hand in the clipboard", review: "Review the season", hangUp: "Hang up the warning", choose: "Choose a privilege",
   },
   appeal: {
     open: "Lodge an appeal", hint: "one attempt", used: "was dismissed", spent: "already upheld once this season",
@@ -258,7 +278,7 @@ export const UI_EN = {
   },
   review: { spotless: "Weeks without objections", decor: "Decorations placed", donated: "Donated" },
   week: { title: (week, weeks) => `Week ${week} of ${weeks}`, granted: t => `Newly granted: ${t}.`, begin: week => `Start Week ${week}`, newSeason: "Start a new season" },
-  donation: { title: "The Donation Tin", titleBoth: "The Donation Tins", progress: (n, target) => `${money(n)} of ${money(target)}`, table: (n, target) => `Table ${money(n)} of ${money(target)}`, pumpkin: (n, target) => `Günther ${money(n)} of ${money(target)}`,
+  donation: { title: "The Donation Tin", titleBoth: "The Donation Tins", progress: (n, target) => `${money(n)} of ${money(target)}`, table: (n, target) => `Table ${money(n)} of ${money(target)}`, bench: (n, target) => `Bench ${money(n)} of ${money(target)}`, pumpkin: (n, target) => `Günther ${money(n)} of ${money(target)}`,
     balance: (fund, cash) => `In the tin: <b>${money(fund)}</b>. In your cash box: <b>${money(cash)}</b>.`, give: n => `Put in ${money(n)}`, leaves: n => `leaves you with ${money(n)}` },
   decor: {
     stored: n => `${n} in storage`, placed: "already in the garden", price: (price, n) => `${money(price)}${n ? `, ${n} placed` : ""}`,

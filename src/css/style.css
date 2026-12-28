@@ -44,6 +44,7 @@ h1{font:700 32px/1 "Grenze Gotisch",Georgia,serif;margin:0;color:var(--yellow)}
 #toasts .warn{background:var(--red);color:#fff}
 @keyframes enter{from{transform:translateY(10px);opacity:0}}
 #sticky-note{position:absolute;left:12px;bottom:12px;background:#ffe27a;color:var(--ink);padding:10px 14px;box-shadow:2px 4px 0 #0003;transform:rotate(-1.5deg);font-size:15px;line-height:1.35;pointer-events:none}
+#sticky-note.up{bottom:auto;top:12px}
 
 footer{padding:8px 18px 12px}
 #hint{min-height:26px;text-align:center;font-size:17px;margin-bottom:6px;color:#fff}

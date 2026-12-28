@@ -1,7 +1,8 @@
 /* Spiellogik, Bedienung, Dialoge */
 import { BALANCE } from "./balance.js";
-import { LANGUAGE, TEXTS, TEXT_POOL, SEASON_TEXTS, UI, otherLanguage, switchLanguage } from "./language.js";
+import { LANGUAGE, TEXTS, TEXT_POOL, SEASON_TEXTS as FIRST_YEAR_TEXTS, SECOND_YEAR, UI, otherLanguage, switchLanguage } from "./language.js";
 import { MAP, Draw } from "./graphics.js";
+import { PATH, DrawPath } from "./path.js";
 import { createAmbience, soundscape, playCan, playShears } from "./sound.js";
 import { drawCertificate, toFile, canShare, share } from "./certificate.js";
 import { pack, unpack, handOver, download } from "./transfer.js";
@@ -11,7 +12,12 @@ import { newsPages, newsHtml } from "./news.js";
 (() => {
 const CONFIG = BALANCE, M = MAP, WEEK_KEY = "parzelle17.week.v2", SEASON_KEY = "parzelle17.season.v2", FIELD_COUNT = M.COLS * M.ROWS;
 const $ = id => document.getElementById(id), BASE_CROPS = Object.keys(CONFIG.CROPS);
-const SEASON = CONFIG.SEASON, CROP = { ...CONFIG.CROPS, ...SEASON.CROPS }, DECOR = SEASON.DECOR; let crops = BASE_CROPS; // crops = die gerade verfügbaren
+const CROP = { ...CONFIG.CROPS, ...CONFIG.SEASON.CROPS }, DECOR = CONFIG.SEASON.DECOR; let crops = BASE_CROPS; // crops = die gerade verfügbaren
+/* Pachtjahre: SEASON und SEASON_TEXTS gelten für das Jahr des geladenen Standes (state.season.year, fehlt im ersten). updateCrops() stellt sie um.
+   Jedes Jahr nennt nur, was vom ersten abweicht. Bei TEXT_GROUPS gilt das auch für die Einträge darin. */
+const TEXT_GROUPS = ["verdicts", "monday", "donation", "finale"], yearOf = s => s?.season?.year || 1;
+const YEAR_TEXTS = { 1: FIRST_YEAR_TEXTS, 2: { ...FIRST_YEAR_TEXTS, ...SECOND_YEAR.season, ...Object.fromEntries(TEXT_GROUPS.map(k => [k, { ...FIRST_YEAR_TEXTS[k], ...SECOND_YEAR.season[k] }])) } };
+let SEASON = CONFIG.SEASON, SEASON_TEXTS = FIRST_YEAR_TEXTS;
 const REQUIRED_FIELDS = Math.ceil(FIELD_COUNT * CONFIG.RULE_PLANTED_SHARE - 1e-9);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), pick = a => a[Math.random() * a.length | 0];
 const { meters, money } = UI;
@@ -39,7 +45,8 @@ function load(key = WEEK_KEY, text) { // text: Stand aus einer Datei statt aus d
     s.finds = s.finds || { hoed: 0, at: [] }; if (!isFind(s.finds.open)) delete s.finds.open;
     const granted = s.application?.granted; if (granted && (!CONFIG.APPLICATIONS.EASING[granted] || (EXTRA_RULES[granted] && !s.extraRules.includes(granted)))) s.application.granted = null; // Regel gibt es nicht mehr
     s.noticeEffects = Object.fromEntries(Object.entries(s.noticeEffects || {}).filter(([, [id]]) => CONFIG.NOTICE_EFFECTS[id]));
-    s.sources = s.sources || pastNotices(s); return s; } catch (e) { return null; }
+    s.sources = s.sources || pastNotices(s); if (s.place === "path") { s.place = "garden"; s.x = M.GATE.x; s.y = M.GATE.y; } // auf dem Hauptweg geschlossen: Es geht am Gartentor weiter
+    return s; } catch (e) { return null; }
 }
 /* Es liegt ein Stand da, der sich nicht laden lässt: beschädigt, aus einer anderen Fassung oder noch unter dem alten Schlüssel „…v1“ */
 const OLD_KEYS = { [WEEK_KEY]: "parzelle17.v1", [SEASON_KEY]: "parzelle17.saison.v1" };
@@ -53,11 +60,13 @@ const isQuiet = () => state.clock >= quietFrom() && state.clock < CONFIG.QUIET_T
 const choirSings = () => isQuiet() && state.clock >= (noticeEffect("choir")?.from ?? Infinity);
 const isNoiseForbidden = () => isQuiet() && !choirSings();
 const hedgeGrowth = () => (noticeEffect("rain") || noticeEffect("heat"))?.hedgeGrowth ?? CONFIG.HEDGE_GROWTH;
-const salePrice = s => Math.ceil(CROP[s].sale * (noticeEffect("openDay")?.priceFactor ?? 1));
+const draftBenefit = (id, s = state) => s.season && s.extraRules.includes(id) ? CONFIG.YEARS[yearOf(s)]?.DRAFTS?.KINDS[id] : null; // Gegenleistung eines selbst erlassenen Nachtrags, solange er gilt
+const salePrice = s => Math.ceil(CROP[s].sale * (noticeEffect("openDay")?.priceFactor ?? 1) * (draftBenefit("gifts")?.saleFactor ?? 1));
+const seedPrice = s => state.freeSeeds ? 0 : Math.max(1, CROP[s].seed - (draftBenefit("cash")?.seed ?? 0));
 const dayEnd = () => state.day >= CONFIG.DAYS ? CONFIG.INSPECTION_AT : CONFIG.DAY_END + (isPlaced("lantern") ? DECOR.lantern.minutes : 0);
 const hasPractice = () => state.season?.week >= SEASON.PRACTICE.fromWeek; // gleicht in der Saison den dritten Nachtrag aus
-const maxEnergy = () => CONFIG.ENERGY_PER_DAY + (hasPractice() ? SEASON.PRACTICE.energy : 0) + (isPlaced("birdBath") ? DECOR.birdBath.energy : 0);
-const compostPortions = () => CONFIG.COMPOST_PORTIONS + (hasPractice() ? SEASON.PRACTICE.compost : 0) + (noticeEffect("compost")?.portions ?? 0);
+const maxEnergy = () => CONFIG.ENERGY_PER_DAY + (hasPractice() ? SEASON.PRACTICE.energy : 0) + (draftBenefit("afterHours")?.energy ?? 0) + (isPlaced("birdBath") ? DECOR.birdBath.energy : 0);
+const compostPortions = () => CONFIG.COMPOST_PORTIONS + (hasPractice() ? SEASON.PRACTICE.compost : 0) + (draftBenefit("greeting")?.compost ?? 0) + (noticeEffect("compost")?.portions ?? 0);
 const isRipe = f => f.crop && f.growth >= CROP[f.crop].days;
 const changeRelationship = d => {
   if (!state.season) { state.relationship = clamp(state.relationship + d, 0, 100); return; }
@@ -96,11 +105,15 @@ const extraRuleIds = Object.keys(EXTRA_RULES).filter(id => CONFIG.EXTRA_RULES[id
 const check = (id, s = state) => EXTRA_RULES[id](s, CONFIG.EXTRA_RULES[id], easing(id, s));
 /* Genehmigter Antrag der Woche: so weit lockert er die Regel id. hedge, squares und quiet sind die drei Grundregeln */
 const easing = (id, s = state) => s.application?.granted === id && CONFIG.APPLICATIONS.EASING[id] || 0;
-const hedgeMax = (s = state) => CONFIG.RULE_HEDGE_MAX + easing("hedge", s), requiredFields = (s = state) => REQUIRED_FIELDS - easing("squares", s), disturbancesMax = (s = state) => CONFIG.RULE_DISTURBANCES_MAX + easing("quiet", s);
+const hedgeLimit = (s = state) => CONFIG.RULE_HEDGE_MAX + (draftBenefit("privacy", s)?.hedge ?? 0), hedgeMax = (s = state) => hedgeLimit(s) + easing("hedge", s), requiredFields = (s = state) => REQUIRED_FIELDS - easing("squares", s), disturbancesMax = (s = state) => CONFIG.RULE_DISTURBANCES_MAX + easing("quiet", s);
 const ruleValues = id => { const w = CONFIG.EXTRA_RULES[id]; return { ...w, min: w.min && meters(w.min), to: w.to && UI.hour(clockTime(w.to)), from: w.from && UI.hour(clockTime(w.from)) }; }; // für die Texte
 const applies = id => state.extraRules.includes(id);
 const isAfterHours = () => applies("afterHours") && state.clock >= CONFIG.EXTRA_RULES.afterHours.from;
-const amendmentHtml = s => s.extraRules.length ? `<div class="amendment"><b>${TEXTS.amendments}</b><ul>${s.extraRules.map(id => `<li>${fill(TEXTS.extraRules[id].rule, ruleValues(id))}${s.season && s.extraRules.length > 1 && id === s.extraRules[s.extraRules.length - 1] ? ` <b>(${SEASON_TEXTS.newAmendment})</b>` : ""}</li>`).join("")}</ul></div>` : "";
+const amendmentHtml = s => s.extraRules.length ? `<div class="amendment"><b>${TEXTS.amendments}</b><ul>${s.extraRules.map(id => `<li>${fill(TEXTS.extraRules[id].rule, ruleValues(id))}${s.season && s.extraRules.length > 1 && id === s.extraRules[s.extraRules.length - 1] ? ` <b>(${SEASON_TEXTS.newAmendment})</b>` : ""}${draftBenefit(id, s) ? `<br><span class="good">${UI.drafts.benefit} ${benefitText(id)}</span>` : ""}</li>`).join("")}</ul></div>` : "";
+
+function benefitText(id) { // Gegenleistung in Worten
+  const w = SEASON.DRAFTS.KINDS[id]; return fill(SECOND_YEAR.drafts[id], { n: { symmetry: w.designFactor, greeting: w.compost, afterHours: w.energy, privacy: w.hedge, gifts: Math.round((w.saleFactor - 1) * 100), cash: w.seed }[id] });
+}
 
 /* ---------- Aktenordner (überdauert Neustarts) ---------- */
 const RECORDS_KEY = "parzelle17.records.v2", emptyRecords = () => ({ started: 0, seen: {}, texts: {}, finds: {}, weeks: [], season: { started: 0, weeks: [] } });
@@ -175,9 +188,9 @@ function recordFolder(back) {
   const badge = (full, t, k) => `<div class="${full ? "" : "empty"}">${t}<small>${k}</small></div>`;
   const verdicts = outcomes.map(e => times(e) ? badge(1, E[e].title, T.times(times(e))) : badge(0, T.notYet, T.stamp(E[e].stamp))).join("");
   const rules = extraRuleIds.map(id => kept(id) ? badge(1, z[id].name, T.kept(kept(id))) : records.seen[id] ? badge(0, z[id].name, T.neverKept) : badge(0, T.notIssued, T.unknown)).join("");
-  const endings = [...Object.keys(SEASON_TEXTS.endings), "lost"], reached = e => (records.season.endings || []).filter(x => x === e).length;
+  const endings = [...Object.keys(FIRST_YEAR_TEXTS.endings), "lost"], secondEndings = Object.keys(SECOND_YEAR.season.endings), reached = e => (records.season.endings || []).filter(x => x === e).length;
   const row = (x, title) => `<li><b>${title}: ${E[x.outcome].title}</b><br>${x.rules.map(([id, ok]) => `${z[id]?.name || id} <span class="${ok ? "good" : "bad"}">${ok ? T.ruleKept : T.ruleBroken}</span>`).concat(UI.harvests(x.harvest), money(x.money)).join(", ")}</li>`;
-  const weeks = w.map((x, i) => row(x, T.week(i + 1))).slice(-6).reverse().join(""), seasonWeeks = sw.map(x => row(x, T.seasonWeek(x.number, x.week))).slice(-SEASON.WEEKS).reverse().join("");
+  const weeks = w.map((x, i) => row(x, T.week(i + 1))).slice(-6).reverse().join(""), seasonWeeks = sw.map(x => row(x, T.seasonWeek(x.number, x.week))).slice(-CONFIG.SEASON.WEEKS).reverse().join("");
   const shred = () => dialog({ title: T.shredTitle, text: `<p>${T.shredText}</p>`, options: [{ t: T.shredNo, f: () => recordFolder(back) }, { t: T.shredYes, f: () => { records = emptyRecords(); state.season ? records.season.started = state.season.number = 1 : records.started = state.phase === "ended" ? 0 : 1; saveRecords(); recordFolder(back); } }] });
   dialog({ title: T.title, text: `<p>${T.summary(records.started, w.length)}${w.length ? "" : T.empty}</p>
     <h3>${T.verdicts(outcomes.filter(times).length, outcomes.length)}</h3><div class="badges">${verdicts}</div>
@@ -185,7 +198,8 @@ function recordFolder(back) {
     <h3>${T.finds(findIds.filter(id => records.finds[id]).length, findIds.length)}</h3><div class="badges">${findIds.map(id => records.finds[id] ? badge(1, TEXTS.finds[id].name, T.findChoice[records.finds[id].choice]) : badge(0, T.notFound, T.underground)).join("")}</div>
     ${weeks && `<h3>${T.lastWeeks}</h3><ul class="weeks">${weeks}</ul>`}
     ${records.season.started ? `<h3>${T.season}</h3><p>${T.seasonSummary(records.season.started, sw.length)}</p><ul class="weeks">${seasonWeeks}</ul>
-    <h3>${T.endings(endings.filter(reached).length, endings.length)}</h3><div class="badges">${endings.map(e => reached(e) ? badge(1, e === "lost" ? SEASON_TEXTS.lost.title : SEASON_TEXTS.endings[e].title, T.reached(reached(e))) : badge(0, T.notReached, T.sealed)).join("")}</div>` : ""}`,
+    <h3>${T.endings(endings.filter(reached).length, endings.length)}</h3><div class="badges">${endings.map(e => reached(e) ? badge(1, e === "lost" ? FIRST_YEAR_TEXTS.lost.title : FIRST_YEAR_TEXTS.endings[e].title, T.reached(reached(e))) : badge(0, T.notReached, T.sealed)).join("")}</div>` : ""}
+    ${isSecondYearOpen() ? `<h3>${T.secondEndings(secondEndings.filter(reached).length, secondEndings.length)}</h3><div class="badges">${secondEndings.map(e => reached(e) ? badge(1, SECOND_YEAR.season.endings[e].title, T.reached(reached(e))) : badge(0, T.notReached, T.sealed)).join("")}</div>` : ""}`,
     options: [{ t: T.close, f: back }, ...(all.length ? [{ t: T.shred, h: T.shredHint, f: shred }] : [])] });
 }
 
@@ -242,7 +256,8 @@ function dialog({ title, text, image, options }) {
   open = options; openSince = performance.now(); keys.clear(); target = null; interactHeld = false; cooldown = 0;
   const b = $("sheet"), c = $("portrait"), wide = image === "pumpkin", r = 2;
   b.className = wide ? "wide" : image ? "" : "plain";
-  if (image) { c.width = (wide ? 560 : 200) * r; c.height = 260 * r; portraitCtx.setTransform(r, 0, 0, r, 0, 0); wide ? Draw.pumpkinImage(portraitCtx) : Draw.portrait(portraitCtx, image); }
+  $("dialog-image").style.background = DrawPath.backdrop[image] || "";
+  if (image) { c.width = (wide ? 560 : 200) * r; c.height = 260 * r; portraitCtx.setTransform(r, 0, 0, r, 0, 0); wide ? Draw.pumpkinImage(portraitCtx) : DrawPath.has(image) ? DrawPath.portrait(portraitCtx, image) : Draw.portrait(portraitCtx, image); }
   $("dialog-title").textContent = title; $("dialog-text").innerHTML = withoutKeys(text); $("dialog-options").textContent = "";
   options.forEach((o, i) => {
     const k = document.createElement("button"); k.type = "button"; k.disabled = !!o.disabled;
@@ -273,14 +288,14 @@ function bylaws() {
   if (open || locked || !active) return; const T = UI.bylaws;
   dialog({ title: T.title, text: `<div class="checks" style="margin-top:0">${ruleStatus().map(r => `<span>${r.t}</span><span class="${r.ok ? "good" : "bad"}">${r.ok ? T.good : T.bad}</span>`).join("")}</div>
     <div style="margin-top:14px">${amendmentHtml(state)}</div>${exemptionHtml()}${effectHtml()}
-    ${state.season ? `<p style="margin-top:14px">${T.warnings(state.season.warnings, SEASON.WARNINGS_MAX)}</p>` : ""}
+    ${state.season ? `<p style="margin-top:14px">${T[SEASON.PATH ? "warningsOffice" : "warnings"](state.season.warnings, SEASON.WARNINGS_MAX)}</p>` : ""}${pathHtml()}
     <p style="margin-top:14px">${T.leniency}${state.season ? T.leniencySeason : ""}</p>
     <p>${T.compost(compostPortions())}</p>${controls()}${TEXTS.growing}${decorKinds().length ? `<p>${T.decor}</p><ul class="situation">${crops.concat(decorKinds()).filter(x => !CONFIG.CROPS[x]).map(x => `<li><b>${(CROP[x] || DECOR[x]).name}:</b> ${(CROP[x] || DECOR[x]).info}.</li>`).join("")}</ul>` : ""}`,
     options: [{ t: T.resume }, state.season ? newSeasonOption() : newWeekOption(), { t: UI.guide.button, f: () => guide(bylaws) }, startOption(), paceOption(bylaws)] });
 }
 function guide(back) { // Spielanleitung, vom Startbildschirm und aus der Vereinsordnung
   const T = TEXTS.guide, hour = m => UI.hour(clockTime(m)), values = { days: CONFIG.DAYS, inspection: hour(CONFIG.INSPECTION_AT), minutes: CONFIG.MINUTES_PER_ACTION, hedge: meters(CONFIG.RULE_HEDGE_MAX), growth: CONFIG.HEDGE_GROWTH, cut: CONFIG.HEDGE_CUT,
-    required: REQUIRED_FIELDS, fields: FIELD_COUNT, from: hour(CONFIG.QUIET_FROM), to: hour(CONFIG.QUIET_TO), weeks: SEASON.WEEKS, warnings: SEASON.WARNINGS_MAX };
+    required: REQUIRED_FIELDS, fields: FIELD_COUNT, from: hour(CONFIG.QUIET_FROM), to: hour(CONFIG.QUIET_TO), weeks: CONFIG.SEASON.WEEKS, warnings: CONFIG.SEASON.WARNINGS_MAX };
   const section = k => `<h3>${T[k + "Title"]}</h3>${fill(T[k], values)}`;
   dialog({ title: UI.guide.title, text: `${fill(T.goal, values)}${["growing", "rules", "kowalke", "season"].map(section).join("")}<h3>${T.controlsTitle}</h3>${controls()}`, options: [{ t: UI.guide.close, f: back }] });
   $("dialog-text").querySelectorAll("[data-tool]").forEach(e => e.replaceWith(icon(c => { if (e.dataset.tool === "basket") { c.scale(.55, .55); return Draw.plant(c, "tomato", 1, 31, 55); } c.translate(14, 19); Draw.tool(c, e.dataset.tool); })));
@@ -297,7 +312,7 @@ function news(page = 0, fresh = new Set(unread().map(v => v.version)), pressed) 
 }
 function tutorial() { dialog({ title: UI.tutorial.title, text: controls() + TEXTS.growing + `<p>${UI.tutorial.text}</p>`, options: [{ t: UI.tutorial.go, f: () => { active = true; } }] }); }
 function newWeek() {
-  hideStart(); const recordsBefore = JSON.stringify(records); active = false; state = newState(); crops = BASE_CROPS; state.extraRules = drawExtraRules(); records.started++; state.texts = drawTexts(records.started === 1); state.noticeEffects = drawNoticeEffects();
+  hideStart(); const recordsBefore = JSON.stringify(records); active = false; state = newState(); updateCrops(); state.extraRules = drawExtraRules(); records.started++; state.texts = drawTexts(records.started === 1); state.noticeEffects = drawNoticeEffects();
   const again = records.weeks.length > 0; NPC.y = 300; shout.call = null; render();
   dialog({ title: UI.handover.title, text: (again ? fill(TEXTS.startAgain, { number: records.started }) : TEXTS.start) + amendmentHtml(state), image: "stern", options: [
     { t: UI.handover.accept, f: () => { rememberMode("week"); saveRecords(); active = true; save(); if (!again) { active = false; tutorial(); } } }, // erst jetzt wird eine frühere Woche überschrieben
@@ -313,7 +328,7 @@ function hut() {
   }
   o.push({ t: T.coffee, h: T.coffeeHint, f: () => { state.clock = Math.min(state.clock + CONFIG.COFFEE_MINUTES, dayEnd()); toast(T.coffeeDone(clockTime(state.clock))); } });
   if (state.season && state.season.week >= SEASON.DECOR_FROM_WEEK) o.push({ t: T.donate, h: donationHint(), disabled: !state.money, f: donationBox });
-  o.push(lastDay ? { t: T.wait, h: T.waitHint, f: inspection } : { t: T.sleep, h: applies("greeting") && !state.talked ? T.sleepNoGreeting : state.energy ? T.sleepEnergy(state.energy) : T.sleepHint, f: sleep });
+  o.push(lastDay ? { t: T.wait, h: T.waitHint, f: inspection } : { t: T.sleep, h: applies("greeting") && !state.talked ? T.sleepNoGreeting : state.visited && !state.talked ? T.sleepUnnoticed : state.energy ? T.sleepEnergy(state.energy) : T.sleepHint, f: sleep });
   o.push({ t: UI.application.apply, h: state.application ? UI.application.used : isQuiet() ? T.giftResting : UI.application.fee(applicationFee()), disabled: !!state.application || isQuiet() || state.money < applicationFee(), f: applicationForm }); // hinter dem Schlafen, damit dessen Zifferntaste gleich bleibt
   o.push({ t: T.leave });
   dialog({ title: T.title, text: `<p>${basket.length ? T.basket(basket.map(s => quantity(s, state.stock[s])).join(", ")) : T.empty}</p>`, options: o });
@@ -352,6 +367,7 @@ function pumpkinTalk() {
 }
 function gap() {
   if (isReadingTime()) return readingHour();
+  if (pumpkinLook().kind === "straw") return toast(SECOND_YEAR.gapAway);
   if (state.pumpkin === "friend") return toast(fill(state.day !== CONFIG.READING.day ? TEXTS.reading.otherDay : state.read ? TEXTS.reading.done : state.clock < CONFIG.READING.from ? TEXTS.reading.early : TEXTS.reading.late, readingValues()));
   if (state.pumpkin !== "unknown") return toast(say("gapKnown"));
   if (!isQuiet()) return dialog({ title: UI.pumpkin.gapTitle, image: "caught", text: say("gapAwake"), options: [{ t: UI.pumpkin.gapNothing }] });
@@ -363,13 +379,14 @@ function gap() {
 const isReadingTime = () => state.pumpkin === "friend" && !state.read && state.day === CONFIG.READING.day && state.clock >= CONFIG.READING.from && state.clock < CONFIG.READING.to;
 const readingValues = () => ({ from: UI.hour(clockTime(CONFIG.READING.from)), day: CONFIG.READING.day });
 const bookmarks = () => { const o = state.season || records; return o.books = o.books || {}; };
+const books = () => { const { novel, ...others } = TEXTS.reading.books; return SEASON_TEXTS === FIRST_YEAR_TEXTS ? { novel, ...others } : { sequel: SECOND_YEAR.book, ...others }; }; // im zweiten Pachtjahr liegt der Fortsetzungsband auf dem Eimer
 function readingHour() {
-  const T = UI.reading, B = TEXTS.reading.books, read = bookmarks();
+  const T = UI.reading, B = books(), read = bookmarks();
   const hint = id => { const n = read[id] || 0, all = B[id].chapters.length; return n && n % all === 0 ? T.again : T.chapter(n % all + 1, all); };
   dialog({ title: T.title, image: "pumpkin", text: TEXTS.reading.intro, options: [...Object.keys(B).map(id => ({ t: B[id].name, h: hint(id), f: () => readChapter(id) })), { t: T.nothing }] });
 }
 function readChapter(id) {
-  const T = UI.reading, R = CONFIG.READING, book = TEXTS.reading.books[id], read = bookmarks(), all = book.chapters.length, i = (read[id] || 0) % all, before = state.energy;
+  const T = UI.reading, R = CONFIG.READING, book = books()[id], read = bookmarks(), all = book.chapters.length, i = (read[id] || 0) % all, before = state.energy;
   read[id] = (read[id] || 0) + 1; state.read = true; saveRecords(); playSound("talk");
   state.clock = Math.min(state.clock + R.minutes, dayEnd()); state.energy = Math.min(Math.max(before, maxEnergy()), before + R.energy);
   dialog({ title: T.heading(book.name, i + 1), image: "pumpkin", text: `${book.chapters[i]}<p>${T.cake(state.energy - before)}</p>`, options: [{ t: i === all - 1 ? T.close : T.bookmark }] });
@@ -412,19 +429,19 @@ const applicationChance = ([low, high]) => low + (high - low) * state.relationsh
 const applicationName = id => fill(TEXTS.applications.kinds[id].name, { n: CONFIG.APPLICATIONS.EASING[id] });
 function exemptionEffect(id) { // was die Ausnahme erlaubt, mit dem neuen Grenzwert
   const e = CONFIG.APPLICATIONS.EASING[id], w = CONFIG.EXTRA_RULES[id];
-  const n = { hedge: () => meters(CONFIG.RULE_HEDGE_MAX + e), squares: () => REQUIRED_FIELDS - e, quiet: () => CONFIG.RULE_DISTURBANCES_MAX + e, even: () => w.atLeast, variety: () => BASE_CROPS.length - e, edge: () => M.ROWS - e,
+  const n = { hedge: () => meters(hedgeLimit() + e), squares: () => REQUIRED_FIELDS - e, quiet: () => CONFIG.RULE_DISTURBANCES_MAX + e, even: () => w.atLeast, variety: () => BASE_CROPS.length - e, edge: () => M.ROWS - e,
     privacy: () => meters(w.min - e), cash: () => money(w.max + e), watering: () => w.allowed + e, afterHours: () => w.allowed + e, showBasket: () => w.pieces - e }[id]?.() ?? e;
   return fill(TEXTS.applications.kinds[id].effect, { n });
 }
 const exemptionHtml = () => state.application?.granted ? `<p><b>${UI.application.exemption}</b> ${exemptionEffect(state.application.granted)}.</p>` : "";
 function applicationForm() {
   const A = CONFIG.APPLICATIONS, T = UI.application, chance = applicationChance(A.GRANTED);
-  dialog({ title: T.title, text: fill(TEXTS.applications.form, { fee: money(applicationFee()) }) + (state.day >= CONFIG.DAYS ? `<p>${TEXTS.applications.urgent}</p>` : "") + `<p>${T.odds(T.chances[chance < .5 ? 0 : chance < .65 ? 1 : 2])}</p>`,
+  dialog({ title: T.title, text: fill(TEXTS.applications.form, { fee: money(applicationFee()) }) + (state.day >= CONFIG.DAYS ? `<p>${TEXTS.applications.urgent}</p>` : "") + (state.loophole ? `<p>${UI.path.loophole}</p>` : "") + `<p>${T.odds(T.chances[chance < .5 ? 0 : chance < .65 ? 1 : 2])}</p>`,
     options: [...applicationKinds().map(id => ({ t: applicationName(id), h: exemptionEffect(id), f: () => apply(id) })), { t: UI.back, f: hut }] });
 }
 function apply(requested) {
   const A = CONFIG.APPLICATIONS, T = UI.application, luck = Math.random(), chance = applicationChance(A.GRANTED), others = applicationKinds().filter(id => id !== requested);
-  const decision = luck < chance ? "granted" : luck < chance + applicationChance(A.REJECTED) ? "rejected" : "changed", granted = { granted: requested, rejected: null, changed: pick(others) }[decision];
+  const decision = luck < chance ? "granted" : !state.loophole && luck < chance + applicationChance(A.REJECTED) ? "rejected" : "changed", granted = { granted: requested, rejected: null, changed: pick(others) }[decision];
   state.money -= applicationFee(); state.application = { requested, granted }; playSound("stamp"); // choose() speichert gleich danach
   const quote = decision === "granted" ? TEXTS.applications.kinds[requested].granted : comment(decision, "applications"); rememberHeard(); saveRecords();
   dialog({ title: T.decision, image: { granted: "mild", rejected: "outraged", changed: "stern" }[decision], text: `<div class="stamp ${{ granted: "", rejected: "warning", changed: "tolerated" }[decision]}">${T.stamps[decision]}</div>${speech(quote)}
@@ -448,7 +465,7 @@ function waterFromBarrel() { // Regentonne: die vier Felder direkt daneben sind 
 function sleep() {
   if (sceneDue()) return scene(sleep);
   locked = true; target = null; keys.clear(); playSound("night"); $("night").classList.add("on");
-  const { grown, thirsty } = growOvernight();
+  const { grown, thirsty } = growOvernight(), unnoticed = state.visited && !state.talked; if (unnoticed) changeRelationship(SEASON.PATH.UNNOTICED); state.visited = false;
   state.day++; state.clock = CONFIG.DAY_START; state.energy = maxEnergy(); state.hedge += hedgeGrowth(); if (noticeEffect("rain")) state.fields.forEach(f => { if (f.soil === "tilled" && !f.decor) f.wet = true; }); state.talked = false; state.gifts = 0; state.compost = false; state.x = M.HUT.tx; state.y = M.HUT.ty + 8; state.steps.sleep = true; NPC.resting = false; shout.call = null; if (state.season) state.season.satToday = false;
   save();
   setTimeout(() => {
@@ -458,6 +475,7 @@ function sleep() {
     if (thirsty) z.push(T.thirsty(thirsty));
     if (ripe) z.push(T.ripe(ripe));
     if (state.pumpkin === "friend" && state.day === CONFIG.READING.day) z.push(fill(TEXTS.reading.morning, readingValues()));
+    if (unnoticed) z.push(SECOND_YEAR.unnoticed);
     rememberSource("notices"); save();
     dialog({ title: T.title(state.day, CONFIG.DAYS), text: dayText("notices") + effectHtml() + `<p>${z.join(" ")}</p>`, options: [{ t: T.noted }] });
   }, 750);
@@ -489,9 +507,9 @@ function impression() {
 }
 function inspection() {
   state.clock = Math.max(state.clock, CONFIG.INSPECTION_AT); target = null; NPC.resting = false; save(); heard.clear();
-  const r = evaluateGarden(), h = { h: meters(state.hedge), slack: CONFIG.RULE_HEDGE_MAX - state.hedge }, f = { n: r.n, required: requiredFields() }, exempt = exemptions(), today = state.fields.filter(q => q.sownDay === CONFIG.DAYS && q.crop).length;
+  const r = evaluateGarden(), h = { h: meters(state.hedge), slack: hedgeLimit() - state.hedge }, f = { n: r.n, required: requiredFields() }, exempt = exemptions(), today = state.fields.filter(q => q.sownDay === CONFIG.DAYS && q.crop).length;
   const texts = [
-    fill(comment("hedge." + (r.v[0] ? "bad" : state.hedge <= 95 ? "bare" : state.hedge >= CONFIG.RULE_HEDGE_MAX - 6 ? "close" : "good")), h),
+    fill(comment("hedge." + (r.v[0] ? "bad" : state.hedge <= 95 ? "bare" : state.hedge >= hedgeLimit() - 6 ? "close" : "good")), h),
     fill(comment("bed." + (r.v[1] ? "bad" : today > r.n / 2 ? "fresh" : r.n >= REQUIRED_FIELDS * 1.5 ? "many" : "good")), f),
     fill(comment("quiet." + (r.v[2] ? "bad" : state.disturbances ? "once" : "good")), { n: state.disturbances }),
     ...state.extraRules.map(id => { const p = check(id), z = TEXTS.extraRules[id], again = state.season ? state.season.chronicle.filter(x => x.rules.some(q => q[0] === id && q[1])).length : 0; // in der Saison gilt ein Nachtrag bis zu drei Wochen
@@ -524,10 +542,10 @@ function verdict() {
 /* ---------- Einspruch gegen eine Abmahnung ---------- */
 /* state.sources: Aushänge und Gespräche dieser Woche. state.appeal: { choices: [[Schlüssel, richtig wiedergegeben]], cited: gewählte Position, upheld }.
    Die Auswahl wird einmal gezogen und gespeichert, sonst verriete ein zweiter Blick die Lösung. */
-const citation = ([key, correct]) => TEXTS.appeal.citations[key][correct ? 0 : 1];
+const citations = key => TEXTS.appeal.citations[key] || SECOND_YEAR.citations[key], citation = ([key, correct]) => citations(key)[correct ? 0 : 1];
 const outcomeTexts = () => { const e = TEXTS.outcomes[state.outcome]; return { ...e, text: e.text[state.wording] ?? e.text[0], ...(state.appeal?.upheld && TEXTS.appeal.verdict) }; };
 function appealChoices() {
-  const known = key => !!TEXTS.appeal.citations[key], saved = state.appeal?.choices; if (saved?.every(([key]) => known(key))) return saved;
+  const known = key => !!citations(key), saved = state.appeal?.choices; if (saved?.every(([key]) => known(key))) return saved;
   const shuffle = l => l.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
   return shuffle(shuffle(state.sources.filter(known)).slice(0, CONFIG.APPEAL.choices).map((key, i) => [key, i === 0]));
 }
@@ -563,7 +581,7 @@ function weekCertificate(title, place) {
 }
 function endingCertificate() {
   const q = state.season, e = SEASON_TEXTS.endings[q.ending], c = q.chronicle, T = UI.verdict, C = UI.certificate;
-  return { title: e.title, place: C.season(q.number), stamp: e.stamp, style: e.style, mood: e.mood, quote: quoteFor(TEXTS.certificate.endings[q.ending]), rows: [
+  return { title: e.title, place: C.season(q.number), stamp: e.stamp, style: e.style, mood: e.mood, quote: quoteFor(e.quotes || TEXTS.certificate.endings[q.ending]), rows: [
     { name: UI.rules.names[0], value: C.meters(state.hedge) }, { name: T.harvests, value: c.reduce((a, x) => a + x.harvest, 0) }, { name: UI.review.spotless, value: T.warningsOf(c.filter(x => !x.violations).length, c.length) },
     { name: T.warnings, value: q.warnings }, { name: UI.review.donated, value: money(q.fund + (q.pumpkinFund || 0)) }] };
 }
@@ -583,8 +601,14 @@ function certificate(content, back) { // Das Bild steht schon vor dem Klick auf 
 const rememberMode = m => { try { localStorage.setItem("parzelle17.mode", m); } catch (e) { /* ohne Speicher spielbar */ } };
 const rememberedMode = () => { try { return localStorage.getItem("parzelle17.mode"); } catch (e) { return null; /* ohne Speicher spielbar */ } };
 const relationshipCap = () => SEASON.RELATIONSHIP_CAPS[state.season.week - 1];
-function updateCrops() { crops = BASE_CROPS.concat(state.season ? state.season.unlocked.filter(x => CROP[x]) : []); crops.forEach(s => state.stock[s] = state.stock[s] || 0); }
+function updateCrops() { const year = yearOf(state); SEASON = year > 1 ? { ...CONFIG.SEASON, ...CONFIG.YEARS[year] } : CONFIG.SEASON; SEASON_TEXTS = YEAR_TEXTS[year]; crops = BASE_CROPS.concat(state.season ? state.season.unlocked.filter(x => CROP[x]) : []); crops.forEach(s => state.stock[s] = state.stock[s] || 0); }
+/* Das zweite Pachtjahr steht offen, sobald das erste mit irgendeinem Ausgang außer der Neuvergabe zu Ende ging */
+const firstYearEnding = () => (records.season.endings || []).filter(e => FIRST_YEAR_TEXTS.endings[e]).pop(), isSecondYearOpen = () => !!firstYearEnding();
 function newSeason() {
+  if (!isSecondYearOpen()) return firstYear();
+  const T = UI.years; dialog({ title: T.title, text: T.text, options: [{ t: T.second, h: T.secondHint, f: secondYear }, { t: T.first, h: T.firstHint, f: firstYear }, { t: UI.start.back, f: showStart }] });
+}
+function firstYear() {
   hideStart();
   const newcomer = !records.weeks.length && !records.season.weeks.length; active = false;
   state = { ...newState(), season: { number: records.season.started + 1, week: 1, warnings: 0, unlocked: [], chosen: 0, scenes: {}, fund: 0, pumpkinFund: 0, leverageUsed: false,
@@ -593,6 +617,34 @@ function newSeason() {
   dialog({ title: UI.handover.titleSeason, image: "stern", text: SEASON_TEXTS.start, options: [
     { t: UI.handover.acceptSeason, h: UI.handover.acceptSeasonHint, f: () => { // erst jetzt wird eine frühere Saison überschrieben
       rememberMode("season"); records.season.started++; state.texts = drawSeasonTexts(); state.noticeEffects = drawNoticeEffects(); saveRecords(); active = true; save(); if (newcomer) { active = false; tutorial(); } } },
+    { t: UI.start.back, f: showStart }] });
+}
+/* Was das zweite Pachtjahr vom ersten wissen muss. Liegt als records.season.last im Aktenordner */
+function yearSummary(s) {
+  const q = s.season, F = CONFIG.SEASON, saved = (q.pumpkinFund || 0) >= F.PUMPKIN_FUND;
+  const owned = [...s.fields.map(f => f.decor), ...Object.values(q.lawn || {}), ...Object.entries(q.decorStorage || {}).filter(([, n]) => n).map(([d]) => d)];
+  return { ending: q.ending, pumpkin: !saved ? "soup" : q.scenes[5] === "moving" ? "moving" : "building", table: q.fund >= F.TABLE_FUND, decor: Object.keys(DECOR).filter(d => d !== "pot" && owned.includes(d)) };
+}
+function secondYear() { // erst fehlende Angaben, dann das Erinnerungsstück, dann die Ernennung
+  const T = SECOND_YEAR.missing, saved = load(SEASON_KEY), ending = firstYearEnding();
+  const last = records.season.last || (saved?.phase === "finished" && yearOf(saved) === 1 && saved.season.ending ? yearSummary(saved) : null); if (last) return chooseMemento(last);
+  // Ordner aus der Zeit, als er nur den Ausgang kannte: Frau Kowalke fragt nach
+  const askTable = pumpkin => dialog({ title: T.title, image: "stern", text: T.table, options: [["saved", true], ["sanded", false]].map(([k, table]) => ({ t: T[k], f: () => chooseMemento({ ending, pumpkin, table, decor: [] }) })) });
+  dialog({ title: T.title, image: "caught", text: T.pumpkin, options: ["building", "moving", "soup"].map(k => ({ t: T[k], f: () => askTable(k) })) });
+}
+function chooseMemento(past) {
+  const T = SECOND_YEAR.memento, kinds = past.decor.filter(d => DECOR[d]); if (!kinds.length) return beginSecondYear(past);
+  dialog({ title: T.title, image: "mild", text: T.text, options: [...kinds.map(d => ({ t: DECOR[d].name, h: DECOR[d].info, f: () => beginSecondYear(past, d) })), { t: T.none, f: () => beginSecondYear(past) }] });
+}
+function beginSecondYear({ ending, pumpkin, table }, memento) {
+  hideStart(); active = false; const truce = ending === "standoff", ids = Object.keys(CONFIG.YEARS[2].PATH.NEIGHBORS), each = f => Object.fromEntries(ids.map(id => [id, f()]));
+  state = { ...newState(), relationship: CONFIG.YEARS[2].RELATIONSHIP_START, pumpkin: truce ? "leverage" : "friend", monday: ["newYear", 0], season: { number: records.season.started + 1, year: 2, past: { ending, pumpkin, table }, week: 1, warnings: 0,
+    unlocked: memento ? [memento] : [], chosen: 0, scenes: {}, fund: 0, pumpkinFund: 0, leverageUsed: truce, lawn: {}, decorStorage: memento ? { [memento]: 1 } : {}, shown: [], satToday: false, used: [], mondays: [], amendments: [], chronicle: [],
+    issued: [], trust: each(() => 0), talks: each(() => []), findings: each(() => []), noted: {}, notes: 0, gossip: {} }, reacted: [], benefits: [], texts: FIRST_TEXTS() };
+  updateCrops(); NPC.y = 300; shout.call = null; render();
+  dialog({ title: UI.handover.titleSecond, image: "stern", text: SECOND_YEAR.openings[ending] + SECOND_YEAR.handover, options: [
+    { t: UI.handover.acceptSecond, h: UI.handover.acceptSeasonHint, f: () => { // erst jetzt wird die vorige Saison überschrieben
+      rememberMode("season"); records.season.started++; state.texts = drawSeasonTexts(); state.noticeEffects = drawNoticeEffects(); saveRecords(); active = true; save(); } },
     { t: UI.start.back, f: showStart }] });
 }
 function openWeek(s) {
@@ -621,8 +673,8 @@ let startShown = false;
 const startOption = () => ({ t: UI.start.screen, h: UI.start.screenHint, f: showStart });
 const weekStatus = s => s.phase === "ended" ? UI.start.last(TEXTS.outcomes[s.outcome].title) : UI.start.status(s.day, CONFIG.DAYS, clockTime(s.clock));
 function seasonStatus(s) {
-  const w = s.season.week; if (s.phase === "finished") return UI.start.last(SEASON_TEXTS.endings[s.season.ending].title);
-  return { playing: UI.start.seasonStatus(w, s.day, CONFIG.DAYS, clockTime(s.clock)), ended: UI.start.ended(w), transition: UI.start.transition(w), paused: UI.start.waiting(w + 1), finale: UI.start.finale, lost: UI.start.seasonLost }[s.phase];
+  const w = s.season.week, year = yearOf(s); if (s.phase === "finished") return UI.start.last(YEAR_TEXTS[year].endings[s.season.ending].title);
+  const t = { playing: UI.start.seasonStatus(w, s.day, CONFIG.DAYS, clockTime(s.clock)), ended: UI.start.ended(w), transition: UI.start.transition(w), paused: UI.start.waiting(w + 1), finale: UI.start.finale, lost: UI.start.seasonLost }[s.phase]; return year > 1 ? UI.years.status(t) : t;
 }
 function weekCard() {
   const s = load(), k = { id: "week", title: UI.start.week, text: UI.start.weekText(CONFIG.DAYS), image: c => ["radish", "lettuce", "tomato"].forEach((a, i) => Draw.plant(c, a, 1, 34 + i * 52, 72)) };
@@ -631,7 +683,7 @@ function weekCard() {
   return { ...k, status: weekStatus(s), choices: [{ t: UI.start.resume, f: () => openWeek(s) }, newWeekOption(showStart)] };
 }
 function seasonCard() {
-  const s = load(SEASON_KEY), k = { id: "season", title: UI.start.season, text: UI.start.seasonText(SEASON.WEEKS), image: c => { Draw.decor(c, "bench", 58, 70); Draw.decor(c, "pot", 116, 70); } };
+  const s = load(SEASON_KEY), k = { id: "season", title: UI.start.season, text: UI.start.seasonText(CONFIG.SEASON.WEEKS), image: c => { Draw.decor(c, "bench", 58, 70); Draw.decor(c, "pot", 116, 70); } };
   if (!s || s.phase === "lost") return { ...k, status: s ? seasonStatus(s) : isIncompatible(SEASON_KEY) && TEXTS.incompatibleSave, choices: [{ t: UI.start.seasonBegin, f: newSeason }] };
   if (s.phase === "finished") return { ...k, status: seasonStatus(s), choices: [{ t: UI.start.seasonNew, f: newSeason }, { t: UI.start.lastSeason, f: () => openSeason(s) }] };
   return { ...k, status: seasonStatus(s), choices: [{ t: UI.start.seasonResume, f: () => openSeason(s) }, newSeasonOption(showStart)] };
@@ -706,7 +758,8 @@ function drawAmendment() { // einer kommt dazu, bei mehr als AMENDMENTS_MAX läu
   return state.extraRules.length > SEASON.AMENDMENTS_MAX ? state.extraRules.shift() : null;
 }
 function drawSeasonTexts() { // wie drawTexts, aber ohne Wiederholung innerhalb der Saison und mit festen Plätzen für die Geschichte
-  const q = state.season, fixedTalks = Object.values(SEASON_TEXTS.fixedTalks).flat(), fixedNow = SEASON_TEXTS.fixedTalks[q.week] || [], middleCount = Math.max(1, CONFIG.DAYS - 2);
+  const q = state.season, fixedTalks = Object.values(FIRST_YEAR_TEXTS.fixedTalks).flat(), fixedNow = !q.year && FIRST_YEAR_TEXTS.fixedTalks[q.week] || [], // gehören zur Geschichte des ersten Jahres
+    middleCount = Math.max(1, CONFIG.DAYS - 2);
   const draw = (kind, part, n, without = []) => TEXT_POOL[kind][part].map((_, i) => i).filter(i => !without.includes(i))
     .map(i => { const k = `${kind}.${part}.${i}`; return [i, (q.used.includes(k) ? 1000 : 0) + (records.texts[k] || 0) + Math.random() * .9]; }).sort((a, b) => a[1] - b[1]).slice(0, n).map(x => x[0]);
   const t = { talks: { first: [0], middle: fixedNow.concat(draw("talks", "middle", middleCount - fixedNow.length, fixedTalks)), last: draw("talks", "last", 1) }, notices: { middle: draw("notices", "middle", middleCount), last: draw("notices", "last", 1) } };
@@ -734,10 +787,11 @@ function seasonVerdict() {
     <div class="checks">${names.map((n, i) => `<span>${n}</span><span class="${r.v[i] ? "bad" : "good"}">${ruleResult(r, i, tolerated)}</span>`).join("")}
     <span>${UI.verdict.harvestsWeek}</span><span>${state.stats.harvest}</span><span>${UI.verdict.cashWeek}</span><span>${money(state.money)}</span><span>${UI.verdict.relationship}</span><span>${relationshipWord(state.relationship)}</span><span>${UI.verdict.warnings}</span><span>${UI.verdict.warningsOf(q.warnings, SEASON.WARNINGS_MAX)}</span></div>
     ${!gone && T.outlook[q.week] ? `<p class="outlook">${T.outlook[q.week]}</p>` : ""}`,
-    options: [{ t: gone ? UI.verdict.handInKey : q.week >= SEASON.WEEKS ? UI.verdict.review : isWarning ? UI.verdict.hangUp : UI.verdict.choose, f: afterVerdict }, ...appealOption(seasonVerdict), { t: UI.records.open, f: () => recordFolder(seasonVerdict) }, certificateOption(() => weekCertificate(isWarning ? T.warningTitles[number] || e.title : e.title, UI.certificate.seasonWeek(q.number, q.week)), seasonVerdict)] });
+    options: [{ t: gone ? UI.verdict[SEASON.PATH ? "handInBoard" : "handInKey"] : q.week >= SEASON.WEEKS ? UI.verdict.review : isWarning ? UI.verdict.hangUp : UI.verdict.choose, f: afterVerdict }, ...appealOption(seasonVerdict), { t: UI.records.open, f: () => recordFolder(seasonVerdict) }, certificateOption(() => weekCertificate(isWarning ? T.warningTitles[number] || e.title : e.title, UI.certificate.seasonWeek(q.number, q.week)), seasonVerdict)] });
 }
 function afterVerdict() {
-  const q = state.season, options = SEASON.UNLOCKS[q.week - 1];
+  const q = state.season, options = SEASON.UNLOCKS[q.week - 1]?.map(x => q.unlocked.includes(x) ? SEASON.SPARE_UNLOCK : x);
+  if (q.warnings >= SEASON.WARNINGS_MAX && SEASON.PATH) { recordEnding("impeached"); state.phase = "finished"; save(true); return turnPages(SEASON_TEXTS.endings.impeached.pages, { title: SEASON_TEXTS.finale.title, end: seasonEnding }); } // im zweiten Jahr ist nur das Amt weg
   if (q.warnings >= SEASON.WARNINGS_MAX) { state.phase = "lost"; recordEnding("lost"); save(true); return seasonLost(); }
   if (q.week >= SEASON.WEEKS) { state.phase = "finale"; save(true); return seasonFinale(); }
   if (state.outcome !== "warning" && options && q.chosen !== q.week) return unlock(options);
@@ -762,12 +816,15 @@ function nextWeek() {
   state.hedge = Math.max(state.hedge + CONFIG.HEDGE_GROWTH, SEASON.MONDAY_HEDGE_MIN); state.relationship = Math.max(0, state.relationship + SEASON.RELATIONSHIP_WEEK_CHANGE);
   const subsidy = state.money < SEASON.MONDAY_MONEY_MIN; if (subsidy) state.money = SEASON.MONDAY_MONEY_MIN;
   Object.assign(state, { finds: drawFinds(), phase: "transition", day: 1, clock: CONFIG.DAY_START, energy: maxEnergy(), disturbances: 0, talked: false, gifts: 0, compost: false, counters: newCounters(), stats: { harvest: 0, gifts: 0, income: 0 }, filed: false, x: M.HUT.tx, y: M.HUT.ty + 8 });
-  delete state.outcome; delete state.application; delete state.appeal; state.sources = []; delete state.read; q.satToday = false; NPC.y = 300; NPC.resting = false; shout.call = null; warnedDay = 0;
-  const expired = drawAmendment(); state.texts = drawSeasonTexts(); state.noticeEffects = drawNoticeEffects(); state.monday = drawMonday();
-  q.transition = { grown, overgrown, protectedCount, carriedOver: state.fields.filter(f => f.old).length, subsidy, expired }; saveRecords(); save(true);
+  delete state.outcome; delete state.application; delete state.appeal; state.sources = []; delete state.read; q.satToday = false; if (SEASON.PATH) Object.assign(state, { visited: false, reacted: [], benefits: [], loophole: false }); NPC.y = 300; NPC.resting = false; shout.call = null; warnedDay = 0;
+  const expired = SEASON.DRAFTS ? drawDrafts() : drawAmendment(), dutyMissed = q.week > SEASON.PATH?.DUTY.from && q.dutyWeek !== q.week - 1; state.energy = maxEnergy(); state.texts = drawSeasonTexts(); state.noticeEffects = drawNoticeEffects(); state.monday = drawMonday();
+  q.transition = { grown, overgrown, protectedCount, carriedOver: state.fields.filter(f => f.old).length, subsidy, expired, dutyMissed }; saveRecords(); save(true);
 }
 function weekChange() {
-  active = false; render(); const q = state.season, u = q.transition, T = SEASON_TEXTS.transition, z = [];
+  active = false; render(); const q = state.season, u = q.transition, T = SEASON_TEXTS.transition, z = []; if (q.drafts) return draftDialog();
+  if (SECOND_YEAR.arrivals[q.week] && SEASON.PATH) z.push(SECOND_YEAR.arrivals[q.week]);
+  if (q.week === SEASON.PATH?.DUTY.from) z.push(SECOND_YEAR.dutyNew);
+  if (u.dutyMissed) z.push(SECOND_YEAR.dutyMissed);
   if (u.expired) z.push(fill(SEASON_TEXTS.expired, { name: TEXTS.extraRules[u.expired].name }));
   if (q.week === SEASON.DECOR_FROM_WEEK) z.push(T.decor, T.donationBox);
   if (q.week === SEASON.PRACTICE.fromWeek) z.push(fill(T.practice, { energy: maxEnergy(), compost: compostPortions() }));
@@ -776,7 +833,7 @@ function weekChange() {
   if (u.protectedCount) z.push(T.gnome);
   if (u.subsidy) z.push(fill(T.subsidy, { n: SEASON.MONDAY_MONEY_MIN }));
   const newest = q.chosen === q.week - 1 && q.unlocked[q.unlocked.length - 1];
-  dialog({ title: UI.week.title(q.week, SEASON.WEEKS), image: "stern", text: `<p>${SEASON_TEXTS.weekChange[q.week] || ""}</p>${amendmentHtml(state)}${newest ? `<p><b>${UI.week.granted((CROP[newest] || DECOR[newest]).name)}</b> ${describe(newest)}</p>` : ""}<ul class="situation">${z.map(t => `<li>${t}</li>`).join("")}</ul>`,
+  dialog({ title: UI.week.title(q.week, SEASON.WEEKS), image: "stern", text: `${SEASON.DRAFTS ? "" : `<p>${SEASON_TEXTS.weekChange[q.week] || ""}</p>`}${amendmentHtml(state)}${newest ? `<p><b>${UI.week.granted((CROP[newest] || DECOR[newest]).name)}</b> ${describe(newest)}</p>` : ""}<ul class="situation">${z.map(t => `<li>${t}</li>`).join("")}</ul>`,
     options: [{ t: UI.week.begin(q.week), f: () => { state.phase = "playing"; active = true; } }] });
 }
 const lookBack = () => `<div class="checks">${state.season.chronicle.map(x => `<span>${UI.verdict.title(x.week, TEXTS.outcomes[x.outcome].title)}</span><span>${UI.harvests(x.harvest)}, ${money(x.money)}</span>`).join("")}</div>`;
@@ -785,18 +842,25 @@ function seasonLost() {
 }
 
 /* ---------- Saison: Große Begehung, Rückblick und Ausgänge ---------- */
-const recordEnding = e => { if (!state.season.ending) { state.season.ending = e; records.season.endings = [...(records.season.endings || []), e]; saveRecords(); } };
+const recordEnding = e => { if (!state.season.ending) { state.season.ending = e; if (yearOf(state) === 1 && e !== "lost") records.season.last = yearSummary(state); records.season.endings = [...(records.season.endings || []), e]; saveRecords(); } };
 const isTableSaved = () => state.season.fund >= SEASON.TABLE_FUND, isPumpkinSaved = () => (state.season.pumpkinFund || 0) >= SEASON.PUMPKIN_FUND;
 function kindness() { // freundliche Antworten in den Szenen, dazu Tisch und Günther
   return Object.entries(state.season.scenes).filter(([week, x]) => SEASON_TEXTS.scenes[week]?.answers.find(a => a.remember === x)?.p > 0).length + isTableSaved() + isPumpkinSaved();
 }
 function ending() {
-  const q = state.season, E = SEASON.ENDINGS, r = state.relationship, spotless = q.chronicle.filter(x => !x.violations).length;
+  if (yearOf(state) === 2) return secondYearEnding(); const q = state.season, E = SEASON.ENDINGS, r = state.relationship, spotless = q.chronicle.filter(x => !x.violations).length;
   if (r >= E.friendship.relationship && kindness() >= E.friendship.kindness) return "friendship";
   if (q.warnings >= E.probation.warnings) return "probation";
   if (state.pumpkin === "leverage") return "standoff";
   if (!q.warnings && spotless >= E.deputy.spotless) return "deputy";
   return r < E.probation.relationship ? "probation" : "neighborly";
+}
+function secondYearEnding() {
+  const q = state.season, E = SEASON.ENDINGS, r = state.relationship, spotless = q.chronicle.filter(x => !x.violations).length, friends = Object.values(q.trust).filter(n => n >= E.handover.trust).length;
+  if (q.warnings >= E.impeached.warnings || r < E.impeached.relationship) return "impeached";
+  if (q.notes >= E.ironOrder.notes) return "ironOrder";
+  if (r >= E.doubleChair.relationship && kindness() >= E.doubleChair.kindness) return "doubleChair";
+  return !q.warnings && spotless >= E.handover.spotless && friends >= E.handover.neighbors ? "handover" : "unchanged";
 }
 /* Seiten nacheinander zeigen; options ersetzt auf der letzten Seite das „Weiter“, sonst folgt end */
 function turnPages(pages, { title, options, end }, i = 0) {
@@ -805,29 +869,38 @@ function turnPages(pages, { title, options, end }, i = 0) {
 }
 function readingMemory() { // Zeile im Rückblick, falls Günther vorgelesen wurde
   const read = bookmarks(), n = Object.values(read).reduce((a, x) => a + x, 0), M = TEXTS.reading.memory; if (!n) return "";
+  if ((read.sequel || 0) >= SECOND_YEAR.book.chapters.length) return `<li><b>${UI.reading.tuesdays}:</b> ${UI.quote(SECOND_YEAR.bookMemory)}</li>`;
   return `<li><b>${UI.reading.tuesdays}:</b> ${UI.quote(fill((read.novel || 0) >= TEXTS.reading.books.novel.chapters.length ? M.finished : n > 1 ? M.several : M.once, { n }))}</li>`;
 }
 function seasonFinale() {
   active = false; render(); const q = state.season, F = SEASON_TEXTS.finale, R = UI.review, l = situation(), c = q.chronicle, sum = k => c.reduce((a, x) => a + x[k], 0), decor = placedDecor().length;
   const facts = [[UI.verdict.harvests, sum("harvest")], [R.spotless, UI.verdict.warningsOf(c.filter(x => !x.violations).length, c.length)], [UI.verdict.warnings, q.warnings], [R.decor, decor], [R.donated, money(q.fund + (q.pumpkinFund || 0))]];
   const memories = Object.entries(q.scenes).filter(([, x]) => SEASON_TEXTS.memories[x]).map(([week, x]) => `<li><b>${UI.records.week(week)}:</b> ${UI.quote(SEASON_TEXTS.memories[x])}</li>`).join("") + readingMemory();
+  const verdictPages = () => SEASON_TEXTS.endings[ending()].pages.map(s => ({ ...s, title: F.title })), finish = { end: () => { recordEnding(ending()); state.phase = "finished"; save(true); playSound("stamp"); seasonEnding(); } };
+  const statements = SEASON.PATH ? Object.keys(SEASON.PATH.NEIGHBORS).map(id => ({ title: F.statementsTitle, image: id, text: SECOND_YEAR.neighbors[id].statements.find(s => matches(s.when, l)).text })) : F.neighbor.filter(s => matches(s.when, l)).map(s => ({ ...s, title: F.neighborTitle }));
   turnPages([
     { title: F.recordTitle, image: "stern", text: F.record + lookBack() + `<div class="checks">${facts.map(([name, n]) => `<span>${name}</span><span>${n}</span>`).join("")}</div>` },
     ...(memories ? [{ title: F.memoriesTitle, image: "mild", text: F.memories + `<ul class="situation">${memories}</ul>` }] : []),
-    ...F.neighbor.filter(s => matches(s.when, l)).map(s => ({ ...s, title: F.neighborTitle })),
-    ...SEASON_TEXTS.endings[ending()].pages.map(s => ({ ...s, title: F.title })),
-  ], { end: () => { recordEnding(ending()); state.phase = "finished"; save(true); playSound("stamp"); seasonEnding(); } });
+    ...statements, ...(SEASON.PATH ? [] : verdictPages()),
+  ], SEASON.PATH ? { end: () => counterInspection(() => turnPages(verdictPages(), finish)) } : finish);
+}
+function counterInspection(after) { // zweites Jahr: Jetzt prüfen Sie. q.counter = { trap: Falle erkannt, choice }, nach dem Neuladen wird nicht noch einmal entschieden
+  const q = state.season, F = SEASON_TEXTS.finale, title = F.counterTitle; if (q.counter?.choice) return after();
+  const choose = choice => { q.counter.choice = choice; state.relationship = clamp(state.relationship + SEASON.COUNTER[choice], 0, relationshipCap()); if (choice === "note") q.notes++; playSound({ note: "stamp", cough: "talk", help: "harvest" }[choice]); turnPages([F.replies[choice]], { title, end: after }); };
+  const breach = () => turnPages([F.breach], { title, options: ["note", "cough", "help"].map(k => ({ t: F.choices[k], f: () => choose(k) })) });
+  const trap = seen => () => { q.counter = { trap: seen }; turnPages([{ image: seen ? "mild" : "stern", text: F.trap[seen ? "seenReply" : "missedReply"] }], { title, end: breach }); };
+  turnPages([...F.counter, { image: "caught", text: F.trap.text }], { title, options: [{ t: F.trap.seen, f: trap(true) }, { t: F.trap.missed, f: trap(false) }] });
 }
 function seasonEnding() {
   active = false; render(); const e = SEASON_TEXTS.endings[state.season.ending], l = situation(), farewell = e.farewell?.find(x => matches(x.when, l));
-  dialog({ title: e.title, image: e.mood, text: `<div class="stamp ${e.style}">${e.stamp}</div>${e.text}${farewell ? `<p>${farewell.text}</p>` : ""}<div class="checks"><span>${UI.verdict.relationship}</span><span>${state.season.ending === "friendship" ? "Ingrid" : relationshipWord(state.relationship)}</span></div>`,
-    options: [{ t: UI.week.newSeason, f: newSeason }, { t: UI.records.open, f: () => recordFolder(seasonEnding) }, certificateOption(endingCertificate, seasonEnding), startOption()] });
+  dialog({ title: e.title, image: e.mood, text: `<div class="stamp ${e.style}">${e.stamp}</div>${e.text}${farewell ? `<p>${farewell.text}</p>` : ""}<div class="checks"><span>${UI.verdict.relationship}</span><span>${["friendship", "doubleChair"].includes(state.season.ending) ? "Ingrid" : relationshipWord(state.relationship)}</span></div>`,
+    options: [...(yearOf(state) === 1 ? [{ t: UI.years.take, f: secondYear }] : []), { t: UI.week.newSeason, f: newSeason }, { t: UI.records.open, f: () => recordFolder(seasonEnding) }, certificateOption(endingCertificate, seasonEnding), startOption()] });
 }
 
 /* ---------- Saison: Szene der Woche ---------- */
 const sceneDue = () => !!state.season && state.day === SEASON.SCENE_DAY && !state.season.scenes[state.season.week] && !!SEASON_TEXTS.scenes[state.season.week];
 function situation() { // Stichworte für when-Bedingungen in season-texts.js
-  const q = state.season; return new Set([state.relationship >= SEASON.SCENE_WARM ? "warm" : "cold", state.pumpkin, ...(q.fund ? ["donated"] : []), ...(isTableSaved() ? ["tableSaved"] : []), ...(isPumpkinSaved() ? ["pumpkinSaved"] : []), ...(q.warnings ? ["warned"] : []), ...Object.values(q.scenes), ...placedDecor().map(d => d[0])]);
+  const q = state.season; return new Set([state.relationship >= SEASON.SCENE_WARM ? "warm" : "cold", state.pumpkin, ...(q.fund ? ["donated"] : []), ...(isTableSaved() ? [q.year ? "benchSaved" : "tableSaved"] : []), ...(q.year ? secondYearKeywords() : []), ...(isPumpkinSaved() ? ["pumpkinSaved"] : []), ...(q.warnings ? ["warned"] : []), ...Object.values(q.scenes), ...placedDecor().map(d => d[0])]);
 }
 const matches = (when, l) => !when || when.split(" ").every(w => w[0] === "!" ? !l.has(w.slice(1)) : l.has(w));
 function scene(after) {
@@ -841,18 +914,110 @@ function scene(after) {
   playSound("talk"); turnPages(Z.pages.filter(s => matches(s.when, l)), { title: Z.title, options: Z.answers.filter(a => matches(a.when, l)).map(a => ({ t: a.t, f: () => giveAnswer(a) })) });
 }
 
+function secondYearKeywords() {
+  const q = state.season; return [...["ending", "pumpkin"].map(k => "past:" + q.past[k]), ...(q.past.table ? ["past:table"] : []), ...state.extraRules.map(id => "rule:" + id), ...Object.keys(q.trust).map(id => `${id}:${trustStage(id)}`),
+    ...(q.week >= 4 ? ["week4"] : []), ...(records.finds.gnomeHalf ? ["gnomeFound"] : []), ...(q.counter?.choice ? [q.counter.choice] : [])];
+}
+
+/* ---------- Zweites Pachtjahr: Entwürfe ---------- */
+/* q.drafts gibt es nur, solange die Entwürfe auf dem Tisch liegen. q.issued = [[Kennung, Woche]], der letzte Eintrag ist der jüngste */
+function drawDrafts() { // liefert den Nachtrag, der ausläuft
+  const q = state.season, D = SEASON.DRAFTS, expired = state.extraRules.length >= SEASON.AMENDMENTS_MAX ? state.extraRules.shift() : null, resting = SEASON.AMENDMENTS_MAX + D.PAUSE;
+  q.drafts = Object.keys(D.KINDS).filter(id => EXTRA_RULES[id] && !state.extraRules.includes(id) && !q.issued.some(([x, week]) => x === id && q.week - week < resting))
+    .map(id => [id, q.issued.filter(([x]) => x === id).length + Math.random() * 1.5]).sort((a, b) => a[1] - b[1]).slice(0, D.CHOICES).map(x => x[0]);
+  return expired;
+}
+function draftDialog() {
+  const q = state.season, T = UI.drafts, K = SEASON.DRAFTS.KINDS, neighbor = id => SECOND_YEAR.neighbors[id].name;
+  dialog({ title: T.title(q.week), image: "stern", text: `<p>${SEASON_TEXTS.weekChange[q.week] || ""}</p>${SECOND_YEAR.draftIntro}<ul class="situation drafts">${q.drafts.map(id => `<li><b>${TEXTS.extraRules[id].name}</b><br>${fill(TEXTS.extraRules[id].rule, ruleValues(id))}<br><span class="good">${T.benefit} ${benefitText(id)}</span><br><small>${T.pleases(neighbor(K[id].pleases))}. ${T.hits(neighbor(K[id].hits))}.</small></li>`).join("")}</ul>`,
+    options: q.drafts.map(id => ({ t: T.enact(TEXTS.extraRules[id].name), f: () => {
+      delete q.drafts; state.extraRules.push(id); q.issued.push([id, q.week]); q.amendments.push(id); records.seen[id] = (records.seen[id] || 0) + 1; state.energy = maxEnergy(); saveRecords(); playSound("stamp"); weekChange(); } })) });
+}
+
+/* ---------- Zweites Pachtjahr: Hauptweg und Nachbarn ---------- */
+/* state.place ist "path", solange man auf dem Hauptweg ist. Dort gelten state.x und state.y für dessen Karte, und die Uhr steht.
+   state.visited = heute schon jemanden besucht. Je Woche: state.reacted = wer schon etwas zum neuen Nachtrag gesagt hat, state.benefits = wer schon gefällig war.
+   q.trust = Vertrauen, q.talks und q.findings = Positionen des schon Erlebten, q.noted = in welcher Woche notiert, q.dutyWeek = Woche des letzten Dienstgangs */
+const onPath = () => state?.place === "path", neighborIds = () => Object.keys(SEASON.PATH.NEIGHBORS), presentNeighbors = () => neighborIds().filter(id => state.season.week >= SEASON.PATH.NEIGHBORS[id].from);
+const worldWidth = () => onPath() ? PATH.width(neighborIds()) : M.W;
+const trustStage = id => SEASON.PATH.TRUST.filter(n => state.season.trust[id] >= n).length;
+const changeTrust = (id, n) => { state.season.trust[id] = Math.max(0, state.season.trust[id] + n); };
+const newestDraft = () => { const [id, week] = state.season.issued.at(-1) || []; return week === state.season.week ? id : null; };
+const pathHtml = () => !SEASON.PATH || !state.season ? "" : `<p>${UI.path.hours(UI.hour(clockTime(SEASON.PATH.UNTIL)))}</p><p><b>${UI.path.neighbors}</b> ${presentNeighbors().map(id => `${SECOND_YEAR.neighbors[id].name}, ${UI.path.stage[trustStage(id)]}`).join("; ")}.</p>`;
+function gateClosed() { // warum das Tor gerade zu bleibt
+  const T = SECOND_YEAR.gate; return state.day >= CONFIG.DAYS ? T.lastDay : isQuiet() ? T.quiet : state.clock >= SEASON.PATH.UNTIL ? T.late : state.visited ? T.visited : null;
+}
+function gate() {
+  if (!state.season || !SEASON.PATH) return toast(UI.gate.stuck);
+  const reason = gateClosed(); if (reason) return toast(reason);
+  if (!state.season.pathSeen) toast(SECOND_YEAR.gate.entered); state.season.pathSeen = true;
+  Object.assign(state, { place: "path", x: PATH.GATE.x, y: PATH.GATE.y, facing: 1 }); target = null; shout.call = null; camera.hand = null; camera.x = 0; particles = []; floatingTexts = []; playSound("seed");
+}
+function leavePath(remark) { // remark: was Frau Kowalke danach kommentiert, Schlüssel in SECOND_YEAR.gossip
+  Object.assign(state, { place: "garden", x: M.GATE.x, y: M.GATE.y }); target = null; camera.hand = null; camera.x = cameraTarget(); particles = []; floatingTexts = [];
+  if (!remark) return; const q = state.season, list = SECOND_YEAR.gossip[remark], n = q.gossip[remark] || 0, t = list[n % list.length]; q.gossip[remark] = n + 1;
+  if (isQuiet()) toast(UI.decor.note(t)); else { callOut(t); shout.callTime = 7; }
+}
+const passTime = minutes => { state.visited = true; state.clock = Math.min(state.clock + minutes, dayEnd() - 1); };
+function visit(id) {
+  const q = state.season, P = SEASON.PATH, N = SECOND_YEAR.neighbors[id], T = UI.path, title = N.title; playSound("talk");
+  if (!presentNeighbors().includes(id)) return toast(T.absent(N.name));
+  if (q.noted[id] === q.week) return dialog({ title, image: id, text: speech(N.busy), options: [{ t: T.busy }] });
+  const draft = newestDraft(), D = draft && !state.reacted.includes(id) && SEASON.DRAFTS.KINDS[draft], about = D && (D.hits === id ? N.hit[draft] : D.pleases === id && N.pleased[draft]); if (about) state.reacted.push(id);
+  const done = q.dutyWeek === q.week, duty = q.week >= P.DUTY.from ? [{ t: T.duty, h: done ? T.dutyDone : T.takes(P.DUTY.minutes), disabled: done, f: () => dutyVisit(id) }] : [];
+  dialog({ title, image: id, text: speech(about || N.greetings[(q.week + state.day) % N.greetings.length]) + `<p>${T.stages[trustStage(id)]}</p>`, options: [{ t: T.private, h: T.takes(P.NEIGHBORS[id].minutes), f: () => privateVisit(id) }, ...duty, { t: T.later }] });
+}
+function privateVisit(id) {
+  const q = state.season, N = SECOND_YEAR.neighbors[id], title = N.title, l = situation(); passTime(SEASON.PATH.NEIGHBORS[id].minutes); playSound("talk");
+  const open = N.talks.map((_, i) => i).filter(i => !q.talks[id].includes(i) && matches(N.talks[i].when, l)), i = open.find(i => N.talks[i].when) ?? open[0]; // was nur jetzt passt, kommt zuerst
+  if (i === undefined) return dialog({ title, image: id, text: `<p>${UI.path.silent}</p>`, options: [{ t: UI.next, f: () => offerBenefit(id) }] });
+  const talk = N.talks[i], source = `neighbors.${id}.${i}`; q.talks[id].push(i); if (SECOND_YEAR.citations[source]) state.sources.push(source);
+  dialog({ title, image: id, text: speech(talk.says), options: talk.answers.map(a => ({ t: a.t, f: () => { changeTrust(id, a.p); playSound("talk"); dialog({ title, image: id, text: speech(a.a), options: [{ t: UI.next, f: () => offerBenefit(id) }] }); } })) });
+}
+function offerBenefit(id) { // Gefälligkeit, höchstens einmal je Woche und Nachbar. Wen der neueste Nachtrag trifft, der hat keine Zeit
+  const N = SECOND_YEAR.neighbors[id], B = N.benefit, T = UI.path, W = SEASON.PATH.BENEFITS, draft = newestDraft(), away = () => leavePath(id);
+  if (state.benefits.includes(id) || (draft && SEASON.DRAFTS.KINDS[draft].hits === id)) return away();
+  const say = (t, extra = "") => dialog({ title: N.title, image: id, text: speech(t) + extra, options: [{ t: T.goodbye, f: away }] }), take = () => { state.benefits.push(id); playSound("harvest"); };
+  const offer = run => dialog({ title: N.title, image: id, text: speech(B.offer), options: [{ t: B.yes, f: () => { take(); run(); } }, { t: T.trade, f: away }] });
+  if (id === "nine") {
+    if (crops.reduce((a, s) => a + state.stock[s], 0) < W.vegetables) return say(B.none);
+    return offer(() => { for (let n = 0; n < W.vegetables; n++) state.stock[crops.filter(s => state.stock[s]).sort((a, b) => CROP[a].sale - CROP[b].sale)[0]]--; state.freeSeeds = (state.freeSeeds || 0) + W.freeSeeds; say(B.done, `<p>${T.freeSeeds(state.freeSeeds)}</p>`); }); // die günstigsten Stücke
+  }
+  if (id === "four") { if (state.application) return say(B.none); take(); state.loophole = true; return say(B.done); }
+  if (id === "twelve") { if (state.hedge <= W.hedge) return say(B.none); return offer(() => { state.hedge = W.hedge; changeRelationship(W.hedgeRelationship); say(B.done); }); }
+  away();
+}
+function dutyVisit(id) {
+  const q = state.season, N = SECOND_YEAR.neighbors[id], T = UI.path, K = SEASON.PATH.DUTY_CHOICES; passTime(SEASON.PATH.DUTY.minutes); q.dutyWeek = q.week;
+  const i = N.findings.findIndex((_, i) => !q.findings[id].includes(i)), F = N.findings[Math.max(0, i)]; if (i >= 0) q.findings[id].push(i);
+  const decide = k => () => {
+    changeRelationship(K[k].relationship); changeTrust(id, K[k].trust); state.energy -= K[k].energy || 0; if (k === "note") { q.notes++; q.noted[id] = q.week; } playSound({ note: "stamp", cough: "talk", help: "harvest" }[k]);
+    dialog({ title: T.found(N.name), image: id, text: `<p>${F[k]}</p>`, options: [{ t: T.goodbye, f: () => leavePath(k) }] });
+  };
+  dialog({ title: T.found(N.name), image: id, text: `<p>${F.found}</p>`, options: [{ t: T.note, h: T.noteHint, f: decide("note") }, { t: T.cough, h: T.coughHint, f: decide("cough") }, { t: T.help, h: T.helpHint(K.help.energy), disabled: state.energy < K.help.energy, f: decide("help") }] });
+}
+function pathTarget(x, y, near = 95) { // was auf dem Hauptweg an dieser Stelle liegt
+  if (Math.abs(x - PATH.GATE.x) < 50 && y < 432) return { type: "home" };
+  if (isTableSaved() && Math.abs(x - PATH.BENCH.x) < 40 && y < 440 && y > 340) return { type: "pathBench" };
+  const i = neighborIds().findIndex((_, i) => Math.abs(x - PATH.center(i)) < near); return i >= 0 && y < 440 ? { type: "neighbor", i, id: neighborIds()[i] } : null;
+}
+function pumpkinLook() { // was nach dem ersten Jahr aus Günther wurde
+  const q = state.season; if (!q?.past) return {};
+  return { building: { kind: "building" }, moving: { kind: state.day === CONFIG.READING.day ? "trolley" : "straw" }, soup: { kind: "small", size: 7 + q.week * 3 } }[q.past.pumpkin] || {};
+}
+
 /* ---------- Saison: Spendendose und Dekoration ---------- */
 /* Zwei Sammelziele: der Tisch und, ab der Szene in Woche 5, Günther. Ist eines voll, landet die Spende gleich beim anderen */
-const FUNDS = {
-  table: { key: "fund", target: SEASON.TABLE_FUND, thanks: SEASON.TABLE_FUND_THANKS, goalThanks: "goalThanks" },
-  pumpkin: { key: "pumpkinFund", target: SEASON.PUMPKIN_FUND, thanks: SEASON.PUMPKIN_FUND_THANKS, goalThanks: "pumpkinGoalThanks" },
+const FUNDS = { // im zweiten Pachtjahr gibt es nur table: Dann ist es die Bank am Hauptweg
+  table: { key: "fund", target: CONFIG.SEASON.TABLE_FUND, thanks: CONFIG.SEASON.TABLE_FUND_THANKS, goalThanks: "goalThanks" },
+  pumpkin: { key: "pumpkinFund", target: CONFIG.SEASON.PUMPKIN_FUND, thanks: CONFIG.SEASON.PUMPKIN_FUND_THANKS, goalThanks: "pumpkinGoalThanks" },
 };
 function donationHint() {
-  const q = state.season; if (!q.scenes[2]) return UI.hut.donateHint;
+  const q = state.season; if (q.year) return UI.donation.bench(q.fund, SEASON.TABLE_FUND); if (!q.scenes[2]) return UI.hut.donateHint;
   return [UI.donation.table(q.fund, SEASON.TABLE_FUND), ...(q.scenes[5] ? [UI.donation.pumpkin(q.pumpkinFund || 0, SEASON.PUMPKIN_FUND)] : [])].join(", ");
 }
 function donationBox() {
-  const q = state.season, T = SEASON_TEXTS.donation; if (!q.scenes[5]) return donate("table");
+  const q = state.season, T = SEASON_TEXTS.donation; if (q.year || !q.scenes[5]) return donate("table");
   if (isTableSaved() || isPumpkinSaved()) return donate(isPumpkinSaved() ? "table" : "pumpkin");
   dialog({ title: UI.donation.titleBoth, text: T.choose, options: [...Object.entries(FUNDS).map(([box, B]) => ({ t: T[box + "Box"], h: UI.donation.progress(q[B.key] || 0, B.target), f: () => donate(box) })), { t: UI.back, f: hut }] });
 }
@@ -862,7 +1027,7 @@ function donate(box) {
     if (before < B.target && total() >= B.target) { changeRelationship(B.thanks); showHearts(); toast(T[B.goalThanks]); } state.money ? donate(box) : hut();
   };
   const max = (CONFIG.EXTRA_RULES.cash?.max ?? Infinity) + easing("cash"), rest = state.money - max, amounts = SEASON.DONATIONS.filter(n => n <= state.money); if (rest > 0 && !amounts.includes(rest)) amounts.push(rest); if (!amounts.length) amounts.push(state.money);
-  const text = box === "pumpkin" ? total() >= B.target ? T.pumpkinReached : T.pumpkin : total() >= B.target ? T.reached : q.scenes[2] ? T.table : T.before;
+  const text = box === "pumpkin" ? total() >= B.target ? T.pumpkinReached : T.pumpkin : total() >= B.target ? T.reached : q.year || q.scenes[2] ? T.table : T.before;
   dialog({ title: UI.donation.title, text: fill(text, { target: B.target }) + `<p>${UI.donation.balance(total(), state.money)}</p>`,
     options: [...amounts.map(n => ({ t: UI.donation.give(n), h: n === rest ? UI.donation.leaves(max) : "", f: donation(n) })), { t: UI.back, f: hut }] });
 }
@@ -894,7 +1059,7 @@ function designVerdict() { // Gestaltung bringt bei der Begehung Wohlwollen, je 
   if (!state.season) return ""; const q = state.season, T = SEASON_TEXTS.design, present = placedDecor(), kinds = new Set(present.map(d => d[0])).size, pot = present.filter(d => d[0] === "pot");
   const row = pot.some(([, x, y]) => [[60, 0], [0, 60]].some(([a, b]) => [1, 2].every(k => pot.some(t => t[1] === x + a * k && t[2] === y + b * k)))), orderly = ["rows", "mirrored"].includes(pattern());
   const points = Math.min(kinds, SEASON.DESIGN_KINDS_MAX) + (isPlaced("roseArch") ? DECOR.roseArch.design - 1 : 0) + row + orderly;
-  if (q.designed !== q.week) { q.designed = q.week; const before = state.relationship; state.relationship = Math.max(before, Math.min(relationshipCap(), before + points * SEASON.DESIGN_POINT)); if (state.relationship > before) showHearts(); }
+  if (q.designed !== q.week) { q.designed = q.week; const before = state.relationship; state.relationship = Math.max(before, Math.min(relationshipCap(), before + points * SEASON.DESIGN_POINT * (draftBenefit("symmetry")?.designFactor ?? 1))); if (state.relationship > before) showHearts(); }
   if (!points && q.week < SEASON.DECOR_FROM_WEEK) return "";
   return (kinds || q.week >= SEASON.DECOR_FROM_WEEK ? speech(`${row ? T.row + " " : ""}${!kinds ? T.none : row ? "" : kinds > 1 ? T.many : T.some}`.trim()) : "") + (points ? `<p>${UI.decor.points(points)}</p>` : "");
 }
@@ -907,11 +1072,13 @@ function lawnAt(x, y) { // Rasenplatz, sofern dort etwas steht oder Dekoration i
   return i >= 0 && (state.season.lawn[i] || state.tool === "decor") ? i : -1;
 }
 function targetHere() { // was liegt vor den Füßen?
+  if (onPath()) return pathTarget(state.x, state.y);
   const i = fieldAt(state.x, state.y); if (i >= 0) return { type: "field", i };
   const r = lawnAt(state.x, state.y); if (r >= 0) return { type: "lawn", i: r };
   if (state.x > 752) { if (Math.abs(state.y - M.GAP_Y) < 38) return { type: "gap" }; if (Math.abs(NPC.y - state.y) < 80) return { type: "kowalke" }; return { type: "fence" }; }
   if (Math.hypot(state.x - M.HUT.tx, state.y - M.HUT.ty) < 62) return { type: "hut" };
   if (state.x < M.COMPOST.x + M.COMPOST.w + 38 && state.y > M.COMPOST.y - 22 && state.y < M.COMPOST.y + M.COMPOST.h + 44) return { type: "compost" };
+  if (Math.abs(state.x - M.GATE.x) < 38 && state.y > 548) return { type: "gate" };
   if (state.y < M.GY) return { type: "hedge" };
   return null;
 }
@@ -920,6 +1087,10 @@ function actionAt(z) {
   if (!z) return null; const w = state.tool, T = UI.action;
   if (z.type === "hut") return { ok: true, free: true, t: T.hut, f: hut };
   if (z.type === "compost") return { ok: !state.compost, free: true, t: state.compost ? T.compostUsed : T.compost, f: compost };
+  if (z.type === "gate") return { ok: true, free: true, t: state.season && SEASON.PATH && !gateClosed() ? UI.gate.open : UI.gate.shut, f: gate };
+  if (z.type === "home") return { ok: true, free: true, t: UI.gate.home, f: () => leavePath() };
+  if (z.type === "neighbor") return { ok: true, free: true, t: UI.path.talk(SECOND_YEAR.neighbors[z.id].name), f: () => visit(z.id) };
+  if (z.type === "pathBench") return { ok: true, free: true, t: UI.path.bench, f: () => toast(UI.path.benchLook) };
   if (z.type === "kowalke") return { ok: true, free: true, t: isQuiet() ? UI.kowalke.resting : T.talk, f: talk };
   if (z.type === "gap") return { ok: true, free: true, t: isReadingTime() ? T.readAloud : T.gap, f: gap };
   if (z.type === "fence") return { ok: true, free: true, t: T.fence, f: () => toast(TEXTS.fence[state.fenceView = ((state.fenceView ?? -1) + 1) % TEXTS.fence.length]) };
@@ -935,8 +1106,8 @@ function actionAt(z) {
   if (!f.crop) {
     if (w === "hoe") return { ok: false, t: T.hoed };
     if (w === "can") return { ok: false, t: T.sowFirst };
-    const s = CROP[state.selectedCrop]; if (state.money < s.seed) return { ok: false, t: T.tooExpensive(s, s.seed, state.money) };
-    return { ok: true, t: `${T.sow(s)}${f.goodSoil ? T.goodSoil : state.portions ? T.withCompost : ""})`, f: () => { state.money -= s.seed; f.crop = state.selectedCrop; f.growth = 0; f.sownDay = state.day; if (state.season) { f.old = false; f.harvested = false; f.harvests = 0; } if (f.goodSoil || state.portions) { if (!f.goodSoil) state.portions--; f.goodSoil = false; f.growth = Math.min(CONFIG.COMPOST_HEAD_START, s.days - 1); f.fertilized = true; } state.steps.seed = true; floatText("-" + money(s.seed), mx, my - 16); } };
+    const s = { ...CROP[state.selectedCrop], seed: seedPrice(state.selectedCrop) }; if (state.money < s.seed) return { ok: false, t: T.tooExpensive(s, s.seed, state.money) };
+    return { ok: true, t: `${T.sow(s)}${f.goodSoil ? T.goodSoil : state.portions ? T.withCompost : ""})`, f: () => { state.money -= s.seed; if (state.freeSeeds) state.freeSeeds--; f.crop = state.selectedCrop; f.growth = 0; f.sownDay = state.day; if (state.season) { f.old = false; f.harvested = false; f.harvests = 0; } if (f.goodSoil || state.portions) { if (!f.goodSoil) state.portions--; f.goodSoil = false; f.growth = Math.min(CONFIG.COMPOST_HEAD_START, s.days - 1); f.fertilized = true; } state.steps.seed = true; floatText("-" + money(s.seed), mx, my - 16); } };
   }
   if (w === "can") return f.wet ? { ok: false, t: a.water ? T.stillWet(a) : T.watered(a) } : { ok: true, warn: applies("watering") && state.clock >= CONFIG.EXTRA_RULES.watering.to ? T.lateWater : "", t: T.water(a), f: () => { f.wet = true; f.moisture = (a.water || 1) - 1; if (applies("watering") && state.clock >= CONFIG.EXTRA_RULES.watering.to) { state.counters.watering++; toast(state.counters.watering <= CONFIG.EXTRA_RULES.watering.allowed ? T.lateOnce : check("watering").ok ? T.exempt : T.lateAgain, true); } state.steps.can = true; for (let k = 0; k < 12; k++) spawnParticle(mx + Math.random() * 30 - 15, my - 16, "#4f9bd6", 40, "drop"); } };
   return { ok: false, t: T.status(a, growthStatus(f, a)) };
@@ -988,27 +1159,29 @@ const point = e => { const r = map.getBoundingClientRect(); return [camera.x + (
 /* Ausschnitt: Auf schmalen Bildschirmen ist nur ein Teil der Karte zu sehen (w < M.W). Er zeigt Laube, Beet oder Zaun,
    je nachdem, wo die Figur steht oder hinläuft. Wischen und die Knöpfe am Rand verschieben ihn, bis sie wieder läuft. */
 const camera = { x: 0, w: M.W, hand: null };
-const views = () => { const end = M.W - camera.w; return [[UI.views.hut, 0], [UI.views.bed, clamp(M.GX + M.COLS * M.TILE / 2 - camera.w / 2, 0, end)], [UI.views.fence, end]]; };
+const views = () => { const end = worldWidth() - camera.w; if (onPath()) return neighborIds().map((id, i) => [SECOND_YEAR.neighbors[id].name, clamp(PATH.center(i) - camera.w / 2, 0, end)]); return [[UI.views.hut, 0], [UI.views.bed, clamp(M.GX + M.COLS * M.TILE / 2 - camera.w / 2, 0, end)], [UI.views.fence, end]]; };
 function cameraTarget() {
-  if (camera.w >= M.W) return 0; if (startShown) return clamp(150 - camera.w / 2, 0, M.W - camera.w); if (state.walking) camera.hand = null; if (camera.hand !== null) return camera.hand;
-  const x = target ? target.x : state.x; return views()[x < M.GX + 12 ? 0 : x > 752 ? 2 : 1][1];
+  if (camera.w >= worldWidth()) return 0; if (startShown) return clamp(150 - camera.w / 2, 0, M.W - camera.w); if (state.walking) camera.hand = null; if (camera.hand !== null) return camera.hand;
+  const x = target ? target.x : state.x; if (onPath()) return clamp(x - camera.w / 2, 0, worldWidth() - camera.w); return views()[x < M.GX + 12 ? 0 : x > 752 ? 2 : 1][1];
 }
 function nextView(d) { // Nachbar des Ausschnitts, falls dort noch nennenswert etwas verborgen ist
-  const now = camera.hand ?? cameraTarget(), rest = d < 0 ? now : M.W - camera.w - now; if (rest < 90) return null;
+  const now = camera.hand ?? cameraTarget(), rest = d < 0 ? now : worldWidth() - camera.w - now; if (rest < 90) return null;
   const b = views(); return d < 0 ? b.filter(q => q[1] < now - 45).pop() : b.find(q => q[1] > now + 45);
 }
 function cameraTick(dt) {
   const goal = cameraTarget(), d = goal - camera.x; camera.x = swipe?.dragging || Math.abs(d) < .5 || REDUCED_MOTION.matches ? goal : camera.x + d * (1 - Math.exp(-dt * 9));
-  [["look-left", -1], ["look-right", 1]].forEach(([id, r]) => { const n = !startShown && camera.w < M.W && nextView(r), k = $(id); if (k.hidden === !!n) k.hidden = !n; if (n) set(id, r < 0 ? "‹ " + n[0] : n[0] + " ›"); });
+  [["look-left", -1], ["look-right", 1]].forEach(([id, r]) => { const n = !startShown && camera.w < worldWidth() && nextView(r), k = $(id); if (k.hidden === !!n) k.hidden = !n; if (n) set(id, r < 0 ? "‹ " + n[0] : n[0] + " ›"); });
 }
 const REDUCED_MOTION = matchMedia("(prefers-reduced-motion: reduce)");
 [["look-left", -1], ["look-right", 1]].forEach(([id, r]) => $(id).onclick = () => { const n = nextView(r); if (n && active && !open) camera.hand = n[1]; });
 function targetAt(x, y) {
+  if (onPath()) return pathTarget(x, y, 60);
   const i = fieldAt(x, y); if (i >= 0) return { type: "field", i };
   const r = lawnAt(x, y); if (r >= 0) return { type: "lawn", i: r };
   if (x > M.FENCE_X - 24) { if (Math.abs(y - M.GAP_Y) < 55) return { type: "gap" }; if (NPC.resting ? Math.abs(y - M.LOUNGER_Y) < 50 : Math.hypot(x - NPC.x, y - NPC.y + 28) < 48) return { type: "kowalke" }; return { type: "fence", y }; }
   const L = M.HUT, C = M.COMPOST; if (x > L.x - 8 && x < L.x + L.w + 8 && y > L.y - 30 && y < L.y + L.h + 6) return { type: "hut" };
   if (x > C.x - 6 && x < C.x + C.w + 32 && y > C.y - 6 && y < C.y + C.h + 6) return { type: "compost" };
+  if (Math.abs(x - M.GATE.x) < 36 && y > 552) return { type: "gate" };
   if (y < M.HEDGE_Y + 6) return { type: "hedge", x }; return null;
 }
 function standingSpot(z) {
@@ -1020,13 +1193,17 @@ function standingSpot(z) {
     case "hedge": return [clamp(z.x, 226, 740), 136];
     case "kowalke": return [776, clamp(NPC.y, 130, 470)];
     case "gap": return [776, M.GAP_Y];
+    case "gate": return [M.GATE.x, M.GATE.y];
+    case "home": return [PATH.GATE.x, PATH.GATE.y];
+    case "neighbor": return [PATH.center(z.i), PATH.GATE.y];
+    case "pathBench": return [PATH.BENCH.x, PATH.BENCH.y + 14];
     default: return [776, clamp(z.y ?? state.y, 130, 580)];
   }
 }
 let swipe = null; // Finger auf der Karte: erst beim Loslassen steht fest, ob es Tippen oder Wischen war
 map.addEventListener("pointerdown", e => {
   if (!active || open || locked) return; map.focus({ preventScroll: true });
-  if (e.pointerType === "mouse" || camera.w >= M.W) return tap(point(e));
+  if (e.pointerType === "mouse" || camera.w >= worldWidth()) return tap(point(e));
   if (!swipe) { swipe = { id: e.pointerId, x: e.clientX, from: camera.x, spot: point(e), dragging: false }; map.setPointerCapture(e.pointerId); }
 });
 map.addEventListener("pointerup", e => { if (swipe?.id !== e.pointerId) return; const w = swipe; swipe = null; if (!w.dragging && active && !open && !locked) tap(w.spot); });
@@ -1034,10 +1211,10 @@ map.addEventListener("pointercancel", e => { if (swipe?.id === e.pointerId) swip
 function tap([x, y]) {
   const z = targetAt(x, y); keys.clear();
   if (z?.type === "field" || z?.type === "lawn") { const [a, b] = z.type === "field" ? fieldCenter(z.i) : M.LAWN[z.i]; if (Math.hypot(state.x - a, state.y - b) < 92) { target = null; state.facing = a < state.x - 4 ? -1 : 1; interact(z); return; } }
-  const [a, b] = z ? standingSpot(z) : [clamp(x, 22, 784), clamp(y, 124, 588)]; target = { x: a, y: b, z, stuck: 0 };
+  const [a, b] = z ? standingSpot(z) : onPath() ? [clamp(x, 24, worldWidth() - 24), clamp(y, PATH.TOP, PATH.BOTTOM)] : [clamp(x, 22, 784), clamp(y, 124, 588)]; target = { x: a, y: b, z, stuck: 0 };
 }
 map.addEventListener("pointermove", e => {
-  if (swipe?.id === e.pointerId) { const d = e.clientX - swipe.x; if (Math.abs(d) > 12) swipe.dragging = true; if (swipe.dragging) camera.hand = clamp(swipe.from - d / map.getBoundingClientRect().width * camera.w, 0, M.W - camera.w); }
+  if (swipe?.id === e.pointerId) { const d = e.clientX - swipe.x; if (Math.abs(d) > 12) swipe.dragging = true; if (swipe.dragging) camera.hand = clamp(swipe.from - d / map.getBoundingClientRect().width * camera.w, 0, worldWidth() - camera.w); }
   mouse = e.pointerType === "mouse" ? point(e) : null; });
 map.addEventListener("pointerleave", () => mouse = null);
 $("bylaws").onclick = bylaws;
@@ -1056,7 +1233,7 @@ TOOLS.forEach(([id, name], i) => {
 });
 function renderSeeds() { // zeigt nur, was es gerade gibt; mit Dekoration in der Hand deren Auswahl
   document.body.classList.toggle("season", !!state.season); const d = state.tool === "decor", kinds = decorKinds(); buttons.decor.hidden = !kinds.length;
-  Object.keys(CROP).forEach(s => buttons["crop_" + s].hidden = d || !crops.includes(s));
+  Object.keys(CROP).forEach(s => { const q = buttons["crop_" + s], a = CROP[s], price = seedPrice(s); q.hidden = d || !crops.includes(s); if (q.price !== price) { q.price = price; q.children[0].textContent = UI.seedInfo(a.days, price, a.sale); q.children[1].textContent = UI.seedInfoShort(a.days, price, a.sale); if (!a.info) q.title = q.children[0].textContent; } });
   Object.keys(DECOR).forEach(x => { const q = buttons["decor_" + x]; q.hidden = !d || !kinds.includes(x); if (!q.hidden) { q.setAttribute("aria-pressed", state.decorKind === x); q.lastChild.textContent = decorStatus(x); } });
   $("seeds").classList.toggle("many", (d ? kinds : crops).length > 5); // dann zweizeilig
 }
@@ -1070,9 +1247,11 @@ function render() {
   TOOLS.forEach(([id]) => buttons[id].setAttribute("aria-pressed", state.tool === id)); crops.forEach(s => { buttons["crop_" + s].setAttribute("aria-pressed", state.tool === "seed" && state.selectedCrop === s); });
   const T = UI.steps, firstSteps = ["hoe", "seed", "can", "talk", "sleep"];
   const i = firstSteps.findIndex(k => !state.steps[k]);
-  const later = state.season?.week > 1, saleTip = v.length > 0 && !state.stats.income && !later, stepTip = state.day === 1 && i >= 0 && !later, decorTip = state.season?.week === SEASON.DECOR_FROM_WEEK && state.day === 1 && !placedDecor().length; // Verkaufstipp bis zum ersten Verkauf
-  $("sticky-note").hidden = !active || !(saleTip || stepTip || decorTip);
+  const later = state.season?.week > 1 || yearOf(state) > 1, saleTip = v.length > 0 && !state.stats.income && !later, stepTip = state.day === 1 && i >= 0 && !later, gateTip = yearOf(state) > 1 && !state.season.pathSeen && !gateClosed(), decorTip = yearOf(state) === 1 && state.season?.week === SEASON.DECOR_FROM_WEEK && state.day === 1 && !placedDecor().length; // Verkaufstipp bis zum ersten Verkauf
+  $("sticky-note").hidden = !active || !(saleTip || stepTip || decorTip || gateTip);
+  $("sticky-note").classList.toggle("up", gateTip && !saleTip); // verdeckt sonst das Tor
   if (saleTip) $("sticky-note").innerHTML = T.sale;
+  else if (gateTip) $("sticky-note").innerHTML = T.gate;
   else if (decorTip) $("sticky-note").innerHTML = withoutKeys(T.decor);
   else if (stepTip) $("sticky-note").innerHTML = withoutKeys(`<b>${T.label(i + 1, firstSteps.length)}</b> ${T[firstSteps[i]]}`);
 }
@@ -1095,7 +1274,7 @@ const floatText = (t, x, y) => floatingTexts.push({ t, x, y, l: 1.2 });
 const showHearts = () => { for (let i = 0; i < 5; i++) floatingTexts.push({ t: "♥", x: NPC.x - 20 + i * 10, y: NPC.y - 60 - Math.random() * 16, l: 1 + Math.random() * .6, f: "#c8402c" }); };
 const callOut = (t, loud) => { shout.call = { t, loud }; shout.callTime = loud ? 2.6 : 4.2; };
 const OBSTACLES = [[M.HUT.x - 8, 0, M.HUT.x + M.HUT.w + 6, M.HUT.y + M.HUT.h + 12], [M.COMPOST.x - 8, M.COMPOST.y + 8, M.COMPOST.x + M.COMPOST.w + 10, M.COMPOST.y + M.COMPOST.h + 8]];
-const isFree = (x, y) => x >= 20 && x <= 786 && y >= 122 && y <= 590 && !OBSTACLES.some(h => x > h[0] && x < h[2] && y > h[1] && y < h[3]);
+const isFree = (x, y) => onPath() ? x >= 20 && x <= worldWidth() - 20 && y >= PATH.TOP && y <= PATH.BOTTOM : x >= 20 && x <= 786 && y >= 122 && y <= 590 && !OBSTACLES.some(h => x > h[0] && x < h[2] && y > h[1] && y < h[3]);
 function move(dt) {
   let dx = 0, dy = 0; keys.forEach(t => { dx += DIRECTION[t][0]; dy += DIRECTION[t][1]; });
   const v = 190 * dt;
@@ -1124,27 +1303,40 @@ function kowalkeTick(dt) {
 function step(dt) {
   cooldown = Math.max(0, cooldown - dt); swing = Math.max(0, swing - dt * 4);
   move(dt); if (interactHeld && !open && cooldown <= 0) { const z = targetHere(), v = actionAt(z); if (z?.type === "field" && v?.ok && !v.single || z?.type === "hedge" && v?.ok) { if (state.energy || v.free) interact(z); } }
-  if (open) return;
+  if (open || onPath()) return; // auf dem Hauptweg steht die Uhr, Besuche kosten ihre Zeit auf einmal
   state.clock += dt * minutesPerSecond(); kowalkeTick(dt);
   if (state.clock >= dayEnd()) { if (state.day >= CONFIG.DAYS) inspection(); else { toast(UI.bedtime(clockTime(dayEnd()))); sleep(); } }
 }
 
 /* ---------- Bild ---------- */
-let background, layer, layerKey = "";
+let background, layer, layerKey = "", pathLayer = null;
 const BED_WIDTH = M.COLS * M.TILE + 30; // so viel Kartenbreite muss immer sichtbar sein: das ganze Beet
 function resize() {
   const r = $("stage").getBoundingClientRect(), whole = Math.min(r.width / M.W, r.height / M.H), s = startShown ? Math.max(r.width / M.W, r.height / M.H) : Math.max(whole, Math.min(r.width / BED_WIDTH, r.height / M.H, .8)); dpr = Math.min(devicePixelRatio || 1, 2); scale = startShown ? Math.min(s * dpr, 2) : s * dpr; // Start: bildfüllend
-  camera.w = Math.min(M.W, r.width / s); if (camera.hand !== null) camera.hand = clamp(camera.hand, 0, M.W - camera.w); camera.x = clamp(camera.x, 0, M.W - camera.w);
+  camera.w = Math.min(M.W, r.width / s); if (camera.hand !== null) camera.hand = clamp(camera.hand, 0, worldWidth() - camera.w); camera.x = clamp(camera.x, 0, worldWidth() - camera.w);
   map.style.width = camera.w * s + "px"; map.style.height = M.H * s + "px"; map.width = Math.max(1, camera.w * scale | 0); map.height = Math.max(1, M.H * scale | 0);
   background = document.createElement("canvas"); background.width = Math.max(1, M.W * scale | 0); background.height = map.height; const c = background.getContext("2d"); c.scale(scale, scale); Draw.ground(c);
-  layer = document.createElement("canvas"); layer.width = background.width; layer.height = background.height; layerKey = "";
+  layer = document.createElement("canvas"); layer.width = background.width; layer.height = background.height; layerKey = ""; pathLayer = null;
 }
 function updateLayer() { // Boden, Felder, Hecke und Nachbargrundstück ändern sich selten und werden nur dann neu gezeichnet. Was ihr Aussehen bestimmt, gehört in key
-  const discovered = state.pumpkin !== "unknown", key = [state.hedge, hedgeMax(), discovered, ...state.fields.map(f => f.soil + !!f.wet + !!f.fertilized)].join(); if (key === layerKey) return; layerKey = key;
+  const discovered = state.pumpkin !== "unknown", look = pumpkinLook(), key = [state.hedge, hedgeMax(), discovered, look.kind, look.size, ...state.fields.map(f => f.soil + !!f.wet + !!f.fertilized)].join(); if (key === layerKey) return; layerKey = key;
   const c = layer.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, layer.width, layer.height); c.drawImage(background, 0, 0); c.scale(scale, scale);
-  state.fields.forEach((f, i) => Draw.field(c, f, i)); Draw.bedShade(c); Draw.hedge(c, state.hedge, hedgeMax()); Draw.neighbor(c, discovered);
+  state.fields.forEach((f, i) => Draw.field(c, f, i)); Draw.bedShade(c); Draw.hedge(c, state.hedge, hedgeMax()); Draw.neighbor(c, discovered, look);
+}
+function updatePathLayer() { // Gärten und Weg ändern sich nicht. Neu gezeichnet wird nach resize()
+  const ids = neighborIds(); if (pathLayer) return;
+  pathLayer = document.createElement("canvas"); pathLayer.width = worldWidth() * scale | 0; pathLayer.height = map.height; const c = pathLayer.getContext("2d"); c.scale(scale, scale); DrawPath.ground(c, ids);
+}
+function drawPath(t) {
+  const c = ctx, left = Math.round(camera.x * scale), hour = state.clock / 60, calm = REDUCED_MOTION.matches ? 0 : t, world = () => c.setTransform(scale, 0, 0, scale, -left, 0);
+  updatePathLayer(); world(); Draw.sky(c, hour, calm); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(pathLayer, -left, 0); world();
+  DrawPath.neighbors(c, neighborIds(), presentNeighbors(), isTableSaved(), calm);
+  if (target) { c.strokeStyle = "#fff6c4"; c.lineWidth = 2.5; c.beginPath(); c.ellipse(target.x, target.y, 11, 6, 0, 0, 7); c.stroke(); }
+  particles.forEach(p => Draw.particle(c, p)); c.save(); c.translate(state.x, state.y); c.scale(1.25, 1.25); Draw.player(c, { x: 0, y: 0, walking: state.walking, facing: state.facing, swing: 0 }, "", t); c.restore();
+  const light = Draw.lightColor(Math.round(hour * 10) / 10); c.globalCompositeOperation = "multiply"; c.fillStyle = light; c.fillRect(0, 0, worldWidth(), M.H); c.globalCompositeOperation = "source-over"; if (light !== lastSurround) $("stage").style.backgroundColor = lastSurround = light;
 }
 function draw(t) {
+  if (onPath()) return drawPath(t);
   const c = ctx, Z = Draw; const left = Math.round(camera.x * scale), hour = state.clock / 60, calm = REDUCED_MOTION.matches ? 0 : t; // calm: Zeit für alles, was nur der Stimmung dient
   updateLayer(); c.setTransform(scale, 0, 0, scale, -left, 0); Z.sky(c, hour, calm); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(layer, -left, 0); c.setTransform(scale, 0, 0, scale, -left, 0);
   const pointed = !open && active ? pointedTarget() : null;
@@ -1154,7 +1346,7 @@ function draw(t) {
   placedDecor().forEach(([d, a, b]) => l.push([b + 16, () => Z.decor(c, d, a, b + 20)]));
   state.fields.forEach((f, i) => { if (f.crop) { const [a, b] = fieldCenter(i); l.push([b + 14, () => { const w = wobble.i === i && !REDUCED_MOTION.matches ? Math.sin(wobble.l * 12) * wobble.l * .14 : 0; c.save(); c.translate(a, b + 18); c.scale(1 - w, 1 + w); c.translate(-a, -b - 18); Z.plant(c, f.crop, f.growth / CROP[f.crop].days, a, b + 18, t); c.restore(); if (state.tool === "can" && !f.wet && !isRipe(f)) Z.drop(c, a + 19, b - 17 + Math.sin(t * 3) * 1.5, 6); if (f.old) Z.pennant(c, a - 21, b + 24); }]); } });
   l.push([M.HUT.y + M.HUT.h, () => Z.hut(c, evening, calm)], [M.COMPOST.y + M.COMPOST.h, () => Z.compost(c, state.portions > 0)], [state.y, () => Z.player(c, { x: state.x, y: state.y, walking: state.walking, facing: state.facing, swing }, state.tool, t)], [NPC.y, () => Z.kowalke(c, NPC, t)]);
-  l.sort((a, b) => a[0] - b[0]).forEach(e => e[1]()); Z.fence(c); Z.cloudShadows(c, calm); Z.butterflies(c, hour, calm);
+  l.sort((a, b) => a[0] - b[0]).forEach(e => e[1]()); Z.fence(c); DrawPath.gate(c, M.GATE.x, M.H - 2); Z.cloudShadows(c, calm); Z.butterflies(c, hour, calm);
   if (target && !target.via) { c.strokeStyle = "#fff6c4"; c.lineWidth = 2.5; c.beginPath(); c.ellipse(target.x, target.y, 11, 6, 0, 0, 7); c.stroke(); }
   particles.forEach(p => Z.particle(c, p));
   Z.light(c, hour, calm); const surround = Z.lightColor(Math.round(hour * 10) / 10); if (surround !== lastSurround) $("stage").style.backgroundColor = lastSurround = surround; // Laub neben der Karte färbt sich mit
@@ -1188,7 +1380,7 @@ showStart();
 setInterval(save, 5000); requestAnimationFrame(frame);
 
 // Für Tests und Ausbalancieren in der Browserkonsole
-Object.assign(window, { BALANCE, TEXTS, TEXT_POOL, SEASON_TEXTS });
+Object.assign(window, { BALANCE, TEXTS, TEXT_POOL, SEASON_TEXTS: FIRST_YEAR_TEXTS, SECOND_YEAR });
 window.parzelle17 = { get state() { return state; }, get dialogOpen() { return !!open; }, get startScreen() { return startShown; }, camera, neighbor: NPC, evaluateGarden, render, get records() { return records; },
   get sound() { return { mode: sound, state: ac?.state, levels: soundLevels(), volume: ambienceVolume() }; } };
 })();

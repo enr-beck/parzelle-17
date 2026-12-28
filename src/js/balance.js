@@ -185,4 +185,59 @@ export const BALANCE = {
       deputy:     { spotless: 6 },                   // so viele Wochen ohne jede Beanstandung, dazu keine Abmahnung
     },
   },
+
+  /* ---------- Weitere Pachtjahre ----------
+     Je Jahr nur, was von SEASON abweicht. Jahr 1 ist SEASON selbst. */
+  YEARS: {
+    2: {
+      WEEKS: 6,
+      AMENDMENTS_MAX: 2,
+      DECOR_FROM_WEEK: 1,
+      PRACTICE: { fromWeek: 3, energy: 2, compost: 1 },
+      RELATIONSHIP_START: 40,
+      RELATIONSHIP_CAPS: [60, 70, 80, 90, 95, 100],
+      PUMPKIN_FUND: Infinity,    // Günther ist versorgt, es gibt nur noch eine Dose: TABLE_FUND gilt hier der Bank am Hauptweg
+      UNLOCKS: [["carrot", "hedgehogHouse"], ["zucchini", "bench"], ["strawberry", "rainBarrel"], ["kohlrabi", "birdBath"], ["cress", "roseArch"]],
+      SPARE_UNLOCK: "lantern",   // statt einer Dekoration, die schon als Erinnerungsstück da ist
+
+      /* Entwürfe: montags stehen CHOICES zur Wahl, einer wird erlassen. Nach dem Auslaufen ruht er PAUSE Wochen.
+         Solange er gilt, gibt es die Gegenleistung. pleases freut sich, hits hat in der ersten Woche keine Zeit für Gefälligkeiten. */
+      DRAFTS: {
+        CHOICES: 3, PAUSE: 1,
+        KINDS: {
+          symmetry:   { designFactor: 2,  pleases: "twelve", hits: "nine" },
+          greeting:   { compost: 1,       pleases: "four",   hits: "twelve" },
+          afterHours: { energy: 2,        pleases: "nine",   hits: "twelve" },
+          privacy:    { hedge: 5,         pleases: "nine",   hits: "four" },   // cm mehr Höchstmaß
+          gifts:      { saleFactor: 1.25, pleases: "twelve", hits: "four" },
+          cash:       { seed: 1,          pleases: "four",   hits: "nine" },   // € weniger je Aussaat, mindestens 1 €
+        },
+      },
+
+      /* Hauptweg: ein Besuch am Tag, die Uhr steht solange. from = ab dieser Woche zu sprechen, minutes = Dauer eines privaten Besuchs.
+         Weitere Gärten hier anhängen, dazu die Zeichnung in path.js und die Texte in second-year.js. */
+      PATH: {
+        UNTIL: 18 * 60,
+        NEIGHBORS: { nine: { from: 1, minutes: 60 }, four: { from: 2, minutes: 120 }, twelve: { from: 3, minutes: 60 } },
+        TRUST: [2, 4],                                      // ab so viel Vertrauen geduldet, eingeladen
+        UNNOTICED: -4,                                      // Beziehung, wenn man den Weg besucht, aber nicht Frau Kowalke
+        DUTY: { from: 3, minutes: 60 },                     // Dienstgang: einer je Woche
+        DUTY_CHOICES: {                                     // trust = Vertrauen des Nachbarn
+          note:  { relationship: 12, trust: -2 },
+          cough: { relationship: -3, trust: 1 },
+          help:  { relationship: 6,  trust: 1, energy: 4 },
+        },
+        BENEFITS: { vegetables: 2, freeSeeds: 3, hedge: 120, hedgeRelationship: -3 },
+      },
+
+      // Große Begehung: Wohlwollen für die Entscheidung bei der Gegenbegehung
+      COUNTER: { note: -5, cough: 0, help: 5 },
+      ENDINGS: { // Reihenfolge in secondYearEnding() in game.js
+        impeached:   { warnings: 2, relationship: 30 },
+        ironOrder:   { notes: 3 },
+        doubleChair: { relationship: 70, kindness: 5 },
+        handover:    { spotless: 5, neighbors: 2, trust: 2 }, // so viele Nachbarn mit so viel Vertrauen
+      },
+    },
+  },
 };
