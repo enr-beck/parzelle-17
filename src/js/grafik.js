@@ -1,6 +1,5 @@
-"use strict";
 /* Zeichnen: alles Vektor, Licht von links oben. Logische Kartengröße 960 × 600. */
-const KARTE = {
+export const KARTE = {
   B: 960, H: 600, T: 60, SP: 8, ZE: 6, GX: 250, GY: 156,
   ZAUN_X: 800, HECKE_Y: 108, LUECKE_Y: 520, LIEGE_Y: 270,
   LAUBE: { x: 28, y: 96, b: 172, h: 160, tx: 114, ty: 282 },
@@ -8,7 +7,7 @@ const KARTE = {
   // Plätze für Dekoration auf dem Rasen (nur Saison): Reihe unter dem Beet, dann links
   RASEN: [280, 340, 400, 460, 520, 580, 640, 700].map(x => [x, 562]).concat([[40, 320], [40, 380], [214, 432], [214, 492], [90, 562], [150, 562]]),
 };
-const Zeichne = (() => {
+export const Zeichne = (() => {
   const K = KARTE;
   // fester Zufall, damit der Garten nicht flackert
   const rnd = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };

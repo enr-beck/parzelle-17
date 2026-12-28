@@ -1,9 +1,8 @@
-"use strict";
 /* ================================================================
    SPIELWERTE – alles, woran man zum Ausbalancieren drehen möchte.
-   Datei ändern, Seite neu laden, neue Partie beginnen.
+   Mit „npm start“: Datei ändern, Seite neu laden, neue Partie beginnen.
    ================================================================ */
-const SPIELWERTE = {
+export const SPIELWERTE = {
   // Woche und Uhr
   TAGE: 7,
   TAG_BEGINN: 8 * 60,            // Minuten seit Mitternacht

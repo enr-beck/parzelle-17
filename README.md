@@ -13,7 +13,14 @@ Online: **https://enr-beck.github.io/parzelle-17/** (wird bei jedem Push auf `ma
 
 **Als App:** In Chrome und Edge auf „Installieren“ oben im Spiel klicken. Auf iPhone und iPad in Safari „Teilen“ und dann „Zum Home-Bildschirm“ wählen. Nach dem ersten Laden läuft das Spiel auch ohne Netz. Gibt es eine neue Fassung, erscheint oben der Knopf „Neue Fassung“. Sonst wird sie übernommen, sobald das Spiel ganz geschlossen war.
 
-Lokal: `index.html` im Browser öffnen. Es gibt keinen Build-Schritt und keine Abhängigkeiten.
+Lokal, mit [Node.js](https://nodejs.org/) ab Version 22:
+
+```bash
+npm install     # nur beim ersten Mal
+npm start       # Spiel auf http://localhost:8017/
+```
+
+Nach einer Änderung genügt es, die Seite neu zu laden.
 
 | Taste | Wirkung |
 |---|---|
@@ -30,27 +37,36 @@ Spielstand und Aktenordner liegen im localStorage des Browsers. Einzelwoche (`pa
 
 ## Dateien
 
-| Datei | Inhalt |
+| Ordner oder Datei | Inhalt |
 |---|---|
-| `spielwerte.js` | Alle Werte zum Ausbalancieren, auch die Zusatzregeln. Alles zur Saison steht unter `SAISON` |
-| `gespraeche.js` | Gespräche und Aushänge (Neues immer ans Ende einer Liste) |
-| `texte.js` | Übrige längere Texte, auch die Kommentare der Begehung |
-| `saisontexte.js` | Texte der Saison: Szenen, Bescheide, Wochenwechsel, Dekoration |
-| `grafik.js` | Vektorgrafik auf Canvas |
-| `spiel.js` | Spiellogik, Bedienung, Dialoge |
-| `stil.css` | Gestaltung der Oberfläche |
-| `manifest.webmanifest`, `icons/` | Name, Farben und Symbole der installierten App |
-| `sw.js` | Service Worker für das Spielen ohne Netz. **Neue Spieldateien in `DATEIEN` eintragen**, sonst fehlen sie offline |
-| `pwa.js` | Knöpfe „Installieren“ und „Neue Fassung“ |
+| `src/index.html` | Grundgerüst der Seite |
+| `src/css/stil.css` | Gestaltung der Oberfläche |
+| `src/js/start.js` | Einstieg, bindet alle übrigen Skripte ein |
+| `src/js/spielwerte.js` | Alle Werte zum Ausbalancieren, auch die Zusatzregeln. Alles zur Saison steht unter `SAISON` |
+| `src/js/spiel.js` | Spiellogik, Bedienung, Dialoge |
+| `src/js/grafik.js` | Vektorgrafik auf Canvas |
+| `src/js/pwa.js` | Knöpfe „Installieren“ und „Neue Fassung“ |
+| `src/js/sw.js` | Service Worker für das Spielen ohne Netz |
+| `src/js/texte/gespraeche.js` | Gespräche und Aushänge (Neues immer ans Ende einer Liste) |
+| `src/js/texte/saisontexte.js` | Texte der Saison: Szenen, Bescheide, Wochenwechsel, Dekoration |
+| `src/js/texte/texte.js` | Übrige längere Texte, auch die Kommentare der Begehung |
+| `public/` | Wird unverändert übernommen: Schriften, Symbole und Manifest der installierten App |
+| `werkzeuge/` | Build (`bauen.js`) und lokaler Server (`starten.js`) |
 | `tests/` | Bots, die das Spiel im Browser durchspielen |
 | `IDEEN.md` | Offene Ideen und nächste Schritte |
 
+## Build
+
+`npm run build` erzeugt in `dist/` das fertige Spiel. Der Ordner gehört nicht ins Repo. Beim Push auf `main` baut GitHub ihn selbst und veröffentlicht ihn.
+
+- [esbuild](https://esbuild.github.io/) fasst die Skripte zu einer Datei zusammen und verkleinert sie, ebenso das CSS.
+- Neue Skripte brauchen nur ein `import`, neue Dateien in `public/` gar nichts. Die Liste für das Spielen ohne Netz entsteht von selbst.
+- „Neue Fassung“ erscheint nur, wenn sich am Spiel etwas geändert hat, nicht bei Änderungen an Tests oder Notizen.
+- `dist/index.html` läuft auch per Doppelklick, ohne Server.
+
 ## Tests
 
-Nur zum Entwickeln nötig, mit Node.js und Playwright:
-
 ```bash
-cd tests
 npm install
 npx playwright install chromium
 npm test
@@ -58,14 +74,14 @@ npm test
 
 | Skript | Prüft | Dauer |
 |---|---|---|
-| `node regeln.js` | Zusatzregeln, Aktenordner, alte Spielstände | etwa 25 Sekunden |
-| `node texte.js` | Vier Wochen ohne wiederholte Texte | gut 1 Minute |
-| `node wochen.js` | Ganze Wochen bis zu allen fünf Ausgängen | 4 bis 5 Minuten |
-| `node saison.js` | Drei Saisonwochen, Übergang, Freischaltungen, Nachträge, Abmahnungen | etwa 2 bis 3 Minuten |
-| `node handy.js` | Handyansicht hochkant und quer, nur mit Tippen und Wischen | etwa 20 Sekunden |
-| `node pwa.js` | Veröffentlichte Dateien vollständig, Start ohne Netz, Wechsel auf eine neue Fassung | wenige Sekunden |
+| `node tests/regeln.js` | Zusatzregeln, Aktenordner, alte Spielstände | etwa 25 Sekunden |
+| `node tests/texte.js` | Vier Wochen ohne wiederholte Texte | gut 1 Minute |
+| `node tests/wochen.js` | Ganze Wochen bis zu allen fünf Ausgängen | 4 bis 5 Minuten |
+| `node tests/saison.js` | Drei Saisonwochen, Übergang, Freischaltungen, Nachträge, Abmahnungen | etwa 2 bis 3 Minuten |
+| `node tests/handy.js` | Handyansicht hochkant und quer, nur mit Tippen und Wischen | etwa 20 Sekunden |
+| `node tests/pwa.js` | Veröffentlichte Dateien vollständig, Start ohne Netz, Wechsel auf eine neue Fassung | wenige Sekunden |
 
-Einzelne Wochen gehen schneller, zum Beispiel `node wochen.js faul laut`. Screenshots landen in `tests/bilder/`.
+Jedes Skript baut das Spiel vorher frisch. Einzelne Wochen gehen schneller, zum Beispiel `node tests/wochen.js faul laut`. Screenshots landen in `tests/bilder/`.
 
 ## Schriften
 

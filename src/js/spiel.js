@@ -1,5 +1,10 @@
-"use strict";
-/* Spiellogik, Bedienung, Dialoge. Werte: spielwerte.js, Texte: texte.js, gespraeche.js und saisontexte.js, Zeichnen: grafik.js */
+/* Spiellogik, Bedienung, Dialoge */
+import { SPIELWERTE } from "./spielwerte.js";
+import { TEXTE } from "./texte/texte.js";
+import { VORRAT } from "./texte/gespraeche.js";
+import { SAISONTEXTE } from "./texte/saisontexte.js";
+import { KARTE, Zeichne } from "./grafik.js";
+
 (() => {
 const W = SPIELWERTE, K = KARTE, SPEICHER = "parzelle17.v1", SPEICHER_SAISON = "parzelle17.saison.v1", N = K.SP * K.ZE;
 const $ = id => document.getElementById(id), GRUNDSORTEN = Object.keys(W.SORTEN);
@@ -821,5 +826,6 @@ zeigeStart();
 setInterval(speichern, 5000); requestAnimationFrame(bild);
 
 // Für Tests und Ausbalancieren in der Browserkonsole
+Object.assign(window, { SPIELWERTE, TEXTE, VORRAT, SAISONTEXTE });
 window.parzelle17 = { get stand() { return S; }, get dialogOffen() { return !!offen; }, get startbildschirm() { return startAn; }, kamera, nachbarin: NPC, bewerten, anzeige, get akte() { return akte; } };
 })();

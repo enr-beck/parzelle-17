@@ -1,7 +1,7 @@
 "use strict";
 /* Bots spielen ganze Wochen mit echten Tastatur- und Mauseingaben und prüfen den Ausgang.
-   Alle: node wochen.js   (läuft parallel, etwa 4 bis 5 Minuten)
-   Einzeln: node wochen.js faul kuerbisFreund */
+   Alle: node tests/wochen.js   (läuft parallel, etwa 4 bis 5 Minuten)
+   Einzeln: node tests/wochen.js faul kuerbisFreund */
 const { chromium, ok, fertig, neueSeite, neuLaden, bild, dialogDa, klick, feldMitte } = require("./hilfe");
 const REIF = { radieschen: 2, salat: 3, tomate: 5 };
 

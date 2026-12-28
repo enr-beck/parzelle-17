@@ -1,8 +1,7 @@
-"use strict";
 /* Vorrat an Gesprächen und Aushängen. Jede Woche wird daraus neu gezogen, noch nicht Gesehenes zuerst.
    Neue Einträge bitte jeweils AM ENDE einer Liste anfügen: Das Spiel merkt sich die Position der bereits gesehenen.
    p = Beziehungspunkte der Antwort. */
-const VORRAT = {
+export const VORRAT = {
   gespraeche: {
     erste: [
     { sagt: "Sie sind also die neue 17. Ihr Vorgänger hat diese Parzelle „naturnah“ geführt. So nennen wir das hier nicht mehr.",
