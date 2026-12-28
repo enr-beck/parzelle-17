@@ -102,6 +102,42 @@ export const TEXTS = {
   pumpkinFriend: "Er heißt Günther. Ich wollte ihn nach vier Kilo ernten, vorschriftsmäßig. Dann hat er so … geschaut. Sie sind der erste Mensch, dem ich das sage. Wenn Sie möchten, dürfen Sie ihm dienstags etwas vorlesen.",
   pumpkinLeverage: "Ich verstehe. So eine 17 sind Sie also. … Ich werde bei der Begehung an der passenden Stelle husten und umblättern. Einmal. Und kein Wort zu Günther, er ist empfindlich.",
 
+  /* Günther vorlesen. Je Buch der Reihe nach ein Kapitel, danach von vorn.
+     Neue Kapitel bitte AM ENDE anfügen: Das Spiel merkt sich, wie weit gelesen wurde.
+     Platzhalter: {from} Beginn, {day} Tag der Woche, {n} Anzahl der Vorlesestunden */
+  reading: {
+    morning: "<b>Heute ist Dienstag.</b> Ab {from} Uhr wartet Günther an der losen Latte. Er hat nichts gesagt, aber man sieht es ihm an.",
+    call: "Es ist Dienstag, nach vier. Ich stelle das nur fest. Laut.",
+    otherDay: "Günther ist seit gestern gewachsen. Vorgelesen wird dienstags ab {from} Uhr, also an Tag {day}.",
+    early: "Günther wartet schon. Vorgelesen wird ab {from} Uhr. Er kann die Uhr nicht lesen, aber er übt.",
+    late: "Günther schläft schon. Er hat bis sechs gewartet. Nächsten Dienstag wieder, ab {from} Uhr.",
+    done: "Günther denkt noch über das Kapitel nach. Man sollte ihn dabei nicht unterbrechen.",
+    intro: `<p>Sie schieben die lose Latte beiseite. Auf einem umgedrehten Eimer liegen drei Bücher, der Größe nach. Günthers Mütze sitzt heute besonders gerade.</p><p>Frau Kowalke harkt drei Schritte weiter eine Stelle, an der nichts liegt.</p><p class="speech">„Lassen Sie sich nicht stören. Ich höre nicht zu. Bitte etwas lauter.“</p>`,
+    books: {
+      novel: { name: "Die Spur im Spinat", chapters: [
+        `<p>Ein Kriminalroman. In der Kolonie Morgenruh verschwindet in der Nacht vor der Preisverleihung der Kürbis Adalbert: vierzig Kilo, alleinstehend, allseits beliebt. Kommissarin Distel findet ein leeres Beet und eine Tür, die von innen geharkt wurde.</p><p>Günther hört auf zu wachsen. Er hört jetzt nur noch zu.</p><p class="speech">„Vierzig Kilo“, sagt Frau Kowalke. „Er findet das schmal.“</p>`,
+        `<p>Seite 40. Jemand hat das Spinatbeet mit Straßenschuhen betreten, Größe dreiundvierzig. Kommissarin Distel vernimmt den Gärtner. Er trägt Gummistiefel und hat ein Alibi: Er hat gegossen. Der Salat bestätigt das.</p><p>Hinter dem Zaun wird nicht mehr geharkt.</p><p class="speech">„Ich weiß, wer es war. Ich sage nichts. Achten Sie auf die Schnürsenkel. Jetzt habe ich doch etwas gesagt.“</p>`,
+        `<p>Der Kassenwart gesteht. Leider etwas anderes: Er hat 1962 Radieschen neben Salat gesetzt. Kommissarin Distel dankt für die Offenheit und findet in seinem Schuppen einen Topf. Achtzig Liter. Frisch geputzt.</p><p>Eine Hand kommt durch die Latte und blättert zwei Seiten auf einmal um.</p><p class="speech">„Da steht nichts. Nur ein Rezept.“</p><p>Günthers Mütze ist ihm über die Augen gerutscht. Er lässt sie dort.</p>`,
+        `<p>Eine Zeugin hat nachts eine Schubkarre gesehen, darin einen sehr runden Fahrgast unter einer Decke. Geschoben hat sie die Vorsitzende der Kolonie. In Straßenschuhen. Kommissarin Distel klopft bei ihr an, dreimal, in gleichen Abständen. Die Vorsitzende öffnet und sagt: „Adalbert war niemals …“</p><p>Hier endet das Kapitel.</p><p class="speech">„Das können Sie doch nicht so stehen lassen“, sagt Frau Kowalke. Dann sieht sie auf die Uhr. „Doch. Die Stunde ist um. Aber es ist sehr unhöflich von dem Kapitel.“</p>`,
+        `<p>„… niemals in Sicherheit“, sagt die Vorsitzende. Nach der Preisverleihung sollte er in den Topf. Sie hat ihn nicht gestohlen. Sie hat ihn mitgenommen. Kommissarin Distel sieht die Decke an, die Mütze, das Kissen. Dann klappt sie ihr Notizbuch zu.</p><p>Die letzte Seite ist nicht gedruckt. Sie ist eingeklebt, exakt auf Kante, und mit Bleistift geschrieben: „Adalbert bekam einen Platz mit Morgensonne. Niemand stellte einen Antrag dagegen. Ende.“</p><p>Es ist eine Weile still. Dann wird wieder geharkt, sehr gründlich.</p><p class="speech">„Das Original war schwächer. Es endete mit Petersilie.“</p>` ] },
+      bylaws: { name: "Satzung von 1974", chapters: [
+        `<p>§ 1: „Der Verein ist ein Verein.“ § 2 regelt die Ausnahmen. Sie lesen mit ruhiger Stimme und machen nach jedem Absatz eine Pause, damit er sich setzen kann.</p><p>Günther hört zu wie jemand, der hofft, nicht vorzukommen.</p><p class="speech">„§ 1 ist der persönlichste“, sagt Frau Kowalke.</p>`,
+        `<p>§ 3, der mit dem Refrain. Beim ersten Mal lesen Sie ihn allein. Beim zweiten Mal summt hinter dem Zaun jemand mit. Beim dritten Mal sind es vier Stimmen, und alle gehören Frau Kowalke.</p><p>Günther klatscht nicht. Aber ein Blatt ist abgefallen, und es klang anerkennend.</p>`,
+        `<p>§ 7, Mittagsruhe. So etwas liest man flüsternd. Frau Kowalke flüstert den zweiten Absatz mit, ohne hinzusehen. Bei „Rasenmäher“ zieht sie Günther die Mütze über die Ohren. Dort, wo sie Ohren vermutet.</p><p>Danach schläft er. Man erkennt es daran, dass sich nichts ändert.</p>`,
+        `<p>Auf § 14 a folgt § 14 c. Dazwischen halten zwei Büroklammern drei Seiten zusammen. Daran klebt ein Zettel: „Klemmt.“</p><p class="speech">„Das ist altersbedingt“, sagt Frau Kowalke. „Lesen Sie einfach weiter. § 14 c ist sehr schön. Er handelt von Stangenbohnen.“</p><p>Sie lesen von Stangenbohnen. Günther sieht aus wie jemand, dem gerade nichts vorgeworfen wird.</p>` ] },
+      catalog: { name: "Samenkatalog, Frühjahr", chapters: [
+        `<p>Seite 1 bis 20, Radieschen. „Rund, zart, frühreif.“ – „Rund, knackig, standfest.“ – „Rund.“ Günther wird mit jedem Eintrag ein wenig gerader.</p><p class="speech">„Er fühlt sich angesprochen“, sagt Frau Kowalke. „Lesen Sie das mit dem ‚rund‘ noch einmal.“</p>`,
+        `<p>Die Kürbisse, mit Bildern. „Handlich, anderthalb Kilo, passt in jeden Haushalt.“ Sie halten die Seite an die Latte, damit Günther etwas sehen kann.</p><p class="speech">„Nicht so nah“, sagt Frau Kowalke. „Die auf Seite 34 ist seine Cousine. Mütterlicherseits. Man hat sich aus den Augen verloren, als er das Fensterbrett verließ.“</p>`,
+        `<p>Rosen. Sie lesen: „Nummer 114. Öfterblühend, duftend, auch für halbschattige Lagen.“ Das Harken hört auf.</p><p class="speech">„Die 114 bitte noch einmal. Günther hat sie akustisch nicht verstanden.“</p><p>Sie lesen die 114 noch dreimal. Günther versteht sie jedes Mal etwas besser.</p>`,
+        `<p>Zuletzt der Bestellschein: Name, Anschrift, Menge. Sie füllen ihn zu dritt aus. Bestellt wird eine Tüte Wiesenblumen, gemischt.</p><p class="speech">„Gemischt“, sagt Frau Kowalke. „Man weiß dann gar nicht, was kommt.“ Sie denkt darüber nach. „Schreiben Sie zwei Tüten.“</p><p>Günther unterschreibt nicht. Er ist aber dafür.</p>` ] },
+    },
+    memory: { // Rückblick am Ende der Saison
+      once: "Sie haben Günther einmal vorgelesen. Er spricht noch davon. Auf seine Art.",
+      several: "Sie haben Günther {n} mal vorgelesen. Ich habe jedes Mal dieselbe Stelle geharkt. Sie ist jetzt sehr ordentlich.",
+      finished: "Sie haben die Spur im Spinat zu Ende gelesen. Auch die letzte Seite. Zu der Handschrift haben Sie nichts gesagt. Danke.",
+    },
+  },
+
   calls: {
     general: ["Weitermachen.", "Ich schaue nur. Dienstlich.", "Ihr Hut sitzt schief. Zulässig, aber schief.", "Mhm.", "Das Beet ist rechtwinklig. Im Großen und Ganzen.", "Ich bin gar nicht da."],
     hedge: ["{h} m. Ich sage nichts. Ich schreibe nur.", "Die Hecke hat jetzt eine Meinung.", "Über der Schnur beginnt die Willkür."],

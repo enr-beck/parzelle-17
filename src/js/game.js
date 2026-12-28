@@ -281,10 +281,28 @@ function pumpkinTalk() {
     { t: UI.pumpkin.nothing }] });
 }
 function gap() {
+  if (isReadingTime()) return readingHour();
+  if (state.pumpkin === "friend") return toast(fill(state.day !== CONFIG.READING.day ? TEXTS.reading.otherDay : state.read ? TEXTS.reading.done : state.clock < CONFIG.READING.from ? TEXTS.reading.early : TEXTS.reading.late, readingValues()));
   if (state.pumpkin !== "unknown") return toast(TEXTS.gapKnown);
   if (!isQuiet()) return dialog({ title: UI.pumpkin.gapTitle, image: "caught", text: TEXTS.gapAwake, options: [{ t: UI.pumpkin.gapNothing }] });
   state.pumpkin = "discovered"; playSound("harvest");
   dialog({ title: UI.pumpkin.foundTitle, image: "pumpkin", text: TEXTS.gapQuiet, options: [{ t: UI.pumpkin.foundDone }] });
+}
+/* Günther vorlesen: dienstags an der losen Latte. Die Lesezeichen (Buch -> gelesene Kapitel) liegen in der Saison im Spielstand,
+   bei Einzelwochen im Aktenordner, damit die Geschichte in der nächsten Woche weitergeht. */
+const isReadingTime = () => state.pumpkin === "friend" && !state.read && state.day === CONFIG.READING.day && state.clock >= CONFIG.READING.from && state.clock < CONFIG.READING.to;
+const readingValues = () => ({ from: UI.hour(clockTime(CONFIG.READING.from)), day: CONFIG.READING.day });
+const bookmarks = () => { const o = state.season || records; return o.books = o.books || {}; };
+function readingHour() {
+  const T = UI.reading, B = TEXTS.reading.books, read = bookmarks();
+  const hint = id => { const n = read[id] || 0, all = B[id].chapters.length; return n && n % all === 0 ? T.again : T.chapter(n % all + 1, all); };
+  dialog({ title: T.title, image: "pumpkin", text: TEXTS.reading.intro, options: [...Object.keys(B).map(id => ({ t: B[id].name, h: hint(id), f: () => readChapter(id) })), { t: T.nothing }] });
+}
+function readChapter(id) {
+  const T = UI.reading, R = CONFIG.READING, book = TEXTS.reading.books[id], read = bookmarks(), all = book.chapters.length, i = (read[id] || 0) % all, before = state.energy;
+  read[id] = (read[id] || 0) + 1; state.read = true; saveRecords(); playSound("talk");
+  state.clock = Math.min(state.clock + R.minutes, dayEnd()); state.energy = Math.min(Math.max(before, maxEnergy()), before + R.energy);
+  dialog({ title: T.heading(book.name, i + 1), image: "pumpkin", text: `${book.chapters[i]}<p>${T.cake(state.energy - before)}</p>`, options: [{ t: i === all - 1 ? T.close : T.bookmark }] });
 }
 function compost() {
   if (state.compost) return toast(UI.compost.resting);
@@ -317,6 +335,7 @@ function sleep() {
     if (grown) z.unshift(T.grown(grown));
     if (thirsty) z.push(T.thirsty(thirsty));
     if (ripe) z.push(T.ripe(ripe));
+    if (state.pumpkin === "friend" && state.day === CONFIG.READING.day) z.push(fill(TEXTS.reading.morning, readingValues()));
     dialog({ title: T.title(state.day, CONFIG.DAYS), text: dayText("notices") + effectHtml() + `<p>${z.join(" ")}</p>`, options: [{ t: T.noted }] });
   }, 750);
 }
@@ -511,7 +530,7 @@ function nextWeek() {
   state.hedge = Math.max(state.hedge + CONFIG.HEDGE_GROWTH, SEASON.MONDAY_HEDGE_MIN); state.relationship = Math.max(0, state.relationship + SEASON.RELATIONSHIP_WEEK_CHANGE);
   const subsidy = state.money < SEASON.MONDAY_MONEY_MIN; if (subsidy) state.money = SEASON.MONDAY_MONEY_MIN;
   Object.assign(state, { phase: "transition", day: 1, clock: CONFIG.DAY_START, energy: maxEnergy(), disturbances: 0, talked: false, gifts: 0, compost: false, counters: { red: 0, watering: 0 }, stats: { harvest: 0, gifts: 0, income: 0 }, filed: false, x: M.HUT.tx, y: M.HUT.ty + 8 });
-  delete state.outcome; q.satToday = false; NPC.y = 300; NPC.resting = false; shout.call = null; warnedDay = 0;
+  delete state.outcome; delete state.read; q.satToday = false; NPC.y = 300; NPC.resting = false; shout.call = null; warnedDay = 0;
   const expired = drawAmendment(); state.texts = drawSeasonTexts(); state.noticeEffects = drawNoticeEffects(); state.monday = drawMonday();
   q.transition = { grown, overgrown, protectedCount, carriedOver: state.fields.filter(f => f.old).length, subsidy, expired }; saveRecords(); save(true);
 }
@@ -552,10 +571,14 @@ function turnPages(pages, { title, options, end }, i = 0) {
   if (i >= pages.length) return end();
   dialog({ title: pages[i].title || title, image: pages[i].image, text: fill(pages[i].text, { target: SEASON.TABLE_FUND, pumpkinTarget: SEASON.PUMPKIN_FUND }), options: i === pages.length - 1 && options || [{ t: UI.next, f: () => turnPages(pages, { title, options, end }, i + 1) }] });
 }
+function readingMemory() { // Zeile im Rückblick, falls Günther vorgelesen wurde
+  const read = bookmarks(), n = Object.values(read).reduce((a, x) => a + x, 0), M = TEXTS.reading.memory; if (!n) return "";
+  return `<li><b>${UI.reading.tuesdays}:</b> ${UI.quote(fill((read.novel || 0) >= TEXTS.reading.books.novel.chapters.length ? M.finished : n > 1 ? M.several : M.once, { n }))}</li>`;
+}
 function seasonFinale() {
   active = false; render(); const q = state.season, F = SEASON_TEXTS.finale, R = UI.review, l = situation(), c = q.chronicle, sum = k => c.reduce((a, x) => a + x[k], 0), decor = placedDecor().length;
   const facts = [[UI.verdict.harvests, sum("harvest")], [R.spotless, UI.verdict.warningsOf(c.filter(x => !x.violations).length, c.length)], [UI.verdict.warnings, q.warnings], [R.decor, decor], [R.donated, money(q.fund + (q.pumpkinFund || 0))]];
-  const memories = Object.entries(q.scenes).filter(([, x]) => SEASON_TEXTS.memories[x]).map(([week, x]) => `<li><b>${UI.records.week(week)}:</b> ${UI.quote(SEASON_TEXTS.memories[x])}</li>`).join("");
+  const memories = Object.entries(q.scenes).filter(([, x]) => SEASON_TEXTS.memories[x]).map(([week, x]) => `<li><b>${UI.records.week(week)}:</b> ${UI.quote(SEASON_TEXTS.memories[x])}</li>`).join("") + readingMemory();
   turnPages([
     { title: F.recordTitle, image: "stern", text: F.record + lookBack() + `<div class="checks">${facts.map(([name, n]) => `<span>${name}</span><span>${n}</span>`).join("")}</div>` },
     ...(memories ? [{ title: F.memoriesTitle, image: "mild", text: F.memories + `<ul class="situation">${memories}</ul>` }] : []),
@@ -666,7 +689,7 @@ function actionAt(z) {
   if (z.type === "hut") return { ok: true, free: true, t: T.hut, f: hut };
   if (z.type === "compost") return { ok: !state.compost, free: true, t: state.compost ? T.compostUsed : T.compost, f: compost };
   if (z.type === "kowalke") return { ok: true, free: true, t: isQuiet() ? UI.kowalke.resting : T.talk, f: talk };
-  if (z.type === "gap") return { ok: true, free: true, t: T.gap, f: gap };
+  if (z.type === "gap") return { ok: true, free: true, t: isReadingTime() ? T.readAloud : T.gap, f: gap };
   if (z.type === "fence") return { ok: true, free: true, t: T.fence, f: () => toast(TEXTS.fence[state.fenceView = ((state.fenceView ?? -1) + 1) % 3]) };
   if (z.type === "hedge") { if (w !== "shears") return { ok: false, t: T.needShears }; if (state.hedge - CONFIG.HEDGE_CUT < CONFIG.HEDGE_MINIMUM) return { ok: false, t: TEXTS.hedgeMin }; return { ok: true, loud: true, t: T.trim(CONFIG.HEDGE_CUT), f: () => { state.hedge -= CONFIG.HEDGE_CUT; for (let k = 0; k < 16; k++) spawnParticle(state.x + Math.random() * 60 - 30, 70 + Math.random() * 30, pick(["#6b9f43", "#88bd56", "#4d7d32"]), 90, "leaf"); } }; }
   if (z.type === "lawn") return decorAction(z);
@@ -832,7 +855,7 @@ function tick() { // häufig wechselnde Anzeige
 
 /* ---------- Bewegung, Frau Kowalke, Effekte ---------- */
 const NPC = { x: 840, y: 300, target: 300, wait: 1, resting: false, anger: 0, walking: false }, shout = { call: null, callTime: 0, next: 14 };
-let particles = [], floatingTexts = [], warnedDay = 0;
+let particles = [], floatingTexts = [], warnedDay = 0, invited = false;
 const spawnParticle = (x, y, f, v, kind) => particles.push({ x, y, f, kind, turn: Math.random() * 6, vx: (Math.random() - .5) * v, vy: -Math.random() * v, l: .6 }); // Arten: siehe Draw.particle
 const floatText = (t, x, y) => floatingTexts.push({ t, x, y, l: 1.2 });
 const showHearts = () => { for (let i = 0; i < 5; i++) floatingTexts.push({ t: "♥", x: NPC.x - 20 + i * 10, y: NPC.y - 60 - Math.random() * 16, l: 1 + Math.random() * .6, f: "#c8402c" }); };
@@ -861,6 +884,7 @@ function kowalkeTick(dt) {
   } else { NPC.y = M.LOUNGER_Y; if (shout.call && !shout.call.loud) shout.call = null; }
   shout.callTime -= dt; if (shout.callTime < 0) shout.call = null;
   if (state.clock >= quietFrom() - 40 && state.clock < quietFrom() && warnedDay !== state.day) { warnedDay = state.day; callOut(TEXTS.calls.beforeQuiet[0]); }
+  if (!isReadingTime()) invited = false; else if (!invited) { invited = true; callOut(TEXTS.reading.call); shout.callTime = 7; }
   shout.next -= dt; if (shout.next < 0 && !NPC.resting && !shout.call) { shout.next = 18 + Math.random() * 12; const R = TEXTS.calls; callOut(state.hedge > CONFIG.RULE_HEDGE_MAX && Math.random() < .7 ? fill(pick(R.hedge), { h: meters(state.hedge) }) : pick(state.relationship >= CONFIG.RELATIONSHIP_LENIENT ? R.nice.concat(R.general.slice(1, 3)) : R.general)); }
 }
 function step(dt) {
