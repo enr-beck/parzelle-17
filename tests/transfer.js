@@ -48,7 +48,7 @@ async function moving(browser) {
 
     // Rückweg: Hier liegt schon etwas, also erst zeigen und fragen
     await to.evaluate(() => { parzelle17.state.day = 6; }); await to.reload(); await startScreen(to); const old = await stored(to);
-    await openTransfer(to); await choose(to, file); await image(to, "transfer-replace");
+    await openTransfer(to); await choose(to, file); await to.waitForTimeout(250); await image(to, "transfer-replace");
     ok("Vergleich mit dem bisherigen Stand", /In der Datei.*Tag 4 von 7.*Bisher auf diesem Gerät.*Tag 6 von 7/s.test(await to.textContent("#dialog-text")));
     await press(to, "1"); ok("Erste Antwort lässt alles so", same(old, await stored(to)));
 
