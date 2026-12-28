@@ -103,7 +103,7 @@ async function countersInGame(page) {
 async function noticeEffects(page) {
   await press(page, "1"); await press(page, "1");
   const state = () => page.evaluate(() => parzelle17.state), text = () => page.textContent("#dialog-text");
-  const hut = async () => { await page.evaluate(() => { const s = parzelle17.state; s.x = 114; s.y = 290; }); await press(page, "e"); await dialogShown(page); };
+  const hut = async () => { await page.waitForTimeout(400); /* nach jeder Handlung sperrt das Spiel E kurz */ await page.evaluate(() => { const s = parzelle17.state; s.x = 114; s.y = 290; }); await press(page, "e"); await dialogShown(page); };
   /* Schlafen gehen und an Tag 4 mit diesem Aushang aufwachen; liefert dessen Text */
   const wake = async id => {
     await page.evaluate(id => { const s = parzelle17.state; Object.assign(s, { day: 3, clock: 600, hedge: 100, disturbances: 0, energy: 20, noticeEffects: { 4: [id, 0] } }); s.fields.forEach(f => { f.soil = "tilled"; f.wet = false; }); s.fields[5].soil = "wild"; Object.keys(s.stock).forEach(k => s.stock[k] = 0); }, id);

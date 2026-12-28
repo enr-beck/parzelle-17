@@ -17,7 +17,7 @@ export const UI = {
     updateHint: "Es gibt eine neue Version des Spiels. „Update laden“ startet es neu, Ihr Spielstand bleibt erhalten.",
   },
   app: { install: "Installieren", update: "Update laden", loading: "Lädt …" },
-  sound: { on: "Ton an", off: "Ton aus" },
+  sound: { on: "Ton an", effects: "Nur Effekte", off: "Ton aus" },
   signs: { lawn: "Rasen ruht" },
 
   /* Namen. info erscheint bei der Auswahl und in der Vereinsordnung, ohne Punkt am Ende */

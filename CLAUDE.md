@@ -26,6 +26,7 @@ Feste Begriffe, damit nicht zwei Namen für dasselbe entstehen:
 | Antrag | `application` | Ausnahme | `exemption` |
 | Aushang mit Wirkung | `noticeEffects` | Bescheid als Bild | `certificate` |
 | Vorlesestunde | `reading` | Lesezeichen | `books` |
+| Geräuschkulisse | `ambience` | | |
 
 ## Befehle
 

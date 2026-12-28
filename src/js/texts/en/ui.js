@@ -15,7 +15,7 @@ export const UI_EN = {
     updateHint: "A new version of the game is available. “Load update” restarts the game, your progress is kept.",
   },
   app: { install: "Install", update: "Load update", loading: "Loading …" },
-  sound: { on: "Sound on", off: "Sound off" },
+  sound: { on: "Sound on", effects: "Effects only", off: "Sound off" },
   signs: { lawn: "Lawn naps" },
 
   items: {

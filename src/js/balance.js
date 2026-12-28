@@ -80,6 +80,9 @@ export const BALANCE = {
     heat:    { days: [2, 6], hedgeGrowth: 0, quietFrom: 12 * 60 }, // Hecke pausiert, Mittagsruhe beginnt früher
   },
 
+  // Geräuschkulisse: Lautstärke von 0 bis 1. dialogShare = so viel davon bleibt, solange ein Dialog offen ist
+  AMBIENCE: { volume: .7, dialogShare: .45 },
+
   // Frau Kowalke (Beziehung 0 bis 100)
   RELATIONSHIP_START: 30,
   RELATIONSHIP_LENIENT: 60,      // ab hier duldet sie einen Verstoß
