@@ -453,7 +453,7 @@ export const Draw = (() => {
     } else if (kind === "pencil") {
       c.save(); c.rotate(-.5); polygon(c, "#eabf80", [[-26, 0], [-14, -5], [-14, 5]]); polygon(c, "#38220f", [[-26, 0], [-21, -2.2], [-21, 2.2]]); c.fillStyle = "#4d7a2f"; c.fillRect(-14, -5, 28, 10); c.fillStyle = "#6aa83d"; c.fillRect(-14, -5, 28, 3.4); polygon(c, "#eabf80", [[26, 0], [14, -5], [14, 5]]); polygon(c, "#38220f", [[26, 0], [21, -2.2], [21, 2.2]]); c.restore();
     } else if (kind === "label") {
-      polygon(c, "#8a5730", [[-4, 0], [4, 0], [2, 28], [-2, 28]]); c.save(); c.rotate(-.06); roundRect(c, -31, -22, 62, 30, 3, "#b27a42"); roundRect(c, -31, -22, 62, 27, 3, "#eabf80"); word("Radieschen", 0, -14, 11); word("1962", 0, -2, 13, "#7d2f1d"); c.restore();
+      polygon(c, "#8a5730", [[-4, 0], [4, 0], [2, 28], [-2, 28]]); c.save(); c.rotate(-.06); roundRect(c, -31, -28, 62, 39, 3, "#b27a42"); roundRect(c, -31, -28, 62, 36, 3, "#eabf80"); word("Radieschen", 0, -20, 11); word("1962", 0, -8, 13, "#7d2f1d"); line(c, [[14, 3], [-14, 3]], "#38220f", 1.8); line(c, [[-10, 0], [-14, 3], [-10, 6]], "#38220f", 1.8); c.restore();
     } else if (kind === "seedPacket") {
       c.save(); c.rotate(.1); roundRect(c, -19, -30, 38, 52, 2, "#d9bd85"); roundRect(c, -17, -28, 34, 48, 2, "#fff6dd"); c.fillStyle = "#4d7a2f"; c.fillRect(-17, -28, 34, 10); [-7, 0, 7].forEach((a, i) => circle(c, a, 2, 7, i === 1 ? "#f0923a" : "#d9731f", 9)); leaf(c, 0, -5, 9, 5, .3, "#4d7a2f"); word("max. 4 kg", 0, 15, 7.5); c.restore();
     } else if (kind === "jar") {

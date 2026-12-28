@@ -34,6 +34,7 @@ function save(always) { if (state && (active || always === true)) try { localSto
 function load(key = WEEK_KEY, text) { // text: Stand aus einer Datei statt aus dem Speicher
   try { const s = JSON.parse(text ?? localStorage.getItem(key)); if (!s || s.v !== 2 || s.fields.length !== FIELD_COUNT || (key === SEASON_KEY) !== !!s.season) return null; s.extraRules = (s.extraRules || []).filter(id => EXTRA_RULES[id] && CONFIG.EXTRA_RULES[id]); s.counters = s.counters || { red: 0, watering: 0 }; s.texts = s.texts || FIRST_TEXTS();
     s.finds = s.finds || { hoed: 0, at: [] }; if (!isFind(s.finds.open)) delete s.finds.open;
+    const granted = s.application?.granted; if (granted && (!CONFIG.APPLICATIONS.EASING[granted] || (EXTRA_RULES[granted] && !s.extraRules.includes(granted)))) s.application.granted = null; // Regel gibt es nicht mehr
     s.noticeEffects = Object.fromEntries(Object.entries(s.noticeEffects || {}).filter(([, [id]]) => CONFIG.NOTICE_EFFECTS[id])); return s; } catch (e) { return null; }
 }
 /* Es liegt ein Stand da, der sich nicht laden lässt: beschädigt, aus einer anderen Fassung oder noch unter dem alten Schlüssel „…v1“ */
@@ -64,27 +65,30 @@ const hasLeverage = s => s.pumpkin === "leverage" && !s.season?.leverageUsed; //
 const relationshipWord = b => UI.relationship[[15, 35, CONFIG.RELATIONSHIP_LENIENT, 85].filter(x => b >= x).length];
 
 /* ---------- Zusatzregeln ---------- */
-/* Jede liefert ok, Anzeige t, n für den Kommentar, optional loophole (Schlupfloch benutzt) */
+/* Jede liefert ok, Anzeige t, n für den Kommentar, optional loophole (Schlupfloch benutzt). e = Lockerung durch einen genehmigten Antrag, sonst 0 */
 const RED_CROPS = ["radish", "tomato"];
 const bedCount = (s, a) => s.fields.filter(f => f.crop === a).length;
 const EXTRA_RULES = {
-  even: (s, w) => { const n = bedCount(s, "tomato"); return { ok: n >= w.atLeast && n % 2 === 0, n, t: UI.rules.even(n, w.atLeast) }; },
-  red: (s, w) => { const n = s.counters.red; return { ok: !n, n, t: UI.rules.red(n, w.day) }; },
-  variety: s => { const n = BASE_CROPS.filter(a => bedCount(s, a)).length; return { ok: n === BASE_CROPS.length, n, t: UI.rules[s.season ? "varietySeason" : "variety"](n, BASE_CROPS.length) }; },
-  edge: s => { const n = s.fields.filter((f, i) => i % M.COLS === M.COLS - 1 && isPlanted(f)).length; return { ok: n === M.ROWS, n, t: UI.rules.edge(n, M.ROWS) }; },
-  neighbors: s => {
+  even: (s, w, e) => { const n = bedCount(s, "tomato"); return { ok: n >= w.atLeast && (!!e || n % 2 === 0), n, t: (e ? UI.rules.eased : UI.rules).even(n, w.atLeast) }; },
+  red: (s, w, e) => { const n = s.counters.red; return { ok: n <= e, n, t: e ? UI.rules.eased.red(n, w.day, e) : UI.rules.red(n, w.day) }; },
+  variety: (s, w, e) => { const n = BASE_CROPS.filter(a => bedCount(s, a)).length, min = BASE_CROPS.length - e; return { ok: n >= min, n, t: UI.rules[s.season ? "varietySeason" : "variety"](n, min) }; },
+  edge: (s, w, e) => { const n = s.fields.filter((f, i) => i % M.COLS === M.COLS - 1 && isPlanted(f)).length; return { ok: n >= M.ROWS - e, n, t: UI.rules.edge(n, M.ROWS - e) }; },
+  neighbors: (s, w, e) => {
     let n = 0; const pair = (a, b) => (a === "lettuce" && b === "radish") || (a === "radish" && b === "lettuce");
     s.fields.forEach((f, i) => { if (i % M.COLS < M.COLS - 1 && pair(f.crop, s.fields[i + 1].crop)) n++; if (i + M.COLS < FIELD_COUNT && pair(f.crop, s.fields[i + M.COLS].crop)) n++; });
-    return { ok: !n, n, loophole: !bedCount(s, "lettuce") || !bedCount(s, "radish"), t: UI.rules.neighbors(n) };
+    return { ok: n <= e, n, loophole: !bedCount(s, "lettuce") || !bedCount(s, "radish"), t: e ? UI.rules.eased.neighbors(n, e) : UI.rules.neighbors(n) };
   },
-  privacy: (s, w) => ({ ok: s.hedge >= w.min, n: s.hedge, t: UI.rules.privacy(w.min) }),
-  cash: (s, w) => ({ ok: s.money <= w.max, n: s.money, loophole: crops.reduce((a, x) => a + s.stock[x] * CROP[x].sale, 0) >= 12, t: UI.rules.cash(s.money, w.max) }),
-  watering: (s, w) => { const n = s.counters.watering; return { ok: n <= w.allowed, n, t: UI.rules.watering(n, w.to / 60, w.allowed) }; },
-  gifts: s => { const n = s.stats.gifts; return { ok: !n, n, loophole: s.pumpkin === "friend" || s.pumpkin === "leverage", t: UI.rules.gifts(n) }; },
-  showBasket: (s, w) => { const n = crops.reduce((a, x) => a + s.stock[x], 0); return { ok: n >= w.pieces, n, t: UI.rules.showBasket(n, w.pieces) }; },
+  privacy: (s, w, e) => ({ ok: s.hedge >= w.min - e, n: s.hedge, t: UI.rules.privacy(w.min - e) }),
+  cash: (s, w, e) => ({ ok: s.money <= w.max + e, n: s.money, loophole: crops.reduce((a, x) => a + s.stock[x] * CROP[x].sale, 0) >= 12, t: UI.rules.cash(s.money, w.max + e) }),
+  watering: (s, w, e) => { const n = s.counters.watering; return { ok: n <= w.allowed + e, n, t: UI.rules.watering(n, w.to / 60, w.allowed + e) }; },
+  gifts: (s, w, e) => { const n = s.stats.gifts; return { ok: n <= e, n, loophole: s.pumpkin === "friend" || s.pumpkin === "leverage", t: e ? UI.rules.eased.gifts(n, e) : UI.rules.gifts(n) }; },
+  showBasket: (s, w, e) => { const n = crops.reduce((a, x) => a + s.stock[x], 0); return { ok: n >= w.pieces - e, n, t: UI.rules.showBasket(n, w.pieces - e) }; },
 };
 const extraRuleIds = Object.keys(EXTRA_RULES).filter(id => CONFIG.EXTRA_RULES[id]);
-const check = (id, s = state) => EXTRA_RULES[id](s, CONFIG.EXTRA_RULES[id]);
+const check = (id, s = state) => EXTRA_RULES[id](s, CONFIG.EXTRA_RULES[id], easing(id, s));
+/* Genehmigter Antrag der Woche: so weit lockert er die Regel id. hedge, squares und quiet sind die drei Grundregeln */
+const easing = (id, s = state) => s.application?.granted === id && CONFIG.APPLICATIONS.EASING[id] || 0;
+const hedgeMax = (s = state) => CONFIG.RULE_HEDGE_MAX + easing("hedge", s), requiredFields = (s = state) => REQUIRED_FIELDS - easing("squares", s), disturbancesMax = (s = state) => CONFIG.RULE_DISTURBANCES_MAX + easing("quiet", s);
 const ruleValues = id => { const w = CONFIG.EXTRA_RULES[id]; return { ...w, min: w.min && meters(w.min), to: w.to && UI.hour(clockTime(w.to)) }; }; // für die Texte
 const applies = id => state.extraRules.includes(id);
 const amendmentHtml = s => s.extraRules.length ? `<div class="amendment"><b>${TEXTS.amendments}</b><ul>${s.extraRules.map(id => `<li>${fill(TEXTS.extraRules[id].rule, ruleValues(id))}${s.season && s.extraRules.length > 1 && id === s.extraRules[s.extraRules.length - 1] ? ` <b>(${SEASON_TEXTS.newAmendment})</b>` : ""}</li>`).join("")}</ul></div>` : "";
@@ -128,10 +132,10 @@ function dayText(kind) {
 }
 /* Kommentar der Begehung, z. B. comment("hedge.good"): seltenster zuerst. Erst beim Abheften gilt er als gehört. */
 const heard = new Set();
-function comment(path) {
-  const list = path.split(".").reduce((o, k) => o[k], TEXTS.inspection), times = i => records.texts[`inspection.${path}.${i}`] || 0;
+function comment(path, group = "inspection") {
+  const list = path.split(".").reduce((o, k) => o[k], TEXTS[group]), times = i => records.texts[`${group}.${path}.${i}`] || 0;
   const i = list.map((_, i) => [i, times(i) + Math.random() * .9]).sort((a, b) => a[1] - b[1])[0][0];
-  heard.add(`inspection.${path}.${i}`); return list[i];
+  heard.add(`${group}.${path}.${i}`); return list[i];
 }
 const rememberHeard = () => { heard.forEach(k => records.texts[k] = (records.texts[k] || 0) + 1); heard.clear(); };
 function fileWeek() {
@@ -222,16 +226,16 @@ const speech = t => `<p class="speech">${UI.quote(t)}</p>`;
 /* ---------- Dialoge im Spiel ---------- */
 function ruleStatus() {
   return [
-    { ok: state.hedge <= CONFIG.RULE_HEDGE_MAX, t: UI.rules.hedge(state.hedge, CONFIG.RULE_HEDGE_MAX) },
-    { ok: plantedCount() >= REQUIRED_FIELDS, t: UI.rules[state.season ? "fieldsSeason" : "fields"](plantedCount(), REQUIRED_FIELDS) },
-    { ok: state.disturbances <= CONFIG.RULE_DISTURBANCES_MAX, t: UI.rules.quiet(state.disturbances, CONFIG.RULE_DISTURBANCES_MAX) },
+    { ok: state.hedge <= hedgeMax(), t: UI.rules.hedge(state.hedge, hedgeMax()) },
+    { ok: plantedCount() >= requiredFields(), t: UI.rules[state.season ? "fieldsSeason" : "fields"](plantedCount(), requiredFields()) },
+    { ok: state.disturbances <= disturbancesMax(), t: UI.rules.quiet(state.disturbances, disturbancesMax()) },
     ...state.extraRules.map(id => check(id)),
   ];
 }
 function bylaws() {
   if (open || locked || !active) return; const T = UI.bylaws;
   dialog({ title: T.title, text: `<div class="checks" style="margin-top:0">${ruleStatus().map(r => `<span>${r.t}</span><span class="${r.ok ? "good" : "bad"}">${r.ok ? T.good : T.bad}</span>`).join("")}</div>
-    <div style="margin-top:14px">${amendmentHtml(state)}</div>${effectHtml()}
+    <div style="margin-top:14px">${amendmentHtml(state)}</div>${exemptionHtml()}${effectHtml()}
     ${state.season ? `<p style="margin-top:14px">${T.warnings(state.season.warnings, SEASON.WARNINGS_MAX)}</p>` : ""}
     <p style="margin-top:14px">${T.leniency}${state.season ? T.leniencySeason : ""}</p>
     <p>${T.compost(compostPortions())}</p>${controls()}${TEXTS.growing}${decorKinds().length ? `<p>${T.decor}</p><ul class="situation">${crops.concat(decorKinds()).filter(x => !CONFIG.CROPS[x]).map(x => `<li><b>${(CROP[x] || DECOR[x]).name}:</b> ${(CROP[x] || DECOR[x]).info}.</li>`).join("")}</ul>` : ""}`,
@@ -263,6 +267,7 @@ function hut() {
   o.push({ t: T.coffee, h: T.coffeeHint, f: () => { state.clock = Math.min(state.clock + CONFIG.COFFEE_MINUTES, dayEnd()); toast(T.coffeeDone(clockTime(state.clock))); } });
   if (state.season && state.season.week >= SEASON.DECOR_FROM_WEEK) o.push({ t: T.donate, h: donationHint(), disabled: !state.money, f: donationBox });
   o.push(lastDay ? { t: T.wait, h: T.waitHint, f: inspection } : { t: T.sleep, h: state.energy ? T.sleepEnergy(state.energy) : T.sleepHint, f: sleep });
+  o.push({ t: UI.application.apply, h: state.application ? UI.application.used : isQuiet() ? T.giftResting : UI.application.fee(applicationFee()), disabled: !!state.application || isQuiet() || state.money < applicationFee(), f: applicationForm }); // hinter dem Schlafen, damit dessen Zifferntaste gleich bleibt
   o.push({ t: T.leave });
   dialog({ title: T.title, text: `<p>${basket.length ? T.basket(basket.map(s => quantity(s, state.stock[s])).join(", ")) : T.empty}</p>`, options: o });
 }
@@ -275,7 +280,7 @@ function sell() {
 }
 function giveGift(back) {
   if (state.gifts >= CONFIG.GIFTS_PER_DAY) return dialog({ title: UI.kowalke.name, image: "stern", text: speech(TEXTS.giftLimit), options: [{ t: UI.gift.understood }] });
-  dialog({ title: UI.gift.title, image: "stern", text: `<p>${UI.gift.text}</p>` + (applies("gifts") ? `<p class="bad">${UI.gift.forbidden}</p>` : ""), options: [
+  dialog({ title: UI.gift.title, image: "stern", text: `<p>${UI.gift.text}</p>` + (applies("gifts") && state.stats.gifts >= easing("gifts") ? `<p class="bad">${UI.gift.forbidden}</p>` : ""), options: [
     ...crops.filter(s => state.stock[s]).map(s => ({ t: UI.gift.give(quantity(s, 1)), h: UI.gift.left(state.stock[s]), f: () => {
       state.stock[s]--; state.gifts++; state.stats.gifts++; changeRelationship(CROP[s].gift); playSound("harvest"); showHearts();
       dialog({ title: UI.kowalke.name, image: "mild", text: speech(TEXTS.gift[s] || SEASON_TEXTS.gift[s]), options: [{ t: UI.gift.welcome, f: back === hut ? hut : null }] });
@@ -352,6 +357,33 @@ function decideFind(choice) {
   dialog({ title: F.name, image: points > 0 ? "mild" : points < 0 ? "outraged" : "stern", text: `${F[choice]}<p>${points > 0 ? K.pleased : points < 0 ? K.cross : K.neutral}</p><p><b>${T.register}</b> ${T.registered(findIds.filter(x => records.finds[x]).length, findIds.length)}</p>`, options: [{ t: T.done }] });
 }
 
+/* ---------- Anträge ---------- */
+/* state.application gibt es erst nach dem Antrag der Woche: requested = beantragt, granted = bewilligte Ausnahme oder null */
+const applicationFee = () => { const A = CONFIG.APPLICATIONS; return A.FEE + (state.season ? (state.season.week - 1) * A.FEE_PER_WEEK : 0) + (state.day >= CONFIG.DAYS ? A.URGENT_FEE : 0); };
+const applicationKinds = () => ["hedge", "squares", "quiet", ...state.extraRules].filter(id => CONFIG.APPLICATIONS.EASING[id]);
+const applicationChance = ([low, high]) => low + (high - low) * state.relationship / 100;
+const applicationName = id => fill(TEXTS.applications.kinds[id].name, { n: CONFIG.APPLICATIONS.EASING[id] });
+function exemptionEffect(id) { // was die Ausnahme erlaubt, mit dem neuen Grenzwert
+  const e = CONFIG.APPLICATIONS.EASING[id], w = CONFIG.EXTRA_RULES[id];
+  const n = { hedge: () => meters(CONFIG.RULE_HEDGE_MAX + e), squares: () => REQUIRED_FIELDS - e, quiet: () => CONFIG.RULE_DISTURBANCES_MAX + e, even: () => w.atLeast, variety: () => BASE_CROPS.length - e, edge: () => M.ROWS - e,
+    privacy: () => meters(w.min - e), cash: () => money(w.max + e), watering: () => w.allowed + e, showBasket: () => w.pieces - e }[id]?.() ?? e;
+  return fill(TEXTS.applications.kinds[id].effect, { n });
+}
+const exemptionHtml = () => state.application?.granted ? `<p><b>${UI.application.exemption}</b> ${exemptionEffect(state.application.granted)}.</p>` : "";
+function applicationForm() {
+  const A = CONFIG.APPLICATIONS, T = UI.application, chance = applicationChance(A.GRANTED);
+  dialog({ title: T.title, text: fill(TEXTS.applications.form, { fee: money(applicationFee()) }) + (state.day >= CONFIG.DAYS ? `<p>${TEXTS.applications.urgent}</p>` : "") + `<p>${T.odds(T.chances[chance < .5 ? 0 : chance < .65 ? 1 : 2])}</p>`,
+    options: [...applicationKinds().map(id => ({ t: applicationName(id), h: exemptionEffect(id), f: () => apply(id) })), { t: UI.back, f: hut }] });
+}
+function apply(requested) {
+  const A = CONFIG.APPLICATIONS, T = UI.application, luck = Math.random(), chance = applicationChance(A.GRANTED), others = applicationKinds().filter(id => id !== requested);
+  const decision = luck < chance ? "granted" : luck < chance + applicationChance(A.REJECTED) ? "rejected" : "changed", granted = { granted: requested, rejected: null, changed: pick(others) }[decision];
+  state.money -= applicationFee(); state.application = { requested, granted }; playSound("stamp"); // choose() speichert gleich danach
+  const quote = decision === "granted" ? TEXTS.applications.kinds[requested].granted : comment(decision, "applications"); rememberHeard(); saveRecords();
+  dialog({ title: T.decision, image: { granted: "mild", rejected: "outraged", changed: "stern" }[decision], text: `<div class="stamp ${{ granted: "", rejected: "warning", changed: "tolerated" }[decision]}">${T.stamps[decision]}</div>${speech(quote)}
+    <p><b>${T.requested}</b> ${applicationName(requested)}</p>${granted ? `<p><b>${T.granted}</b> <span class="good">${applicationName(granted)}</span></p>` : ""}${exemptionHtml()}`, options: [{ t: T.done[decision], f: hut }] });
+}
+
 /* ---------- Nacht und Morgen ---------- */
 function growOvernight() {
   let grown = 0, thirsty = 0;
@@ -386,11 +418,13 @@ function sleep() {
 /* ---------- Begehung ---------- */
 function evaluateGarden(s = state) {
   const n = s.fields.filter(isPlanted).length;
-  const v = [s.hedge > CONFIG.RULE_HEDGE_MAX, n < REQUIRED_FIELDS, s.disturbances > CONFIG.RULE_DISTURBANCES_MAX, ...s.extraRules.map(id => !check(id, s).ok)], count = v.filter(Boolean).length;
+  const v = [s.hedge > hedgeMax(s), n < requiredFields(s), s.disturbances > disturbancesMax(s), ...s.extraRules.map(id => !check(id, s).ok)], count = v.filter(Boolean).length;
   const nice = s.relationship >= CONFIG.RELATIONSHIP_LENIENT, leverage = hasLeverage(s), covered = (nice ? 1 : 0) + (leverage ? 1 : 0);
   const outcome = !count ? (s.pumpkin === "friend" ? "pumpkinGodparent" : "exemplary") : s.season && nice && count === 1 ? "tolerated" : count <= covered ? (leverage ? "standoff" : "tolerated") : "warning";
   return { v, n, count, outcome };
 }
+const exemptions = () => { const r = evaluateGarden(), strict = evaluateGarden({ ...state, application: null }); return strict.v.map((x, i) => x && !r.v[i]); }; // wo erst die Ausnahme den Verstoß verhindert
+const ruleResult = (r, i, tolerated) => r.v[i] ? tolerated ? UI.verdict.overlooked : UI.verdict.breach : exemptions()[i] ? UI.verdict.exempt : UI.verdict.met;
 function pattern() { // wie der Garten angelegt ist, Schlüssel in TEXTS.inspection.impression
   const a = state.fields.map(f => f.crop), n = a.filter(Boolean).length, kinds = [...new Set(a.filter(Boolean))];
   if (n < 6) return "empty";
@@ -407,13 +441,13 @@ function impression() {
 }
 function inspection() {
   state.clock = Math.max(state.clock, CONFIG.INSPECTION_AT); target = null; NPC.resting = false; save(); heard.clear();
-  const r = evaluateGarden(), h = { h: meters(state.hedge), slack: CONFIG.RULE_HEDGE_MAX - state.hedge }, f = { n: r.n, required: REQUIRED_FIELDS }, today = state.fields.filter(q => q.sownDay === CONFIG.DAYS && q.crop).length;
+  const r = evaluateGarden(), h = { h: meters(state.hedge), slack: CONFIG.RULE_HEDGE_MAX - state.hedge }, f = { n: r.n, required: requiredFields() }, exempt = exemptions(), today = state.fields.filter(q => q.sownDay === CONFIG.DAYS && q.crop).length;
   const texts = [
     fill(comment("hedge." + (r.v[0] ? "bad" : state.hedge <= 95 ? "bare" : state.hedge >= CONFIG.RULE_HEDGE_MAX - 6 ? "close" : "good")), h),
     fill(comment("bed." + (r.v[1] ? "bad" : today > r.n / 2 ? "fresh" : r.n >= REQUIRED_FIELDS * 1.5 ? "many" : "good")), f),
     fill(comment("quiet." + (r.v[2] ? "bad" : state.disturbances ? "once" : "good")), { n: state.disturbances }),
     ...state.extraRules.map(id => { const p = check(id), z = TEXTS.extraRules[id], again = state.season ? state.season.chronicle.filter(x => x.rules.some(q => q[0] === id && q[1])).length : 0; // in der Saison gilt ein Nachtrag bis zu drei Wochen
-      return fill(!p.ok ? z.bad : p.loophole && z.loophole ? SEASON_TEXTS.amendmentsAgain.loophole[id]?.[again - 1] || z.loophole : SEASON_TEXTS.amendmentsAgain[id]?.[again - 1] || z.good, { ...ruleValues(id), n: p.n, h: meters(state.hedge) }); })];
+      return fill(!p.ok ? z.bad : p.loophole && z.loophole ? SEASON_TEXTS.amendmentsAgain.loophole[id]?.[again - 1] || z.loophole : SEASON_TEXTS.amendmentsAgain[id]?.[again - 1] || z.good, { ...ruleValues(id), ...(id === "showBasket" && { pieces: CONFIG.EXTRA_RULES[id].pieces - easing(id) }), n: p.n, h: meters(state.hedge) }); })].map((t, i) => exempt[i] ? comment("exempt", "applications") : t);
   const T = UI.inspection, names = [...T.names, ...state.extraRules.map(id => T.amendment(TEXTS.extraRules[id].name))];
   const step = i => {
     if (i < names.length) { playSound(r.v[i] ? "anger" : "stamp"); return dialog({ title: names[i], image: r.v[i] ? "outraged" : "mild", text: `<div class="stamp ${r.v[i] ? "warning" : ""}">${r.v[i] ? T.breach : T.met}</div>` + speech(texts[i]), options: [{ t: UI.next, f: () => step(i + 1) }] }); }
@@ -431,7 +465,7 @@ function verdict() {
   if (state.season) return seasonVerdict();
   active = false; const e = TEXTS.outcomes[state.outcome], r = evaluateGarden(), names = [...UI.rules.names, ...state.extraRules.map(id => TEXTS.extraRules[id].name)], tolerated = state.outcome === "tolerated" || state.outcome === "standoff";
   dialog({ title: e.title, image: e.mood, text: `<div class="stamp ${state.outcome}">${e.stamp}</div><p>${e.text}</p>
-    <div class="checks">${names.map((n, i) => `<span>${n}</span><span class="${r.v[i] ? "bad" : "good"}">${r.v[i] ? tolerated ? UI.verdict.overlooked : UI.verdict.breach : UI.verdict.met}</span>`).join("")}
+    <div class="checks">${names.map((n, i) => `<span>${n}</span><span class="${r.v[i] ? "bad" : "good"}">${ruleResult(r, i, tolerated)}</span>`).join("")}
     <span>${UI.verdict.harvests}</span><span>${state.stats.harvest}</span><span>${UI.verdict.cash}</span><span>${money(state.money)}</span><span>${UI.verdict.relationship}</span><span>${relationshipWord(state.relationship)}</span></div>`,
     options: [{ t: UI.start.weekNew, h: CONFIG.EXTRA_RULES_PER_WEEK ? UI.verdict.newAmendments : "", f: newWeek }, { t: UI.records.open, f: () => recordFolder(verdict) }, certificateOption(() => weekCertificate(e.title, UI.certificate.week), verdict), startOption()] });
 }
@@ -440,8 +474,8 @@ function verdict() {
 const certificateOption = (content, back) => ({ t: UI.certificate.open, f: () => certificate(content(), back) });
 const quoteFor = list => list[(state.stats.harvest + state.hedge + state.money) % list.length]; // derselbe Bescheid zeigt immer dasselbe Zitat
 function weekCertificate(title, place) {
-  const o = state.outcome, e = TEXTS.outcomes[o], { v } = evaluateGarden(), T = UI.verdict, broken = o === "tolerated" || o === "standoff" ? T.overlooked : T.breach;
-  const rules = [...UI.rules.names, ...state.extraRules.map(id => TEXTS.extraRules[id].name)].map((name, i) => ({ name, value: (i ? "" : UI.certificate.meters(state.hedge) + ", ") + (v[i] ? broken : T.met), tone: v[i] ? "bad" : "good" }));
+  const o = state.outcome, e = TEXTS.outcomes[o], r = evaluateGarden(), T = UI.verdict, tolerated = o === "tolerated" || o === "standoff";
+  const rules = [...UI.rules.names, ...state.extraRules.map(id => TEXTS.extraRules[id].name)].map((name, i) => ({ name, value: (i ? "" : UI.certificate.meters(state.hedge) + ", ") + ruleResult(r, i, tolerated), tone: r.v[i] ? "bad" : "good" }));
   return { title, place, stamp: e.stamp, style: o, mood: e.mood, quote: quoteFor(TEXTS.certificate.outcomes[o]), rows: [...rules, { name: state.season ? T.harvestsWeek : T.harvests, value: state.stats.harvest }, { name: T.relationship, value: relationshipWord(state.relationship) }] };
 }
 function endingCertificate() {
@@ -613,7 +647,7 @@ function seasonVerdict() {
   active = false; const q = state.season, T = SEASON_TEXTS, e = TEXTS.outcomes[state.outcome], r = evaluateGarden(), isWarning = state.outcome === "warning", list = T.verdicts[state.outcome], tolerated = state.outcome === "tolerated" || state.outcome === "standoff";
   const number = isWarning ? q.warnings - 1 : q.chronicle.filter(x => x.outcome === state.outcome).length - 1, names = [...UI.rules.names, ...state.extraRules.map(id => TEXTS.extraRules[id].name)], gone = q.warnings >= SEASON.WARNINGS_MAX;
   dialog({ title: UI.verdict.title(q.week, isWarning ? T.warningTitles[number] || e.title : e.title), image: e.mood, text: `<div class="stamp ${state.outcome}">${e.stamp}</div><p>${list[number % list.length]}${state.outcome === "tolerated" ? " " + T.leniency : ""}</p>
-    <div class="checks">${names.map((n, i) => `<span>${n}</span><span class="${r.v[i] ? "bad" : "good"}">${r.v[i] ? tolerated ? UI.verdict.overlooked : UI.verdict.breach : UI.verdict.met}</span>`).join("")}
+    <div class="checks">${names.map((n, i) => `<span>${n}</span><span class="${r.v[i] ? "bad" : "good"}">${ruleResult(r, i, tolerated)}</span>`).join("")}
     <span>${UI.verdict.harvestsWeek}</span><span>${state.stats.harvest}</span><span>${UI.verdict.cashWeek}</span><span>${money(state.money)}</span><span>${UI.verdict.relationship}</span><span>${relationshipWord(state.relationship)}</span><span>${UI.verdict.warnings}</span><span>${UI.verdict.warningsOf(q.warnings, SEASON.WARNINGS_MAX)}</span></div>
     ${!gone && T.outlook[q.week] ? `<p class="outlook">${T.outlook[q.week]}</p>` : ""}`,
     options: [{ t: gone ? UI.verdict.handInKey : q.week >= SEASON.WEEKS ? UI.verdict.review : isWarning ? UI.verdict.hangUp : UI.verdict.choose, f: afterVerdict }, { t: UI.records.open, f: () => recordFolder(seasonVerdict) }, certificateOption(() => weekCertificate(isWarning ? T.warningTitles[number] || e.title : e.title, UI.certificate.seasonWeek(q.number, q.week)), seasonVerdict)] });
@@ -644,7 +678,7 @@ function nextWeek() {
   state.hedge = Math.max(state.hedge + CONFIG.HEDGE_GROWTH, SEASON.MONDAY_HEDGE_MIN); state.relationship = Math.max(0, state.relationship + SEASON.RELATIONSHIP_WEEK_CHANGE);
   const subsidy = state.money < SEASON.MONDAY_MONEY_MIN; if (subsidy) state.money = SEASON.MONDAY_MONEY_MIN;
   Object.assign(state, { finds: drawFinds(), phase: "transition", day: 1, clock: CONFIG.DAY_START, energy: maxEnergy(), disturbances: 0, talked: false, gifts: 0, compost: false, counters: { red: 0, watering: 0 }, stats: { harvest: 0, gifts: 0, income: 0 }, filed: false, x: M.HUT.tx, y: M.HUT.ty + 8 });
-  delete state.outcome; delete state.read; q.satToday = false; NPC.y = 300; NPC.resting = false; shout.call = null; warnedDay = 0;
+  delete state.outcome; delete state.application; delete state.read; q.satToday = false; NPC.y = 300; NPC.resting = false; shout.call = null; warnedDay = 0;
   const expired = drawAmendment(); state.texts = drawSeasonTexts(); state.noticeEffects = drawNoticeEffects(); state.monday = drawMonday();
   q.transition = { grown, overgrown, protectedCount, carriedOver: state.fields.filter(f => f.old).length, subsidy, expired }; saveRecords(); save(true);
 }
@@ -743,7 +777,7 @@ function donate(box) {
     const before = total(); state.money -= n; q[B.key] = before + n; playSound("money"); toast(fill(T.thanks, { n }));
     if (before < B.target && total() >= B.target) { changeRelationship(B.thanks); showHearts(); toast(T[B.goalThanks]); } state.money ? donate(box) : hut();
   };
-  const max = CONFIG.EXTRA_RULES.cash?.max ?? Infinity, rest = state.money - max, amounts = SEASON.DONATIONS.filter(n => n <= state.money); if (rest > 0 && !amounts.includes(rest)) amounts.push(rest); if (!amounts.length) amounts.push(state.money);
+  const max = (CONFIG.EXTRA_RULES.cash?.max ?? Infinity) + easing("cash"), rest = state.money - max, amounts = SEASON.DONATIONS.filter(n => n <= state.money); if (rest > 0 && !amounts.includes(rest)) amounts.push(rest); if (!amounts.length) amounts.push(state.money);
   const text = box === "pumpkin" ? total() >= B.target ? T.pumpkinReached : T.pumpkin : total() >= B.target ? T.reached : q.scenes[2] ? T.table : T.before;
   dialog({ title: UI.donation.title, text: fill(text, { target: B.target }) + `<p>${UI.donation.balance(total(), state.money)}</p>`,
     options: [...amounts.map(n => ({ t: UI.donation.give(n), h: n === rest ? UI.donation.leaves(max) : "", f: donation(n) })), { t: UI.back, f: hut }] });
@@ -809,7 +843,7 @@ function actionAt(z) {
   if (z.type === "lawn") return decorAction(z);
   const f = state.fields[z.i], [mx, my] = fieldCenter(z.i), a = f.crop && CROP[f.crop];
   if (f.decor || (w === "decor" && !isRipe(f))) return decorAction(z);
-  if (isRipe(f)) return { ok: true, free: true, warn: applies("red") && state.day === CONFIG.EXTRA_RULES.red.day && RED_CROPS.includes(f.crop) ? T.noRed : "", t: T.harvest(a), f: () => { const s = f.crop; if (applies("red") && state.day === CONFIG.EXTRA_RULES.red.day && RED_CROPS.includes(s)) { state.counters.red++; toast(T.redPicked, true); } const pieces = a.pieces || 1; state.stock[s] += pieces; state.stats.harvest++; f.wet = false; f.moisture = 0; f.harvested = true;
+  if (isRipe(f)) return { ok: true, free: true, warn: applies("red") && state.counters.red >= easing("red") && state.day === CONFIG.EXTRA_RULES.red.day && RED_CROPS.includes(f.crop) ? T.noRed : "", t: T.harvest(a), f: () => { const s = f.crop; if (applies("red") && state.day === CONFIG.EXTRA_RULES.red.day && RED_CROPS.includes(s)) { state.counters.red++; toast(state.counters.red <= easing("red") ? T.exempt : T.redPicked, true); } const pieces = a.pieces || 1; state.stock[s] += pieces; state.stats.harvest++; f.wet = false; f.moisture = 0; f.harvested = true;
     f.harvests = (f.harvests || 0) + 1; if (f.harvests < (a.yields || 1)) f.growth = a.days - a.regrowth; else { delete f.crop; f.growth = 0; f.harvests = 0; f.fertilized = f.goodSoil = !!a.goodSoil; } playSound("harvest"); floatText(`+${quantity(s, pieces)}`, mx, my - 20); for (let k = 0; k < 9; k++) spawnParticle(mx, my, pick(["#ffe27a", "#79b843", "#fff6dd"]), 110, k % 3 ? "star" : "leaf"); } };
   if (w === "shears") return { ok: false, t: T.onlyHedge };
   if (f.soil === "wild" || f.soil === "thorns") return w !== "hoe" ? { ok: false, t: UI.action.weedFirst } : { ok: true, loud: true, t: f.soil === "thorns" ? T.brambles : T.hoe, f: () => { f.soil = f.soil === "thorns" ? "wild" : "tilled"; state.steps.hoe = true; if (f.soil === "tilled") searchSoil(mx, my); for (let k = 0; k < 10; k++) spawnParticle(mx, my + 10, k % 2 ? "#8b5a2e" : "#6f9440", 90, k % 2 ? "" : "leaf"); } };
@@ -820,7 +854,7 @@ function actionAt(z) {
     const s = CROP[state.selectedCrop]; if (state.money < s.seed) return { ok: false, t: T.tooExpensive(s, s.seed, state.money) };
     return { ok: true, t: `${T.sow(s)}${f.goodSoil ? T.goodSoil : state.portions ? T.withCompost : ""})`, f: () => { state.money -= s.seed; f.crop = state.selectedCrop; f.growth = 0; f.sownDay = state.day; if (state.season) { f.old = false; f.harvested = false; f.harvests = 0; } if (f.goodSoil || state.portions) { if (!f.goodSoil) state.portions--; f.goodSoil = false; f.growth = Math.min(CONFIG.COMPOST_HEAD_START, s.days - 1); f.fertilized = true; } state.steps.seed = true; floatText("-" + money(s.seed), mx, my - 16); } };
   }
-  if (w === "can") return f.wet ? { ok: false, t: a.water ? T.stillWet(a) : T.watered(a) } : { ok: true, warn: applies("watering") && state.clock >= CONFIG.EXTRA_RULES.watering.to ? T.lateWater : "", t: T.water(a), f: () => { f.wet = true; f.moisture = (a.water || 1) - 1; if (applies("watering") && state.clock >= CONFIG.EXTRA_RULES.watering.to) { state.counters.watering++; toast(state.counters.watering <= CONFIG.EXTRA_RULES.watering.allowed ? T.lateOnce : T.lateAgain, true); } state.steps.can = true; for (let k = 0; k < 12; k++) spawnParticle(mx + Math.random() * 30 - 15, my - 16, "#4f9bd6", 40, "drop"); } };
+  if (w === "can") return f.wet ? { ok: false, t: a.water ? T.stillWet(a) : T.watered(a) } : { ok: true, warn: applies("watering") && state.clock >= CONFIG.EXTRA_RULES.watering.to ? T.lateWater : "", t: T.water(a), f: () => { f.wet = true; f.moisture = (a.water || 1) - 1; if (applies("watering") && state.clock >= CONFIG.EXTRA_RULES.watering.to) { state.counters.watering++; toast(state.counters.watering <= CONFIG.EXTRA_RULES.watering.allowed ? T.lateOnce : check("watering").ok ? T.exempt : T.lateAgain, true); } state.steps.can = true; for (let k = 0; k < 12; k++) spawnParticle(mx + Math.random() * 30 - 15, my - 16, "#4f9bd6", 40, "drop"); } };
   return { ok: false, t: T.status(a, growthStatus(f, a)) };
 }
 const growthStatus = (f, a) => UI.action.growth(a.days - f.growth, f.wet);
@@ -831,7 +865,7 @@ function interact(z) {
   if (v.free) { v.f(); render(); save(); return; }
   if (state.energy < 1) { playSound("reject"); toast(UI.action.noEnergy); return; }
   const noise = v.loud && isNoiseForbidden(); state.energy--; swing = 1; playSound(state.tool); v.f(); state.clock += CONFIG.MINUTES_PER_ACTION;
-  if (noise) { state.disturbances++; changeRelationship(-CONFIG.NOISE_PENALTY); NPC.anger = 2.6; playSound("anger"); callOut(TEXTS.noise[(state.disturbances - 1) % 4], true); toast(state.disturbances <= CONFIG.RULE_DISTURBANCES_MAX ? UI.action.noiseOnce : UI.action.noiseAgain(state.disturbances), true); }
+  if (noise) { state.disturbances++; changeRelationship(-CONFIG.NOISE_PENALTY); NPC.anger = 2.6; playSound("anger"); callOut(TEXTS.noise[(state.disturbances - 1) % 4], true); toast(state.disturbances <= CONFIG.RULE_DISTURBANCES_MAX ? UI.action.noiseOnce : state.disturbances <= disturbancesMax() ? UI.action.exempt : UI.action.noiseAgain(state.disturbances), true); }
   if (state.energy === 0) toast(UI.action.energyGone);
   render(); save();
 }
@@ -999,7 +1033,7 @@ function kowalkeTick(dt) {
   shout.callTime -= dt; if (shout.callTime < 0) shout.call = null;
   if (state.clock >= quietFrom() - 40 && state.clock < quietFrom() && warnedDay !== state.day) { warnedDay = state.day; callOut(TEXTS.calls.beforeQuiet[0]); }
   if (!isReadingTime()) invited = false; else if (!invited) { invited = true; callOut(TEXTS.reading.call); shout.callTime = 7; }
-  shout.next -= dt; if (shout.next < 0 && !NPC.resting && !shout.call) { shout.next = 18 + Math.random() * 12; const R = TEXTS.calls; callOut(state.hedge > CONFIG.RULE_HEDGE_MAX && Math.random() < .7 ? fill(pick(R.hedge), { h: meters(state.hedge) }) : pick(state.relationship >= CONFIG.RELATIONSHIP_LENIENT ? R.nice.concat(R.general.slice(1, 3)) : R.general)); }
+  shout.next -= dt; if (shout.next < 0 && !NPC.resting && !shout.call) { shout.next = 18 + Math.random() * 12; const R = TEXTS.calls; callOut(state.hedge > hedgeMax() && Math.random() < .7 ? fill(pick(R.hedge), { h: meters(state.hedge) }) : pick(state.relationship >= CONFIG.RELATIONSHIP_LENIENT ? R.nice.concat(R.general.slice(1, 3)) : R.general)); }
 }
 function step(dt) {
   cooldown = Math.max(0, cooldown - dt); swing = Math.max(0, swing - dt * 4);
@@ -1020,9 +1054,9 @@ function resize() {
   layer = document.createElement("canvas"); layer.width = background.width; layer.height = background.height; layerKey = "";
 }
 function updateLayer() { // Boden, Felder, Hecke und Nachbargrundstück ändern sich selten und werden nur dann neu gezeichnet. Was ihr Aussehen bestimmt, gehört in key
-  const discovered = state.pumpkin !== "unknown", key = [state.hedge, discovered, ...state.fields.map(f => f.soil + !!f.wet + !!f.fertilized)].join(); if (key === layerKey) return; layerKey = key;
+  const discovered = state.pumpkin !== "unknown", key = [state.hedge, hedgeMax(), discovered, ...state.fields.map(f => f.soil + !!f.wet + !!f.fertilized)].join(); if (key === layerKey) return; layerKey = key;
   const c = layer.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, layer.width, layer.height); c.drawImage(background, 0, 0); c.scale(scale, scale);
-  state.fields.forEach((f, i) => Draw.field(c, f, i)); Draw.bedShade(c); Draw.hedge(c, state.hedge, CONFIG.RULE_HEDGE_MAX); Draw.neighbor(c, discovered);
+  state.fields.forEach((f, i) => Draw.field(c, f, i)); Draw.bedShade(c); Draw.hedge(c, state.hedge, hedgeMax()); Draw.neighbor(c, discovered);
 }
 function draw(t) {
   const c = ctx, Z = Draw; const left = Math.round(camera.x * scale), hour = state.clock / 60, calm = REDUCED_MOTION.matches ? 0 : t; // calm: Zeit für alles, was nur der Stimmung dient
