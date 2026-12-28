@@ -4,10 +4,8 @@ import { TEXTS } from "./texts/texts.js";
 import { TEXT_POOL } from "./texts/conversations.js";
 import { SEASON_TEXTS } from "./texts/season-texts.js";
 import { MAP, Draw } from "./graphics.js";
-import { migrateLegacySaves } from "./legacy-saves.js";
 
 (() => {
-migrateLegacySaves(); // vor allem anderen, was Spielstände liest
 const CONFIG = BALANCE, M = MAP, WEEK_KEY = "parzelle17.week.v2", SEASON_KEY = "parzelle17.season.v2", FIELD_COUNT = M.COLS * M.ROWS;
 const $ = id => document.getElementById(id), BASE_CROPS = Object.keys(CONFIG.CROPS);
 const SEASON = CONFIG.SEASON, CROP = { ...CONFIG.CROPS, ...SEASON.CROPS }, DECOR = SEASON.DECOR; let crops = BASE_CROPS; // crops = die gerade verfügbaren
@@ -34,6 +32,9 @@ function save(always) { if (state && (active || always === true)) try { localSto
 function load(key = WEEK_KEY) {
   try { const s = JSON.parse(localStorage.getItem(key)); if (!s || s.v !== 2 || s.fields.length !== FIELD_COUNT || (key === SEASON_KEY) !== !!s.season) return null; s.extraRules = (s.extraRules || []).filter(id => EXTRA_RULES[id] && CONFIG.EXTRA_RULES[id]); s.counters = s.counters || { red: 0, watering: 0 }; s.texts = s.texts || FIRST_TEXTS(); return s; } catch (e) { return null; }
 }
+/* Es liegt ein Stand da, der sich nicht laden lässt: beschädigt, aus einer anderen Fassung oder noch unter dem alten Schlüssel „…v1“ */
+const OLD_KEYS = { [WEEK_KEY]: "parzelle17.v1", [SEASON_KEY]: "parzelle17.saison.v1" };
+function isIncompatible(key) { try { return !load(key) && [key, OLD_KEYS[key]].some(k => localStorage.getItem(k) !== null); } catch (e) { return false; } }
 const isPlanted = f => (f.crop || f.harvested) && !f.old; // old gibt es nur in der Saison: stammt aus einer früheren Woche
 const plantedCount = () => state.fields.filter(isPlanted).length;
 const isQuiet = () => state.clock >= CONFIG.QUIET_FROM && state.clock < CONFIG.QUIET_TO;
@@ -372,13 +373,13 @@ let startShown = false;
 const startOption = () => ({ t: "Zum Startbildschirm", h: "der Spielstand bleibt", f: showStart });
 function weekCard() {
   const s = load(), k = { id: "week", title: "Eine Woche", text: `${CONFIG.DAYS} Tage bis zur Begehung, dann ein Bescheid. Dauert etwa 10 Minuten.`, image: c => ["radish", "lettuce", "tomato"].forEach((a, i) => Draw.plant(c, a, 1, 34 + i * 52, 72)) };
-  if (!s) return { ...k, choices: [{ t: "Woche beginnen", f: newWeek }] };
+  if (!s) return { ...k, status: isIncompatible(WEEK_KEY) && TEXTS.incompatibleSave, choices: [{ t: "Woche beginnen", f: newWeek }] };
   if (s.phase === "ended") return { ...k, status: `Zuletzt: ${TEXTS.outcomes[s.outcome].title}`, choices: [{ t: "Neue Woche beginnen", f: newWeek }, { t: "Letzter Bescheid", f: () => openWeek(s) }] };
   return { ...k, status: `Tag ${s.day} von ${CONFIG.DAYS}, ${clockTime(s.clock)} Uhr`, choices: [{ t: "Weitergärtnern", f: () => openWeek(s) }, newWeekOption(showStart)] };
 }
 function seasonCard() {
   const s = load(SEASON_KEY), k = { id: "season", title: "Eine Saison", text: `${SEASON.WEEKS} Wochen, in denen Garten, Geld und Ruf bleiben.${SEASON.PLAYABLE < SEASON.WEEKS ? ` Bisher spielbar: Woche 1 bis ${SEASON.PLAYABLE}.` : ""}`, image: c => { Draw.decor(c, "bench", 58, 70); Draw.decor(c, "pot", 116, 70); } };
-  if (!s || s.phase === "lost") return { ...k, status: s && "Die letzte Parzelle ist weg", choices: [{ t: "Saison beginnen", f: newSeason }] };
+  if (!s || s.phase === "lost") return { ...k, status: s ? "Die letzte Parzelle ist weg" : isIncompatible(SEASON_KEY) && TEXTS.incompatibleSave, choices: [{ t: "Saison beginnen", f: newSeason }] };
   const w = s.season.week, status = { playing: `Woche ${w}, Tag ${s.day} von ${CONFIG.DAYS}, ${clockTime(s.clock)} Uhr`, ended: `Woche ${w}: Der Bescheid liegt vor`, transition: `Woche ${w} beginnt`, paused: w < SEASON.PLAYABLE ? `Woche ${w + 1} wartet` : `Woche ${w} ist geschafft` }[s.phase];
   return { ...k, status, choices: [{ t: s.phase === "paused" && w >= SEASON.PLAYABLE ? "Zwischenbescheid ansehen" : "Saison fortsetzen", f: () => openSeason(s) }, newSeasonOption(showStart)] };
 }

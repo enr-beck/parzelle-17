@@ -57,8 +57,7 @@ Keine automatisch erzeugten Namen wie `claude/project-thread-d8a8sc`, auch wenn 
 ## Vorsicht
 
 - **Jeder Push auf `main` geht sofort live** (GitHub Pages). Änderungen immer über einen Pull Request.
-- **Spielstände müssen weiter laden.** Wer Felder oder Kennungen im gespeicherten Stand umbenennt oder entfernt, braucht eine Übernahme alter Stände und einen Test dafür. Neue Felder brauchen einen Ersatzwert, wenn sie fehlen.
-- **`src/js/legacy-saves.js` enthält absichtlich deutsche Wörter.** Das sind Daten alter Spielstände. Nicht übersetzen und nicht um neue Felder ergänzen.
+- **Spielstände nicht nebenbei unbrauchbar machen.** Neue Felder brauchen einen Ersatzwert, wenn sie fehlen. Wer Felder oder Kennungen im gespeicherten Stand umbenennt oder entfernt, erhöht `v` in `newState()` und `load()`. Alte Stände werden nicht übernommen: Der Startbildschirm zeigt dann einen Hinweis (`isIncompatible` in `game.js`).
 - **Textlisten nur am Ende ergänzen,** nie umsortieren oder kürzen: Der Spielstand merkt sich Positionen in `conversations.js` und in `TEXTS.inspection`.
 - **`sw.js` muss unter derselben Adresse bleiben** und die Nachricht `"uebernehmen"` weiter verstehen. Sonst bekommen installierte Apps keine neue Fassung.
 - **README-Bilder nie einchecken.** `scripts/screenshots.js` nimmt sie bei jeder Veröffentlichung neu auf. Es setzt den Spielstand direkt: Wer Felder in `state`, Kennungen oder den Startbildschirm umbaut, führt `npm run screenshots` aus und sieht sich die Bilder an. Schlägt es fehl, wird nichts veröffentlicht. Zeigt das Spiel etwas Neues, das ins README gehört, dort eine Aufnahme ergänzen.

@@ -39,7 +39,7 @@ Nach einer Änderung genügt es, die Seite neu zu laden.
 
 Auf dem Handy genügt Tippen. Die Karte zeigt dort einen Ausschnitt (Laube, Beet oder Zaun), der mitläuft. Wischen oder die Knöpfe am Kartenrand verschieben den Blick. Die Punkte am Knopf „Ordnung“ zeigen, welche Regeln gerade erfüllt sind.
 
-Spielstand und Aktenordner liegen im localStorage des Browsers. Einzelwoche (`parzelle17.week.v2`) und Saison (`parzelle17.season.v2`) haben getrennte Spielstände, der Aktenordner (`parzelle17.records.v2`) sammelt beide. Ältere Stände mit deutschen Schlüsseln (`…v1`) übernimmt das Spiel beim ersten Start von selbst.
+Spielstand und Aktenordner liegen im localStorage des Browsers. Einzelwoche (`parzelle17.week.v2`) und Saison (`parzelle17.season.v2`) haben getrennte Spielstände, der Aktenordner (`parzelle17.records.v2`) sammelt beide. Passt ein Stand nicht mehr zur aktuellen Fassung, weist der Startbildschirm darauf hin und es geht mit einem neuen Garten weiter. Das gilt auch für die früheren Stände mit deutschen Schlüsseln (`…v1`).
 
 ## Dateien
 
@@ -51,7 +51,6 @@ Spielstand und Aktenordner liegen im localStorage des Browsers. Einzelwoche (`pa
 | `src/js/balance.js` | Alle Werte zum Ausbalancieren, auch die Zusatzregeln. Alles zur Saison steht unter `SEASON` |
 | `src/js/game.js` | Spiellogik, Bedienung, Dialoge |
 | `src/js/graphics.js` | Vektorgrafik auf Canvas |
-| `src/js/legacy-saves.js` | Übernimmt Spielstände aus der Zeit deutscher Namen im Code |
 | `src/js/pwa.js` | Knöpfe „Installieren“ und „Update laden“ |
 | `src/js/sw.js` | Service Worker für das Spielen ohne Netz |
 | `src/js/texts/conversations.js` | Gespräche und Aushänge (Neues immer ans Ende einer Liste) |
@@ -94,7 +93,7 @@ npm test
 | `node tests/texts.js` | Vier Wochen ohne wiederholte Texte | gut 1 Minute |
 | `node tests/weeks.js` | Ganze Wochen bis zu allen fünf Ausgängen | 4 bis 5 Minuten |
 | `node tests/season.js` | Drei Saisonwochen, Übergang, Freischaltungen, Nachträge, Abmahnungen | etwa 2 bis 3 Minuten |
-| `node tests/legacy-saves.js` | Spielstände aus der Zeit deutscher Namen laden vollständig | wenige Sekunden |
+| `node tests/incompatible-saves.js` | Hinweis bei Spielständen, die nicht mehr passen | wenige Sekunden |
 | `node tests/mobile.js` | Handyansicht hochkant und quer, nur mit Tippen und Wischen | etwa 20 Sekunden |
 | `node tests/pwa.js` | Veröffentlichte Dateien vollständig, Start ohne Netz, Wechsel auf eine neue Fassung | wenige Sekunden |
 
