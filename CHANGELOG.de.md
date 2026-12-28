@@ -2,11 +2,17 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben) und Zahl der Einträge stimmen mit dem Original überein, nur die Verweise auf Pull Requests fehlen. `tests/changelog.js` vergleicht beide.
 
-## [0.1.20] - 2026-12-28 21:49 UTC - Was ist neu?
+## [0.1.21] - 2026-12-28 21:54 UTC - Was ist neu?
 
 ### Neu
 - „Was ist neu?“ auf dem Startbildschirm zeigt, was sich mit jeder Version geändert hat, auch ohne Netz.
 - Am Knopf steht, wie viele Versionen Sie noch nicht gelesen haben.
+
+## [0.1.20] - 2026-12-28 21:51 UTC - Die Vereinsuhr lässt sich verstellen
+
+### Neu
+- Die Uhr geht wahlweise gemächlich, üblich oder verschärft, also halb so schnell, wie gewohnt oder doppelt so schnell. Energie, Wachstum und Regeln bleiben gleich.
+- Umstellen lässt sie sich jederzeit auf dem Startbildschirm und unter „Ordnung“, für Woche und Saison zugleich.
 
 ## [0.1.19] - 2026-12-28 21:41 UTC - Einspruch einlegen
 

@@ -128,6 +128,12 @@ export const UI_EN = {
     ended: week => `Week ${week}: the ruling is in`, transition: week => `Week ${week} begins`, waiting: week => `Week ${week} awaits`, finale: "The season’s ruling is in",
     welcome: "Welcome back. Your file was still on the table.",
   },
+  pace: {
+    button: name => `Clock: ${name}`, title: "Pace of the Association Clock", names: { leisurely: "leisurely", usual: "customary", brisk: "brisk" },
+    options: { leisurely: "Leisurely, for reading and arranging", usual: "Customary, as per the statutes", brisk: "Brisk, for the experienced" },
+    hint: (n, current) => `a day lasts ${n} ${n === 1 ? "minute" : "minutes"} at most${current ? ", the present setting" : ""}`,
+    text: "<p>The clubhouse clock is adjustable. Frau Kowalke is aware of this and has entered it as maintenance.</p><p>Energy, growth and rules are the same at every pace. It applies to week and season alike and may be changed at any time.</p>",
+  },
   transfer: {
     button: "Switch device", title: "Transfer of the File", locale: "en-GB",
     text: "<p>Your progress is held on this device only. For the transfer it is turned into a document: take it with you here, read it in on the other device. Week, season and folder are included.</p><p>Thereafter each device keeps its own file. Frau Kowalke considers two files superior to one.</p>",

@@ -21,6 +21,8 @@ An ein bis zwei Tagen je Woche gilt Frau Kowalkes Aushang wirklich: Genehmigter 
 
 Jeder Bescheid lässt sich als Bild teilen oder speichern, mit Stempel, Heckenhöhe und einem Zitat von Frau Kowalke.
 
+Die Uhr läuft wahlweise üblich, gemächlich (halb so schnell) oder verschärft (doppelt so schnell). Das lässt sich auf dem Startbildschirm und unter „Ordnung“ jederzeit umstellen.
+
 ## Spielen
 
 Das Spiel gibt es auf Deutsch und Englisch. Beim ersten Aufruf richtet es sich nach der bevorzugten Sprache des Browsers, danach gilt die Wahl auf dem Startbildschirm. Der Spielstand bleibt beim Umschalten erhalten.
@@ -115,7 +117,7 @@ npm test
 
 | Skript | Prüft | Dauer |
 |---|---|---|
-| `node tests/rules.js` | Zusatzregeln, Anträge, Einspruch, Aushänge mit Wirkung, Aktenordner, Spielanleitung, Vorlesestunde, unvollständige Spielstände | etwa 25 Sekunden |
+| `node tests/rules.js` | Zusatzregeln, Anträge, Einspruch, Aushänge mit Wirkung, Gang der Uhr, Aktenordner, Spielanleitung, Vorlesestunde, unvollständige Spielstände | etwa 25 Sekunden |
 | `node tests/texts.js` | Vier Wochen ohne wiederholte Texte | gut 1 Minute |
 | `node tests/weeks.js` | Ganze Wochen bis zu allen fünf Ausgängen | 4 bis 5 Minuten |
 | `node tests/season.js` | Alle acht Saisonwochen, Übergang, Freischaltungen, Nachträge, Abmahnungen, Einspruch, Fortsetzungsgeschichte, Finale mit allen Ausgängen | etwa 4 bis 5 Minuten |

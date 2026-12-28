@@ -186,7 +186,7 @@ body.start{display:flex}body.start #header,body.start #rules,body.start footer{d
 @media(max-height:500px) and (min-width:561px){
  #start{padding:4px 8px;gap:6px}#sign{display:flex;align-items:baseline;gap:14px;padding:3px 20px 6px;border-width:3px}#sign h2{font-size:32px}#sign p{margin:0;font-size:15px}
  #start-choices{gap:12px}#start-choices article{padding:8px 14px 10px;gap:4px}#start-choices canvas{display:none}#start-choices h3{font-size:26px}#start-choices p{font-size:15px;line-height:1.2}#start-choices .primary{min-height:44px;font-size:17px}
- #start-choices .secondary{min-height:36px;padding:2px 12px}#start-footer button{min-height:36px}
+ #start-choices .secondary{min-height:36px;padding:2px 12px}#start-footer{gap:5px 6px}#start-footer button{min-height:36px;padding:2px 9px;font-size:15px}
 }
 @media(max-height:640px) and (min-width:561px) and (min-height:501px){#header{padding-block:4px 2px}h1{font-size:24px}#rules{padding-bottom:4px}footer{padding:4px 12px 6px}#tools>button{min-height:44px}#hint{margin-bottom:2px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
