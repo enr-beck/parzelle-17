@@ -28,7 +28,11 @@ async function mobile(browser, [name, width, height, minFieldSize]) {
 
   const choose = async id => { await page.waitForTimeout(250); await page.locator(`#start-${id} .primary`).tap(); };
   const startFits = async when => check(`${when}: Startbildschirm ohne Scrollen`, await page.evaluate(() => { const e = document.getElementById("start"); return e.scrollHeight <= e.clientHeight + 1 && e.scrollWidth <= e.clientWidth; }));
-  await startFits("neu"); await choose("week"); await dialogShown(page);
+  await startFits("neu");
+  await page.waitForTimeout(250); await page.getByRole("button", { name: "Spielanleitung" }).tap(); await dialogShown(page); await image(page, `mobile-${name}-guide`);
+  check("Spielanleitung passt in die Breite, ohne Tastenhinweise", await page.evaluate(() => { const e = document.getElementById("dialog"); return e.scrollWidth <= e.clientWidth && !e.querySelector("#dialog-text kbd"); }));
+  await page.waitForTimeout(250); await page.locator("#dialog-options button").tap(); check("Spielanleitung führt zum Startbildschirm zurück", await page.evaluate(() => parzelle17.startScreen && document.getElementById("dialog").hidden));
+  await choose("week"); await dialogShown(page);
   check("keine Tastenhinweise", !/\((\d[),]|E\))|WASD|Taste/.test(await page.locator("body").innerText()));
   await dismissAll(); await settled(); await matches("Einzelwoche"); await image(page, `mobile-${name}`);
   const g = await page.evaluate(() => { const r = document.getElementById("map").getBoundingClientRect(); return r.height / 10; });

@@ -87,6 +87,8 @@ export const UI_EN = {
   },
   tutorial: { title: "Operating the Garden", text: "Frau Kowalke is standing by the fence on the right. You can talk to her. You should.", go: "To work" },
 
+  guide: { title: "Leaflet for New Members", button: "How to play", close: "Read and understood" },
+
   records: {
     title: "Folder for Plot 17", open: "View the folder", button: "Folder", close: "Close the folder",
     times: n => `received ${times(n)}`, notYet: "Not yet issued", stamp: t => `Stamp “${t}”`,

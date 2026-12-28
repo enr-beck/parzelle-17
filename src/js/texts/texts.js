@@ -50,14 +50,34 @@ export const TEXTS = {
   controlsTouch: `<div class="keys"><b>Antippen</b><span>Hinlaufen, benutzen, ernten, reden</span>
 <b>Wischen</b><span>Zur Laube oder zum Zaun schauen</span>
 <b>Ordnung</b><span>Vereinsordnung und Pause. Die Punkte zeigen, ob gerade alles erfüllt ist.</span>
-<b>Akten</b><span>Aktenordner mit allen Bescheiden</span></div>
-<p><b>So wächst Gemüse:</b> hacken, säen, jeden Tag gießen, schlafen, ernten. Jede Aktion mit einem Werkzeug kostet 1 Energie.</p>`,
+<b>Akten</b><span>Aktenordner mit allen Bescheiden</span></div>`,
   controls: `<div class="keys"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> oder Pfeile</span><span>Laufen</span>
 <span><kbd>E</kbd> oder Klick</span><span>Benutzen, ernten, reden</span>
 <span><kbd>1</kbd> bis <kbd>4</kbd></span><span>Werkzeug wählen (<kbd>3</kbd> nochmals: andere Saat)</span>
 <span><kbd>R</kbd></span><span>Vereinsordnung und Pause</span>
-<span><kbd>F</kbd></span><span>Aktenordner mit allen Bescheiden</span></div>
-<p><b>So wächst Gemüse:</b> hacken, säen, jeden Tag gießen, schlafen, ernten. Jede Aktion mit einem Werkzeug kostet 1 Energie.</p>`,
+<span><kbd>F</kbd></span><span>Aktenordner mit allen Bescheiden</span></div>`,
+  growing: `<p><b>So wächst Gemüse:</b> hacken, säen, jeden Tag gießen, schlafen, ernten. Jede Aktion mit einem Werkzeug kostet 1 Energie.</p>`,
+
+  // Spielanleitung. data-tool wird durch das Bild des Werkzeugs ersetzt
+  guide: {
+    goal: `<p>Sie haben <b>{days} Tage</b>, um eine verwilderte Parzelle vorzeigbar zu machen. Am letzten Tag um {inspection}&nbsp;Uhr kommt Frau Kowalke zur Begehung. Sie bringt ein Klemmbrett mit.</p>`,
+    growingTitle: "So wächst Gemüse",
+    growing: `<ol class="guide-steps"><li><i data-tool="hoe"></i><span><b>Hacken.</b> Unkraut braucht einen Durchgang, Brombeeren brauchen zwei.</span></li>
+<li><i data-tool="seed"></i><span><b>Säen.</b> Saatgut kostet Geld. Radieschen sind schnell, Tomaten bringen mehr ein.</span></li>
+<li><i data-tool="can"></i><span><b>Gießen,</b> und zwar jeden Tag. Trockenes Gemüse wächst über Nacht nicht.</span></li>
+<li><i data-tool="basket"></i><span><b>Ernten</b> kostet nichts. In der Laube wird das Gemüse verkauft oder verschenkt.</span></li></ol>
+<p>Jede Aktion mit einem Werkzeug kostet 1 Energie und {minutes} Minuten. Wer in der Laube schläft, hat morgens wieder volle Energie. Der Kompost gibt einmal am Tag kostenlos Vorsprung beim Wachsen.</p>`,
+    rulesTitle: "Was geprüft wird",
+    rules: `<ul class="situation"><li><b>Hecke:</b> höchstens {hedge} m. Sie wächst jede Nacht {growth}&nbsp;cm, die Heckenschere kürzt um {cut}&nbsp;cm.</li>
+<li><b>Beet:</b> mindestens {required} der {fields} Felder sind bepflanzt oder wurden diese Woche beerntet.</li>
+<li><b>Mittagsruhe:</b> Von {from} bis {to} Uhr sind Hacke und Heckenschere zu laut. Einmal wird es hingenommen.</li>
+<li><b>Nachträge:</b> Dazu kommen wechselnde Zusatzregeln. Sie stehen unter „Ordnung“, samt aktuellem Stand.</li></ul>`,
+    kowalkeTitle: "Frau Kowalke",
+    kowalke: `<p>Sie steht rechts am Zaun. Ein Gespräch am Tag und etwas Gemüse stimmen sie milder, Lärm in der Mittagsruhe nicht. Ist sie wohlwollend, übersieht sie bei der Begehung einen Verstoß. Zugeben würde sie das nie.</p>`,
+    seasonTitle: "Eine Woche oder eine Saison",
+    season: `<p>Die einzelne Woche endet mit einem Bescheid. In der Saison bleiben Garten, Geld und Ruf {weeks} Wochen lang erhalten, und es kommen neue Sorten und Dekoration dazu. Bei der {warnings}. Abmahnung ist die Parzelle weg. Gespeichert wird von selbst.</p>`,
+    controlsTitle: "Bedienung",
+  },
 
   alreadyTalked: ["Unser heutiges Gespräch ist bereits protokolliert.", "Für heute ist das Nötige gesagt. Morgen gibt es wieder etwas.", "Ich habe heute schon mehr geredet als im gesamten März."],
 

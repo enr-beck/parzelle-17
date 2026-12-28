@@ -30,6 +30,8 @@ npm start       # Spiel auf http://localhost:8017/
 
 Nach einer Änderung genügt es, die Seite neu zu laden.
 
+Die „Spielanleitung“ auf dem Startbildschirm und unter „Ordnung“ erklärt Ziel, Regeln und Bedienung.
+
 | Taste | Wirkung |
 |---|---|
 | WASD oder Pfeiltasten | Laufen |
@@ -94,7 +96,7 @@ npm test
 
 | Skript | Prüft | Dauer |
 |---|---|---|
-| `node tests/rules.js` | Zusatzregeln, Aktenordner, unvollständige Spielstände | etwa 25 Sekunden |
+| `node tests/rules.js` | Zusatzregeln, Aktenordner, Spielanleitung, unvollständige Spielstände | etwa 25 Sekunden |
 | `node tests/texts.js` | Vier Wochen ohne wiederholte Texte | gut 1 Minute |
 | `node tests/weeks.js` | Ganze Wochen bis zu allen fünf Ausgängen | 4 bis 5 Minuten |
 | `node tests/season.js` | Alle acht Saisonwochen, Übergang, Freischaltungen, Nachträge, Abmahnungen, Finale mit allen Ausgängen | etwa 4 bis 5 Minuten |

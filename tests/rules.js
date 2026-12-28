@@ -65,6 +65,18 @@ async function recordFolder(page) {
   ok("zurück zum Bescheid", (await page.textContent("#dialog-options")).includes("Neue Woche"));
 }
 
+async function guide(page) { // Spielanleitung aus dem laufenden Spiel, nur mit Tasten
+  await page.setViewportSize({ width: 1280, height: 560 });
+  while (await page.evaluate(() => parzelle17.dialogOpen)) await press(page, "1");
+  const clock = () => page.evaluate(() => parzelle17.state.clock);
+  await press(page, "r"); const before = await clock(), number = await page.locator("#dialog-options button").allTextContents().then(l => l.findIndex(t => t.includes("Spielanleitung")) + 1);
+  await press(page, String(number)); const text = (await page.textContent("#dialog-text")).replace(/\u00a0/g, " ");
+  ok("Spielanleitung nennt die Werte aus balance.js", ["7 Tage", "18 Uhr", "1,25 m", "16 der 48", "13 bis 15 Uhr"].every(t => text.includes(t)) && !/\{\w+\}|undefined/.test(text));
+  await press(page, "ArrowDown"); ok("Pfeiltasten blättern in der Spielanleitung", await page.evaluate(() => document.getElementById("dialog").scrollTop > 0));
+  await press(page, "1"); ok("zurück zur Vereinsordnung", (await page.textContent("#dialog-title")).startsWith("Vereinsordnung"));
+  ok("Die Uhr steht dabei still", await clock() === before); await press(page, "1"); ok("und weiter im Garten", !await page.evaluate(() => parzelle17.dialogOpen));
+}
+
 async function oldState(page) { // Spielstand von vor den Zusatzregeln
   await page.evaluate(() => {
     const s = JSON.parse(JSON.stringify(parzelle17.state)); delete s.extraRules; delete s.counters; delete s.texts; s.day = 3;
@@ -78,7 +90,7 @@ async function oldState(page) { // Spielstand von vor den Zusatzregeln
 (async () => {
   const browser = await chromium.launch();
   try {
-    await Promise.all([scoreRules, countersInGame, recordFolder, oldState].map(async t => t(await newPage(browser, t.name))));
+    await Promise.all([scoreRules, countersInGame, recordFolder, guide, oldState].map(async t => t(await newPage(browser, t.name))));
   } catch (e) { ok(e.message, false); }
   await browser.close(); finish();
 })();
