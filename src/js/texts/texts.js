@@ -7,6 +7,7 @@ export const TEXTS = {
   startAgain: `<p>Sehr geehrtes, inzwischen aktenkundiges Mitglied,</p>
 <p>die Parzelle 17 ist erneut verwildert. Der Vorstand kann sich das nicht erklären und hat vorsorglich Sie eingetragen. Es ist Ihre Woche Nr. {number}.</p>
 <p>Es gelten unverändert: Hecke höchstens <b>1,25 m</b>, mindestens <b>16 Felder</b> bestellt, Mittagsruhe höchstens einmal gestört.</p>`,
+  incompatibleSave: "Ihr alter Spielstand passt nicht mehr zu dieser Fassung. Bitte beginnen Sie neu.",
   amendments: "Per Nachtrag gilt in dieser Woche außerdem:",
 
   // Zusatzregeln. loophole = Kommentar, wenn ein Schlupfloch benutzt wurde
