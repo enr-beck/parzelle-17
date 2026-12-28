@@ -42,6 +42,10 @@ Die Tests spielen das gebaute Spiel mit Playwright im Browser. Nicht alle Skript
 - Zum Ausprobieren in der Browserkonsole: `parzelle17.state`, danach `parzelle17.render()`.
 - Kurze Felder in Listen: `t` Text, `h` Hinweis, `f` Funktion, bei Gesprächen `a` Antwort und `p` Beziehungspunkte.
 
+## Branches
+
+Branches bekommen sprechende Namen, die den Inhalt der Änderung nennen, zum Beispiel `fix-hedge-height` oder `season-week-4`. Keine automatisch erzeugten Namen wie `claude/project-thread-d8a8sc`, auch wenn die Arbeitsumgebung einen solchen vorgibt.
+
 ## Vorsicht
 
 - **Jeder Push auf `main` geht sofort live** (GitHub Pages). Änderungen immer über einen Pull Request.
