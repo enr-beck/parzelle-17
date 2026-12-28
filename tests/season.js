@@ -213,6 +213,15 @@ async function goodwill(b) {
   await b.set({ relationship: 53 }); await b.kowalke(); await b.option(); await b.option(); let s = await b.state(); ok("Obergrenze der Woche hält", s.relationship === await b.page.evaluate(() => BALANCE.SEASON.RELATIONSHIP_CAPS[0]));
 }
 
+/* Anträge: Gebühr steigt je Woche, die Ausnahme endet mit der Woche */
+async function applications(b) {
+  await b.begin(); await b.untilWeek(3); await b.set({ money: 60 }); await b.hut(); await b.option("Antrag stellen"); await b.option("Landschaft");
+  let s = await b.state(); ok("Woche 3: Antrag kostet 18 €", s.money === 42 && s.application.requested === "squares"); await b.option(); await b.option("hinaus");
+  await b.set({ application: { requested: "squares", granted: "squares" } });
+  ok("Ausnahme deckt vier fehlende Felder", await b.page.evaluate(() => { const s = JSON.parse(JSON.stringify(parzelle17.state)); s.extraRules = []; s.hedge = 119; s.fields.forEach((f, i) => { f.old = false; delete f.crop; f.harvested = i < 12; }); return parzelle17.evaluateGarden(s).count === 0 && parzelle17.evaluateGarden({ ...s, application: null }).count === 1; }));
+  await b.untilWeek(4); s = await b.state(); ok("neue Woche, neuer Antrag", !s.application); await b.set({ money: 60 }); await b.hut(); ok("Woche 4 kostet 22 €", (await b.page.textContent("#dialog-options")).includes("Gebühr 22 €"));
+}
+
 /* Neue Sorten, Vorwochenpflanzen, Zwerg, Bank, Spendendose, Umgraben */
 async function cropsAndDecor(b) {
   await b.begin(); await b.untilWeek(3); let s = await b.state(); ok("gewählte Sorten stehen in der Leiste", s.season.unlocked.join() === "carrot,zucchini" && await b.page.locator("#seeds button.seed:visible").count() === 5);
@@ -311,7 +320,7 @@ async function texts(b) {
   ok("Szenen und Texte vollständig" + (errors.length ? ": " + errors.slice(0, 5).join("; ") : ""), !errors.length);
 }
 
-const RUNS = { weeks1to3, weeks4to8, saveSlots, warnings, amendments, goodwill, cropsAndDecor, lateUnlocks, endings, donations, texts };
+const RUNS = { weeks1to3, weeks4to8, saveSlots, warnings, amendments, goodwill, applications, cropsAndDecor, lateUnlocks, endings, donations, texts };
 (async () => {
   const requested = process.argv.slice(2), unknown = requested.filter(n => !RUNS[n]);
   if (unknown.length) { console.log(`Unbekannt: ${unknown}. Möglich: ${Object.keys(RUNS).join(", ")}`); process.exitCode = 1; return; }

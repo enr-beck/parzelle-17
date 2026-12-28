@@ -79,6 +79,12 @@ export const UI = {
     watering: (n, hour, max) => `Nach ${hour} Uhr gegossen: ${n} mal (höchstens ${max})`,
     gifts: n => `Geschenke an Fr. Kowalke: ${n} (keine erlaubt)`,
     showBasket: (n, min) => `Gemüse im Korb: ${n} von ${min}`,
+    eased: { // mit genehmigtem Antrag
+      even: (n, min) => `Tomatenbeete: ${n} (ab ${min}, auch ungerade)`,
+      red: (n, day, max) => `Rotes an Tag ${day} geerntet: ${n} (höchstens ${max})`,
+      neighbors: (n, max) => `Radieschen neben Salat: ${n} mal (höchstens ${max})`,
+      gifts: (n, max) => `Geschenke an Fr. Kowalke: ${n} (höchstens ${max})`,
+    },
   },
 
   /* Vereinsordnung und Anleitung */
@@ -140,6 +146,12 @@ export const UI = {
     donate: "Spendendose", donateHint: "Vereinsheim, Verschiedenes",
     wait: "Auf die Begehung warten", waitHint: "beendet die Woche", sleep: "Schlafen gehen", sleepEnergy: n => `noch ${n} Energie übrig`, sleepHint: "beendet den Tag", leave: "Wieder hinaus",
   },
+  application: {
+    apply: "Antrag stellen", fee: n => `Gebühr ${money(n)}`, used: "diese Woche schon gestellt",
+    title: "Antrag auf Ausnahme", odds: t => `<b>Aussichten:</b> ${t}. Frau Kowalke entscheidet nach Aktenlage. Und nach Laune.`, chances: ["ungewiss", "vertretbar", "günstig"],
+    decision: "Entscheidung über Ihren Antrag", requested: "Beantragt:", granted: "Bewilligt:", exemption: "Ausnahme in dieser Woche:",
+    stamps: { granted: "Genehmigt", rejected: "Abgelehnt", changed: "Anders genehmigt" }, done: { granted: "Verbindlichsten Dank", rejected: "Zur Kenntnis genommen", changed: "Das nehme ich auch" },
+  },
   sale: {
     title: "Verkauf ab Laube", text: "Der Verkauf erfolgt auf Vertrauensbasis. Die Vertrauensbasis ist abgeschlossen, der Schlüssel liegt unter der Matte.",
     all: "Alles verkaufen", some: t => `${t} verkaufen`, done: n => `Verkauft für ${money(n)}. Quittung in dreifacher Ausfertigung.`,
@@ -185,7 +197,7 @@ export const UI = {
     hearing: "Anhörung", pumpkin: "Da wäre noch die Sache mit dem Riesenkürbis.", stand: "Nein. Ich stehe zu meinem Garten.", toVerdict: "Zum Bescheid",
   },
   verdict: {
-    overlooked: "übersehen", breach: "Verstoß", met: "erfüllt",
+    overlooked: "übersehen", breach: "Verstoß", met: "erfüllt", exempt: "mit Ausnahme",
     harvests: "Ernten insgesamt", cash: "Vereinskasse, Endstand", relationship: "Verhältnis zu Frau Kowalke", newAmendments: "mit neuen Nachträgen",
     harvestsWeek: "Ernten diese Woche", cashWeek: "Kasse", warnings: "Abmahnungen", warningsOf: (n, max) => `${n} von ${max}`,
     title: (week, t) => `Woche ${week}: ${t}`, handInKey: "Den Schlüssel abgeben", review: "Zum Rückblick auf die Saison", hangUp: "Abmahnung aufhängen", choose: "Vergünstigung auswählen",
@@ -223,6 +235,7 @@ export const UI = {
     lateOnce: "Nachmittags gegossen. Einmal wird es hingenommen.", lateAgain: "Schon wieder nachmittags gegossen. Das ist ein Verstoß.",
     status: (x, t) => `${x.plural}: ${t}`, growth: (n, wet) => `noch ${days(n)}, ${wet ? "heute gegossen" : "braucht Wasser (Taste 2)"}`,
     noEnergy: "Keine Energie mehr. Schlafen in der Laube hilft.", energyGone: "Feierabend: Die Energie ist aufgebraucht. In der Laube steht ein Bett.",
+    exempt: "Das deckt Ihre Ausnahmegenehmigung. Frau Kowalke hat trotzdem kurz gezuckt.",
     noiseOnce: "Mittagsruhe gestört. Einmal ist zulässig. Einmal.", noiseAgain: n => `Mittagsruhe zum ${n}. Mal gestört. Das ist ein Verstoß.`,
   },
 };

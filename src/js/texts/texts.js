@@ -71,12 +71,72 @@ export const TEXTS = {
     rules: `<ul class="situation"><li><b>Hecke:</b> höchstens {hedge} m. Sie wächst jede Nacht {growth}&nbsp;cm, die Heckenschere kürzt um {cut}&nbsp;cm.</li>
 <li><b>Beet:</b> mindestens {required} der {fields} Felder sind bepflanzt oder wurden diese Woche beerntet.</li>
 <li><b>Mittagsruhe:</b> Von {from} bis {to} Uhr sind Hacke und Heckenschere zu laut. Einmal wird es hingenommen.</li>
-<li><b>Nachträge:</b> Dazu kommen wechselnde Zusatzregeln. Sie stehen unter „Ordnung“, samt aktuellem Stand.</li></ul>`,
+<li><b>Nachträge:</b> Dazu kommen wechselnde Zusatzregeln. Sie stehen unter „Ordnung“, samt aktuellem Stand.</li>
+<li><b>Anträge:</b> In der Laube lässt sich einmal je Woche gegen Gebühr eine Ausnahme beantragen. Frau Kowalke genehmigt, lehnt ab oder genehmigt etwas anderes.</li></ul>`,
     kowalkeTitle: "Frau Kowalke",
     kowalke: `<p>Sie steht rechts am Zaun. Ein Gespräch am Tag und etwas Gemüse stimmen sie milder, Lärm in der Mittagsruhe nicht. Ist sie wohlwollend, übersieht sie bei der Begehung einen Verstoß. Zugeben würde sie das nie.</p>`,
     seasonTitle: "Eine Woche oder eine Saison",
     season: `<p>Die einzelne Woche endet mit einem Bescheid. In der Saison bleiben Garten, Geld und Ruf {weeks} Wochen lang erhalten, und es kommen neue Sorten und Dekoration dazu. Bei der {warnings}. Abmahnung ist die Parzelle weg. Gespeichert wird von selbst.</p>`,
     controlsTitle: "Bedienung",
+  },
+
+  /* Anträge in der Laube. name = Titel mit {n} aus EASING in balance.js, effect = was dann gilt, {n} ist der neue Grenzwert.
+     rejected, changed und exempt bitte nur AM ENDE ergänzen: Das Spiel merkt sich die Position der bereits gehörten. */
+  applications: {
+    form: `<p>In der Schublade liegt ein Formularblock mit Kohlepapier. Je Woche ist <b>ein</b> Antrag zulässig. Eine Ausnahme gilt bis einschließlich der Begehung.</p><p>Die Gebühr beträgt <b>{fee}</b>. Sie wird für die Prüfung erhoben, nicht für das Ergebnis.</p>`,
+    urgent: "Darin enthalten ist ein Eilzuschlag. Frau Kowalke schreibt heute schneller. Man sieht es der Schrift an. Sie bedauert das.",
+    kinds: {
+      hedge: { name: "Hecke, vorübergehend {n} cm mehr Meinungsfreiheit", effect: "Hecke bis {n}\u00a0m zulässig",
+        granted: "Genehmigt. Die Hecke darf etwas lauter denken. Ich habe die Schnur höher gehängt. Sie war noch nie so weit oben. Sie hält sich tapfer." },
+      squares: { name: "Anerkennung von {n} Feldern als Landschaft", effect: "{n} bestellte Felder genügen",
+        granted: "Genehmigt. Die Felder gelten bis zur Begehung als Landschaft. Bitte schauen Sie gelegentlich ergriffen hin." },
+      quiet: { name: "Mittagsruhe, {n} Geräusch zusätzlich", effect: "{n} Störungen zulässig",
+        granted: "Genehmigt. Ich werde das Geräusch im Liegestuhl erwarten. Es soll bitte nicht zu originell sein." },
+      even: { name: "Einzelstellung für eine Tomate", effect: "ungerade Zahl zulässig, ab {n} Tomatenbeeten",
+        granted: "Genehmigt. Nicht jede Tomate muss ein Paar sein. Ich habe das früher anders gesehen. Dann war ich selbst eine Weile ungerade." },
+      red: { name: "Rot am Donnerstag, in Maßen", effect: "{n} rote Ernten an Tag 4 zulässig",
+        granted: "Genehmigt. Der Donnerstag wurde in Kenntnis gesetzt. Er hat es gefasst aufgenommen." },
+      variety: { name: "Entschuldigtes Fehlen einer Sorte", effect: "{n} der drei Sorten genügen",
+        granted: "Genehmigt. Eine Sorte gilt als entschuldigt. Ein Attest ist nicht nötig. Ich wüsste auch nicht, wer es ausstellt." },
+      edge: { name: "Lücken im Repräsentationsstreifen", effect: "{n} der sechs Felder am Zaun genügen",
+        granted: "Genehmigt. Ich werde beim Frühstück an den Lücken vorbeisehen. Das wird eine Umstellung. Auch für das Ei." },
+      neighbors: { name: "Begegnung von Radieschen und Salat", effect: "{n} Berührungen zulässig",
+        granted: "Genehmigt. Aber nur unter Aufsicht. Und 1962 wird bitte nicht angesprochen." },
+      privacy: { name: "Sichtschutz, {n} cm mehr Durchblick", effect: "Hecke ab {n}\u00a0m zulässig",
+        granted: "Genehmigt. Falls sich dabei unsere Blicke treffen: Ein Nicken genügt. Meines dauert etwa eine Sekunde." },
+      cash: { name: "Vorübergehender Wohlstand", effect: "bis zu {n} in der Kasse zulässig",
+        granted: "Genehmigt. Sie dürfen bis zur Begehung wohlhabend sein. Lassen Sie es sich bitte nicht anmerken." },
+      watering: { name: "Gießen am Nachmittag, aus Mitgefühl", effect: "{n} mal spätes Gießen zulässig",
+        granted: "Genehmigt. Durst hält sich nicht an Paragrafen. Ich habe ihm welche vorgelesen." },
+      gifts: { name: "Zuwendungen ohne Hintergedanken", effect: "{n} Geschenke zulässig",
+        granted: "In dieser Sache bin ich befangen. Ich habe deshalb besonders streng geprüft. Genehmigt. Der Teller steht noch." },
+      showBasket: { name: "Schaukorb mit Fantasieanteil", effect: "{n} Stück im Korb genügen",
+        granted: "Genehmigt. Das fehlende Gemüse denke ich mir dazu. Ich werde es mir sehr ordentlich denken." },
+    },
+    rejected: [
+      "Abgelehnt. Die Begründung umfasst vier Seiten. Ich fasse zusammen: nein.",
+      "Abgelehnt. Das Feld „Grund“ war ausgefüllt. So etwas macht misstrauisch.",
+      "Abgelehnt. Da könnte ja jeder kommen. Es kommt zwar niemand. Aber er könnte.",
+      "Abgelehnt. Ich habe den Antrag zweimal gelesen. Beim zweiten Mal hat er mir leidgetan.",
+      "Abgelehnt. Die Gebühr kann ich nicht erstatten. Sie hat sich in der Kasse schon eingelebt.",
+      "Abgelehnt, mit Bedauern. Das Bedauern ist gebührenfrei. Nehmen Sie es ruhig mit.",
+    ],
+    changed: [
+      "In dieser Form war Ihr Antrag nicht genehmigungsfähig. In einer anderen schon. Ich habe mir erlaubt, die andere zu wählen.",
+      "Das gewünschte Kästchen ist auf dem Formular sehr klein. Ich habe das daneben genehmigt. Es war noch nie angekreuzt. Es hat sich gefreut.",
+      "Genehmigt. Also, das nicht. Aber etwas. Ich wollte Sie nicht mit leeren Händen gehen lassen.",
+      "Beantragt haben Sie das eine, gebraucht haben Sie nach meiner Einschätzung das andere. Meine Einschätzung ist in der Gebühr enthalten.",
+      "Das Kohlepapier war verrutscht. Der Verein steht zu seinen Durchschlägen. Es gilt, was da steht.",
+      "Ich habe Ihren Antrag sinngemäß genehmigt. Der Sinn ist von mir.",
+    ],
+    exempt: [ // Begehung: ohne die Ausnahme wäre es ein Verstoß
+      "Das wäre ein Verstoß. Es liegt jedoch eine Ausnahmegenehmigung vor, unterschrieben von mir. Ich habe die Unterschrift geprüft. Sie ist echt.",
+      "Unzulässig, aber genehmigt. Einen schöneren Zustand kennt die Verwaltung nicht.",
+      "Ich hatte schon Luft geholt. Dann fiel mir Ihr Antrag ein. Die Luft habe ich behalten.",
+      "Nach der Ordnung ein Verstoß. Nach Aktenlage nicht. Die Akte gewinnt. Ich habe sie selbst angelegt.",
+      "Hier greift Ihre Ausnahme. Ich habe sie mitgebracht, in einer Klarsichthülle. Für besondere Schriftstücke habe ich zwei.",
+      "Mein Bleistift wollte das Wort „Verstoß“ schreiben. Ich habe ihm den Bescheid gezeigt. Er hat sich entschuldigt.",
+    ],
   },
 
   alreadyTalked: ["Unser heutiges Gespräch ist bereits protokolliert.", "Für heute ist das Nötige gesagt. Morgen gibt es wieder etwas.", "Ich habe heute schon mehr geredet als im gesamten März."],
