@@ -21,7 +21,8 @@ Die Jahre hängen ursächlich zusammen: Im zweiten Jahr lernt Frau Kowalke, nich
 - **Sechs Wochen statt acht.** Eine neue Spielidee trägt vermutlich keine acht Wochen, und es spart ein Viertel der Szenen. Jahr 1 bleibt bei acht.
 - **Eine neue Spielidee je Jahr.** Hecke, Drittel und Mittagsruhe bleiben. Was neu dazukommt, ersetzt etwas anderes, damit es nicht immer schwerer wird.
 - **Jedes Jahr ist für sich spielbar.** Früheres verändert Szenen und Anspielungen, aber nie die Startchancen.
-- **Weiterhin nicht dabei:** weitere sichtbare Figuren, Jahreszeiten, Vereinsversammlungen, Handwerk, Mehrspieler. Der Bezirksverband schreibt nur Briefe. Jedes Pachtjahr spielt im Sommer: „Der Winter wurde vertagt.“
+- **Weitere Figuren erst ab Jahr 2:** drei Nachbarn am Hauptweg, siehe [Rundgang](colony-walk.md). Jahr 1 bleibt allein bei Frau Kowalke.
+- **Weiterhin nicht dabei:** Jahreszeiten, Vereinsversammlungen, Handwerk, Mehrspieler. Der Bezirksverband schreibt nur Briefe. Jedes Pachtjahr spielt im Sommer: „Der Winter wurde vertagt.“
 - **Das Du gilt dienstags von 16 bis 18 Uhr.** Wer die erste Saison per Du beendet hat, wird sonst weiter gesiezt: „Im Dienst bleibt es beim Sie. Ich komme sonst durcheinander und genehmige etwas.“ So müssen nicht alle Texte doppelt geschrieben werden, und das Du bleibt etwas Besonderes.
 
 ### Was aus dem Vorjahr bleibt
@@ -39,7 +40,7 @@ Wer die Parzelle durch die dritte Abmahnung verloren hat, wiederholt das Jahr. A
 
 ## Jahr 2: Der Zweite Vorsitz
 
-**In einem Satz:** Sie erlassen jetzt selbst die Nachträge, und Frau Kowalke hält sich daran. Genauer, als Ihnen lieb ist.
+**In einem Satz:** Sie erlassen jetzt selbst die Nachträge, und Frau Kowalke hält sich daran. Genauer, als Ihnen lieb ist. Die Nachbarn auch, aber anders.
 
 ### Eröffnung
 
@@ -66,9 +67,11 @@ Ab Woche 2 liegen montags drei Entwürfe auf dem Tisch. Sie wählen einen. Jeder
 | Unbestechlichkeit | Keine Geschenke an die Vorsitzende. | Gemüse bringt ein Viertel mehr. |
 | Gemeinnützigkeit | Höchstens 20 € in der Kasse. | Saatgut kostet 1 € weniger, mindestens 1 €. |
 
-Es gelten höchstens zwei Nachträge zugleich, der ältere läuft aus. Der dritte aus Jahr 1 entfällt, denn dafür gibt es die Gegenbegehung.
+Die Regeln kennt man aus Jahr 1, neu sind die Wahl und die Gegenleistung. Es gelten höchstens zwei Nachträge zugleich, der ältere läuft aus. Der dritte aus Jahr 1 entfällt, denn dafür gibt es die Dienstgänge.
 
-**Gegenbegehung:** Sonntags prüft erst sie Sie, danach prüfen Sie ihre Parzelle. Das ist eine kurze Szene mit einem Befund und drei Möglichkeiten: *notieren*, *husten und umblättern* oder *helfen, bevor es jemand sieht*. Anfangs stellt sie Ihnen Fallen („Der dritte Topf steht schief. Ich wollte nur wissen, ob Sie hinsehen.“). Später sind die Fehler echt.
+**Rundgang:** Einmal am Tag geht man durchs Gartentor auf den Hauptweg und besucht eine von drei Parzellen, privat oder dienstlich. Jeder Nachtrag freut einen Nachbarn und trifft einen anderen. Ausgearbeitet in [colony-walk.md](colony-walk.md).
+
+**Gegenbegehung:** Bei der Großen Begehung in Woche 6 prüft erst sie Sie, danach prüfen Sie ihre Parzelle. Das ist eine Szene mit einem Befund und denselben drei Möglichkeiten wie beim Dienstgang: *notieren*, *husten und umblättern* oder *helfen, bevor es jemand sieht*. Der erste Fehler ist eine Falle („Der dritte Topf steht schief. Ich wollte nur wissen, ob Sie hinsehen.“). Der zweite ist echt.
 
 ### Geschichte
 
@@ -80,7 +83,7 @@ Der rote Faden: Frau Kowalke hat einmal § 22 geschrieben, „Der Vorsitz endet,
 | 2 | **Ihr erster Nachtrag** | Sie befolgt ihn so genau, dass er ihr das Leben schwer macht. Ändern Sie ihn oder bleiben Sie hart? |
 | 3 | **§ 22** | Der Bezirksverband hat den Paragrafen gefunden und fragt freundlich, ob Sie geeignet seien. |
 | 4 | **Antrag der Vorsitzenden** | Zum ersten Mal beantragt sie selbst etwas, bei Ihnen: einen Tag ohne Klemmbrett. |
-| 5 | **Der freie Tag** | Sie weiß nicht, wohin mit den Händen. Am Nachmittag sitzt sie einfach da. Es gefällt ihr, und das erschreckt sie. |
+| 5 | **Der freie Tag** | Sie weiß nicht, wohin mit den Händen. Also geht sie mit auf den Rundgang, zum ersten Mal ohne Klemmbrett. Es gefällt ihr, und das erschreckt sie. |
 | 6 | **Große Begehung** | Diesmal zu zweit. Danach ist über § 22 zu entscheiden. |
 
 ### Ausgänge
@@ -88,16 +91,17 @@ Der rote Faden: Frau Kowalke hat einmal § 22 geschrieben, „Der Vorsitz endet,
 | Ausgang | Bedingung | Bild |
 |---|---|---|
 | **Doppelspitze** | hohe Beziehung, meist freundlich entschieden | § 22 wird ergänzt: „… oder zwei.“ Das zweite Klemmbrett bekommt eine Feder. |
-| **Übergabe** | fast alle Wochen ohne Beanstandung | Sie führen den Verein. Frau Kowalke ist einfaches Mitglied und legt am ersten Tag Einspruch ein. |
+| **Übergabe** | fast alle Wochen ohne Beanstandung, und mindestens zwei Nachbarn sind dafür | Sie führen den Verein. Frau Kowalke ist einfaches Mitglied und legt am ersten Tag Einspruch ein. |
 | **Alles bleibt** | sonst | Sie werden für „noch nicht geeignet“ befunden. Es klingt wie ein Kompliment. |
-| **Eiserne Ordnung** | meist *notiert* | Sie haben strenger geprüft als sie. „Ich habe Sie gut eingearbeitet“, sagt sie. Es freut sie nicht. |
+| **Eiserne Ordnung** | bei den Dienstgängen meist *notiert* | Sie haben strenger geprüft als sie. „Ich habe Sie gut eingearbeitet“, sagt sie. Es freut sie nicht. |
 | **Amtsenthebung** | zwei Abmahnungen oder schlechte Beziehung | Das Klemmbrett geht zurück, die Parzelle bleibt. |
 
 ### Aufwand und Risiko
 
 - **Nutzt:** Nachträge, Bescheid, Szenen und Beziehung. `drawAmendment()` zieht heute zufällig, daraus wird eine Auswahl.
-- **Neu:** Auswahl am Montag, Gegenleistungen, Gegenbegehung.
-- **Risiko:** Es gibt eine beste Wahl, die alle nehmen. Gegenmittel: Ein Entwurf kommt erst nach zwei Wochen wieder, und die Bots spielen jedes Paar durch. Unerfüllbare Paare werden nie zusammen vorgelegt.
+- **Neu:** Auswahl am Montag, Gegenleistungen, eine Gegenbegehung. Dazu der Rundgang, der allein noch einmal ein großer Posten ist.
+- **Zur Not trennbar:** Jahr 2 funktioniert auch ohne Rundgang. Dann findet die Gegenbegehung jede Woche statt.
+- **Risiko:** Es gibt eine beste Wahl, die alle nehmen. Gegenmittel: Ein Entwurf kommt erst nach zwei Wochen wieder, und die Bots spielen jedes Paar durch. Unerfüllbare Paare gibt es nicht, alle heutigen Nachträge gehen zusammen auf. Auch die Nachbarn gleichen aus, weil jeder Entwurf jemanden trifft.
 
 ## Jahr 3: Das nachgeholte Jubiläum
 
@@ -204,15 +208,18 @@ Genügsame Sorten werden wertvoll, vor allem Möhren. Die Regentonne gießt täg
 - **Neu:** Zähler, Hinüberreichen, Wertmarken, neue Bilder für den trockenen Garten und das Tor.
 - **Risiko:** Mangel kann das Gemütliche verderben. Jahr 1 galt in den ersten Wochen schon als „relativ schwer“. Deshalb kommt dieses Jahr zuletzt, und das Budget muss mit Bots **und** Menschen geprüft werden.
 
-## Zusammenspiel mit laufenden Arbeiten
+## Zusammenspiel mit den vorhandenen Funktionen
 
 | | Jahr 2 | Jahr 3 | Jahr 4 |
 |---|---|---|---|
-| **Aushänge mit Wirkung** (fertig) | wie bisher | wie bisher | Regen füllt zusätzlich fünf Kannen auf, Hitze kommt öfter |
-| **Günther vorlesen** (PR 20) | Fortsetzung des Krimis: „Die Rückkehr nach Morgenruh“ | Er bekommt Entwürfe der Festschrift vorgelesen | Vorlesen kostet nie eine Marke. „So weit kommt es noch.“ |
-| **Anträge** (in Arbeit) | Es gibt sie in beide Richtungen: Sie beantragen, und sie beantragt bei Ihnen | „Ausnahme vom Motiv, aus künstlerischen Gründen“ | Ein Antrag kostet eine Wertmarke statt Geld |
+| **Aushänge mit Wirkung** | wie bisher | wie bisher | Regen füllt zusätzlich fünf Kannen auf, Hitze kommt öfter |
+| **Günther vorlesen** | Fortsetzung des Krimis: „Die Rückkehr nach Morgenruh“ | Er bekommt Entwürfe der Festschrift vorgelesen | Vorlesen kostet nie eine Marke. „So weit kommt es noch.“ |
+| **Anträge** | Es gibt sie in beide Richtungen: Über Ihre entscheidet sie wie bisher, in Woche 4 beantragt sie bei Ihnen. Ein Antrag lockert auch den selbst erlassenen Nachtrag, die Gegenleistung bleibt. | „Ausnahme vom Motiv, aus künstlerischen Gründen“ | Ein Antrag kostet eine Wertmarke statt Geld |
+| **Einspruch** | Was Nachbarn sagen, zählt als Quelle für die Bestimmungen | wie bisher | wie bisher |
+| **Fundsachen** | Die untere Zwergenhälfte bringt man der Neun selbst vorbei. Sie hat schon eine. | Eine Fundsache darf mit aufs Foto | wie bisher |
+| **Gang der Uhr** | Ein Besuch kostet pauschal eine Stunde, bei jeder Geschwindigkeit gleich viel | wie bisher | wie bisher |
 
-Das Vorlesen bringt auch hier keine Beziehungspunkte. Die Anträge sind noch nicht gemergt, die Zeile dazu ist mit der fertigen Fassung abzugleichen.
+Das Vorlesen bringt auch hier keine Beziehungspunkte. Ein Einspruch hat wie in Jahr 1 höchstens einmal je Saison Erfolg. Neue Nachträge brauchen immer auch einen Eintrag für Anträge, die sechs Entwürfe aus Jahr 2 haben ihn schon.
 
 ## Technische Vorarbeit
 
@@ -231,7 +238,7 @@ Vor dem ersten neuen Jahr, einmalig und ohne Wirkung im Spiel (mittel):
 1. Mit Menschen testen, ob die erste Saison zu Ende gespielt wird.
 2. Erledigt: Symmetriegebot, Grußpflicht und Feierabendgebot gibt es schon in Jahr 1 und in der Einzelwoche.
 3. Technische Vorarbeit.
-4. Jahr 2, zuerst Woche 1 bis 3 wie damals bei der ersten Saison, dann der Rest.
+4. Jahr 2, zuerst Woche 1 bis 3 wie damals bei der ersten Saison, dann der Rest. Vom Rundgang zuerst nur Tor, Hauptweg und die Neun.
 5. Jahr 3 und danach Jahr 4, jeweils nur, wenn das vorige ankommt.
 
 ## Zu entscheiden
@@ -245,4 +252,4 @@ Vor dem ersten neuen Jahr, einmalig und ohne Wirkung im Spiel (mittel):
 ## Kleinere Ideen für zwischendurch
 
 - **Büsum** (klein bis mittel): eine Sonderwoche. Frau Kowalke fährt zum ersten Mal seit 2009 in Urlaub, und Sie hüten beide Gärten. Von ihr kommen nur Postkarten, täglich zwei. Mehr als eine Woche trägt das nicht, denn das Spiel lebt von ihr.
-- **Satzung von 1962** (klein): für Geübte. Dieselben Wochen mit vier Nachträgen, ohne neue Geschichte. Steht als „Verschärfte Einzelwoche“ schon im Backlog.
+- **Satzung von 1962** (klein): für Geübte. Dieselben Wochen mit vier Nachträgen, ohne neue Geschichte. Steht als „Einzelwoche mit mehr oder weniger Nachträgen“ schon im Backlog.

@@ -33,6 +33,7 @@ Noch nicht entschieden.
 ### Später, falls die Saison ankommt
 
 12. **Weitere Pachtjahre** (groß je Jahr). Drei Saisons, die sich an den Ausgang der ersten erinnern: Der Zweite Vorsitz, Das nachgeholte Jubiläum und Das Sparjahr. Ausgearbeitet in [lease-years.md](lease-years.md). Erst sinnvoll, wenn Testspieler die acht Wochen freiwillig zu Ende spielen.
+13. **Rundgang durch die Gartenanlage** (groß). In Jahr 2 geht man auf den Hauptweg und besucht drei Nachbarn, privat oder dienstlich. Ausgearbeitet in [colony-walk.md](colony-walk.md).
 
 ## Entschieden
 
@@ -100,4 +101,4 @@ Der Stand wandert als Datei, weil es keinen Server gibt. Beim Einlesen ersetzt e
 
 ### Bewusst nicht im Prototyp
 
-Weitere Figuren, Jahreszeiten, Vereinsversammlungen, Handwerk, Mehrspieler. Die Vorschläge oben halten sich daran.
+Weitere Figuren, Jahreszeiten, Vereinsversammlungen, Handwerk, Mehrspieler. Die Vorschläge oben halten sich daran, mit einer Ausnahme: Ab Jahr 2 sind weitere Figuren denkbar, siehe Rundgang.
