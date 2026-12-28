@@ -2,7 +2,7 @@
 /* Bots spielen ganze Wochen mit echten Tastatur- und Mauseingaben und prüfen den Ausgang.
    Alle: node wochen.js   (läuft parallel, etwa 4 bis 5 Minuten)
    Einzeln: node wochen.js faul kuerbisFreund */
-const { chromium, ok, fertig, neueSeite, bild, dialogDa, klick, feldMitte } = require("./hilfe");
+const { chromium, ok, fertig, neueSeite, neuLaden, bild, dialogDa, klick, feldMitte } = require("./hilfe");
 const REIF = { radieschen: 2, salat: 3, tomate: 5 };
 
 class Bot {
@@ -171,7 +171,7 @@ async function geschenke(b) {
 /* Ein Tag ganz ohne Eingabe endet von selbst und übersteht das Neuladen */
 async function uhr(b) {
   await b.beginne(); await b.seite.waitForFunction(() => parzelle17.stand.tag === 2, null, { timeout: 200000 });
-  await b.option(); await b.seite.reload(); await dialogDa(b.seite); return b.seite.textContent("#dtitel");
+  await b.option(); await neuLaden(b.seite); const s = await b.stand(); return s.offen ? await b.seite.textContent("#dtitel") : `spielt an Tag ${s.tag} weiter`;
 }
 
 // Name: [Bot, erwartetes Ergebnis]
@@ -185,7 +185,7 @@ const LAEUFE = {
   kuerbisSpaet: [b => kuerbis(b, "spaet", false), "patt"],
   mitNachtraegen: [b => kuerbis(b, "freund", true, ["kasse", "sichtschutz"]), "kuerbispate"],
   geschenke: [geschenke, "zwei, dann gesperrt"],
-  uhr: [uhr, "Willkommen zurück"],
+  uhr: [uhr, "spielt an Tag 2 weiter"],
 };
 (async () => {
   const wunsch = process.argv.slice(2), unbekannt = wunsch.filter(n => !LAEUFE[n]);
