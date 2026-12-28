@@ -1,6 +1,7 @@
 /* Der Bescheid als Bild zum Teilen: Urkunde mit Stempel, Heckenhöhe und einem Zitat von Frau Kowalke */
 import { UI } from "./language.js";
 import { Draw } from "./graphics.js";
+import { download } from "./transfer.js";
 
 const ADDRESS = "https://enr-beck.github.io/parzelle-17/"; // fest, damit ein Bild aus der lokalen Fassung auch zum Spiel führt
 const W = 1080, H = 1350, LEFT = 110, RIGHT = W - 110;
@@ -47,9 +48,6 @@ export function drawCertificate({ title, place, stamp, style, mood, quote, rows 
 
 export const toFile = (dataUrl, name) => new File([Uint8Array.from(atob(dataUrl.split(",")[1]), x => x.charCodeAt(0))], name, { type: "image/png" });
 export const canShare = file => !!navigator.canShare?.({ files: [file] });
-export function download(file) {
-  const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-}
 export function share(file, message) { // Abbrechen ist in Ordnung. Lehnt das Gerät ab, wird das Bild stattdessen gespeichert
   navigator.share({ files: [file], text: `${message} ${ADDRESS}` }).catch(e => { if (e.name !== "AbortError") download(file); });
 }
