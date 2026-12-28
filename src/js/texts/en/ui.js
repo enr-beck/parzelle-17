@@ -55,7 +55,7 @@ export const UI_EN = {
     hoe: "Take the hoe (1), hoe a square (E)", seed: "Sow something there (3, then E)", can: "Water it, or nothing will grow (2, then E)", talk: "Say hello to Frau Kowalke at the fence", sleep: "Carry on gardening, then sleep in the shed",
     sale: "<b>Produce in the basket:</b> sell it or give it away at the shed", decor: "<b>New:</b> take a decoration (5), place it on soil or lawn (E)",
   },
-  hint: { walk: "Walk with WASD, arrow keys or click", walkTouch: "Tap to walk there", energy: ", 1 energy", loud: "Careful, that is loud!" },
+  hint: { walk: "Walk with WASD, arrow keys or click", walkTouch: "Tap to walk there", energy: ", 1 energy", loud: "Careful, that is loud!", afterHours: "Careful, the tools are off duty!" },
 
   rules: {
     hedge: (cm, max) => `Hedge ${meters(cm)} m (max. ${meters(max)} m)`,
@@ -74,11 +74,15 @@ export const UI_EN = {
     watering: (n, hour, max) => `Watered after ${hour}:00: ${n} (max. ${max})`,
     gifts: n => `Gifts to Frau Kowalke: ${n} (none allowed)`,
     showBasket: (n, min) => `Vegetables in the basket: ${n} of ${min}`,
+    symmetry: n => `Left and right differ: ${n} (never allowed)`,
+    greeting: (n, min) => `Days with a talk at the fence: ${n} (at least ${min})`,
+    afterHours: (n, hour, max) => `Tools used after ${hour}:00: ${n} (max. ${max})`,
     eased: {
       even: (n, min) => `Tomato beds: ${n} (at least ${min}, odd numbers allowed)`,
       red: (n, day, max) => `Red produce harvested on Day ${day}: ${n} (max. ${max})`,
       neighbors: (n, max) => `Radishes next to lettuces: ${n} (max. ${max})`,
       gifts: (n, max) => `Gifts to Frau Kowalke: ${n} (max. ${max})`,
+      symmetry: (n, max) => `Left and right differ: ${n} (max. ${max})`,
     },
   },
 
@@ -155,7 +159,7 @@ export const UI_EN = {
     gift: "Pack a gift basket for Frau Kowalke", giftRefused: "she no longer accepts them", giftEnough: "enough gifts for today", giftResting: "she is resting",
     coffee: "Drink a coffee", coffeeHint: "an hour goes by", coffeeDone: time => `Coffee, black, noiseless. It is ${time}.`,
     donate: "Donation tin", donateHint: "Clubhouse, Miscellaneous",
-    wait: "Wait for the inspection", waitHint: "ends the week", sleep: "Go to sleep", sleepEnergy: n => `${n} energy left`, sleepHint: "ends the day", leave: "Back outside",
+    wait: "Wait for the inspection", waitHint: "ends the week", sleep: "Go to sleep", sleepEnergy: n => `${n} energy left`, sleepHint: "ends the day", sleepNoGreeting: "Careful, no talk at the fence yet today", leave: "Back outside",
   },
   application: {
     apply: "File an application", fee: n => `${money(n)} fee`, used: "already filed this week",
@@ -269,6 +273,7 @@ export const UI_EN = {
     tooExpensive: (x, price, cash) => `The seeds for ${x.plural} cost ${money(price)}. In the cash box: ${money(cash)}`,
     sow: x => `Sow ${x.plural} (${money(x.seed)}, ${days(x.days)}`, goodSoil: ", good soil", withCompost: ", with compost",
     water: x => `Water ${x.plural}`, stillWet: x => `${capital(x.plural)}: still moist`, watered: x => `${capital(x.plural)}: already watered today`, lateWater: "Careful, outside watering hours!",
+    afterHoursOnce: "One final touch after hours. It will be tolerated once.", afterHoursAgain: "Worked after hours again. That is a breach.",
     lateOnce: "Watered in the afternoon. It will be tolerated once.", lateAgain: "Watered in the afternoon again. That is a breach.",
     status: (x, t) => `${capital(x.plural)}: ${t}`, growth: (n, wet) => `${days(n)} to go, ${wet ? "watered today" : "needs water (key 2)"}`,
     noEnergy: "No energy left. Sleeping in the shed helps.", energyGone: "Time to knock off: your energy is used up. There is a bed in the shed.",
