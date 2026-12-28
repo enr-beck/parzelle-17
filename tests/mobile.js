@@ -5,7 +5,7 @@ const { chromium, PAGE_URL, ok, finish, image, dialogShown } = require("./helper
 const SIZES = [["portrait", 390, 763, 45], ["portrait-safari", 390, 664, 34], ["landscape", 750, 369, 36], ["landscape-narrow", 667, 331, 32]];
 
 async function mobile(browser, [name, width, height, minFieldSize]) {
-  const context = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }), page = await context.newPage();
+  const context = await browser.newContext({ locale: "de-DE", viewport: { width, height }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }), page = await context.newPage();
   const check = (t, x) => ok(`${name}: ${t}`, x);
   page.on("pageerror", e => check(`Skriptfehler ${e.stack}`, false));
   await page.goto(PAGE_URL); await page.waitForFunction(() => parzelle17.startScreen);

@@ -1,0 +1,95 @@
+"use strict";
+/* Beide Sprachen: Übersetzung vollständig, Auswahl nach Browsersprache, Umschalten, englisches Spiel ohne deutsche Reste. */
+const fs = require("fs"), os = require("os"), path = require("path");
+const esbuild = require("esbuild");
+const { chromium, PAGE_URL, ok, finish, image, press, dialogShown } = require("./helpers");
+
+const TEXT_FILES = [["texts", "TEXTS"], ["conversations", "TEXT_POOL"], ["season-texts", "SEASON_TEXTS"], ["ui", "UI"]];
+/* Diese Angaben stehen nur in der deutschen Fassung und gelten für beide */
+const SHARED = { image: 1, when: 1, remember: 1, pumpkin: 1, mood: 1, p: 1 };
+
+function loadTexts() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "parzelle17-texts-")), src = path.join(__dirname, "../src/js/texts");
+  const read = (file, i) => { const outfile = path.join(dir, `${i}.js`); esbuild.buildSync({ entryPoints: [path.join(src, file)], outfile, bundle: true, format: "cjs", logLevel: "silent" }); return require(outfile); };
+  try { return TEXT_FILES.map(([file, name], i) => [file, read(`${file}.js`, `de${i}`)[name], read(`en/${file}.js`, `en${i}`)[`${name}_EN`]]); } finally { fs.rmSync(dir, { recursive: true }); }
+}
+const placeholders = t => [...new Set([...t.matchAll(/\{(\w+)\}/g)].map(m => m[1]))].sort().join();
+const numbersOnly = x => typeof x === "number" || (!!x && typeof x === "object" && Object.values(x).every(numbersOnly)); // Punkte und Positionen
+/* Liefert alle Stellen, an denen Englisch fehlt, zu viel ist oder nicht zum Deutschen passt */
+function differences(de, en, at, key) {
+  if (numbersOnly(de) || (typeof de !== "object" && SHARED[key] && en === undefined)) return [];
+  if (en === undefined) return [`${at} fehlt`];
+  if (typeof de !== typeof en || Array.isArray(de) !== Array.isArray(en)) return [`${at} hat eine andere Form`];
+  if (typeof de === "string") return placeholders(de) === placeholders(en) ? [] : [`${at} hat andere Platzhalter`];
+  if (typeof de === "function") return de.length === en.length ? [] : [`${at} erwartet andere Angaben`];
+  if (Array.isArray(de) && de.length !== en.length) return [`${at} hat ${en.length} statt ${de.length} Einträge`];
+  return [...Object.keys(en).filter(k => !(k in de)).map(k => `${at}.${k} gibt es im Deutschen nicht`), ...Object.keys(de).flatMap(k => differences(de[k], en[k], `${at}.${k}`, k))];
+}
+
+const GERMAN = /[äöüßÄÖÜ„]|\b(der|die|das|und|nicht|ist|Sie|Woche|Tag|Uhr|von|mit|noch|Hecke|Laube|undefined|NaN)\b/;
+const NAMES = /Günther|Büsum/g; // Eigennamen bleiben
+
+async function open(browser, options, before) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, ...options }), page = await context.newPage();
+  page.on("pageerror", e => ok(`Skriptfehler: ${e.stack}`, false));
+  if (before) await page.addInitScript(before);
+  await page.goto(PAGE_URL); await page.waitForFunction(() => parzelle17.startScreen); return page;
+}
+const language = page => page.evaluate(() => document.documentElement.lang);
+
+async function detection(browser) {
+  for (const [locale, expected] of [["de-DE", "de"], ["de-AT", "de"], ["en-US", "en"], ["fr-FR", "en"]]) {
+    const page = await open(browser, { locale }); ok(`Browser auf ${locale} startet auf ${expected}`, await language(page) === expected); await page.context().close();
+  }
+  const several = await open(browser, {}, () => Object.defineProperty(navigator, "languages", { get: () => ["fr-FR", "de-CH", "en"] }));
+  ok("Die erste verfügbare Sprache aus der Liste zählt", await language(several) === "de"); await several.context().close();
+
+  const old = await open(browser, { locale: "en-US" }, () => { if (!sessionStorage.seen) { sessionStorage.seen = 1; localStorage.setItem("parzelle17.records.v2", JSON.stringify({ started: 1, seen: {}, weeks: [] })); } });
+  ok("Wer schon auf Deutsch gespielt hat, behält Deutsch", await language(old) === "de"); await old.context().close();
+}
+
+async function switching(browser) {
+  const page = await open(browser, { locale: "de-DE" });
+  await press(page, "1"); await dialogShown(page); await press(page, "1"); await press(page, "1");
+  await page.evaluate(() => { parzelle17.state.money = 77; }); await page.reload(); await page.waitForFunction(() => parzelle17.startScreen);
+  await Promise.all([page.waitForEvent("load"), page.locator("#language").click()]); await page.waitForFunction(() => parzelle17.startScreen);
+  ok("Knopf schaltet auf Englisch", await language(page) === "en" && (await page.textContent("#start-week .primary")) === "Carry on gardening");
+  ok("Spielstand bleibt beim Umschalten", await page.evaluate(() => parzelle17.state.money === 77));
+  await page.reload(); await page.waitForFunction(() => parzelle17.startScreen); ok("Die Wahl gilt auch nach dem Neuladen", await language(page) === "en");
+  await Promise.all([page.waitForEvent("load"), page.locator("#language").click()]); await page.waitForFunction(() => parzelle17.startScreen); ok("Knopf schaltet zurück auf Deutsch", await language(page) === "de");
+  await page.context().close();
+}
+
+/* Spielt auf Englisch und liest dabei alles mit, was auf dem Bildschirm steht */
+async function englishGame(browser, mode) {
+  const page = await open(browser, { locale: "en-GB" }), found = new Set();
+  const read = async () => { for (const t of await page.evaluate(() => [document.body.innerText, ...[...document.querySelectorAll("[title],[aria-label]")].map(e => `${e.title} ${e.getAttribute("aria-label") || ""}`)])) for (const l of t.replace(/Deutsch/, "").replace(NAMES, "").split("\n")) if (GERMAN.test(l)) found.add(l); };
+  await read(); await press(page, mode === "season" ? "2" : "1"); await dialogShown(page); await read();
+  while (await page.evaluate(() => parzelle17.dialogOpen)) { await press(page, "1"); await read(); }
+  const goTo = (x, y) => page.evaluate(([x, y]) => { parzelle17.state.x = x; parzelle17.state.y = y ?? parzelle17.neighbor.y; }, [x, y]);
+  await press(page, "r"); await read(); await image(page, `english-${mode}-rules`); await press(page, "1");
+  await press(page, "f"); await read(); await press(page, "1");
+  await page.evaluate(() => Object.assign(parzelle17.state.stock, { radish: 1, tomato: 2, lettuce: 1 }));
+  for (let day = 1; day <= 7; day++) {
+    await goTo(775); await press(page, "e"); await dialogShown(page); await read(); if (day === 1) await image(page, `english-${mode}-talk`);
+    await press(page, String(1 + day % 3)); await read(); await press(page, "1"); await read(); await page.keyboard.press("Escape");
+    for (let i = 0; i < 4 && await page.evaluate(() => parzelle17.dialogOpen); i++) await page.locator("#dialog-options button:enabled").last().click();
+    for (const tool of ["1", "2", "3", "4"]) { await press(page, tool); await goTo(280, 200); await page.waitForTimeout(80); await read(); await goTo(500, 136); await page.waitForTimeout(80); await read(); }
+    await goTo(114, 290); await press(page, "e"); await dialogShown(page); await read();
+    await page.locator("#dialog-options button", { hasText: day < 7 ? "Go to sleep" : "Wait for the inspection" }).click();
+    for (let i = 0; i < 12 && await page.evaluate(day => parzelle17.state.day === day && !(document.getElementById("night").className), day) && day < 7; i++) { await read(); await press(page, "1"); } // Szene der Woche
+    if (day < 7) { await page.waitForTimeout(800); await dialogShown(page); await read(); await press(page, "1"); }
+  }
+  for (let i = 0; i < 14 && await page.evaluate(() => parzelle17.state.phase) === "playing"; i++) { await read(); await press(page, "1"); }
+  await page.waitForTimeout(200); await read(); await image(page, `english-${mode}-verdict`);
+  ok(`${mode}: englisches Spiel bis zum Bescheid`, await page.evaluate(() => parzelle17.state.phase) === "ended");
+  ok(`${mode}: keine deutschen Reste ${[...found].join(" | ")}`, !found.size);
+  await page.context().close();
+}
+
+(async () => {
+  for (const [file, de, en] of loadTexts()) { const d = differences(de, en, file); ok(`${file}: Übersetzung vollständig ${d.join(", ")}`, !d.length); }
+  const browser = await chromium.launch();
+  try { await Promise.all([detection(browser), switching(browser), englishGame(browser, "week"), englishGame(browser, "season")]); } catch (e) { ok(e.stack, false); }
+  await browser.close(); finish();
+})();

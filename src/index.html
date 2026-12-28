@@ -17,15 +17,15 @@
 <header id="header">
   <h1>Parzelle 17</h1>
   <div class="stat" id="clock-box"><span><b id="day">Tag 1 von 7</b> <b id="clock">8:00</b></span>
-    <div id="daybar" role="img" aria-label="Tagesverlauf mit Mittagsruhe"><i id="quiet"></i><i id="clock-hand"></i></div></div>
-  <div class="stat"><span>Energie <b id="energy">20</b></span><div class="bar"><i id="energy-bar"></i></div></div>
-  <div class="stat"><span>Fr. Kowalke: <b id="relationship-word"></b></span><div class="bar red"><i id="relationship-bar"></i><u id="relationship-mark"></u></div></div>
-  <div class="stat supplies"><span>Kasse <b id="money"></b></span><span id="harvest"></span></div>
-  <div class="buttons"><button id="app" type="button" hidden></button><button id="sound" type="button">Ton an</button><button id="records" type="button">Akten <kbd>F</kbd></button><button id="bylaws" type="button">Ordnung <kbd>R</kbd><span id="rule-dots" aria-hidden="true"></span></button></div>
+    <div id="daybar" role="img" data-label="dayBar" aria-label="Tagesverlauf mit Mittagsruhe"><i id="quiet"></i><i id="clock-hand"></i></div></div>
+  <div class="stat"><span><span data-text="energy">Energie</span> <b id="energy">20</b></span><div class="bar"><i id="energy-bar"></i></div></div>
+  <div class="stat"><span><span data-text="relationship">Fr. Kowalke:</span> <b id="relationship-word"></b></span><div class="bar red"><i id="relationship-bar"></i><u id="relationship-mark"></u></div></div>
+  <div class="stat supplies"><span><span data-text="cash">Kasse</span> <b id="money"></b></span><span id="harvest"></span></div>
+  <div class="buttons"><button id="app" type="button" hidden></button><button id="sound" type="button">Ton an</button><button id="records" type="button"><span data-text="records">Akten</span> <kbd>F</kbd></button><button id="bylaws" type="button"><span data-text="bylaws">Ordnung</span> <kbd>R</kbd><span id="rule-dots" aria-hidden="true"></span></button></div>
 </header>
-<div id="rules" aria-label="Stand der drei Regeln"></div>
+<div id="rules" data-label="rules" aria-label="Stand der drei Regeln"></div>
 <main id="stage">
-  <canvas id="map" tabindex="0" aria-label="Gartenkarte der Parzelle 17"></canvas>
+  <canvas id="map" tabindex="0" data-label="map" aria-label="Gartenkarte der Parzelle 17"></canvas>
   <button id="look-left" class="look" type="button" hidden></button><button id="look-right" class="look" type="button" hidden></button>
   <div id="sticky-note" hidden></div>
   <div id="toasts" aria-live="polite"></div>
@@ -33,13 +33,13 @@
 </main>
 <footer>
   <div id="hint" aria-live="off"></div>
-  <div id="toolbars"><div id="tools"></div><div id="seeds" aria-label="Saatgut"></div></div>
+  <div id="toolbars"><div id="tools"></div><div id="seeds" data-label="seeds" aria-label="Saatgut"></div></div>
 </footer>
 <section id="start" aria-labelledby="start-title" hidden>
-  <div id="sign"><h2 id="start-title">Parzelle 17</h2><p>Kolonie „Abendfrieden e. V.“</p></div>
+  <div id="sign"><h2 id="start-title">Parzelle 17</h2><p data-text="colony">Kolonie „Abendfrieden e. V.“</p></div>
   <div id="start-choices"></div>
   <div id="start-footer"></div>
-  <p id="update-hint" hidden>Es gibt eine neue Version des Spiels. „Update laden“ startet es neu, Ihr Spielstand bleibt erhalten.</p>
+  <p id="update-hint" data-text="updateHint" hidden>Es gibt eine neue Version des Spiels. „Update laden“ startet es neu, Ihr Spielstand bleibt erhalten.</p>
 </section>
 <div id="dialog" hidden><div id="sheet" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
   <div id="dialog-image"><canvas id="portrait"></canvas></div>

@@ -5,7 +5,9 @@ Humorvolles Gartenspiel für den Browser: reines JavaScript, Canvas und CSS, kei
 ## Sprache
 
 - **Englisch:** Ordner, Dateien, Variablen, Funktionen, Klassen, Eigenschaften, Kennungen (`"radish"`, `"ended"`), CSS-Klassen und IDs, Schlüssel im localStorage.
-- **Deutsch:** alles, was Spieler lesen, dazu Kommentare, Testausgaben und Dokumentation. Spieler werden gesiezt.
+- **Deutsch:** Kommentare, Testausgaben und Dokumentation.
+- **Beides:** alles, was Spieler lesen. Deutsch ist die Grundlage, Spieler werden gesiezt. Jeder neue Text braucht seine englische Fassung, `node tests/language.js` prüft das.
+- **Ton im Englischen:** nachgedichtet, nicht wörtlich übersetzt. Das Spiel spielt weiter in Deutschland, in trockenem, überkorrektem britischem Amtsenglisch („one“, „I shall“, Frau Kowalke kürzt nie ab). „Frau Kowalke“, „Herr Lehmann“ und „Günther“ bleiben. Feste Begriffe: inspection, ruling, formal warning, amendment, shed, Midday Quiet, breach, the Chair, Table Fund, District Association.
 - Eigennamen bleiben: `parzelle17`, `kowalke`, `horst`.
 
 Feste Begriffe, damit nicht zwei Namen für dasselbe entstehen:
@@ -39,7 +41,8 @@ Die Tests spielen das gebaute Spiel mit Playwright im Browser. Nicht alle Skript
 ## Aufbau
 
 - `src/js/game.js` hält den ganzen Spielstand in `state` und speichert ihn als JSON. `state.season` gibt es nur in der Saison.
-- Zahlen zum Ausbalancieren gehören nach `src/js/balance.js`, längere Texte nach `src/js/texts/`.
+- Zahlen zum Ausbalancieren gehören nach `src/js/balance.js`, alle Texte nach `src/js/texts/`: Knöpfe, kurze Meldungen und Namen in `ui.js`, längere Texte in die übrigen Dateien. In `game.js` stehen keine Spieltexte.
+- `src/js/texts/en/` hat dieselben Dateien und denselben Aufbau, aber nur Texte. `src/js/language.js` legt sie über das Deutsche. Bilder, Bedingungen und Punkte stehen nur in der deutschen Datei. Alle anderen Skripte holen Texte aus `language.js`, nie direkt aus `texts/`.
 - Zum Ausprobieren in der Browserkonsole: `parzelle17.state`, danach `parzelle17.render()`.
 - Kurze Felder in Listen: `t` Text, `h` Hinweis, `f` Funktion, bei Gesprächen `a` Antwort und `p` Beziehungspunkte.
 
@@ -58,7 +61,7 @@ Keine automatisch erzeugten Namen wie `claude/project-thread-d8a8sc`, auch wenn 
 
 - **Jeder Push auf `main` geht sofort live** (GitHub Pages). Änderungen immer über einen Pull Request.
 - **Spielstände nicht nebenbei unbrauchbar machen.** Neue Felder brauchen einen Ersatzwert, wenn sie fehlen. Wer Felder oder Kennungen im gespeicherten Stand umbenennt oder entfernt, erhöht `v` in `newState()` und `load()`. Alte Stände werden nicht übernommen: Der Startbildschirm zeigt dann einen Hinweis (`isIncompatible` in `game.js`).
-- **Textlisten nur am Ende ergänzen,** nie umsortieren oder kürzen: Der Spielstand merkt sich Positionen in `conversations.js` und in `TEXTS.inspection`.
+- **Textlisten nur am Ende ergänzen, in beiden Sprachen an derselben Stelle,** nie umsortieren oder kürzen: Der Spielstand merkt sich Positionen in `conversations.js` und in `TEXTS.inspection`.
 - **`sw.js` muss unter derselben Adresse bleiben** und die Nachricht `"uebernehmen"` weiter verstehen. Sonst bekommen installierte Apps keine neue Fassung.
 - **README-Bilder nie einchecken.** `scripts/screenshots.js` nimmt sie bei jeder Veröffentlichung neu auf. Es setzt den Spielstand direkt: Wer Felder in `state`, Kennungen oder den Startbildschirm umbaut, führt `npm run screenshots` aus und sieht sich die Bilder an. Schlägt es fehl, wird nichts veröffentlicht. Zeigt das Spiel etwas Neues, das ins README gehört, dort eine Aufnahme ergänzen.
 - Neue Skripte nur per `import` einbinden. Die Dateiliste für das Spielen ohne Netz entsteht beim Build von selbst.

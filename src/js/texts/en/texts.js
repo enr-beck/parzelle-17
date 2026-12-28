@@ -1,0 +1,238 @@
+/* Englische Fassung von ../texts.js. Listen müssen gleich lang sein und dieselben Platzhalter enthalten. */
+export const TEXTS_EN = {
+  start: `<p>Dear New Member,</p>
+<p>You are hereby assigned Plot 17. Its condition is deemed <b>overgrown within the meaning of the garden regulations</b>. Your predecessor called it “close to nature”. He is no longer with us. He lives in Bielefeld now.</p>
+<p>On the <b>evening of Day 7</b>, an inspection will be carried out by the Chair, Frau Kowalke. It will be verified that:</p>
+<ol><li>The hedge is no more than <b>1.25 m</b> high.</li><li>At least <b>16 of the 48 squares</b> are planted or were harvested this week.</li><li>The Midday Quiet (<b>13:00 to 15:00</b>) was disturbed no more than once.</li></ol>`,
+  startAgain: `<p>Dear Member, by now known to the files,</p>
+<p>Plot 17 is overgrown once more. The committee is at a loss to explain this and has put you down for it as a precaution. This is your week no. {number}.</p>
+<p>The following continues to apply: hedge no more than <b>1.25 m</b>, at least <b>16 squares</b> planted, Midday Quiet disturbed no more than once.</p>`,
+  incompatibleSave: "Your old saved game no longer fits this version. Please start afresh.",
+  amendments: "By amendment, the following also applies this week:",
+
+  extraRules: {
+    even: { name: "Tomato Parity", rule: "At the inspection, tomato beds are permitted in even numbers only, with a minimum of two.",
+      good: "{n} tomato beds. An even number. I counted in pairs and nobody was left over. How nice for the tomatoes.",
+      bad: "Tomato beds: {n}. An even number is required, two or more. Somewhere out here, a tomato is feeling lonely. Breach." },
+    red: { name: "Red Thursday", rule: "Red is unwelcome on Thursdays. Neither radishes nor tomatoes may be harvested on Day 4.",
+      good: "Nothing red was harvested on Thursday. Thursday is grateful to you. It just will not say so.",
+      bad: "Red produce was harvested on Thursday. Number of incidents: {n}. In front of everyone. That is to say, in front of me. Breach." },
+    variety: { name: "Proportional Representation", rule: "At the inspection, radishes, lettuces and tomatoes must all be present in the bed at the same time.",
+      good: "Radishes, lettuces and tomatoes are in attendance. The vegetables are therefore quorate.",
+      bad: "Varieties growing: {n} of three. The vegetables are not quorate. Breach." },
+    edge: { name: "Ceremonial Strip", rule: "The six squares on the far right, along the fence, must be fully planted. That is where one sees them best.",
+      good: "The strip along the fence is complete. I can see it from my kitchen. Purely by chance.",
+      bad: "Squares planted along the fence: {n} of six. I look over there every morning. Every morning. Breach." },
+    neighbors: { name: "Separation Order", rule: "Radishes and lettuces may not stand directly next to each other. There was an incident in 1962.",
+      good: "Radishes and lettuces are keeping their distance. At last 1962 can rest in peace.",
+      loophole: "Radishes and lettuces cannot quarrel if they are not both here. That is … permissible. And a little sad.",
+      bad: "Radishes directly next to lettuces. Number of locations: {n}. Did 1962 teach us nothing? Breach." },
+    privacy: { name: "Minimum Privacy", rule: "The hedge must be at least {min} m high. The maximum height continues to apply. The committee sees no contradiction in this.",
+      good: "High enough for privacy, low enough for good order. You have hit the window. It is ten centimetres wide.",
+      bad: "{h} m. One can see in. I do not even want to see in. Now I have to. Breach." },
+    cash: { name: "Non-Profit Status", rule: "At the inspection, the cash box may contain no more than €{max}. We are an association, not a corporation.",
+      good: "€{n} in the cash box. Modest. That is how the association started out. And that is how it has stayed.",
+      loophole: "€{n} in the cash box and a remarkably full basket. Vegetables are not cash. Regrettably, I voted for that myself.",
+      bad: "€{n} in the cash box. Beyond a certain sum, one speaks of capital. Breach." },
+    watering: { name: "Watering Hours", rule: "Watering is permitted before {to} only. One oversight per week will be tolerated.",
+      good: "Watering took place during watering hours. The rain barrel wishes it to be known that it slept well.",
+      bad: "Waterings after {to}: {n}. Afternoon water is for emergencies. And for tea. Breach." },
+    gifts: { name: "Incorruptibility", rule: "Gifts to the Chair are prohibited this week. Including vegetables. Including kindly meant ones.",
+      good: "No gifts. Admirably incorruptible. I had, however, already put out a plate.",
+      loophole: "No gifts. The fact that we are both keeping quiet about certain matters does not count as a gift. I looked it up. Twice.",
+      bad: "Gifts to the Chair: {n}. Very good ones. Nevertheless. Breach." },
+    showBasket: { name: "Compulsory Show Basket", rule: "At the inspection, there must be at least {pieces} vegetables in the basket. The sight of them is good for morale.",
+      good: "Items in the show basket: {n}. Morale has risen measurably. By one point.",
+      bad: "Items in the show basket: {n}. Required: {pieces}. That is not a show basket. That is a basket. Breach." },
+  },
+
+  controlsTouch: `<div class="keys"><b>Tap</b><span>Walk, use, harvest, talk</span>
+<b>Swipe</b><span>Look towards the shed or the fence</span>
+<b>Rules</b><span>Association rules and pause. The dots show whether everything is currently in order.</span>
+<b>Files</b><span>Folder with all your rulings</span></div>
+<p><b>How to grow vegetables:</b> hoe, sow, water every day, sleep, harvest. Every action with a tool costs 1 energy.</p>`,
+  controls: `<div class="keys"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows</span><span>Walk</span>
+<span><kbd>E</kbd> or click</span><span>Use, harvest, talk</span>
+<span><kbd>1</kbd> to <kbd>4</kbd></span><span>Choose a tool (<kbd>3</kbd> again: other seeds)</span>
+<span><kbd>R</kbd></span><span>Association rules and pause</span>
+<span><kbd>F</kbd></span><span>Folder with all your rulings</span></div>
+<p><b>How to grow vegetables:</b> hoe, sow, water every day, sleep, harvest. Every action with a tool costs 1 energy.</p>`,
+
+  alreadyTalked: ["Today’s conversation has already been minuted.", "Everything necessary has been said for today. There will be more tomorrow.", "I have already spoken more today than in the whole of March."],
+
+  gift: {
+    radish: "Radishes. Small, round, compliant. I shall place them … on file.",
+    lettuce: "A lettuce. The head is on straight. One rarely sees that. In lettuces or in members.",
+    tomato: "Tomatoes. Home-grown. I must just check something in my eye. Pollen. It is nothing.",
+  },
+  giftLimit: "I should have to report more than two gifts a day to the Treasurer. And I am also the Treasurer.",
+
+  noise: ["QUIET! It is midday!", "I heard that. And wrote it down.", "§ 7! SECTION SEVEN!", "I am asleep! I have not slept in years, but it is the principle!"],
+
+  fence: ["A fence, 90 cm, spruce, vertical. One senses that somebody has been here with a measuring tape.",
+         "Each slat bears a number on the back. None is missing.",
+         "Further down, one slat is loose. In this colony, that borders on anarchy."],
+  gapAwake: `<p>A loose slat. Behind it, something large and orange gleams beneath a tarpaulin.</p><p>Suddenly Frau Kowalke is standing in front of it. Nobody heard her coming.</p><p>“There is nothing to see here. <b>Nor is there during the Midday Quiet, incidentally</b>, because that is when I keep my eyes closed.”</p>`,
+  gapQuiet: `<p>Frau Kowalke is resting. You push the loose slat aside and take a good look.</p><p>Beneath the tarpaulin lies <b>a pumpkin the size of a small car</b>. The limit is 5 kg. It is wearing a hand-knitted hat and a little name tag: “Günther”.</p><p>This could be raised with her. One way or the other.</p>`,
+  gapKnown: "Günther has grown since yesterday. The hat is now a snug fit.",
+
+  pumpkinQuestion: "You saw WHAT? … That is not a pumpkin. That is a … privacy screen. A round one.",
+  pumpkinFriend: "His name is Günther. I meant to harvest him at four kilos, as per regulations. Then he gave me such a … look. You are the first person I have ever told. If you like, you may read to him on Tuesdays.",
+  pumpkinLeverage: "I see. So that is the kind of Seventeen you are. … At the inspection, I shall cough at the appropriate point and turn the page. Once. And not a word to Günther, he is sensitive.",
+
+  calls: {
+    general: ["Carry on.", "I am only looking. Officially.", "Your hat is crooked. Permissible, but crooked.", "Mhm.", "The bed is at right angles. By and large.", "I am not even here."],
+    hedge: ["{h} m. I am saying nothing. I am only writing.", "The hedge now has opinions.", "Above the string, lawlessness begins."],
+    beforeQuiet: ["It is almost time for the Midday Quiet. I merely mention it."],
+    nice: ["You are doing that beautifully … that is, correctly.", "In case you are thirsty: I have made too much tea. On purpose."],
+  },
+
+  hedgeMin: "That is as low as it goes. Under 80 cm it is no longer a hedge, but an insinuation.",
+
+  inspection: {
+    opening: [
+      "18:00. I hereby open the inspection of Plot 17. Present: myself. And you. We shall proceed point by point.",
+      "It is 18:00. I shall now establish that we are quorate. I am quorate. Please walk on my left and breathe normally.",
+      "Good evening. This is not a visit. If it were, I should have brought cake. … The cake in my bag is a coincidence. Let us begin.",
+      "18:00 precisely. I have been standing at the gate since ten to, but that does not count. Clipboard. Pencil. Posture. If you please.",
+    ],
+    hedge: {
+      close: [
+        "{h} m. Centimetres to spare below the string: {slack}. You like to live dangerously. But you live.",
+        "{h} m. That is {slack} cm below the limit. I turned the folding rule round twice. It stands by its statement.",
+        "{h} m. That is permissible. It is the sort of permissible that makes me get up in the night to check.",
+        "{h} m. Another {slack} cm to go. The hedge knows where the string is. One can see it in its face.",
+      ],
+      good: [
+        "{h} m. In order. I measured twice, because I did not want to believe it.",
+        "{h} m. A hedge with manners. I nodded to it. Kindly keep that out of the minutes.",
+        "{h} m. Straight on top, green underneath. The statutes ask no more, and I ask no more of life.",
+        "{h} m. I had set aside a quarter of an hour for this item. Now here we are. Lovely hedge.",
+      ],
+      bare: [
+        "{h} m. Permissible. Although we now see a great deal of one another.",
+        "{h} m. The basic regulations specify no minimum height. Until now, nobody has had cause to miss one.",
+        "{h} m. That is not so much a hedge as a reference to a hedge. But the reference is compliant.",
+        "{h} m. The hedgehog can now see over it. He seems a little overwhelmed by the view.",
+      ],
+      bad: [
+        "{h} m. That is not a hedge, that is a tower block with leaves. Breach.",
+        "{h} m. I looked up. Up! At a hedge! Breach.",
+        "{h} m. The string is not there for decoration. It has feelings, too. Breach.",
+        "{h} m. At this height I ought really to be notifying air traffic control. Breach.",
+      ],
+    },
+    bed: {
+      good: [
+        "{n} of 48 squares. Things are growing where things should grow. Almost everywhere.",
+        "{n} of 48 squares. The required third has been achieved. I greeted each square individually, it makes counting easier.",
+        "{n} of 48 squares. Somebody has been working here. I can tell from the soil. And from your knees.",
+        "{n} of 48 squares. The requirement has been met. The remaining squares are welcome to learn from it.",
+      ],
+      many: [
+        "{n} of 48 squares! That is no longer a garden, that is devotion to duty.",
+        "{n} of 48 squares. I had to turn the page while counting. That has never happened to me here before.",
+        "{n} of 48 squares. Only {required} were required. Did you sleep at all? I ask purely for the statistics.",
+        "{n} of 48 squares. If this catches on, we shall have to raise the ceiling in the statutes. I am already taking a run-up.",
+      ],
+      fresh: [
+        "{n} of 48 squares. Most of it was sown conspicuously today. The statutes say “planted”. Regrettably, they do not say since when.",
+        "{n} of 48 squares. The soil is still quite flustered. Some of these seeds have not yet been told that they are sown.",
+        "{n} of 48 squares, chiefly from today. I do not call that a trick. I call it “within the deadline”, and I am enunciating very clearly.",
+        "{n} of 48 squares. There is nothing to see yet, but it is there. Much like my good mood.",
+      ],
+      bad: [
+        "{n} of 48 squares. Required: {required}. The rest is, and I quote my clipboard, “countryside”. Breach.",
+        "{n} of 48 squares. There should be {required}. I even looked under the brambles. There were brambles. Breach.",
+        "{n} of 48 squares. The words “close to nature” are on the tip of my tongue. I am swallowing them. They taste of dandelion. Breach.",
+        "Squares planted: {n} instead of {required}. Your predecessor had no success in Bielefeld either, incidentally. He has a houseplant now. Breach.",
+      ],
+    },
+    quiet: {
+      good: [
+        "Not a single disturbance of the Midday Quiet. I rested so well that I became concerned.",
+        "Midday Quiet: no incidents. On Wednesday I heard a feather drop. A caution was issued. Not to you. To the feather.",
+        "No noise between 13:00 and 15:00. It was so quiet that I could hear myself think. It was about you. Nothing serious.",
+        "Zero disturbances. I went over the zero twice to make it nice and round.",
+      ],
+      once: [
+        "One disturbance. One is permitted. I was just dreaming of the clubhouse. It had been freshly painted.",
+        "One disturbance. The rules allow for it because in 1974 somebody had to sneeze. You have now used up your sneeze.",
+        "One disturbance of the Midday Quiet. I was not startled. My tea was startled. Permissible.",
+        "It was loud once. Once is allowed. I made a note of it all the same, but in my best handwriting.",
+      ],
+      bad: [
+        "{n} disturbances of the Midday Quiet. I have filed each one separately. With the time. Breach.",
+        "{n} disturbances. At the second, I still hoped it was a woodpecker. It was not a woodpecker. Breach.",
+        "{n} disturbances of the Midday Quiet. The deckchair and I have talked it over. We are both disappointed. Breach.",
+        "Noise during the Midday Quiet, {n} times. I could tap out the rhythm for you. I shall not. But I could. Breach.",
+      ],
+    },
+    impression: {
+      empty: [
+        "As to the overall impression: it is very … uncluttered.",
+        "As to the overall impression: plenty of space. One could grow things here splendidly.",
+        "As to the overall impression: the garden is keeping its options open. Every single one of them.",
+        "As to the overall impression: it is quickly formed. That, however, is the only thing I have written down about it.",
+      ],
+      rows: [
+        "As to the overall impression: rows of a single variety. I need to sit down for a moment. It is the orderliness.",
+        "As to the overall impression: one variety per row. One could lay a ruler against it. I have laid a ruler against it. Thank you.",
+        "As to the overall impression: rows. Actual rows. I stole a glance at them early this morning and went straight back for another.",
+        "As to the overall impression: every vegetable here knows its place. Not many can say that of themselves.",
+      ],
+      mirrored: [
+        "As to the overall impression: laid out in mirror image. My husband would have reached for his spirit level. For joy.",
+        "As to the overall impression: the left is the same as the right. I verified it with a hand mirror. Afterwards my hair was in order, too.",
+        "As to the overall impression: symmetrical. One does not do that by accident. One does that for somebody who will notice. … I noticed.",
+        "As to the overall impression: one could fold this garden down the middle and it would match. Please do not fold it.",
+      ],
+      colorful: [
+        "As to the overall impression: radishes, lettuces and tomatoes side by side. Colourful. I mean that as a statement of fact. Not only.",
+        "As to the overall impression: all three varieties. It looks like a salad that has not been told yet.",
+        "As to the overall impression: red, green, another red. One more colour and I should have had to convene a festivities committee.",
+        "As to the overall impression: diverse. Until now I had no box for that word. I have drawn one in.",
+      ],
+      mono: [
+        "As to the overall impression: exclusively {crop}. Consistent. One might also say stubborn. I value both.",
+        "As to the overall impression: {crop}. And next to them: {crop}. I completed the minutes using ditto marks.",
+        "As to the overall impression: only {crop}. You have made a decision. Most people cannot even manage that with cake.",
+        "As to the overall impression: {crop}, as far as the eye can see. It can see as far as the fence. Beyond that, there is me.",
+      ],
+      normal: [
+        "As to the overall impression: one can discern an intention. That is more than can be said for Plot 9.",
+        "As to the overall impression: it is a garden. I know that does not sound like much. You have not seen the others.",
+        "As to the overall impression: tidy enough to say nothing. Untidy enough to take a look. I took a look.",
+        "As to the overall impression: something has been attempted here. I respect that. Within the limits of what is possible. For you.",
+      ],
+    },
+    pumpkinQuestion: [
+      "The result is regrettable. Do you wish to state for the record why I should not issue a formal warning?",
+      "As matters stand, this is heading for a formal warning. You have the last word. It may also be a sentence.",
+      "I am about to take out the red form. It is slightly stuck in my bag. Is there anything you wish to say in the meantime?",
+    ],
+    pumpkinLate: [
+      "Günther. … You know about Günther. Well. It has just struck me that one of these pages was illegible to begin with.",
+      "How do you know his … Lovely weather today. A gust of wind has just torn a sheet from my clipboard. You felt it, too.",
+      "Keep your voice down. He can hear you. … One of these objections may turn out to be an arithmetical error. I am suddenly very bad at arithmetic.",
+    ],
+    silence: [
+      "No objection. That, at least, is correct.",
+      "No excuses. I have had that only twice in forty years. It changes nothing. But I noticed.",
+      "You stand by it. Upright, even. I shall enter that under “Miscellaneous”. It is the nicest section.",
+    ],
+  },
+
+  outcomes: {
+    exemplary: { stamp: "Exemplary", title: "Commendation",
+      text: "The committee finds that there is nothing to find. Plot 17 will henceforth be listed as a model plot. Frau Kowalke smiled briefly while signing. There are no known witnesses." },
+    pumpkinGodparent: { stamp: "Exemplary", title: "Commendation with Pumpkin Godparenthood",
+      text: "No objections. In addition, and off the record, you are hereby appointed godparent to a certain Günther. Reading time is Tuesdays, 16:00. There will be marble cake." },
+    tolerated: { stamp: "Tolerated", title: "Notice of Toleration",
+      text: "There has been a breach. At the relevant moment, the Chair had something in her eye. The left one. She asks that this not be construed as affection, though that is not actually prohibited." },
+    standoff: { stamp: "Tolerated", title: "Notice of Toleration pursuant to Pumpkin",
+      text: "For reasons weighing 312 kg, the objections were not pursued further. Both parties agree to keep silent. The pumpkin was present at the negotiations." },
+    warning: { stamp: "Warning", title: "Formal Warning",
+      text: "You are hereby issued with your first formal warning. It is to be hung in the shed in a clearly visible position, straight, at the Chair’s eye level (1.58 m). You are strongly advised to repeat the week." },
+  },
+};

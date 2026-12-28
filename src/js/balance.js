@@ -18,9 +18,9 @@ export const BALANCE = {
 
   // Pflanzen: days = Wachstumstage, seed = Preis der Saat in €, sale = Erlös in €, gift = Beziehungspunkte
   CROPS: {
-    radish:  { name: "Radieschen", plural: "Radieschen", days: 2, seed: 1, sale: 3,  gift: 5 },
-    lettuce: { name: "Salat",      plural: "Salate",     days: 3, seed: 2, sale: 6,  gift: 9 },
-    tomato:  { name: "Tomaten",    plural: "Tomaten",    days: 5, seed: 3, sale: 11, gift: 15 },
+    radish:  { days: 2, seed: 1, sale: 3,  gift: 5 },
+    lettuce: { days: 3, seed: 2, sale: 6,  gift: 9 },
+    tomato:  { days: 5, seed: 3, sale: 11, gift: 15 },
   },
   THORN_FIELDS: 14,              // so viele Felder müssen zweimal gehackt werden
   COMPOST_PORTIONS: 3,           // einmal täglich: so viele Aussaaten bekommen Vorsprung
@@ -96,18 +96,18 @@ export const BALANCE = {
     // Neue Sorten. water = eine Wassergabe reicht so viele Nächte; yields und regrowth = trägt mehrfach,
     // so viele Tage bis zur nächsten Ernte; goodSoil = die nächste Aussaat auf dem Feld wächst einen Tag schneller
     CROPS: {
-      carrot:   { name: "Möhren",   singular: "Möhre",    plural: "Möhren",   days: 4, seed: 2, sale: 7, gift: 11, water: 2, info: "Einmal gießen reicht zwei Nächte" },
-      zucchini: { name: "Zucchini", singular: "Zucchini", plural: "Zucchini", days: 4, seed: 4, sale: 5, gift: 4,  yields: 3, regrowth: 2, info: "Trägt dreimal, alle zwei Tage" },
-      pea:      { name: "Erbsen",   singular: "Erbse",    plural: "Erbsen",   days: 3, seed: 2, sale: 6, gift: 8,  goodSoil: true, info: "Die nächste Aussaat dort wächst einen Tag schneller" },
+      carrot:   { days: 4, seed: 2, sale: 7, gift: 11, water: 2 },
+      zucchini: { days: 4, seed: 4, sale: 5, gift: 4,  yields: 3, regrowth: 2 },
+      pea:      { days: 3, seed: 2, sale: 6, gift: 8,  goodSoil: true },
     },
 
     // Dekoration: Preis in €, höchstens so viele Stück. Der Blumentopf ist ab Woche 2 für alle da.
     DECOR_FROM_WEEK: 2,
     DECOR: {
-      pot:           { name: "Blumentopf",          price: 8,  max: 12, info: "Drei nebeneinander zählen bei der Begehung extra" },
-      gnome:         { name: "Halber Gartenzwerg",  price: 20, max: 1,  info: "Rund um ihn verwildert beim Wochenwechsel nichts" },
-      hedgehogHouse: { name: "Igelhaus",            price: 25, max: 1,  info: "Jedes Tagesgespräch bringt etwas mehr", talk: 2 },
-      bench:         { name: "Gartenbank",          price: 40, max: 1,  info: "Einmal täglich hinsetzen: 3 Energie zurück", energy: 3 },
+      pot:           { price: 8,  max: 12 },
+      gnome:         { price: 20, max: 1 },
+      hedgehogHouse: { price: 25, max: 1,  talk: 2 },
+      bench:         { price: 40, max: 1,  energy: 3 },
     },
     DESIGN_POINT: 2,             // Beziehungspunkte je Gestaltungspunkt bei der Begehung (ohne Faktor)
     DESIGN_KINDS_MAX: 3,         // so viele verschiedene Dekorationen zählen
