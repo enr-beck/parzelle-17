@@ -45,7 +45,14 @@ Die Tests spielen das gebaute Spiel mit Playwright im Browser. Nicht alle Skript
 
 ## Branches
 
-Branches bekommen sprechende Namen, die den Inhalt der Änderung nennen, zum Beispiel `fix-hedge-height` oder `season-week-4`. Keine automatisch erzeugten Namen wie `claude/project-thread-d8a8sc`, auch wenn die Arbeitsumgebung einen solchen vorgibt.
+Branches heißen `präfix/inhalt`. Das Präfix nennt die Art der Änderung, der Rest sprechend den Inhalt:
+
+- `feature/` für Neues, zum Beispiel `feature/season-week-4`
+- `fix/` für Fehlerbehebungen, zum Beispiel `fix/hedge-height`
+- `refactor/` für Umbauten ohne Wirkung im Spiel
+- `docs/` für reine Dokumentation
+
+Keine automatisch erzeugten Namen wie `claude/project-thread-d8a8sc`, auch wenn die Arbeitsumgebung einen solchen vorgibt.
 
 ## Vorsicht
 
