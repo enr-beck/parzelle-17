@@ -1,6 +1,6 @@
 "use strict";
 /* Zusatzregeln, Aktenordner und alte Spielstände. Dauer: etwa 25 Sekunden. */
-const { chromium, ok, fertig, neueSeite, bild, taste, klick, feldMitte } = require("./hilfe");
+const { chromium, ok, fertig, neueSeite, neuLaden, bild, taste, klick, feldMitte } = require("./hilfe");
 
 async function regelnWerten(seite) {
   const ergebnis = await seite.evaluate(() => {
@@ -52,14 +52,14 @@ async function aktenordner(seite) {
     await taste(seite, "1"); if (woche === 1) await taste(seite, "1");
     await seite.evaluate(() => { const s = parzelle17.stand; s.tag = 7; s.uhr = 18 * 60; });
     for (let i = 0; i < 14 && await seite.evaluate(() => parzelle17.stand.phase) !== "ende"; i++) await taste(seite, "1");
-    if (woche === 3) { await seite.reload(); await seite.waitForTimeout(400); }
-    if (woche < 5) await taste(seite, "1");
+    if (woche === 3) await neuLaden(seite); // beginnt gleich die nächste Woche
+    else if (woche < 5) await taste(seite, "1");
   }
   ok("alle zehn Regeln in fünf Wochen", new Set(gezogen).size === 10);
-  await seite.reload(); await seite.waitForTimeout(300); await seite.reload(); await seite.waitForTimeout(400);
+  await seite.reload(); await seite.reload(); await seite.waitForFunction(() => parzelle17.startbildschirm);
   const a = await seite.evaluate(() => parzelle17.akte);
   ok("Akte übersteht Neuladen ohne Doppeleinträge", a.begonnen === 5 && a.wochen.length === 5);
-  await taste(seite, "2"); await bild(seite, "aktenordner");
+  await seite.waitForTimeout(200); await seite.getByRole("button", { name: "Letzter Bescheid" }).click(); await taste(seite, "2"); await bild(seite, "aktenordner");
   ok("Aktenordner vom Bescheid aus", (await seite.textContent("#dtitel")).startsWith("Aktenordner"));
   await taste(seite, "1");
   ok("zurück zum Bescheid", (await seite.textContent("#dopt")).includes("Neue Woche"));
@@ -70,9 +70,9 @@ async function alterStand(seite) { // Spielstand von vor den Zusatzregeln
     const s = JSON.parse(JSON.stringify(parzelle17.stand)); delete s.zusatz; delete s.zaehler; delete s.texte; s.tag = 3;
     addEventListener("pagehide", () => { localStorage.clear(); localStorage.setItem("parzelle17.v1", JSON.stringify(s)); });
   });
-  await seite.reload(); await seite.waitForTimeout(400);
+  await neuLaden(seite);
   const gut = await seite.evaluate(() => parzelle17.stand.tag === 3 && parzelle17.stand.zusatz.length === 0);
-  ok("alter Spielstand lädt", gut && await seite.textContent("#dtitel") === "Willkommen zurück");
+  ok("alter Spielstand lädt", gut && !await seite.evaluate(() => parzelle17.dialogOffen));
 }
 
 (async () => {

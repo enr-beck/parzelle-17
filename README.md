@@ -2,7 +2,7 @@
 
 Ein gemütliches, humorvolles Gartenspiel für den Browser. Du übernimmst eine verwilderte Parzelle in der Kolonie „Abendfrieden e. V.“ und hast sieben Tage bis zur Begehung durch die Vorsitzende, Frau Kowalke.
 
-Es gibt zwei Modi:
+Auf dem Startbildschirm wählst du zwischen zwei Modi. Beide haben einen eigenen Spielstand, „Zum Startbildschirm“ unter „Ordnung“ führt jederzeit zurück:
 
 - **Einzelwoche:** sieben Tage, zwei zufällige Nachträge, ein Bescheid.
 - **Saison:** acht Wochen zu je etwa 10 Minuten, jederzeit unterbrechbar. Garten, Geld, Hecke und Beziehung bleiben, jede Woche kommt ein Nachtrag dazu, und Frau Kowalke taut langsam auf. Zurzeit sind die **Wochen 1 bis 3** spielbar.

@@ -3,7 +3,7 @@
    Installierbarkeit, Start ohne Netz und den Wechsel auf eine neue Fassung. */
 const fs = require("fs"), os = require("os"), path = require("path"), http = require("http");
 const { execFileSync } = require("child_process");
-const { chromium, ok, fertig, bild, dialogDa, taste } = require("./hilfe");
+const { chromium, ok, fertig, bild, starte, taste } = require("./hilfe");
 
 const WURZEL = path.join(__dirname, ".."), ORT = "/parzelle-17/";
 const ARTEN = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json" };
@@ -30,7 +30,7 @@ function baue(fassung) { // führt den Kopierschritt aus pages.yml in einem Wegw
     const kontext = await browser.newContext({ viewport: { width: 1280, height: 800 } }), seite = await kontext.newPage();
     seite.on("pageerror", e => ok(`Skriptfehler: ${e.stack}`, false));
     const geladen = new Set(); seite.on("response", r => { geladen.add(new URL(r.url()).pathname.slice(ORT.length)); if (r.status() >= 400) ok(`${r.url()} antwortet mit ${r.status()}`, false); });
-    await seite.goto(adresse); await dialogDa(seite);
+    await seite.goto(adresse); await starte(seite);
     await seite.evaluate(() => Promise.all([navigator.serviceWorker.ready, document.fonts.ready]));
 
     const cdp = await kontext.newCDPSession(seite), m = await cdp.send("Page.getAppManifest");
@@ -49,11 +49,11 @@ function baue(fassung) { // führt den Kopierschritt aus pages.yml in einem Wegw
 
     // Server ganz weg, nicht nur offline geschaltet
     const port = server.address().port; server.closeAllConnections(); await new Promise(f => server.close(f));
-    await seite.reload(); await dialogDa(seite);
+    await seite.reload(); await starte(seite);
     ok("Startet ohne Netz", await seite.evaluate(() => !!navigator.serviceWorker.controller));
     ok("Spielstand bleibt erhalten", await seite.evaluate(() => parzelle17.stand.geld) === 77);
     ok("Schriften ohne Netz", await seite.evaluate(async () => (await document.fonts.load("700 20px 'Grenze Gotisch'")).length === 1));
-    await seite.goto(adresse.replace("?", "index.html?")); await dialogDa(seite); ok("Auch index.html ohne Netz", true);
+    await seite.goto(adresse.replace("?", "index.html?")); await starte(seite); ok("Auch index.html ohne Netz", true);
     await bild(seite, "pwa-offline");
 
     seiten = baue("zwei"); abbau.push(path.dirname(seiten)); fs.appendFileSync(path.join(seiten, "texte.js"), "\nwindow.fassungZwei = true;\n");
@@ -61,7 +61,7 @@ function baue(fassung) { // führt den Kopierschritt aus pages.yml in einem Wegw
     await seite.goto(adresse); await seite.locator("#app").waitFor({ timeout: 9000 });
     ok("Neue Fassung wartet auf den Knopf", await seite.locator("#app").textContent() === "Neue Fassung" && !await seite.evaluate(() => window.fassungZwei));
     await seite.evaluate(() => { document.getElementById("app").click(); });
-    await seite.waitForFunction(() => window.fassungZwei, null, { timeout: 9000 }); await dialogDa(seite);
+    await seite.waitForFunction(() => window.fassungZwei, null, { timeout: 9000 }); await starte(seite);
     ok("Knopf übernimmt die neue Fassung", true);
     await seite.waitForFunction(async () => !(await caches.keys()).includes("parzelle17-eins"), null, { timeout: 9000 });
     ok("Alter Vorrat gelöscht, fremder nicht", (await seite.evaluate(() => caches.keys())).sort().join() === "fremde-seite,parzelle17-zwei");
