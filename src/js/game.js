@@ -574,14 +574,14 @@ function actionAt(z) {
   if (z.type === "kowalke") return { ok: true, free: true, t: isQuiet() ? "Frau Kowalke ruht" : "Mit Frau Kowalke reden", f: talk };
   if (z.type === "gap") return { ok: true, free: true, t: "Durch die lose Latte sehen", f: gap };
   if (z.type === "fence") return { ok: true, free: true, t: "Zaun betrachten", f: () => toast(TEXTS.fence[state.fenceView = ((state.fenceView ?? -1) + 1) % 3]) };
-  if (z.type === "hedge") { if (w !== "shears") return { ok: false, t: "Für die Hecke braucht es die Heckenschere (Taste 4)" }; if (state.hedge - CONFIG.HEDGE_CUT < CONFIG.HEDGE_MINIMUM) return { ok: false, t: TEXTS.hedgeMin }; return { ok: true, loud: true, t: `Hecke um ${CONFIG.HEDGE_CUT} cm schneiden`, f: () => { state.hedge -= CONFIG.HEDGE_CUT; for (let k = 0; k < 16; k++) spawnParticle(state.x + Math.random() * 60 - 30, 70 + Math.random() * 30, "#6b9f43", 60); } }; }
+  if (z.type === "hedge") { if (w !== "shears") return { ok: false, t: "Für die Hecke braucht es die Heckenschere (Taste 4)" }; if (state.hedge - CONFIG.HEDGE_CUT < CONFIG.HEDGE_MINIMUM) return { ok: false, t: TEXTS.hedgeMin }; return { ok: true, loud: true, t: `Hecke um ${CONFIG.HEDGE_CUT} cm schneiden`, f: () => { state.hedge -= CONFIG.HEDGE_CUT; for (let k = 0; k < 16; k++) spawnParticle(state.x + Math.random() * 60 - 30, 70 + Math.random() * 30, pick(["#6b9f43", "#88bd56", "#4d7d32"]), 90, "leaf"); } }; }
   if (z.type === "lawn") return decorAction(z);
   const f = state.fields[z.i], [mx, my] = fieldCenter(z.i), a = f.crop && CROP[f.crop];
   if (f.decor || (w === "decor" && !isRipe(f))) return decorAction(z);
   if (isRipe(f)) return { ok: true, free: true, warn: applies("red") && state.day === CONFIG.EXTRA_RULES.red.day && RED_CROPS.includes(f.crop) ? "Achtung, heute nichts Rotes!" : "", t: `${a.plural} ernten (kostenlos)`, f: () => { const s = f.crop; if (applies("red") && state.day === CONFIG.EXTRA_RULES.red.day && RED_CROPS.includes(s)) { state.counters.red++; toast("Rotes Gemüse am Donnerstag. Das ist ein Verstoß.", true); } state.stock[s]++; state.stats.harvest++; f.wet = false; f.moisture = 0; f.harvested = true;
-    f.harvests = (f.harvests || 0) + 1; if (f.harvests < (a.yields || 1)) f.growth = a.days - a.regrowth; else { delete f.crop; f.growth = 0; f.harvests = 0; f.fertilized = f.goodSoil = !!a.goodSoil; } playSound("harvest"); floatText(`+1 ${quantity(s, 1).slice(2)}`, mx, my - 20); for (let k = 0; k < 9; k++) spawnParticle(mx, my, pick(["#ffe27a", "#79b843", "#fff6dd"]), 80); } };
+    f.harvests = (f.harvests || 0) + 1; if (f.harvests < (a.yields || 1)) f.growth = a.days - a.regrowth; else { delete f.crop; f.growth = 0; f.harvests = 0; f.fertilized = f.goodSoil = !!a.goodSoil; } playSound("harvest"); floatText(`+1 ${quantity(s, 1).slice(2)}`, mx, my - 20); for (let k = 0; k < 9; k++) spawnParticle(mx, my, pick(["#ffe27a", "#79b843", "#fff6dd"]), 110, k % 3 ? "star" : "leaf"); } };
   if (w === "shears") return { ok: false, t: "Die Heckenschere ist für die Hecke. Es steht im Namen." };
-  if (f.soil === "wild" || f.soil === "thorns") return w !== "hoe" ? { ok: false, t: "Erst das Unkraut hacken (Taste 1)" } : { ok: true, loud: true, t: f.soil === "thorns" ? "Brombeeren roden (braucht zwei Durchgänge)" : "Feld hacken", f: () => { f.soil = f.soil === "thorns" ? "wild" : "tilled"; state.steps.hoe = true; for (let k = 0; k < 10; k++) spawnParticle(mx, my + 10, k % 2 ? "#8b5a2e" : "#6f9440", 70); } };
+  if (f.soil === "wild" || f.soil === "thorns") return w !== "hoe" ? { ok: false, t: "Erst das Unkraut hacken (Taste 1)" } : { ok: true, loud: true, t: f.soil === "thorns" ? "Brombeeren roden (braucht zwei Durchgänge)" : "Feld hacken", f: () => { f.soil = f.soil === "thorns" ? "wild" : "tilled"; state.steps.hoe = true; for (let k = 0; k < 10; k++) spawnParticle(mx, my + 10, k % 2 ? "#8b5a2e" : "#6f9440", 90, k % 2 ? "" : "leaf"); } };
   if (f.crop && w === "hoe" && state.season) return { ok: true, free: true, single: true, t: `${a.plural} umgraben (${growthStatus(f, a)})`, f: () => dialog({ title: "Antrag auf Umgraben", text: `<p>${a.plural} auf diesem Feld werden dem Kompost zugeführt. Das Saatgut wird nicht erstattet.</p>`, options: [{ t: "Doch stehen lassen" }, { t: "Umgraben", f: () => { delete f.crop; f.growth = 0; f.wet = false; f.moisture = 0; f.harvests = 0; f.fertilized = false; playSound("hoe"); } }] }) };
   if (!f.crop) {
     if (w === "hoe") return { ok: false, t: "Schon gehackt. Jetzt säen (Taste 3)" };
@@ -589,13 +589,13 @@ function actionAt(z) {
     const s = CROP[state.selectedCrop]; if (state.money < s.seed) return { ok: false, t: `${s.name} kosten ${s.seed} €. In der Kasse: ${state.money} €` };
     return { ok: true, t: `${s.name} säen (${s.seed} €, ${s.days} Tage${f.goodSoil ? ", guter Boden" : state.portions ? ", mit Kompost" : ""})`, f: () => { state.money -= s.seed; f.crop = state.selectedCrop; f.growth = 0; f.sownDay = state.day; if (state.season) { f.old = false; f.harvested = false; f.harvests = 0; } if (f.goodSoil || state.portions) { if (!f.goodSoil) state.portions--; f.goodSoil = false; f.growth = Math.min(CONFIG.COMPOST_HEAD_START, s.days - 1); f.fertilized = true; } state.steps.seed = true; floatText(`-${s.seed} €`, mx, my - 16); } };
   }
-  if (w === "can") return f.wet ? { ok: false, t: `${a.plural}: ${a.water ? "noch feucht" : "heute schon gegossen"}` } : { ok: true, warn: applies("watering") && state.clock >= CONFIG.EXTRA_RULES.watering.to ? "Achtung, außerhalb der Wasserzeiten!" : "", t: `${a.plural} gießen`, f: () => { f.wet = true; f.moisture = (a.water || 1) - 1; if (applies("watering") && state.clock >= CONFIG.EXTRA_RULES.watering.to) { state.counters.watering++; toast(state.counters.watering <= CONFIG.EXTRA_RULES.watering.allowed ? "Nachmittags gegossen. Einmal wird es hingenommen." : "Schon wieder nachmittags gegossen. Das ist ein Verstoß.", true); } state.steps.can = true; for (let k = 0; k < 12; k++) spawnParticle(mx + Math.random() * 30 - 15, my - 16, "#4f9bd6", 40); } };
+  if (w === "can") return f.wet ? { ok: false, t: `${a.plural}: ${a.water ? "noch feucht" : "heute schon gegossen"}` } : { ok: true, warn: applies("watering") && state.clock >= CONFIG.EXTRA_RULES.watering.to ? "Achtung, außerhalb der Wasserzeiten!" : "", t: `${a.plural} gießen`, f: () => { f.wet = true; f.moisture = (a.water || 1) - 1; if (applies("watering") && state.clock >= CONFIG.EXTRA_RULES.watering.to) { state.counters.watering++; toast(state.counters.watering <= CONFIG.EXTRA_RULES.watering.allowed ? "Nachmittags gegossen. Einmal wird es hingenommen." : "Schon wieder nachmittags gegossen. Das ist ein Verstoß.", true); } state.steps.can = true; for (let k = 0; k < 12; k++) spawnParticle(mx + Math.random() * 30 - 15, my - 16, "#4f9bd6", 40, "drop"); } };
   return { ok: false, t: `${a.plural}: ${growthStatus(f, a)}` };
 }
 const growthStatus = (f, a) => { const rest = a.days - f.growth; return `noch ${rest} ${rest === 1 ? "Tag" : "Tage"}, ${f.wet ? "heute gegossen" : "braucht Wasser (Taste 2)"}`; };
-let cooldown = 0, swing = 0;
+let cooldown = 0, swing = 0, wobble = { i: -1, l: 0 }; // wobble: Pflanze federt kurz nach, wenn man an ihr arbeitet
 function interact(z) {
-  const v = actionAt(z); if (!v || cooldown > 0) return; cooldown = .26;
+  const v = actionAt(z); if (!v || cooldown > 0) return; cooldown = .26; if (v.ok && z.type === "field") wobble = { i: z.i, l: 1 };
   if (!v.ok) { playSound("alert"); toast(v.t); return; }
   if (v.free) { v.f(); render(); save(); return; }
   if (state.energy < 1) { playSound("alert"); toast("Keine Energie mehr. Schlafen in der Laube hilft."); return; }
@@ -738,7 +738,7 @@ function tick() { // häufig wechselnde Anzeige
 /* ---------- Bewegung, Frau Kowalke, Effekte ---------- */
 const NPC = { x: 840, y: 300, target: 300, wait: 1, resting: false, anger: 0, walking: false }, shout = { call: null, callTime: 0, next: 14 };
 let particles = [], floatingTexts = [], warnedDay = 0;
-const spawnParticle = (x, y, f, v) => particles.push({ x, y, f, vx: (Math.random() - .5) * v, vy: -Math.random() * v, l: .6 });
+const spawnParticle = (x, y, f, v, kind) => particles.push({ x, y, f, kind, turn: Math.random() * 6, vx: (Math.random() - .5) * v, vy: -Math.random() * v, l: .6 }); // Arten: siehe Draw.particle
 const floatText = (t, x, y) => floatingTexts.push({ t, x, y, l: 1.2 });
 const showHearts = () => { for (let i = 0; i < 5; i++) floatingTexts.push({ t: "♥", x: NPC.x - 20 + i * 10, y: NPC.y - 60 - Math.random() * 16, l: 1 + Math.random() * .6, f: "#c8402c" }); };
 const callOut = (t, loud) => { shout.call = { t, loud }; shout.callTime = loud ? 2.6 : 4.2; };
@@ -777,38 +777,43 @@ function step(dt) {
 }
 
 /* ---------- Bild ---------- */
-let background;
+let background, layer, layerKey = "";
 const BED_WIDTH = M.COLS * M.TILE + 30; // so viel Kartenbreite muss immer sichtbar sein: das ganze Beet
 function resize() {
   const r = $("stage").getBoundingClientRect(), whole = Math.min(r.width / M.W, r.height / M.H), s = startShown ? Math.max(r.width / M.W, r.height / M.H) : Math.max(whole, Math.min(r.width / BED_WIDTH, r.height / M.H, .8)); dpr = Math.min(devicePixelRatio || 1, 2); scale = startShown ? Math.min(s * dpr, 2) : s * dpr; // Start: bildfüllend
   camera.w = Math.min(M.W, r.width / s); if (camera.hand !== null) camera.hand = clamp(camera.hand, 0, M.W - camera.w); camera.x = clamp(camera.x, 0, M.W - camera.w);
   map.style.width = camera.w * s + "px"; map.style.height = M.H * s + "px"; map.width = Math.max(1, camera.w * scale | 0); map.height = Math.max(1, M.H * scale | 0);
   background = document.createElement("canvas"); background.width = Math.max(1, M.W * scale | 0); background.height = map.height; const c = background.getContext("2d"); c.scale(scale, scale); Draw.ground(c);
+  layer = document.createElement("canvas"); layer.width = background.width; layer.height = background.height; layerKey = "";
+}
+function updateLayer() { // Boden, Felder, Hecke und Nachbargrundstück ändern sich selten und werden nur dann neu gezeichnet. Was ihr Aussehen bestimmt, gehört in key
+  const discovered = state.pumpkin !== "unknown", key = [state.hedge, discovered, ...state.fields.map(f => f.soil + !!f.wet + !!f.fertilized)].join(); if (key === layerKey) return; layerKey = key;
+  const c = layer.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, layer.width, layer.height); c.drawImage(background, 0, 0); c.scale(scale, scale);
+  state.fields.forEach((f, i) => Draw.field(c, f, i)); Draw.bedShade(c); Draw.hedge(c, state.hedge, CONFIG.RULE_HEDGE_MAX); Draw.neighbor(c, discovered);
 }
 function draw(t) {
-  const c = ctx, Z = Draw; const left = Math.round(camera.x * scale); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(background, -left, 0); c.setTransform(scale, 0, 0, scale, -left, 0);
-  state.fields.forEach((f, i) => Z.field(c, f, i));
+  const c = ctx, Z = Draw; const left = Math.round(camera.x * scale), hour = state.clock / 60, calm = REDUCED_MOTION.matches ? 0 : t; // calm: Zeit für alles, was nur der Stimmung dient
+  updateLayer(); c.setTransform(scale, 0, 0, scale, -left, 0); Z.sky(c, hour, calm); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(layer, -left, 0); c.setTransform(scale, 0, 0, scale, -left, 0);
   const pointed = !open && active ? pointedTarget() : null;
   if (pointed?.type === "field") { const [a, b] = fieldCenter(pointed.i), v = actionAt(pointed); c.strokeStyle = v.ok ? "#fff6c4" : "#ffffff88"; c.lineWidth = 3.5; c.beginPath(); c.roundRect(a - 28, b - 28, 56, 56, 7); c.stroke(); }
   if (state.season && state.tool === "decor" && active && !open) M.LAWN.forEach(([a, b], i) => { if (!state.season.lawn[i]) Z.lawnSpot(c, a, b, pointed?.type === "lawn" && pointed.i === i); });
-  Z.hedge(c, state.hedge, CONFIG.RULE_HEDGE_MAX); Z.neighbor(c, state.pumpkin !== "unknown");
   const evening = state.clock > 17.5 * 60, l = [];
   placedDecor().forEach(([d, a, b]) => l.push([b + 16, () => Z.decor(c, d, a, b + 20)]));
-  state.fields.forEach((f, i) => { if (f.crop) { const [a, b] = fieldCenter(i); l.push([b + 14, () => { Z.plant(c, f.crop, f.growth / CROP[f.crop].days, a, b + 18, t); if (state.tool === "can" && !f.wet && !isRipe(f)) Z.drop(c, a + 19, b - 17 + Math.sin(t * 3) * 1.5, 6); if (f.old) Z.pennant(c, a - 21, b + 24); }]); } });
-  l.push([M.HUT.y + M.HUT.h, () => Z.hut(c, evening)], [M.COMPOST.y + M.COMPOST.h, () => Z.compost(c, state.portions > 0)], [state.y, () => Z.player(c, { x: state.x, y: state.y, walking: state.walking, facing: state.facing, swing }, state.tool, t)], [NPC.y, () => Z.kowalke(c, NPC, t)]);
-  l.sort((a, b) => a[0] - b[0]).forEach(e => e[1]()); Z.fence(c);
+  state.fields.forEach((f, i) => { if (f.crop) { const [a, b] = fieldCenter(i); l.push([b + 14, () => { const w = wobble.i === i && !REDUCED_MOTION.matches ? Math.sin(wobble.l * 12) * wobble.l * .14 : 0; c.save(); c.translate(a, b + 18); c.scale(1 - w, 1 + w); c.translate(-a, -b - 18); Z.plant(c, f.crop, f.growth / CROP[f.crop].days, a, b + 18, t); c.restore(); if (state.tool === "can" && !f.wet && !isRipe(f)) Z.drop(c, a + 19, b - 17 + Math.sin(t * 3) * 1.5, 6); if (f.old) Z.pennant(c, a - 21, b + 24); }]); } });
+  l.push([M.HUT.y + M.HUT.h, () => Z.hut(c, evening, calm)], [M.COMPOST.y + M.COMPOST.h, () => Z.compost(c, state.portions > 0)], [state.y, () => Z.player(c, { x: state.x, y: state.y, walking: state.walking, facing: state.facing, swing }, state.tool, t)], [NPC.y, () => Z.kowalke(c, NPC, t)]);
+  l.sort((a, b) => a[0] - b[0]).forEach(e => e[1]()); Z.fence(c); Z.cloudShadows(c, calm); Z.butterflies(c, hour, calm);
   if (target && !target.via) { c.strokeStyle = "#fff6c4"; c.lineWidth = 2.5; c.beginPath(); c.ellipse(target.x, target.y, 11, 6, 0, 0, 7); c.stroke(); }
-  particles.forEach(p => { c.globalAlpha = Math.min(1, p.l * 3); Z.circle(c, p.x, p.y, 3, p.f); }); c.globalAlpha = 1;
-  // Tageslicht
-  const m = state.clock / 60, a = m > 16 ? Math.min(.34, (m - 16) * .085) : m < 9.5 ? (9.5 - m) * .07 : 0; if (a) { c.fillStyle = m > 16 ? `rgba(214,92,40,${a})` : `rgba(255,205,120,${a})`; c.fillRect(0, 0, M.W, M.H); }
+  particles.forEach(p => Z.particle(c, p));
+  Z.light(c, hour, calm); const surround = Z.lightColor(Math.round(hour * 10) / 10); if (surround !== lastSurround) $("stage").style.backgroundColor = lastSurround = surround; // Laub neben der Karte färbt sich mit
   floatingTexts.forEach(p => { c.globalAlpha = Math.min(1, p.l * 2); c.font = "700 20px 'Alegreya Sans',sans-serif"; c.textAlign = "center"; c.lineWidth = 4; c.strokeStyle = "#fff6dd"; c.strokeText(p.t, p.x, p.y); c.fillStyle = p.f || "#38220f"; c.fillText(p.t, p.x, p.y); }); c.globalAlpha = 1;
   if (shout.call) Z.bubble(c, shout.call.t, NPC.resting ? 912 : NPC.x + 4, NPC.resting ? M.LOUNGER_Y - 36 : NPC.y - 62, shout.call.loud, camera.x, camera.x + camera.w);
 }
-let lastFrame = 0;
+let lastFrame = 0, dustIn = 0, lastSurround = "";
 function frame(ms) {
   requestAnimationFrame(frame); const dt = Math.min(.05, (ms - lastFrame) / 1000 || 0), t = ms / 1000; lastFrame = ms;
-  if (active && !open && !locked) step(dt);
-  particles = particles.filter(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt; return (p.l -= dt) > 0; }); floatingTexts = floatingTexts.filter(p => { p.y -= 28 * dt; return (p.l -= dt) > 0; });
+  if (active && !open && !locked) { step(dt); if (state.walking && !REDUCED_MOTION.matches && (dustIn -= dt) < 0) { dustIn = .16; spawnParticle(state.x - state.facing * 6, state.y, "#e3d3a4", 16, "dust"); } }
+  wobble.l = Math.max(0, wobble.l - dt * 2);
+  particles = particles.filter(p => { p.x += p.vx * dt; p.y += p.vy * dt; if (p.kind !== "dust") p.vy += (p.kind === "leaf" ? 120 : 260) * dt; return (p.l -= dt) > 0; }); floatingTexts = floatingTexts.filter(p => { p.y -= 28 * dt; return (p.l -= dt) > 0; });
   cameraTick(dt); draw(t); tick();
 }
 
@@ -821,6 +826,8 @@ if (records.weeks.length && !Object.keys(records.texts).some(k => k.startsWith("
 const placeNote = () => COMPACT.matches ? $("toolbars").before($("sticky-note")) : $("toasts").before($("sticky-note"));
 COMPACT.addEventListener("change", placeNote); placeNote();
 const touchClass = () => document.body.classList.toggle("touch", TOUCH.matches); TOUCH.addEventListener("change", touchClass); touchClass();
+const foliage = document.createElement("canvas"); foliage.width = foliage.height = 360; Draw.foliage(foliage.getContext("2d"), 360); $("stage").style.backgroundImage = `url(${foliage.toDataURL()})`; // Laub neben der Karte
+document.fonts.addEventListener("loadingdone", resize); // Schilder in der richtigen Schrift nachzeichnen
 new ResizeObserver(resize).observe($("stage")); resize();
 if (oldState && oldState.phase !== "ended" && !records.started) { records.started = 1; saveRecords(); }
 if (oldState?.phase === "ended") { state = oldState; updateCrops(); fileWeek(); } // falls das Spiel vor dem Abheften geschlossen wurde
