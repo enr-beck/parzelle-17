@@ -43,6 +43,8 @@ Die „Spielanleitung“ auf dem Startbildschirm und unter „Ordnung“ erklär
 | R | Vereinsordnung und Pause |
 | F | Aktenordner |
 
+Im Garten singen Vögel, abends zirpen Grillen, und in der Mittagsruhe wird es hörbar still. Der Knopf „Ton an“ schaltet erst die Geräuschkulisse ab („Nur Effekte“), dann alles.
+
 Auf dem Handy genügt Tippen. Die Karte zeigt dort einen Ausschnitt (Laube, Beet oder Zaun), der mitläuft. Wischen oder die Knöpfe am Kartenrand verschieben den Blick. Die Punkte am Knopf „Ordnung“ zeigen, welche Regeln gerade erfüllt sind.
 
 Spielstand und Aktenordner liegen im localStorage des Browsers. Einzelwoche (`parzelle17.week.v2`) und Saison (`parzelle17.season.v2`) haben getrennte Spielstände, der Aktenordner (`parzelle17.records.v2`) sammelt beide. Passt ein Stand nicht mehr zur aktuellen Fassung, weist der Startbildschirm darauf hin und es geht mit einem neuen Garten weiter. Das gilt auch für die früheren Stände mit deutschen Schlüsseln (`…v1`).
@@ -58,6 +60,7 @@ Spielstand und Aktenordner liegen im localStorage des Browsers. Einzelwoche (`pa
 | `src/js/game.js` | Spiellogik, Bedienung, Dialoge |
 | `src/js/language.js` | Wählt die Sprache und stellt die Texte bereit |
 | `src/js/graphics.js` | Vektorgrafik auf Canvas |
+| `src/js/sound.js` | Geräuschkulisse, Gießkanne und Heckenschere, im Browser erzeugt, ohne Tondateien |
 | `src/js/pwa.js` | Knöpfe „Installieren“ und „Update laden“ |
 | `src/js/sw.js` | Service Worker für das Spielen ohne Netz |
 | `src/js/texts/conversations.js` | Gespräche und Aushänge (Neues immer ans Ende einer Liste) |
@@ -105,6 +108,7 @@ npm test
 | `node tests/incompatible-saves.js` | Hinweis bei Spielständen, die nicht mehr passen | wenige Sekunden |
 | `node tests/language.js` | Übersetzung vollständig, Sprachwahl, eine Woche in beiden Modi und das Finale auf Englisch | gut 1 Minute |
 | `node tests/mobile.js` | Handyansicht hochkant und quer, nur mit Tippen und Wischen | etwa 20 Sekunden |
+| `node tests/sound.js` | Geräuschkulisse je Tageszeit, Mittagsruhe, Chorprobe, Tonknopf | wenige Sekunden |
 | `node tests/pwa.js` | Veröffentlichte Dateien vollständig, Start ohne Netz, Wechsel auf eine neue Fassung | wenige Sekunden |
 
 Jedes Skript baut das Spiel vorher frisch. Einzelne Wochen gehen schneller, zum Beispiel `node tests/weeks.js lazy loud`. Screenshots landen in `tests/screenshots/`.
