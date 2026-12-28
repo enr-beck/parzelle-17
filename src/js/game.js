@@ -146,12 +146,22 @@ function dayText(kind) {
   if (kind === "talks" && state.monday && state.day === 1) return SEASON_TEXTS.monday[state.monday[0]][state.monday[1]]; // Saison ab Woche 2
   return textKey(kind).split(".").reduce((o, k) => o[k], TEXT_POOL);
 }
+/* Fassungen eines Textes, z. B. "gift.radish": Position der seltensten. Ein einzelner Satz gilt als Liste mit einem Eintrag. */
+const versions = (path, texts = TEXTS) => [].concat(path.split(".").reduce((o, k) => o[k], texts));
+const rarestVersion = (path, list) => list.map((_, i) => [i, (records.texts[`${path}.${i}`] || 0) + Math.random() * .9]).sort((a, b) => a[1] - b[1])[0][0];
+function say(path, texts) { // sofort gesagt und damit gehört
+  const list = versions(path, texts), i = rarestVersion(path, list), k = `${path}.${i}`;
+  records.texts[k] = (records.texts[k] || 0) + 1; saveRecords(); return list[i];
+}
+const lastCalls = []; // Zurufe fallen oft: zufällig, aber keiner der letzten vier
+function pickCall(list) {
+  const fresh = list.filter(t => !lastCalls.includes(t)), t = pick(fresh.length ? fresh : list); lastCalls.push(t); if (lastCalls.length > 4) lastCalls.shift(); return t;
+}
 /* Kommentar der Begehung, z. B. comment("hedge.good"): seltenster zuerst. Erst beim Abheften gilt er als gehört. */
 const heard = new Set();
 function comment(path, group = "inspection") {
-  const list = path.split(".").reduce((o, k) => o[k], TEXTS[group]), times = i => records.texts[`${group}.${path}.${i}`] || 0;
-  const i = list.map((_, i) => [i, times(i) + Math.random() * .9]).sort((a, b) => a[1] - b[1])[0][0];
-  heard.add(`${group}.${path}.${i}`); return list[i];
+  const key = `${group}.${path}`, list = versions(key), i = rarestVersion(key, list);
+  heard.add(`${key}.${i}`); return list[i];
 }
 const rememberHeard = () => { heard.forEach(k => records.texts[k] = (records.texts[k] || 0) + 1); heard.clear(); };
 function fileWeek() {
@@ -316,11 +326,11 @@ function sell() {
     ...v.map(s => ({ t: UI.sale.some(quantity(s, state.stock[s])), h: money(state.stock[s] * salePrice(s)), f: () => sale([s]) })), { t: UI.back, f: hut }] });
 }
 function giveGift(back) {
-  if (state.gifts >= CONFIG.GIFTS_PER_DAY) return dialog({ title: UI.kowalke.name, image: "stern", text: speech(TEXTS.giftLimit), options: [{ t: UI.gift.understood }] });
+  if (state.gifts >= CONFIG.GIFTS_PER_DAY) return dialog({ title: UI.kowalke.name, image: "stern", text: speech(say("giftLimit")), options: [{ t: UI.gift.understood }] });
   dialog({ title: UI.gift.title, image: "stern", text: `<p>${UI.gift.text}</p>` + (applies("gifts") && state.stats.gifts >= easing("gifts") ? `<p class="bad">${UI.gift.forbidden}</p>` : ""), options: [
     ...crops.filter(s => state.stock[s]).map(s => ({ t: UI.gift.give(quantity(s, 1)), h: UI.gift.left(state.stock[s]), f: () => {
       state.stock[s]--; state.gifts++; state.stats.gifts++; changeRelationship(CROP[s].gift); playSound("harvest"); showHearts();
-      dialog({ title: UI.kowalke.name, image: "mild", text: speech(TEXTS.gift[s] || SEASON_TEXTS.gift[s]), options: [{ t: UI.gift.welcome, f: back === hut ? hut : null }] });
+      dialog({ title: UI.kowalke.name, image: "mild", text: speech(say(`gift.${s}`, TEXTS.gift[s] ? TEXTS : SEASON_TEXTS)), options: [{ t: UI.gift.welcome, f: back === hut ? hut : null }] });
     } })), { t: UI.gift.nothing, f: back }] });
 }
 function talk() {
@@ -332,21 +342,21 @@ function talk() {
   if (basket && !hasLeverage(state)) o.push({ t: UI.kowalke.handOver, h: state.gifts >= CONFIG.GIFTS_PER_DAY ? UI.kowalke.enough : "", disabled: state.gifts >= CONFIG.GIFTS_PER_DAY, f: () => giveGift(talk) });
   if (state.pumpkin === "discovered") o.push({ t: UI.pumpkin.raise, f: pumpkinTalk });
   o.push({ t: state.talked ? UI.kowalke.goodDay : UI.kowalke.later });
-  dialog({ title: UI.kowalke.title, image: hasLeverage(state) ? "caught" : state.relationship >= CONFIG.RELATIONSHIP_LENIENT ? "mild" : "stern", text: speech(state.talked ? TEXTS.alreadyTalked[state.day % 3] : g.says), options: o });
+  dialog({ title: UI.kowalke.title, image: hasLeverage(state) ? "caught" : state.relationship >= CONFIG.RELATIONSHIP_LENIENT ? "mild" : "stern", text: speech(state.talked ? TEXTS.alreadyTalked[state.day % TEXTS.alreadyTalked.length] : g.says), options: o });
 }
 function pumpkinTalk() {
-  dialog({ title: UI.kowalke.pale, image: "caught", text: speech(TEXTS.pumpkinQuestion), options: [
-    { t: UI.pumpkin.friend, h: UI.pumpkin.friendHint, f: () => { state.pumpkin = "friend"; changeRelationship(CONFIG.PUMPKIN_FRIENDSHIP); showHearts(); playSound("harvest"); dialog({ title: UI.kowalke.name, image: "mild", text: speech(TEXTS.pumpkinFriend), options: [{ t: UI.pumpkin.friendDone }] }); } },
-    { t: UI.pumpkin.leverage, h: UI.pumpkin.leverageHint, f: () => { state.pumpkin = "leverage"; changeRelationship(CONFIG.PUMPKIN_LEVERAGE); playSound("anger"); dialog({ title: UI.kowalke.name, image: "caught", text: speech(TEXTS.pumpkinLeverage) + `<p>${state.season ? UI.pumpkin.leverageSeason : UI.pumpkin.leverageText}</p>`, options: [{ t: UI.pumpkin.leverageDone }] }); } },
+  dialog({ title: UI.kowalke.pale, image: "caught", text: speech(say("pumpkinQuestion")), options: [
+    { t: UI.pumpkin.friend, h: UI.pumpkin.friendHint, f: () => { state.pumpkin = "friend"; changeRelationship(CONFIG.PUMPKIN_FRIENDSHIP); showHearts(); playSound("harvest"); dialog({ title: UI.kowalke.name, image: "mild", text: speech(say("pumpkinFriend")), options: [{ t: UI.pumpkin.friendDone }] }); } },
+    { t: UI.pumpkin.leverage, h: UI.pumpkin.leverageHint, f: () => { state.pumpkin = "leverage"; changeRelationship(CONFIG.PUMPKIN_LEVERAGE); playSound("anger"); dialog({ title: UI.kowalke.name, image: "caught", text: speech(say("pumpkinLeverage")) + `<p>${state.season ? UI.pumpkin.leverageSeason : UI.pumpkin.leverageText}</p>`, options: [{ t: UI.pumpkin.leverageDone }] }); } },
     { t: UI.pumpkin.nothing }] });
 }
 function gap() {
   if (isReadingTime()) return readingHour();
   if (state.pumpkin === "friend") return toast(fill(state.day !== CONFIG.READING.day ? TEXTS.reading.otherDay : state.read ? TEXTS.reading.done : state.clock < CONFIG.READING.from ? TEXTS.reading.early : TEXTS.reading.late, readingValues()));
-  if (state.pumpkin !== "unknown") return toast(TEXTS.gapKnown);
-  if (!isQuiet()) return dialog({ title: UI.pumpkin.gapTitle, image: "caught", text: TEXTS.gapAwake, options: [{ t: UI.pumpkin.gapNothing }] });
+  if (state.pumpkin !== "unknown") return toast(say("gapKnown"));
+  if (!isQuiet()) return dialog({ title: UI.pumpkin.gapTitle, image: "caught", text: say("gapAwake"), options: [{ t: UI.pumpkin.gapNothing }] });
   state.pumpkin = "discovered"; playSound("harvest");
-  dialog({ title: UI.pumpkin.foundTitle, image: "pumpkin", text: TEXTS.gapQuiet, options: [{ t: UI.pumpkin.foundDone }] });
+  dialog({ title: UI.pumpkin.foundTitle, image: "pumpkin", text: say("gapQuiet"), options: [{ t: UI.pumpkin.foundDone }] });
 }
 /* Günther vorlesen: dienstags an der losen Latte. Die Lesezeichen (Buch -> gelesene Kapitel) liegen in der Saison im Spielstand,
    bei Einzelwochen im Aktenordner, damit die Geschichte in der nächsten Woche weitergeht. */
@@ -485,7 +495,7 @@ function inspection() {
     fill(comment("bed." + (r.v[1] ? "bad" : today > r.n / 2 ? "fresh" : r.n >= REQUIRED_FIELDS * 1.5 ? "many" : "good")), f),
     fill(comment("quiet." + (r.v[2] ? "bad" : state.disturbances ? "once" : "good")), { n: state.disturbances }),
     ...state.extraRules.map(id => { const p = check(id), z = TEXTS.extraRules[id], again = state.season ? state.season.chronicle.filter(x => x.rules.some(q => q[0] === id && q[1])).length : 0; // in der Saison gilt ein Nachtrag bis zu drei Wochen
-      return fill(!p.ok ? z.bad : p.loophole && z.loophole ? SEASON_TEXTS.amendmentsAgain.loophole[id]?.[again - 1] || z.loophole : SEASON_TEXTS.amendmentsAgain[id]?.[again - 1] || z.good, { ...ruleValues(id), ...(id === "showBasket" && { pieces: CONFIG.EXTRA_RULES[id].pieces - easing(id) }), n: p.n, h: meters(state.hedge) }); })].map((t, i) => exempt[i] ? comment("exempt", "applications") : t);
+      return fill(!p.ok ? comment(`${id}.bad`, "extraRules") : p.loophole && z.loophole ? SEASON_TEXTS.amendmentsAgain.loophole[id]?.[again - 1] || comment(`${id}.loophole`, "extraRules") : SEASON_TEXTS.amendmentsAgain[id]?.[again - 1] || comment(`${id}.good`, "extraRules"), { ...ruleValues(id), ...(id === "showBasket" && { pieces: CONFIG.EXTRA_RULES[id].pieces - easing(id) }), n: p.n, h: meters(state.hedge) }); })].map((t, i) => exempt[i] ? comment("exempt", "applications") : t);
   const T = UI.inspection, names = [...T.names, ...state.extraRules.map(id => T.amendment(TEXTS.extraRules[id].name))];
   const step = i => {
     if (i < names.length) { playSound(r.v[i] ? "anger" : "stamp"); return dialog({ title: names[i], image: r.v[i] ? "outraged" : "mild", text: `<div class="stamp ${r.v[i] ? "warning" : ""}">${r.v[i] ? T.breach : T.met}</div>` + speech(texts[i]), options: [{ t: UI.next, f: () => step(i + 1) }] }); }
@@ -498,7 +508,10 @@ function inspection() {
   const isFinale = state.season?.week >= SEASON.WEEKS;
   dialog({ title: isFinale ? SEASON_TEXTS.finale.title : T.title, image: "stern", text: speech(isFinale ? SEASON_TEXTS.finale.opening : comment("opening")), options: [{ t: T.begin, f: () => step(0) }] });
 }
-function conclude() { state.outcome = evaluateGarden().outcome; state.phase = "ended"; state.season ? fileSeasonWeek() : fileWeek(); verdict(); playSound("stamp"); }
+function conclude() { state.outcome = evaluateGarden().outcome; state.phase = "ended"; if (!state.season) chooseWording(); state.season ? fileSeasonWeek() : fileWeek(); verdict(); playSound("stamp"); }
+function chooseWording() { // Fassung des Bescheids der Einzelwoche. Sie steht im Spielstand, damit sie beim nächsten Blick dieselbe ist
+  const path = `outcomes.${state.outcome}.text`; state.wording = rarestVersion(path, versions(path)); heard.add(`${path}.${state.wording}`);
+}
 function verdict() {
   if (state.season) return seasonVerdict();
   active = false; const e = outcomeTexts(), r = evaluateGarden(), names = [...UI.rules.names, ...state.extraRules.map(id => TEXTS.extraRules[id].name)], tolerated = state.outcome === "tolerated" || state.outcome === "standoff";
@@ -512,7 +525,7 @@ function verdict() {
 /* state.sources: Aushänge und Gespräche dieser Woche. state.appeal: { choices: [[Schlüssel, richtig wiedergegeben]], cited: gewählte Position, upheld }.
    Die Auswahl wird einmal gezogen und gespeichert, sonst verriete ein zweiter Blick die Lösung. */
 const citation = ([key, correct]) => TEXTS.appeal.citations[key][correct ? 0 : 1];
-const outcomeTexts = () => ({ ...TEXTS.outcomes[state.outcome], ...(state.appeal?.upheld && TEXTS.appeal.verdict) });
+const outcomeTexts = () => { const e = TEXTS.outcomes[state.outcome]; return { ...e, text: e.text[state.wording] ?? e.text[0], ...(state.appeal?.upheld && TEXTS.appeal.verdict) }; };
 function appealChoices() {
   const known = key => !!TEXTS.appeal.citations[key], saved = state.appeal?.choices; if (saved?.every(([key]) => known(key))) return saved;
   const shuffle = l => l.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
@@ -909,8 +922,8 @@ function actionAt(z) {
   if (z.type === "compost") return { ok: !state.compost, free: true, t: state.compost ? T.compostUsed : T.compost, f: compost };
   if (z.type === "kowalke") return { ok: true, free: true, t: isQuiet() ? UI.kowalke.resting : T.talk, f: talk };
   if (z.type === "gap") return { ok: true, free: true, t: isReadingTime() ? T.readAloud : T.gap, f: gap };
-  if (z.type === "fence") return { ok: true, free: true, t: T.fence, f: () => toast(TEXTS.fence[state.fenceView = ((state.fenceView ?? -1) + 1) % 3]) };
-  if (z.type === "hedge") { if (w !== "shears") return { ok: false, t: T.needShears }; if (state.hedge - CONFIG.HEDGE_CUT < CONFIG.HEDGE_MINIMUM) return { ok: false, t: TEXTS.hedgeMin }; return { ok: true, loud: true, t: T.trim(CONFIG.HEDGE_CUT), f: () => { state.hedge -= CONFIG.HEDGE_CUT; for (let k = 0; k < 16; k++) spawnParticle(state.x + Math.random() * 60 - 30, 70 + Math.random() * 30, pick(["#6b9f43", "#88bd56", "#4d7d32"]), 90, "leaf"); } }; }
+  if (z.type === "fence") return { ok: true, free: true, t: T.fence, f: () => toast(TEXTS.fence[state.fenceView = ((state.fenceView ?? -1) + 1) % TEXTS.fence.length]) };
+  if (z.type === "hedge") { if (w !== "shears") return { ok: false, t: T.needShears }; if (state.hedge - CONFIG.HEDGE_CUT < CONFIG.HEDGE_MINIMUM) return { ok: false, t: TEXTS.hedgeMin[state.day % TEXTS.hedgeMin.length] }; return { ok: true, loud: true, t: T.trim(CONFIG.HEDGE_CUT), f: () => { state.hedge -= CONFIG.HEDGE_CUT; for (let k = 0; k < 16; k++) spawnParticle(state.x + Math.random() * 60 - 30, 70 + Math.random() * 30, pick(["#6b9f43", "#88bd56", "#4d7d32"]), 90, "leaf"); } }; }
   if (z.type === "lawn") return decorAction(z);
   const f = state.fields[z.i], [mx, my] = fieldCenter(z.i), a = f.crop && CROP[f.crop];
   if (f.decor || (w === "decor" && !isRipe(f))) return decorAction(z);
@@ -936,7 +949,7 @@ function interact(z) {
   if (v.free) { v.f(); render(); save(); return; }
   if (state.energy < 1) { playSound("reject"); toast(UI.action.noEnergy); return; }
   const noise = v.loud && isNoiseForbidden(), late = isAfterHours(); state.energy--; swing = 1; playSound(state.tool); v.f(); state.clock += CONFIG.MINUTES_PER_ACTION;
-  if (noise) { state.disturbances++; changeRelationship(-CONFIG.NOISE_PENALTY); NPC.anger = 2.6; playSound("anger"); callOut(TEXTS.noise[(state.disturbances - 1) % 4], true); toast(state.disturbances <= CONFIG.RULE_DISTURBANCES_MAX ? UI.action.noiseOnce : state.disturbances <= disturbancesMax() ? UI.action.exempt : UI.action.noiseAgain(state.disturbances), true); }
+  if (noise) { state.disturbances++; changeRelationship(-CONFIG.NOISE_PENALTY); NPC.anger = 2.6; playSound("anger"); callOut(TEXTS.noise[(state.disturbances - 1) % TEXTS.noise.length], true); toast(state.disturbances <= CONFIG.RULE_DISTURBANCES_MAX ? UI.action.noiseOnce : state.disturbances <= disturbancesMax() ? UI.action.exempt : UI.action.noiseAgain(state.disturbances), true); }
   if (late) { const n = ++state.counters.afterHours; toast(n <= CONFIG.EXTRA_RULES.afterHours.allowed ? UI.action.afterHoursOnce : check("afterHours").ok ? UI.action.exempt : UI.action.afterHoursAgain, true); }
   if (state.energy === 0) toast(UI.action.energyGone);
   render(); save();
@@ -1104,9 +1117,9 @@ function kowalkeTick(dt) {
     if (!near) { NPC.wait -= dt; if (NPC.wait < 0) { const d = NPC.target - NPC.y; if (Math.abs(d) < 2) { NPC.wait = 2 + Math.random() * 3; NPC.target = Math.random() < .5 ? clamp(state.y, 170, 430) : 170 + Math.random() * 260; } else { NPC.y += Math.sign(d) * Math.min(38 * dt, Math.abs(d)); NPC.walking = true; } } }
   } else { NPC.y = M.LOUNGER_Y; if (shout.call && !shout.call.loud) shout.call = null; }
   shout.callTime -= dt; if (shout.callTime < 0) shout.call = null;
-  if (state.clock >= quietFrom() - 40 && state.clock < quietFrom() && warnedDay !== state.day) { warnedDay = state.day; callOut(TEXTS.calls.beforeQuiet[0]); }
+  if (state.clock >= quietFrom() - 40 && state.clock < quietFrom() && warnedDay !== state.day) { warnedDay = state.day; callOut(pickCall(TEXTS.calls.beforeQuiet)); }
   if (!isReadingTime()) invited = false; else if (!invited) { invited = true; callOut(TEXTS.reading.call); shout.callTime = 7; }
-  shout.next -= dt; if (shout.next < 0 && !NPC.resting && !shout.call) { shout.next = 18 + Math.random() * 12; const R = TEXTS.calls; callOut(state.hedge > hedgeMax() && Math.random() < .7 ? fill(pick(R.hedge), { h: meters(state.hedge) }) : pick(state.relationship >= CONFIG.RELATIONSHIP_LENIENT ? R.nice.concat(R.general.slice(1, 3)) : R.general)); }
+  shout.next -= dt; if (shout.next < 0 && !NPC.resting && !shout.call) { shout.next = 18 + Math.random() * 12; const R = TEXTS.calls; callOut(state.hedge > hedgeMax() && Math.random() < .7 ? fill(pickCall(R.hedge), { h: meters(state.hedge) }) : pickCall(state.relationship >= CONFIG.RELATIONSHIP_LENIENT ? R.nice.concat(R.general.slice(1, 3)) : R.general)); }
 }
 function step(dt) {
   cooldown = Math.max(0, cooldown - dt); swing = Math.max(0, swing - dt * 4);

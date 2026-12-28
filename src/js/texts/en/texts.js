@@ -12,48 +12,138 @@ export const TEXTS_EN = {
 
   extraRules: {
     even: { name: "Tomato Parity", rule: "At the inspection, tomato beds are permitted in even numbers only, with a minimum of two.",
-      good: "{n} tomato beds. An even number. I counted in pairs and nobody was left over. How nice for the tomatoes.",
-      bad: "Tomato beds: {n}. An even number is required, two or more. Somewhere out here, a tomato is feeling lonely. Breach." },
+      good: [
+        "{n} tomato beds. An even number. I counted in pairs and nobody was left over. How nice for the tomatoes.",
+        "Tomato beds: {n}. I divided by two and nothing was left over. That sort of thing saves an evening.",
+        "{n} tomato beds, all in pairs. I did not disturb them. I merely nodded."],
+      bad: [
+        "Tomato beds: {n}. An even number is required, two or more. Somewhere out here, a tomato is feeling lonely. Breach.",
+        "Tomato beds: {n}. Two, four, six and so forth are permitted. I underlined the “and so forth” specially. Breach.",
+        "Tomato beds: {n}. I tried rounding. The statutes do not round. Breach."] },
     red: { name: "Red Thursday", rule: "Red is unwelcome on Thursdays. Neither radishes nor tomatoes may be harvested on Day 4.",
-      good: "Nothing red was harvested on Thursday. Thursday is grateful to you. It just will not say so.",
-      bad: "Red produce was harvested on Thursday. Number of incidents: {n}. In front of everyone. That is to say, in front of me. Breach." },
+      good: [
+        "Nothing red was harvested on Thursday. Thursday is grateful to you. It just will not say so.",
+        "No red on Thursday. I myself wore grey, as a precaution.",
+        "Thursday passed without red. Only the sunset failed to comply. It will be receiving a letter."],
+      bad: [
+        "Red produce was harvested on Thursday. Number of incidents: {n}. In front of everyone. That is to say, in front of me. Breach.",
+        "Red harvests on Thursday: {n}. The amendment is two lines long. The word “red” is in the first. Breach.",
+        "Red harvests on Thursday: {n}. I had briefly hoped to be colour-blind. I am not. Breach."] },
     variety: { name: "Proportional Representation", rule: "At the inspection, radishes, lettuces and tomatoes must all be present in the bed at the same time.",
-      good: "Radishes, lettuces and tomatoes are in attendance. The vegetables are therefore quorate.",
-      bad: "Varieties growing: {n} of three. The vegetables are not quorate. Breach." },
+      good: [
+        "Radishes, lettuces and tomatoes are in attendance. The vegetables are therefore quorate.",
+        "Three varieties, all present. I called the register. The lettuce nodded. It may have been the wind.",
+        "Radishes, lettuces, tomatoes. Proportionality has been preserved. There was not even any need to draw lots."],
+      bad: [
+        "Varieties growing: {n} of three. The vegetables are not quorate. Breach.",
+        "Varieties in attendance: {n} of three. No apologies for absence have been received from the vegetables. Breach.",
+        "{n} of three varieties. That is not representation. That is a clique. Breach."] },
     edge: { name: "Ceremonial Strip", rule: "The six squares on the far right, along the fence, must be fully planted. That is where one sees them best.",
-      good: "The strip along the fence is complete. I can see it from my kitchen. Purely by chance.",
-      bad: "Squares planted along the fence: {n} of six. I look over there every morning. Every morning. Breach." },
+      good: [
+        "The strip along the fence is complete. I can see it from my kitchen. Purely by chance.",
+        "Six of six squares along the fence. This morning I looked at them for the length of two cups of tea. One is customary.",
+        "The strip along the fence has no gaps. From my side, it makes the whole association look larger."],
+      bad: [
+        "Squares planted along the fence: {n} of six. I look over there every morning. Every morning. Breach.",
+        "Strip along the fence: {n} of six squares. What it chiefly represents is soil. Breach.",
+        "Planted along the fence: {n} of six squares. I have drawn the curtain. I normally do that only in thunderstorms. Breach."] },
     neighbors: { name: "Separation Order", rule: "Radishes and lettuces may not stand directly next to each other. There was an incident in 1962.",
-      good: "Radishes and lettuces are keeping their distance. At last 1962 can rest in peace.",
-      loophole: "Radishes and lettuces cannot quarrel if they are not both here. That is … permissible. And a little sad.",
-      bad: "Radishes directly next to lettuces. Number of locations: {n}. Did 1962 teach us nothing? Breach." },
+      good: [
+        "Radishes and lettuces are keeping their distance. At last 1962 can rest in peace.",
+        "There is distance between radishes and lettuces throughout. They greet each other from afar. It is often the best way.",
+        "Radishes here, lettuces there. I have measured the peace. It is at least one square wide."],
+      loophole: [
+        "Radishes and lettuces cannot quarrel if they are not both here. That is … permissible. And a little sad.",
+        "No radish next to a lettuce, since at most one of the two has turned up. Family gatherings are resolved in the same manner.",
+        "The distance has been observed. It is in fact infinite, one side having failed to appear. Mathematically, that is exemplary."],
+      bad: [
+        "Radishes directly next to lettuces. Number of locations: {n}. Did 1962 teach us nothing? Breach.",
+        "Radishes next to lettuces, places found: {n}. That is exactly how 1962 began. With closeness. Breach.",
+        "Radishes and lettuces leaf to leaf, places found: {n}. I asked them to move apart. They have put down roots. Breach."] },
     privacy: { name: "Minimum Privacy", rule: "The hedge must be at least {min} m high. The maximum height continues to apply. The committee sees no contradiction in this.",
-      good: "High enough for privacy, low enough for good order. You have hit the window. It is ten centimetres wide.",
-      bad: "{h} m. One can see in. I do not even want to see in. Now I have to. Breach." },
+      good: [
+        "High enough for privacy, low enough for good order. You have hit the window. It is ten centimetres wide.",
+        "{h} m. One cannot see in. I tried in three places, to make it official.",
+        "{h} m. The privacy screen provides privacy. What I suspect behind it remains my own affair."],
+      bad: [
+        "{h} m. One can see in. I do not even want to see in. Now I have to. Breach.",
+        "{h} m. The requirement is {min} m. The hedgehog looked away as he passed. Out of tact. Breach.",
+        "{h} m. That is not privacy, that is an invitation. I accepted it in an official capacity. Breach."] },
     cash: { name: "Non-Profit Status", rule: "At the inspection, the cash box may contain no more than €{max}. We are an association, not a corporation.",
-      good: "€{n} in the cash box. Modest. That is how the association started out. And that is how it has stayed.",
-      loophole: "€{n} in the cash box and a remarkably full basket. Vegetables are not cash. Regrettably, I voted for that myself.",
-      bad: "€{n} in the cash box. Beyond a certain sum, one speaks of capital. Breach." },
+      good: [
+        "€{n} in the cash box. Modest. That is how the association started out. And that is how it has stayed.",
+        "€{n} in the cash box. I counted twice and sighed once. With relief.",
+        "€{n}. That is not a fortune. That is small change with good posture."],
+      loophole: [
+        "€{n} in the cash box and a remarkably full basket. Vegetables are not cash. Regrettably, I voted for that myself.",
+        "€{n} in the cash box. The actual fortune is in the basket and has leaves. There is no column for that. I looked.",
+        "€{n} in the cash box. I have seen the basket. The statutes do not see it. One of us will have to give way."],
+      bad: [
+        "€{n} in the cash box. Beyond a certain sum, one speaks of capital. Breach.",
+        "€{n} in the cash box. The limit is €{max}. One could go and do things with the remainder. Breach.",
+        "€{n}. The lid of the cash box would no longer close quietly. That is how it starts with corporations, too. Breach."] },
     watering: { name: "Watering Hours", rule: "Watering is permitted before {to} only. One oversight per week will be tolerated.",
-      good: "Watering took place during watering hours. The rain barrel wishes it to be known that it slept well.",
-      bad: "Waterings after {to}: {n}. Afternoon water is for emergencies. And for tea. Breach." },
+      good: [
+        "Watering took place during watering hours. The rain barrel wishes it to be known that it slept well.",
+        "Watering hours were observed. The watering can has taken up a hobby in the afternoons. It stands.",
+        "The afternoon stayed dry, within permitted limits. There are few afternoons of which I can write that."],
+      bad: [
+        "Waterings after {to}: {n}. Afternoon water is for emergencies. And for tea. Breach.",
+        "Waterings after {to}: {n}. Once is an oversight. After that, it is called a habit. Breach.",
+        "Waterings after {to}: {n}. I heard the splashing. It sounded lovely. That does not improve matters. Breach."] },
     gifts: { name: "Incorruptibility", rule: "Gifts to the Chair are prohibited this week. Including vegetables. Including kindly meant ones.",
-      good: "No gifts. Admirably incorruptible. I had, however, already put out a plate.",
-      loophole: "No gifts. The fact that we are both keeping quiet about certain matters does not count as a gift. I looked it up. Twice.",
-      bad: "Gifts to the Chair: {n}. Very good ones. Nevertheless. Breach." },
+      good: [
+        "No gifts. Admirably incorruptible. I had, however, already put out a plate.",
+        "Nothing was presented. I looked into my empty apron pocket twice. In an official capacity.",
+        "No gifts. For an entire week you gave me nothing, and most attentively."],
+      loophole: [
+        "No gifts. The fact that we are both keeping quiet about certain matters does not count as a gift. I looked it up. Twice.",
+        "No gifts within the meaning of the amendment. No vote was taken on any other meanings.",
+        "Nothing was presented. What we both know to be behind the fence is round and not a gift."],
+      bad: [
+        "Gifts to the Chair: {n}. Very good ones. Nevertheless. Breach.",
+        "Gifts to the Chair: {n}. I ate everything so that it would not lie about. There is therefore no evidence. Breach.",
+        "Gifts to the Chair: {n}. I ought to have declined. My hands, however, happened to be free. Breach."] },
     showBasket: { name: "Compulsory Show Basket", rule: "At the inspection, there must be at least {pieces} vegetables in the basket. The sight of them is good for morale.",
-      good: "Items in the show basket: {n}. Morale has risen measurably. By one point.",
-      bad: "Items in the show basket: {n}. Required: {pieces}. That is not a show basket. That is a basket. Breach." },
+      good: [
+        "Items in the show basket: {n}. Morale has risen measurably. By one point.",
+        "Items in the show basket: {n}. I walked around it once. I normally do that only with monuments.",
+        "Items in the show basket: {n}. One would like to say “ah”. I said “in order”. It was meant the same way."],
+      bad: [
+        "Items in the show basket: {n}. Required: {pieces}. That is not a show basket. That is a basket. Breach.",
+        "Items in the show basket: {n}. Required: {pieces}. What is chiefly on show is wicker. Breach.",
+        "Items in the show basket: {n} instead of {pieces}. Morale looked in and went back to bed. Breach."] },
     symmetry: { name: "Symmetry Clause", rule: "At the inspection, the left and right halves of the bed must be planted as mirror images. What counts is the variety, not the size.",
-      good: "Left matches right. I stood in the middle and, for the first time in years, felt balanced.",
-      loophole: "Nothing is growing on the left, nothing is growing on the right. That is perfectly symmetrical. I had merely pictured it greener.",
-      bad: "Left and right do not match. Points of divergence: {n}. I had to tilt my head. It has stayed that way. Breach." },
+      good: [
+        "Left matches right. I stood in the middle and, for the first time in years, felt balanced.",
+        "Left as right. I folded the bed shut in my mind. It closed neatly. So did the mind.",
+        "A mirror image, square by square. A mirror could hardly have done better, and it has only the one job."],
+      loophole: [
+        "Nothing is growing on the left, nothing is growing on the right. That is perfectly symmetrical. I had merely pictured it greener.",
+        "Both sides are equally empty. That, too, is justice: nobody has anything.",
+        "Nothing is reflected in nothing. The amendment has been satisfied. I feel slightly tricked all the same."],
+      bad: [
+        "Left and right do not match. Points of divergence: {n}. I had to tilt my head. It has stayed that way. Breach.",
+        "Differences between left and right: {n}. The bed looks as though it had dressed in the dark. Breach.",
+        "Differences between left and right: {n}. I tried it from behind as well. They were then the other way round. Breach."] },
     greeting: { name: "Compulsory Greeting", rule: "Members shall hold one conversation a day with the Chair at the fence, including on the day of the inspection. The subject is optional.",
-      good: "You greeted me every single day. I kept a tally. It is on the refrigerator. For evidentiary purposes.",
-      bad: "Days without a greeting: {n}. I was at the fence. I had even prepared a remark about the weather. Breach." },
+      good: [
+        "You greeted me every single day. I kept a tally. It is on the refrigerator. For evidentiary purposes.",
+        "A conversation every day. In the evenings I had to think up new remarks. It was a great deal of work. It was pleasant work.",
+        "Seven days, seven conversations. My “Mhm” has loosened noticeably since."],
+      bad: [
+        "Days without a greeting: {n}. I was at the fence. I had even prepared a remark about the weather. Breach.",
+        "Days without a conversation: {n}. I talked to the fence post instead. He is a good listener, but wooden. Breach.",
+        "Days without a conversation: {n}. I shook the clock. The clock was not to blame. Breach."] },
     afterHours: { name: "Tools-Down Order", rule: "From {from}, all tools are at rest. One final touch per week will be tolerated. Harvesting is permitted, as it is done with one’s bare hands.",
-      good: "From {from}, all tools were at rest. The hoe looks refreshed. One can tell by the handle.",
-      bad: "Uses of tools after {from}: {n}. Even a watering can has a private life. Breach." },
+      good: [
+        "From {from}, all tools were at rest. The hoe looks refreshed. One can tell by the handle.",
+        "Tools were downed on time, within permitted limits. The watering can saw a sunset for the first time.",
+        "Tools down from {from}, all in order. The evenings were so quiet that I very nearly stopped work myself."],
+      bad: [
+        "Uses of tools after {from}: {n}. Even a watering can has a private life. Breach.",
+        "Uses of tools after {from}: {n}. The hoe was yawning. It could be heard all the way over here. Breach.",
+        "Uses of tools after {from}: {n}. One was tolerated. Diligence is not a defence. Breach."] },
   },
 
   controlsTouch: `<div class="keys"><b>Tap</b><span>Walk, use, harvest, talk</span>
@@ -245,27 +335,69 @@ export const TEXTS_EN = {
     },
   },
 
-  alreadyTalked: ["Today’s conversation has already been minuted.", "Everything necessary has been said for today. There will be more tomorrow.", "I have already spoken more today than in the whole of March."],
+  alreadyTalked: ["Today’s conversation has already been minuted.", "Everything necessary has been said for today. There will be more tomorrow.", "I have already spoken more today than in the whole of March.",
+    "No more today. I must first file what has been said.",
+    "One conversation a day. Otherwise one grows used to it.",
+    "We have already had ours today. It was nice. More would be reckless."],
 
   gift: {
-    radish: "Radishes. Small, round, compliant. I shall place them … on file.",
-    lettuce: "A lettuce. The head is on straight. One rarely sees that. In lettuces or in members.",
-    tomato: "Tomatoes. Home-grown. I must just check something in my eye. Pollen. It is nothing.",
+    radish: [
+      "Radishes. Small, round, compliant. I shall place them … on file.",
+      "A radish. It has the colour of a reprimand and the character of a compliment. Thank you.",
+      "Round, red, sharp. Two of those also appear in my reference from 1974.",
+      "A radish. I shall not bite into it until you have gone. It crunches so personally."],
+    lettuce: [
+      "A lettuce. The head is on straight. One rarely sees that. In lettuces or in members.",
+      "A lettuce. I shall count the leaves later. At home. To music.",
+      "A head of lettuce. It looks as though it has been listening. One cannot say that of every head.",
+      "Lettuce. That is enough for two plates. I merely mention the quantity."],
+    tomato: [
+      "Tomatoes. Home-grown. I must just check something in my eye. Pollen. It is nothing.",
+      "A tomato. It is still warm from the sun. I am only holding it for a moment. For inspection purposes.",
+      "A tomato. It seems almost a pity to file it.",
+      "So red. And nobody told me. … I mean the tomato. It might have made an appointment."],
   },
-  giftLimit: "I should have to report more than two gifts a day to the Treasurer. And I am also the Treasurer.",
+  giftLimit: [
+    "I should have to report more than two gifts a day to the Treasurer. And I am also the Treasurer.",
+    "Two a day. A third gift would already constitute a relationship. We do not have the form for that.",
+    "I have been given quite enough for today. I hardly know where to put my face."],
 
-  noise: ["QUIET! It is midday!", "I heard that. And wrote it down.", "§ 7! SECTION SEVEN!", "I am asleep! I have not slept in years, but it is the principle!"],
+  noise: ["QUIET! It is midday!", "I heard that. And wrote it down.", "§ 7! SECTION SEVEN!", "I am asleep! I have not slept in years, but it is the principle!",
+    "Noted. With the time. And an exclamation mark.",
+    "That was no woodpecker!",
+    "The deckchair trembled!",
+    "MID-DAY QUI-ET! Four syllables!"],
 
   fence: ["A fence, 90 cm, spruce, vertical. One senses that somebody has been here with a measuring tape.",
          "Each slat bears a number on the back. None is missing.",
-         "Further down, one slat is loose. In this colony, that borders on anarchy."],
-  gapAwake: `<p>A loose slat. Behind it, something large and orange gleams beneath a tarpaulin.</p><p>Suddenly Frau Kowalke is standing in front of it. Nobody heard her coming.</p><p>“There is nothing to see here. <b>Nor is there during the Midday Quiet, incidentally</b>, because that is when I keep my eyes closed.”</p>`,
-  gapQuiet: `<p>Frau Kowalke is resting. You push the loose slat aside and take a good look.</p><p>Beneath the tarpaulin lies <b>a pumpkin the size of a small car</b>. The limit is 5 kg. It is wearing a hand-knitted hat and a little name tag: “Günther”.</p><p>This could be raised with her. One way or the other.</p>`,
-  gapKnown: "Günther has grown since yesterday. The hat is now a snug fit.",
+         "Further down, one slat is loose. In this colony, that borders on anarchy.",
+    "Exactly one pencil fits between the slats. There is one in there.",
+    "The fence has recently been dusted.",
+    "At eye level, the wood is a little shinier than elsewhere. At 1.58 m."],
+  gapAwake: [
+    `<p>A loose slat. Behind it, something large and orange gleams beneath a tarpaulin.</p><p>Suddenly Frau Kowalke is standing in front of it. Nobody heard her coming.</p><p>“There is nothing to see here. <b>Nor is there during the Midday Quiet, incidentally</b>, because that is when I keep my eyes closed.”</p>`,
+    "<p>You bend down to the loose slat. Something orange comes into view, then something floral. The floral part is an apron.</p><p>“One is not looking in here at present”, says Frau Kowalke. “<b>Between 13:00 and 15:00, admittedly, I should be unable to prevent it.</b> That is when I rest.”</p>",
+    "<p>The slat can be moved by precisely two fingers’ breadth. Behind it: a tarpaulin, a curve, a clearing of the throat.</p><p>“That is an association secret”, says Frau Kowalke. “It is guarded around the clock. <b>Except during the Midday Quiet.</b> I ought not to have said that.”</p>"],
+  gapQuiet: [
+    `<p>Frau Kowalke is resting. You push the loose slat aside and take a good look.</p><p>Beneath the tarpaulin lies <b>a pumpkin the size of a small car</b>. The limit is 5 kg. It is wearing a hand-knitted hat and a little name tag: “Günther”.</p><p>This could be raised with her. One way or the other.</p>`,
+    "<p>Steady breathing can be heard from the deckchair. You push the loose slat aside. The tarpaulin is hanging slightly askew.</p><p>Beneath it rests, equally steadily, <b>a pumpkin as large as a small car</b>. The limit is 5 kg. Its hat is hand-knitted, and the little name tag reads “Günther”.</p><p>One could raise this with Frau Kowalke. Kindly, or otherwise.</p>"],
+  gapKnown: [
+    "Günther has grown since yesterday. The hat is now a snug fit.",
+    "Günther is lying there just as he was yesterday, only more so.",
+    "Somebody has polished Günther’s name tag. He is acting as if nothing had happened."],
 
-  pumpkinQuestion: "You saw WHAT? … That is not a pumpkin. That is a … privacy screen. A round one.",
-  pumpkinFriend: "His name is Günther. I meant to harvest him at four kilos, as per regulations. Then he gave me such a … look. You are the first person I have ever told. If you like, you may read to him on Tuesdays.",
-  pumpkinLeverage: "I see. So that is the kind of Seventeen you are. … At the inspection, I shall cough at the appropriate point and turn the page. Once. And not a word to Günther, he is sensitive.",
+  pumpkinQuestion: [
+    "You saw WHAT? … That is not a pumpkin. That is a … privacy screen. A round one.",
+    "Through the slat. I see. … Then you saw a ball. A very calm ball. With a stalk.",
+    "A pumpkin? Here? I should have to know about that. … I do know about that. Kindly lower your voice."],
+  pumpkinFriend: [
+    "His name is Günther. I meant to harvest him at four kilos, as per regulations. Then he gave me such a … look. You are the first person I have ever told. If you like, you may read to him on Tuesdays.",
+    "No one? Not even the District Association? … His name is Günther. At four kilos, he was meant for the pot. I already had the lid in my hand. On Tuesdays I read to him. You might do so as well. He likes voices.",
+    "That was nicely put. I have not written it down only because nobody must read it. His name is Günther. At four kilos, I ought to have harvested him. So I mislaid the scales. Should you wish to read to him on a Tuesday: he is free."],
+  pumpkinLeverage: [
+    "I see. So that is the kind of Seventeen you are. … At the inspection, I shall cough at the appropriate point and turn the page. Once. And not a word to Günther, he is sensitive.",
+    "You are quoting my own section at me. Correctly, I regret to say. … Very well. At the inspection, I shall be seized by a cough at one point. At one. After that, the page will have been turned. And you have never seen Günther.",
+    "I see. I had already put the kettle on. I shall drink it by myself, then. … At the inspection, I shall cough and skip a page. Precisely one. And Günther will not be told that he was a price."],
 
   reading: {
     morning: "<b>Today is Tuesday.</b> From {from}, Günther will be waiting at the loose slat. He has not said anything, but one can tell.",
@@ -364,13 +496,35 @@ export const TEXTS_EN = {
   },
 
   calls: {
-    general: ["Carry on.", "I am only looking. Officially.", "Your hat is crooked. Permissible, but crooked.", "Mhm.", "The bed is at right angles. By and large.", "I am not even here."],
-    hedge: ["{h} m. I am saying nothing. I am only writing.", "The hedge now has opinions.", "Above the string, lawlessness begins."],
-    beforeQuiet: ["It is almost time for the Midday Quiet. I merely mention it."],
-    nice: ["You are doing that beautifully … that is, correctly.", "In case you are thirsty: I have made too much tea. On purpose."],
+    general: ["Carry on.", "I am only looking. Officially.", "Your hat is crooked. Permissible, but crooked.", "Mhm.", "The bed is at right angles. By and large.", "I am not even here.",
+      "I am only counting the clouds. Yours included.",
+      "You are permitted to stand up straight now and then.",
+      "There was a butterfly. It was in a hurry.",
+      "Pencil sharpened. For information only.",
+      "I am only raking the path. For the third time.",
+      "Pretend that I am a shrub.",
+      "I saw that. It was nothing. I saw it.",
+      "Interesting. I shall say no more about it."],
+    hedge: ["{h} m. I am saying nothing. I am only writing.", "The hedge now has opinions.", "Above the string, lawlessness begins.",
+      "{h} m. The string is weeping.",
+      "All I can see of you now is the hat.",
+      "{h} m. That is not growth, that is ambition.",
+      "The hedge has just towered over me. Deliberately."],
+    beforeQuiet: ["It is almost time for the Midday Quiet. I merely mention it.",
+      "I am now slowly unfolding the deckchair.",
+      "A few more minutes of noise. Use them wisely.",
+      "The hoe will want to lie down shortly. So shall I."],
+    nice: ["You are doing that beautifully … that is, correctly.", "In case you are thirsty: I have made too much tea. On purpose.",
+      "I have a slice of cake left over. Purely arithmetically.",
+      "You are here four minutes earlier than usual. How nice.",
+      "Do not let me disturb you. I like standing here.",
+      "The garden looks like you today. That was praise.",
+      "When you hum, I do not hum along. Only inwardly."],
   },
 
-  hedgeMin: "That is as low as it goes. Under 80 cm it is no longer a hedge, but an insinuation.",
+  hedgeMin: [
+    "That is as low as it goes. Under 80 cm it is no longer a hedge, but an insinuation.",
+    "80 cm. Below that, the lawn begins. Legally speaking."],
 
   inspection: {
     opening: [
@@ -555,15 +709,35 @@ export const TEXTS_EN = {
 
   outcomes: {
     exemplary: { stamp: "Exemplary", title: "Commendation",
-      text: "The committee finds that there is nothing to find. Plot 17 will henceforth be listed as a model plot. Frau Kowalke smiled briefly while signing. There are no known witnesses." },
+      text: [
+        "The committee finds that there is nothing to find. Plot 17 will henceforth be listed as a model plot. Frau Kowalke smiled briefly while signing. There are no known witnesses.",
+        "There is nothing to report. The committee has examined the nothing, found it genuine and filed it in triplicate. One copy now hangs in Frau Kowalke’s kitchen.",
+        "Plot 17 complies with the regulations. This came as a surprise to the regulations. Frau Kowalke had a quiet word with them, after which they were all right.",
+        "No objections. The Chair took the red pencil home again unsharpened. On the way, she gave it away."] },
     pumpkinGodparent: { stamp: "Exemplary", title: "Commendation with Pumpkin Godparenthood",
-      text: "No objections. In addition, and off the record, you are hereby appointed godparent to a certain Günther. Reading time is Tuesdays, 16:00. There will be marble cake." },
+      text: [
+        "No objections. In addition, and off the record, you are hereby appointed godparent to a certain Günther. Reading time is Tuesdays, 16:00. There will be marble cake.",
+        "No objections. In addition, you receive a godparenthood that does not exist, for a pumpkin that does not exist. His name is Günther and he is looking forward to Tuesday, 16:00.",
+        "The garden is in order. Behind the fence, this was received with relief. The godparent’s certificate is knitted and fits any medium-sized head.",
+        "No objections. The committee entrusts you with the godparenthood of Günther. The duties: reading aloud, keeping silent, occasionally straightening the hat."] },
     tolerated: { stamp: "Tolerated", title: "Notice of Toleration",
-      text: "There has been a breach. At the relevant moment, the Chair had something in her eye. The left one. She asks that this not be construed as affection, though that is not actually prohibited." },
+      text: [
+        "There has been a breach. At the relevant moment, the Chair had something in her eye. The left one. She asks that this not be construed as affection, though that is not actually prohibited.",
+        "There has been a breach. It was duly noted and then, after brief reflection, handed back. Frau Kowalke does not wish to be asked about it.",
+        "There has been a breach. At the relevant line, the pencil was blunt. The committee owns three sharpeners. None could be found.",
+        "There has been a breach. At that precise moment, the Chair was identifying a bird. It was a blackbird. Around here it is always a blackbird."] },
     standoff: { stamp: "Tolerated", title: "Notice of Toleration pursuant to Pumpkin",
-      text: "For reasons weighing 312 kg, the objections were not pursued further. Both parties agree to keep silent. The pumpkin was present at the negotiations." },
+      text: [
+        "For reasons weighing 312 kg, the objections were not pursued further. Both parties agree to keep silent. The pumpkin was present at the negotiations.",
+        "The inspection was concluded on grounds that wear a hat. Frau Kowalke coughed, turned the page and coughed again. The second cough was genuine.",
+        "No formal warning will be issued. Nor will anyone look any further, least of all behind the fence. This ruling will not destroy itself. Kindly assist it.",
+        "Both parties have seen something. Both parties have seen nothing. The committee calls this a balance. It weighs 312 kg and is orange."] },
     warning: { stamp: "Warning", title: "Formal Warning",
-      text: "You are hereby issued with your first formal warning. It is to be hung in the shed in a clearly visible position, straight, at the Chair’s eye level (1.58 m). You are strongly advised to repeat the week." },
+      text: [
+        "You are hereby issued with your first formal warning. It is to be hung in the shed in a clearly visible position, straight, at the Chair’s eye level (1.58 m). You are strongly advised to repeat the week.",
+        "You are hereby issued with a formal warning. The paper has a watermark and a margin, for bad news, too, is entitled to a margin. A fresh week is advised. Frau Kowalke has already opened the file.",
+        "A formal warning is hereby issued. Frau Kowalke copied it out three times until the handwriting looked stern enough. It is to be hung straight. The shed is not straight, but that is a separate matter.",
+        "Plot 17 is hereby formally warned. The committee regrets this and has enclosed its regret. It is on squared paper. You are welcome to try again next week."] },
   },
 
   certificate: {
