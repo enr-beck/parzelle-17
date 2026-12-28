@@ -31,7 +31,6 @@ Noch nicht entschieden.
 
 4. **Neue Nachträge** (klein je Nachtrag). „Symmetriegebot“: Das Beet ist spiegelbildlich, die Erkennung gibt es schon. „Grußpflicht“: jeden Tag ein Gespräch am Zaun. „Feierabendgebot“: ab 18 Uhr kein Werkzeug mehr in der Hand. Jede Kombination mit den vorhandenen muss erfüllbar bleiben.
 5. **Fundsachen** (klein bis mittel). Beim Hacken taucht ab und zu etwas auf: Frau Kowalkes Knopf, ein linker Handschuh, die untere Hälfte eines Zwergs. Behalten, zurückgeben oder ordnungsgemäß melden? Der Aktenordner bekommt dafür ein Register zum Sammeln.
-7. **Einspruch einlegen** (mittel). Nach einer Abmahnung darf man sich einmal auf einen Paragrafen berufen, der irgendwann in einem Aushang oder Gespräch vorkam. Wer aufgepasst hat, kommt mit einer Duldung davon. Alle anderen erhalten eine sehr höfliche Ablehnung.
 8. **Einzelwoche mit mehr oder weniger Nachträgen** (klein). Die verschärfte Uhr gibt es schon. Zusätzlich vor Beginn wählbar: „Schonfrist“ ohne Nachtrag, „üblich“ mit zwei, „Satzung von 1962“ mit vier. Ob sich immer vier zugleich erfüllen lassen, muss vorher geprüft werden. Gibt Geübten einen Grund für weitere Wochen.
 
 ### Später, falls die Saison ankommt
@@ -72,6 +71,15 @@ An ein bis zwei Tagen je Woche gilt der Aushang wirklich, in beiden Modi. Werte 
 ### Gang der Uhr
 
 Gemächlich, üblich oder verschärft, Faktoren unter `PACES` in `src/js/balance.js`. Die Wahl gilt für das Gerät, in beiden Modi, und ist jederzeit änderbar. Eine Werkzeugaktion kostet immer gleich viele Spielminuten.
+
+### Einspruch gegen Abmahnungen
+
+In beiden Modi, direkt auf dem Bescheid. Werte unter `APPEAL` in `src/js/balance.js`:
+
+- **Aufpassen zahlt sich aus:** Zur Wahl stehen vier Bestimmungen aus den Aushängen und Gesprächen dieser Woche, nur eine ist richtig wiedergegeben. Gezählt wird, was man wirklich gelesen oder gehört hat.
+- **Ein Versuch je Abmahnung.** Die Auswahl bleibt gleich, auch nach dem Neuladen.
+- **In der Saison höchstens einmal mit Erfolg,** wie beim Kürbis. Sonst wäre die dritte Abmahnung für aufmerksame Spieler keine Gefahr mehr.
+- **Kein Preis:** Ein abgelehnter Einspruch kostet nichts, ein erfolgreicher auch kein Wohlwollen. Danach gibt es wie bei jeder Duldung eine Vergünstigung.
 
 ### Spielstand mitnehmen
 

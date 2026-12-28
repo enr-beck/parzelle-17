@@ -71,6 +71,9 @@ export const BALANCE = {
     },
   },
 
+  // Einspruch gegen eine Abmahnung: ein Versuch je Abmahnung, choices = so viele Bestimmungen zur Wahl, nur eine stimmt
+  APPEAL: { choices: 4, upheldPerSeason: 1 }, // so oft kann er in einer Saison Erfolg haben
+
   // Aushänge mit Wirkung: je Woche so viele (von, bis), jeder an einem eigenen Tag. days = frühester und spätester Tag
   NOTICE_EFFECTS_PER_WEEK: [1, 2],
   NOTICE_EFFECTS: {
