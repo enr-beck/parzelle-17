@@ -5,9 +5,9 @@
     "node": ">=22"
   },
   "scripts": {
-    "start": "node werkzeuge/starten.js",
-    "build": "node werkzeuge/bauen.js",
-    "test": "node tests/regeln.js && node tests/texte.js && node tests/wochen.js && node tests/saison.js && node tests/pwa.js && node tests/handy.js"
+    "start": "node scripts/serve.js",
+    "build": "node scripts/build.js",
+    "test": "node tests/rules.js && node tests/legacy-saves.js && node tests/texts.js && node tests/weeks.js && node tests/season.js && node tests/pwa.js && node tests/mobile.js"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

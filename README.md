@@ -33,27 +33,31 @@ Nach einer Änderung genügt es, die Seite neu zu laden.
 
 Auf dem Handy genügt Tippen. Die Karte zeigt dort einen Ausschnitt (Laube, Beet oder Zaun), der mitläuft. Wischen oder die Knöpfe am Kartenrand verschieben den Blick. Die Punkte am Knopf „Ordnung“ zeigen, welche Regeln gerade erfüllt sind.
 
-Spielstand und Aktenordner liegen im localStorage des Browsers. Einzelwoche (`parzelle17.v1`) und Saison (`parzelle17.saison.v1`) haben getrennte Spielstände, der Aktenordner sammelt beide.
+Spielstand und Aktenordner liegen im localStorage des Browsers. Einzelwoche (`parzelle17.week.v2`) und Saison (`parzelle17.season.v2`) haben getrennte Spielstände, der Aktenordner (`parzelle17.records.v2`) sammelt beide. Ältere Stände mit deutschen Schlüsseln (`…v1`) übernimmt das Spiel beim ersten Start von selbst.
 
 ## Dateien
 
 | Ordner oder Datei | Inhalt |
 |---|---|
 | `src/index.html` | Grundgerüst der Seite |
-| `src/css/stil.css` | Gestaltung der Oberfläche |
-| `src/js/start.js` | Einstieg, bindet alle übrigen Skripte ein |
-| `src/js/spielwerte.js` | Alle Werte zum Ausbalancieren, auch die Zusatzregeln. Alles zur Saison steht unter `SAISON` |
-| `src/js/spiel.js` | Spiellogik, Bedienung, Dialoge |
-| `src/js/grafik.js` | Vektorgrafik auf Canvas |
+| `src/css/style.css` | Gestaltung der Oberfläche |
+| `src/js/main.js` | Einstieg, bindet alle übrigen Skripte ein |
+| `src/js/balance.js` | Alle Werte zum Ausbalancieren, auch die Zusatzregeln. Alles zur Saison steht unter `SEASON` |
+| `src/js/game.js` | Spiellogik, Bedienung, Dialoge |
+| `src/js/graphics.js` | Vektorgrafik auf Canvas |
+| `src/js/legacy-saves.js` | Übernimmt Spielstände aus der Zeit deutscher Namen im Code |
 | `src/js/pwa.js` | Knöpfe „Installieren“ und „Neue Fassung“ |
 | `src/js/sw.js` | Service Worker für das Spielen ohne Netz |
-| `src/js/texte/gespraeche.js` | Gespräche und Aushänge (Neues immer ans Ende einer Liste) |
-| `src/js/texte/saisontexte.js` | Texte der Saison: Szenen, Bescheide, Wochenwechsel, Dekoration |
-| `src/js/texte/texte.js` | Übrige längere Texte, auch die Kommentare der Begehung |
+| `src/js/texts/conversations.js` | Gespräche und Aushänge (Neues immer ans Ende einer Liste) |
+| `src/js/texts/season-texts.js` | Texte der Saison: Szenen, Bescheide, Wochenwechsel, Dekoration |
+| `src/js/texts/texts.js` | Übrige längere Texte, auch die Kommentare der Begehung |
 | `public/` | Wird unverändert übernommen: Schriften, Symbole und Manifest der installierten App |
-| `werkzeuge/` | Build (`bauen.js`) und lokaler Server (`starten.js`) |
+| `scripts/` | Build (`build.js`) und lokaler Server (`serve.js`) |
 | `tests/` | Bots, die das Spiel im Browser durchspielen |
-| `IDEEN.md` | Offene Ideen und nächste Schritte |
+| `CLAUDE.md` | Regeln und Stolperfallen für die Arbeit mit Claude Code, auch ein Wörterbuch der Namen |
+| `IDEAS.md` | Offene Ideen und nächste Schritte |
+
+Ordner, Dateien und alle Namen im Code sind englisch. Deutsch sind die Texte im Spiel, die Kommentare und diese Dokumentation.
 
 ## Build
 
@@ -74,15 +78,16 @@ npm test
 
 | Skript | Prüft | Dauer |
 |---|---|---|
-| `node tests/regeln.js` | Zusatzregeln, Aktenordner, alte Spielstände | etwa 25 Sekunden |
-| `node tests/texte.js` | Vier Wochen ohne wiederholte Texte | gut 1 Minute |
-| `node tests/wochen.js` | Ganze Wochen bis zu allen fünf Ausgängen | 4 bis 5 Minuten |
-| `node tests/saison.js` | Drei Saisonwochen, Übergang, Freischaltungen, Nachträge, Abmahnungen | etwa 2 bis 3 Minuten |
-| `node tests/handy.js` | Handyansicht hochkant und quer, nur mit Tippen und Wischen | etwa 20 Sekunden |
+| `node tests/rules.js` | Zusatzregeln, Aktenordner, unvollständige Spielstände | etwa 25 Sekunden |
+| `node tests/texts.js` | Vier Wochen ohne wiederholte Texte | gut 1 Minute |
+| `node tests/weeks.js` | Ganze Wochen bis zu allen fünf Ausgängen | 4 bis 5 Minuten |
+| `node tests/season.js` | Drei Saisonwochen, Übergang, Freischaltungen, Nachträge, Abmahnungen | etwa 2 bis 3 Minuten |
+| `node tests/legacy-saves.js` | Spielstände aus der Zeit deutscher Namen laden vollständig | wenige Sekunden |
+| `node tests/mobile.js` | Handyansicht hochkant und quer, nur mit Tippen und Wischen | etwa 20 Sekunden |
 | `node tests/pwa.js` | Veröffentlichte Dateien vollständig, Start ohne Netz, Wechsel auf eine neue Fassung | wenige Sekunden |
 
-Jedes Skript baut das Spiel vorher frisch. Einzelne Wochen gehen schneller, zum Beispiel `node tests/wochen.js faul laut`. Screenshots landen in `tests/bilder/`.
+Jedes Skript baut das Spiel vorher frisch. Einzelne Wochen gehen schneller, zum Beispiel `node tests/weeks.js lazy loud`. Screenshots landen in `tests/screenshots/`.
 
 ## Schriften
 
-Grenze Gotisch und Alegreya Sans, beide unter der SIL Open Font License (`fonts/LICENSE.txt`).
+Grenze Gotisch und Alegreya Sans, beide unter der SIL Open Font License (`public/fonts/LICENSE.txt`).
