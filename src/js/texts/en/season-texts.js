@@ -117,13 +117,34 @@ export const SEASON_TEXTS_EN = {
   limit: "Under the statutes, no further closeness is provided for in Week {week}.",
 
   gift: {
-    carrot: "A carrot. Straight as a die. I own rulers that are more crooked.",
-    zucchini: "A courgette. Thank you. I shall put it with the others. There are always others.",
-    pea: "A pea. You have presented me with a single pea. I shall have to … keep it.",
-    squash: "Four point nine kilos? … You stopped in time. I admire that. I could not.",
-    strawberry: "A strawberry. I must inspect it. … I should need to inspect a second one to be certain.",
-    kohlrabi: "A kohlrabi. It looks like a satellite. I shall treat it with respect.",
-    cress: "Cress. From yesterday. I mean that as a compliment. Everything else here is from 1974.",
+    carrot: [
+      "A carrot. Straight as a die. I own rulers that are more crooked.",
+      "A carrot. With the greens still on. You let it keep its hat. That is decent of you.",
+      "A carrot. It has been making an effort in the dark for some time. I know that feeling from the treasurer’s report."],
+    zucchini: [
+      "A courgette. Thank you. I shall put it with the others. There are always others.",
+      "A courgette. I have by now set aside a compartment for them. It is the sitting room.",
+      "A courgette. I accept it. One must also be able to accept what one already has."],
+    pea: [
+      "A pea. You have presented me with a single pea. I shall have to … keep it.",
+      "A pea. I shall put it under the mattress. Merely to find out whether I notice.",
+      "A pea, hand-picked. I have been given bouquets that had less thought put into them."],
+    squash: [
+      "Four point nine kilos? … You stopped in time. I admire that. I could not.",
+      "A squash of permissible size. I had better not show it to everyone. There are sensitivities here.",
+      "A small squash. I shall not give it a name. I have learned my lesson."],
+    strawberry: [
+      "A strawberry. I must inspect it. … I should need to inspect a second one to be certain.",
+      "A strawberry. The inspection was over too quickly. I swallowed the findings.",
+      "A strawberry. Kindly look away for a moment. … Thank you. It was flawless."],
+    kohlrabi: [
+      "A kohlrabi. It looks like a satellite. I shall treat it with respect.",
+      "A kohlrabi. Its arms are drooping. I shall stand it up and give it some encouragement.",
+      "A kohlrabi. A vegetable that has never pushed itself forward. I value that greatly."],
+    cress: [
+      "Cress. From yesterday. I mean that as a compliment. Everything else here is from 1974.",
+      "Cress. It weighs next to nothing. I shall carry it in both hands all the same.",
+      "Cress. It grew faster than my resolve to accept it. Thank you."],
   },
 
   donation: {

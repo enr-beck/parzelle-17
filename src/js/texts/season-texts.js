@@ -127,13 +127,34 @@ export const SEASON_TEXTS = {
   limit: "Mehr Nähe ist in Woche {week} satzungsgemäß nicht vorgesehen.",
 
   gift: {
-    carrot: "Eine Möhre. Kerzengerade. Ich habe Lineale, die krummer sind.",
-    zucchini: "Eine Zucchini. Danke. Ich lege sie zu den anderen. Es sind immer schon andere da.",
-    pea: "Eine Erbse. Sie haben mir eine einzelne Erbse überreicht. Ich werde sie … aufbewahren müssen.",
-    squash: "Vier Komma neun Kilo? … Sie haben rechtzeitig aufgehört. Ich bewundere das. Ich konnte es nicht.",
-    strawberry: "Eine Erdbeere. Ich muss sie prüfen. … Ich müsste eine zweite prüfen, um sicher zu sein.",
-    kohlrabi: "Ein Kohlrabi. Er sieht aus wie ein Satellit. Ich werde ihn mit Respekt behandeln.",
-    cress: "Kresse. Von gestern. Ich meine das als Kompliment. Alles andere hier ist von 1974.",
+    carrot: [
+      "Eine Möhre. Kerzengerade. Ich habe Lineale, die krummer sind.",
+      "Eine Möhre. Mit Grün daran. Sie haben ihr den Hut gelassen. Das ist anständig.",
+      "Eine Möhre. Sie hat sich wochenlang im Dunkeln Mühe gegeben. Ich kenne das vom Kassenbericht."],
+    zucchini: [
+      "Eine Zucchini. Danke. Ich lege sie zu den anderen. Es sind immer schon andere da.",
+      "Eine Zucchini. Ich habe ihnen inzwischen ein eigenes Fach eingerichtet. Es ist das Wohnzimmer.",
+      "Eine Zucchini. Ich nehme sie an. Man muss auch annehmen können, was man schon hat."],
+    pea: [
+      "Eine Erbse. Sie haben mir eine einzelne Erbse überreicht. Ich werde sie … aufbewahren müssen.",
+      "Eine Erbse. Ich lege sie unter die Matratze. Nur um zu wissen, ob ich es merke.",
+      "Eine Erbse, handverlesen. Ich habe schon Blumensträuße bekommen, über die weniger nachgedacht wurde."],
+    squash: [
+      "Vier Komma neun Kilo? … Sie haben rechtzeitig aufgehört. Ich bewundere das. Ich konnte es nicht.",
+      "Ein Kürbis in zulässiger Größe. Ich zeige ihn besser nicht jedem. Es gibt hier Empfindlichkeiten.",
+      "Ein kleiner Kürbis. Ich nenne ihn nicht beim Namen. Ich habe daraus gelernt."],
+    strawberry: [
+      "Eine Erdbeere. Ich muss sie prüfen. … Ich müsste eine zweite prüfen, um sicher zu sein.",
+      "Eine Erdbeere. Die Prüfung verlief zu schnell. Ich habe das Ergebnis verschluckt.",
+      "Eine Erdbeere. Sehen Sie bitte kurz weg. … Danke. Sie war einwandfrei."],
+    kohlrabi: [
+      "Ein Kohlrabi. Er sieht aus wie ein Satellit. Ich werde ihn mit Respekt behandeln.",
+      "Ein Kohlrabi. Er lässt die Arme hängen. Ich stelle ihn auf und rede ihm zu.",
+      "Ein Kohlrabi. Ein Gemüse, das sich nie vorgedrängt hat. Das schätze ich sehr."],
+    cress: [
+      "Kresse. Von gestern. Ich meine das als Kompliment. Alles andere hier ist von 1974.",
+      "Kresse. Sie wiegt fast nichts. Ich trage sie trotzdem mit beiden Händen.",
+      "Kresse. Sie ist schneller gewachsen als mein Entschluss, sie anzunehmen. Danke."],
   },
 
   donation: {
