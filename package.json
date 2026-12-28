@@ -7,6 +7,7 @@
   "scripts": {
     "start": "node scripts/serve.js",
     "build": "node scripts/build.js",
+    "screenshots": "npm run build && node scripts/screenshots.js",
     "test": "node tests/rules.js && node tests/legacy-saves.js && node tests/texts.js && node tests/weeks.js && node tests/season.js && node tests/pwa.js && node tests/mobile.js"
   },
   "devDependencies": {

@@ -2,10 +2,16 @@
 
 Ein gemütliches, humorvolles Gartenspiel für den Browser. Du übernimmst eine verwilderte Parzelle in der Kolonie „Abendfrieden e. V.“ und hast sieben Tage bis zur Begehung durch die Vorsitzende, Frau Kowalke.
 
+![Der Garten in Woche 3: Laube, Beet mit sechs Reihen Gemüse, Hecke mit Messlatte und Frau Kowalke am Zaun](https://enr-beck.github.io/parzelle-17/screenshots/garden.png)
+
 Auf dem Startbildschirm wählst du zwischen zwei Modi. Beide haben einen eigenen Spielstand, „Zum Startbildschirm“ unter „Ordnung“ führt jederzeit zurück:
 
 - **Einzelwoche:** sieben Tage, zwei zufällige Nachträge, ein Bescheid.
 - **Saison:** acht Wochen zu je etwa 10 Minuten, jederzeit unterbrechbar. Garten, Geld, Hecke und Beziehung bleiben, jede Woche kommt ein Nachtrag dazu, und Frau Kowalke taut langsam auf. Zurzeit sind die **Wochen 1 bis 3** spielbar.
+
+| Startbildschirm | Gespräch am Zaun | Auf dem Handy |
+|:---:|:---:|:---:|
+| <img src="https://enr-beck.github.io/parzelle-17/screenshots/start.png" width="340" alt="Startbildschirm mit der Wahl zwischen einer Woche und einer Saison"> | <img src="https://enr-beck.github.io/parzelle-17/screenshots/talk.png" width="340" alt="Gespräch mit Frau Kowalke und mehreren Antworten"> | <img src="https://enr-beck.github.io/parzelle-17/screenshots/mobile.png" width="150" alt="Handyansicht hochkant mit Laube und Beet"> |
 
 ## Spielen
 
@@ -52,7 +58,7 @@ Spielstand und Aktenordner liegen im localStorage des Browsers. Einzelwoche (`pa
 | `src/js/texts/season-texts.js` | Texte der Saison: Szenen, Bescheide, Wochenwechsel, Dekoration |
 | `src/js/texts/texts.js` | Übrige längere Texte, auch die Kommentare der Begehung |
 | `public/` | Wird unverändert übernommen: Schriften, Symbole und Manifest der installierten App |
-| `scripts/` | Build (`build.js`) und lokaler Server (`serve.js`) |
+| `scripts/` | Build (`build.js`), lokaler Server (`serve.js`) und Bilder für dieses README (`screenshots.js`) |
 | `tests/` | Bots, die das Spiel im Browser durchspielen |
 | `CLAUDE.md` | Regeln und Stolperfallen für die Arbeit mit Claude Code, auch ein Wörterbuch der Namen |
 | `IDEAS.md` | Offene Ideen und nächste Schritte |
@@ -67,6 +73,12 @@ Ordner, Dateien und alle Namen im Code sind englisch. Deutsch sind die Texte im 
 - Neue Skripte brauchen nur ein `import`, neue Dateien in `public/` gar nichts. Die Liste für das Spielen ohne Netz entsteht von selbst.
 - „Neue Fassung“ erscheint nur, wenn sich am Spiel etwas geändert hat, nicht bei Änderungen an Tests oder Notizen.
 - `dist/index.html` läuft auch per Doppelklick, ohne Server.
+
+### Bilder in diesem README
+
+Die Bilder liegen nicht im Repo. Bei jeder Veröffentlichung spielt `scripts/screenshots.js` das frisch gebaute Spiel an, nimmt sie neu auf und stellt sie mit dem Spiel online. Sie zeigen deshalb immer die Fassung, die gerade live ist. GitHub kann ein altes Bild noch kurze Zeit zwischenspeichern.
+
+`npm run screenshots` nimmt sie lokal auf, nach `dist/screenshots/`. Das braucht wie die Tests einmalig `npx playwright install chromium`. Klappt die Aufnahme beim Veröffentlichen nicht, bleibt die bisherige Fassung samt Bildern online.
 
 ## Tests
 
