@@ -23,6 +23,7 @@ Feste Begriffe, damit nicht zwei Namen für dasselbe entstehen:
 | Aushang | `notices` | Störung | `disturbances` |
 | Gespräch | `talks` | Beziehung | `relationship` |
 | Vereinsordnung | `bylaws` | Tischfonds | `fund` |
+| Antrag | `application` | Ausnahme | `exemption` |
 | Aushang mit Wirkung | `noticeEffects` | Bescheid als Bild | `certificate` |
 | Vorlesestunde | `reading` | Lesezeichen | `books` |
 | Geräuschkulisse | `ambience` | Gang der Uhr | `pace` |
@@ -64,7 +65,7 @@ Keine automatisch erzeugten Namen wie `claude/project-thread-d8a8sc`, auch wenn 
 
 - **Jeder Push auf `main` geht sofort live** (GitHub Pages). Änderungen immer über einen Pull Request.
 - **Spielstände nicht nebenbei unbrauchbar machen.** Neue Felder brauchen einen Ersatzwert, wenn sie fehlen. Wer Felder oder Kennungen im gespeicherten Stand umbenennt oder entfernt, erhöht `v` in `newState()` und `load()`. Alte Stände werden nicht übernommen: Der Startbildschirm zeigt dann einen Hinweis (`isIncompatible` in `game.js`).
-- **Textlisten nur am Ende ergänzen, in beiden Sprachen an derselben Stelle,** nie umsortieren oder kürzen: Der Spielstand merkt sich Positionen in `conversations.js`, in `TEXTS.inspection` und in den Büchern unter `TEXTS.reading`.
+- **Textlisten nur am Ende ergänzen, in beiden Sprachen an derselben Stelle,** nie umsortieren oder kürzen: Der Spielstand merkt sich Positionen in `conversations.js`, in `TEXTS.inspection`, in `TEXTS.applications` und in den Büchern unter `TEXTS.reading`.
 - **`sw.js` muss unter derselben Adresse bleiben** und die Nachricht `"uebernehmen"` weiter verstehen. Sonst bekommen installierte Apps keine neue Fassung.
 - **README-Bilder nie einchecken.** `scripts/screenshots.js` nimmt sie bei jeder Veröffentlichung neu auf. Es setzt den Spielstand direkt: Wer Felder in `state`, Kennungen oder den Startbildschirm umbaut, führt `npm run screenshots` aus und sieht sich die Bilder an. Schlägt es fehl, wird nichts veröffentlicht. Zeigt das Spiel etwas Neues, das ins README gehört, dort eine Aufnahme ergänzen.
 - Neue Skripte nur per `import` einbinden. Die Dateiliste für das Spielen ohne Netz entsteht beim Build von selbst.

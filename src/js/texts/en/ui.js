@@ -74,6 +74,12 @@ export const UI_EN = {
     watering: (n, hour, max) => `Watered after ${hour}:00: ${n} (max. ${max})`,
     gifts: n => `Gifts to Frau Kowalke: ${n} (none allowed)`,
     showBasket: (n, min) => `Vegetables in the basket: ${n} of ${min}`,
+    eased: {
+      even: (n, min) => `Tomato beds: ${n} (at least ${min}, odd numbers allowed)`,
+      red: (n, day, max) => `Red produce harvested on Day ${day}: ${n} (max. ${max})`,
+      neighbors: (n, max) => `Radishes next to lettuces: ${n} (max. ${max})`,
+      gifts: (n, max) => `Gifts to Frau Kowalke: ${n} (max. ${max})`,
+    },
   },
 
   bylaws: {
@@ -150,6 +156,12 @@ export const UI_EN = {
     donate: "Donation tin", donateHint: "Clubhouse, Miscellaneous",
     wait: "Wait for the inspection", waitHint: "ends the week", sleep: "Go to sleep", sleepEnergy: n => `${n} energy left`, sleepHint: "ends the day", leave: "Back outside",
   },
+  application: {
+    apply: "File an application", fee: n => `${money(n)} fee`, used: "already filed this week",
+    title: "Application for an Exemption", odds: t => `<b>Prospects:</b> ${t}. Frau Kowalke decides on the basis of the files. And of her mood.`, chances: ["uncertain", "defensible", "favourable"],
+    decision: "Decision on Your Application", requested: "Requested:", granted: "Granted:", exemption: "Exemption this week:",
+    stamps: { granted: "Approved", rejected: "Rejected", changed: "Approved, but not that" }, done: { granted: "Most obliged", rejected: "Duly noted", changed: "I shall take that, too" },
+  },
   sale: {
     title: "Shed Sales", text: "Sales are based on trust. The trust is kept locked, the key is under the mat.",
     all: "Sell everything", some: t => `Sell ${t}`, done: n => `Sold for ${money(n)}. Receipt issued in triplicate.`,
@@ -206,7 +218,7 @@ export const UI_EN = {
     hearing: "Hearing", pumpkin: "There is still the matter of the giant pumpkin.", stand: "No. I stand by my garden.", toVerdict: "To the ruling",
   },
   verdict: {
-    overlooked: "overlooked", breach: "breach", met: "compliant",
+    overlooked: "overlooked", breach: "breach", met: "compliant", exempt: "by exemption",
     harvests: "Total harvests", cash: "Cash box, final balance", relationship: "Relations with Frau Kowalke", newAmendments: "with new amendments",
     harvestsWeek: "Harvests this week", cashWeek: "Cash", warnings: "Formal warnings", warningsOf: (n, max) => `${n} of ${max}`,
     title: (week, t) => `Week ${week}: ${t}`, handInKey: "Hand in the key", review: "Review the season", hangUp: "Hang up the warning", choose: "Choose a privilege",
@@ -249,6 +261,7 @@ export const UI_EN = {
     lateOnce: "Watered in the afternoon. It will be tolerated once.", lateAgain: "Watered in the afternoon again. That is a breach.",
     status: (x, t) => `${capital(x.plural)}: ${t}`, growth: (n, wet) => `${days(n)} to go, ${wet ? "watered today" : "needs water (key 2)"}`,
     noEnergy: "No energy left. Sleeping in the shed helps.", energyGone: "Time to knock off: your energy is used up. There is a bed in the shed.",
+    exempt: "Your exemption covers that. Frau Kowalke twitched briefly all the same.",
     noiseOnce: "Midday Quiet disturbed. Once is permitted. Once.", noiseAgain: n => `Midday Quiet disturbed ${n} times. That is a breach.`,
   },
 };

@@ -45,7 +45,7 @@ async function fourWeeks(page, withOldState) {
     ok("Kommentare: mehrere Fassungen, nur bekannte Platzhalter", await page.evaluate(() => {
       const allowed = { hedge: ["h", "slack"], bed: ["n", "required"], quiet: ["n"], impression: ["crop"] };
       const check = (o, allowedNames) => Array.isArray(o) ? o.length >= 3 && new Set(o).size === o.length && o.every(t => [...t.matchAll(/\{(\w*)\}/g)].every(m => allowedNames.includes(m[1]))) : Object.values(o).every(x => check(x, allowedNames));
-      return Object.entries(TEXTS.inspection).every(([k, o]) => check(o, allowed[k] || []));
+      return Object.entries(TEXTS.inspection).every(([k, o]) => check(o, allowed[k] || [])) && ["rejected", "changed", "exempt"].every(k => check(TEXTS.applications[k], []));
     }));
     ok("erste Woche beginnt mit der Vorstellung", freshRun.talks[0].includes("Sie sind also die neue 17"));
     ok("keine Platzhalter im Text", ![...freshRun.talks, ...freshRun.notices, ...freshRun.inspection].some(t => /undefined|\{/.test(t)));

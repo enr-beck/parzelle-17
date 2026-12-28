@@ -57,6 +57,20 @@ export const BALANCE = {
     showBasket: { pieces: 4 },               // so viel Gemüse liegt bei der Begehung im Korb
   },
 
+  // Anträge in der Laube: einer je Woche. Eine Ausnahme lockert immer nur, sonst gehen Kombinationen von Regeln nicht mehr auf
+  APPLICATIONS: {
+    FEE: 10,                     // Gebühr in €
+    FEE_PER_WEEK: 4,             // in der Saison jede Woche so viel teurer
+    URGENT_FEE: 5,               // Eilzuschlag am Tag der Begehung
+    GRANTED: [.3, .8],           // Aussicht auf Genehmigung bei Beziehung 0 und bei 100
+    REJECTED: [.4, 0],           // Aussicht auf Ablehnung. Was übrig bleibt: Es wird etwas anderes genehmigt
+    EASING: {                    // so weit lockert eine Ausnahme die Regel
+      hedge: 5, squares: 4, quiet: 1,                                      // cm höher, Felder weniger, Störungen mehr
+      even: 1, red: 2, variety: 1, edge: 2, neighbors: 2,                  // even: ungerade Zahl erlaubt
+      privacy: 10, cash: 20, watering: 2, gifts: 2, showBasket: 2,
+    },
+  },
+
   // Aushänge mit Wirkung: je Woche so viele (von, bis), jeder an einem eigenen Tag. days = frühester und spätester Tag
   NOTICE_EFFECTS_PER_WEEK: [1, 2],
   NOTICE_EFFECTS: {
