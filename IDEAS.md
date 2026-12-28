@@ -18,7 +18,7 @@ Woran man es merkt: Der Aktenordner (Taste F) zeigt begonnene und abgeschlossene
 
 ## Saison
 
-Etappe 1 (Wochen 1 bis 3) ist spielbar. Zu klären: Wollen Spieler nach Woche 3 wissen, wie es weitergeht? Der Aktenordner zeigt begonnene Saisons und abgeschlossene Saisonwochen.
+Alle acht Wochen und das Finale sind spielbar. Zu klären: Wollen Spieler über mehrere Wochen wissen, wie es weitergeht? Der Aktenordner zeigt begonnene Saisons, abgeschlossene Saisonwochen und erreichte Ausgänge.
 
 Lösungen beim Balancing, alle Werte unter `SEASON` in `src/js/balance.js`:
 
@@ -26,8 +26,11 @@ Lösungen beim Balancing, alle Werte unter `SEASON` in `src/js/balance.js`:
 - **Geld:** Dekoration, dazu ein Tischfonds mit Bezug zur Geschichte. Die Spendendose nimmt jeden Betrag, damit ist auch der Nachtrag „Gemeinnützigkeit“ immer erfüllbar.
 - **Beziehung:** langsamerer Zuwachs, Obergrenze je Woche, Abkühlung beim Wochenwechsel. Ein übersehener Verstoß kostet Wohlwollen.
 - **Kürbis als Druckmittel:** wirkt genau einmal je Saison.
+- **Schwierigkeit ab Woche 4:** Der dritte Nachtrag kommt dazu, dafür gibt es täglich 2 Energie und eine Portion Kompost mehr (`PRACTICE`). Die Wochen 1 bis 3 galten im ersten Test als „relativ schwer, aber ok“.
+- **Zweites Sammelziel:** Ab Woche 5 braucht Günther 100 € (`PUMPKIN_FUND`).
+- **Ausgänge:** Bedingungen unter `ENDINGS`, die Reihenfolge in `ending()` in `game.js`.
 
-Offen für Etappe 2: Wochen 4 bis 8, Große Begehung mit mindestens vier Ausgängen, weitere Freischaltungen und mindestens 20 neue Gespräche und Aushänge (der Vorrat reicht ohne Wiederholung für vier Wochen).
+Beim Spielen beobachten: Bleibt nach Woche 5 zu viel Geld übrig, und erreicht man das Freundschaftsende zu leicht? Ein Bot, der täglich freundlich antwortet, liegt jede Woche an der Obergrenze der Beziehung.
 
 ## Bewusst nicht im Prototyp
 

@@ -148,6 +148,22 @@ export const Draw = (() => {
       const n = 3 + Math.round(r * 6); for (let k = 0; k < n; k++) { const yy = -h * (k + .6) / n, x2 = Math.sin(k * 2.1) * 10; circle(c, x2, yy, 6, k % 2 ? "#7dbb63" : "#5fa14c", 4.6, k); }
       if (r >= .6 && !ripe) [[-7, -20], [8, -30]].forEach(([a, b]) => { circle(c, a, b, 3.6, "#fff"); circle(c, a, b + 1, 1.5, "#d9a7d6"); });
       if (ripe) [[-10, -12, .5], [9, -21, -.5], [-6, -34, .4], [11, -7, -.3]].forEach(([a, b, q]) => { circle(c, a, b, 9.5, "#a9dc6b", 3.8, q); [-4.5, 0, 4.5].forEach(e => circle(c, a + e * Math.cos(q), b + e * Math.sin(q), 2.3, "#d8f5a2")); });
+    } else if (crop === "squash") {
+      const R = 9 + r * 13; line(c, [[-20 * r, 1], [-6, -6], [8, -3], [21 * r, -9]], "#5b8a34", 3);
+      [[-1, -.3], [1, -.65], [-.35, -1.15], [.6, -1.3]].forEach(([a, b], k) => { circle(c, a * R * .85, b * R, R * .52, k % 2 ? "#4f8a35" : "#67a340", R * .42, a * .5); line(c, [[a * R * .85 - R * .3, b * R], [a * R * .85 + R * .3, b * R]], "#a3cb70", 1.2); });
+      if (r >= .5 && !ripe) circle(c, 5, -R * 1.2, 5.5, "#f7b92e", 4.5);
+      if (ripe) { [[-9, "#d56a18"], [9, "#c95f14"], [-5, "#ec8423"], [5, "#de7419"], [0, "#f5972f"]].forEach(([d, f]) => circle(c, d, -8, 7, f, 10.5)); line(c, [[0, -18], [2, -24]], "#5b7a34", 3.6); circle(c, -6, -12, 1.8, "#ffd08a", 3.4, .3); }
+    } else if (crop === "strawberry") {
+      const R = 8 + r * 11;
+      [[-.95, -.5], [.95, -.5], [-.5, -1.15], [.5, -1.15], [0, -.75]].forEach(([a, b], k) => { line(c, [[0, 0], [a * R, b * R]], "#5b8a34", 2); [-.7, 0, .7].forEach(q => leaf(c, a * R, b * R + 4, R * .75, R * .5, a * .5 + q, k % 2 ? "#4f8f35" : "#6aa83d")); });
+      if (r >= .5 && !ripe) [[-10, -8], [9, -13]].forEach(([a, b]) => daisy(c, a, b, 3, "#fffdf2"));
+      if (ripe) [[-13, -4], [1, -1], [14, -5], [-6, -15]].forEach(([a, b]) => { polygon(c, "#d92b3a", [[a - 6, b - 5], [a + 6, b - 5], [a + 3, b + 4], [a, b + 7], [a - 3, b + 4]]); circle(c, a, b - 4.5, 6, "#ea4351", 3); [[-2.5, -2], [2.5, -2], [0, 1.5]].forEach(([u, v]) => circle(c, a + u, b + v, .8, "#ffe39a")); [-.9, 0, .9].forEach(e => leaf(c, a, b - 5, 5, 2.4, e * 1.5, "#3f7327")); });
+    } else if (crop === "kohlrabi") {
+      const R = 5 + r * 8;
+      [-1, -.45, .1, .6, 1.1].forEach((a, k) => { const h = 12 + r * 17; line(c, [[a * 4, -R], [Math.sin(a) * h, -R - Math.cos(a) * h * .8]], "#a7c98a", 2.4); leaf(c, Math.sin(a) * h * .75, -R - Math.cos(a) * h * .55, 9 + r * 6, 9, a, k % 2 ? "#5c9a4c" : "#7ab565"); });
+      if (r >= .4) { circle(c, 0, -R * .75, R, "#b9d992", R * .86); circle(c, R * .25, -R * .5, R * .7, "#6d934c44", R * .5); circle(c, -R * .35, -R * 1.05, R * .3, "#e4f4c8", R * .2); [-.5, .1, .6].forEach(q => line(c, [[q * R - 2, -R * 1.2], [q * R + 2, -R * 1.25]], "#7da35c", 1.5)); }
+    } else if (crop === "cress") {
+      for (let k = 0; k < 24; k++) { const a = -19 + k % 8 * 5.4 + (k > 7 && k < 16 ? 2.5 : 0), b = -9 + (k / 8 | 0) * 5.5, h = 7 + r * 7 + rnd(k) * 3; line(c, [[a, b], [a, b - h]], "#d5e8a8", 1.3); circle(c, a - 1.9, b - h, 2.5, "#6aa83d", 1.9, .4); circle(c, a + 1.9, b - h, 2.5, "#84c24d", 1.9, -.4); }
     } else {
       const h = 14 + r * 38;
       if (r > .35) line(c, [[1, 2], [1, -h - 6]], "#c89a58", 3.5);
@@ -190,6 +206,21 @@ export const Draw = (() => {
       [-21, 17].forEach(q => { roundRect(c, q, -14, 5, 16, 1, "#4a5a50"); roundRect(c, q, -36, 5, 24, 1, "#5f7266"); });
       [-36, -28].forEach(q => { roundRect(c, -27, q, 54, 6, 2, "#b27a42"); roundRect(c, -27, q, 54, 2.4, 1.2, "#d9a566"); });
       roundRect(c, -28, -17, 56, 8, 2, "#c58c4b"); roundRect(c, -28, -17, 56, 3, 1.5, "#eabf80"); roundRect(c, 3, -23, 17, 7, 3, "#a83a52"); circle(c, 8, -20, 1.4, "#fff1cf"); circle(c, 15, -20, 1.4, "#fff1cf");
+    } else if (kind === "rainBarrel") {
+      polygon(c, "#7a4b26", [[-15, -36], [15, -36], [19, -18], [15, 2], [-15, 2], [-19, -18]]); [[-13, "#94603a"], [-5, "#b27a42"], [3, "#a56d3a"], [10, "#8a5730"]].forEach(([a, f]) => { c.fillStyle = f; c.fillRect(a, -35, 6.5, 36); });
+      [-29, -8].forEach(q => { line(c, [[-17, q], [0, q + 2.5], [17, q]], "#5f6d72", 3.4); line(c, [[-15, q - .6], [-4, q + 1.2]], "#a9b6bc", 1.2); });
+      circle(c, 0, -36, 15.5, "#5b3420", 5); circle(c, 0, -36, 12.5, "#3f8fce", 3.6); circle(c, -4, -37, 5, "#bfe0f0", 1.1);
+      line(c, [[17, -4], [23, -4], [23, -1]], "#8e9aa0", 3); drop(c, 23, 3, 2.6);
+    } else if (kind === "lantern") {
+      circle(c, 0, -1, 10, "#4a5a50", 4); line(c, [[0, 0], [0, -36]], "#4a5a50", 4.4); line(c, [[-1, -2], [-1, -35]], "#7e8f83", 1.4);
+      circle(c, 0, -46, 24, "#ffe27a22"); circle(c, 0, -46, 15, "#ffe27a44"); polygon(c, "#ffe9a0", [[-7, -38], [7, -38], [9, -53], [-9, -53]]); circle(c, 0, -45, 3.2, "#fffdf0", 5); circle(c, 0, -44, 2, "#f6b62e", 3.4);
+      [[-7, -38, -9, -53], [7, -38, 9, -53], [0, -38, 0, -41]].forEach(([a, b, d, e]) => line(c, [[a, b], [d, e]], "#37453c", 2)); roundRect(c, -8, -39, 16, 3.5, 1, "#37453c"); polygon(c, "#37453c", [[-12, -52], [12, -52], [4, -60], [-4, -60]]); circle(c, 0, -62, 2.4, "#37453c");
+    } else if (kind === "birdBath") {
+      circle(c, 0, 0, 13, "#8d8a80", 5); circle(c, 0, -2, 12, "#b6b2a4", 4.4); polygon(c, "#a5a194", [[-5, -3], [5, -3], [4, -22], [-4, -22]]); polygon(c, "#cfcbbd", [[-5, -3], [-1.5, -3], [-1.5, -22], [-4, -22]]);
+      polygon(c, "#a5a194", [[-23, -28], [23, -28], [9, -19], [-9, -19]]); circle(c, 0, -28, 23, "#cfcbbd", 7); circle(c, 0, -28, 19, "#5aa3d6", 5); circle(c, -6, -29.5, 8, "#d8f0ff", 1.5); c.strokeStyle = "#d8f0ff99"; c.lineWidth = 1.1; c.beginPath(); c.ellipse(7, -27, 6, 1.8, 0, 0, 7); c.stroke(); leaf(c, 12, -29, 8, 4, 1.3, "#6aa83d");
+    } else if (kind === "roseArch") {
+      line(c, [[-20, 2], [-20, -34]], "#8a5a2e", 4); line(c, [[20, 2], [20, -34]], "#8a5a2e", 4); [[4, "#8a5a2e"], [1.4, "#d9a566"]].forEach(([w, f]) => { c.strokeStyle = f; c.lineWidth = w; c.beginPath(); c.arc(0, -34, 20, Math.PI, 0); c.stroke(); }); [-10, -22].forEach(q => [-20, 20].forEach(a => line(c, [[a - 4, q], [a + 4, q]], "#b27a42", 2)));
+      for (let k = 0; k < 26; k++) { const q = k / 25, a = q < .3 ? -20 : q > .7 ? 20 : -Math.cos((q - .3) / .4 * Math.PI) * 20, b = q < .3 ? -q / .3 * 34 : q > .7 ? -(1 - q) / .3 * 34 : -34 - Math.sin((q - .3) / .4 * Math.PI) * 20; leaf(c, a + rnd(k) * 5 - 2.5, b + 4, 10, 7, k * 1.3, k % 2 ? "#4d7a2f" : "#6aa83d"); if (k % 3 === 1) { circle(c, a, b, 4.2, "#d8325c"); circle(c, a - .8, b - .8, 2.6, "#f0708c"); circle(c, a - .4, b - .4, 1.1, "#a81f46"); } }
     }
     c.restore();
   }
@@ -382,7 +413,7 @@ export const Draw = (() => {
   }
 
   /* --- große Bilder für Dialoge --- */
-  function portrait(c, st) {
+  function portrait(c, st) { // mild, stern, outraged, caught; private = mild ohne Klemmbrett
     const g = c.createLinearGradient(0, 0, 0, 260); g.addColorStop(0, "#f7cf87"); g.addColorStop(1, "#f0a36b"); c.fillStyle = g; c.fillRect(0, 0, 200, 260);
     circle(c, 158, 48, 24, "#ffe9b0"); for (let i = 0; i < 9; i++) circle(c, i * 27, 196 - rnd(i) * 14, 26, i % 2 ? "#6f9440" : "#7fa54a"); c.fillStyle = "#6f9440"; c.fillRect(0, 200, 200, 60);
     polygon(c, "#7f5c9b", [[26, 260], [40, 200], [76, 180], [124, 180], [162, 200], [176, 260]]); polygon(c, "#9d7bb8", [[26, 260], [40, 200], [76, 180], [84, 182], [62, 260]]);
@@ -391,7 +422,7 @@ export const Draw = (() => {
     circle(c, 100, 48, 25, "#b3adb0", 22); circle(c, 94, 43, 12, "#d0cacd", 9); circle(c, 100, 104, 53, "#bdb7ba", 56); circle(c, 100, 118, 43, "#eec3a2", 50);
     c.fillStyle = "#c9c3c6"; c.beginPath(); c.moveTo(52, 112); c.quadraticCurveTo(56, 60, 104, 60); c.quadraticCurveTo(146, 62, 148, 112); c.quadraticCurveTo(132, 82, 100, 80); c.quadraticCurveTo(66, 84, 52, 112); c.fill();
     line(c, [[70, 74], [98, 64]], "#e6e1e3", 3); circle(c, 57, 126, 5, "#eec3a2", 9); circle(c, 143, 126, 5, "#dca887", 9); circle(c, 57, 137, 3, "#f6c445"); circle(c, 143, 137, 3, "#f6c445");
-    const m = st === "mild", e = st === "outraged", w = st === "caught";
+    const m = st === "mild" || st === "private", e = st === "outraged", w = st === "caught";
     if (m || w) { circle(c, 72, 137, 9, "#f08c7a88", 6); circle(c, 128, 137, 9, "#f08c7a88", 6); }
     [82, 118].forEach((x, i) => { circle(c, x, 117, 14, "#fffdf6", 12); const s = i ? 1 : -1;
       if (m) { c.strokeStyle = "#38220f"; c.lineWidth = 3; c.beginPath(); c.arc(x, 121, 6.5, 3.5, 5.9); c.stroke(); } else circle(c, x + (w ? 6 : 0), 118, w ? 4 : 4.6, "#38220f");
@@ -401,6 +432,7 @@ export const Draw = (() => {
     line(c, [[97, 115], [103, 115]], "#7d2f1d", 3.6); line(c, [[101, 122], [106, 136], [98, 138]], "#cf9774", 3);
     if (e) circle(c, 100, 153, 11, "#7d2f1d", 6); else line(c, m ? [[87, 150], [94, 155], [106, 155], [114, 149]] : w ? [[90, 153], [97, 150], [104, 154], [111, 151]] : [[88, 154], [112, 153]], "#a34a38", 3.6);
     if (w) drop(c, 146, 92, 6);
+    if (st === "private") return;
     c.save(); c.translate(150, 226); c.rotate(-.12); roundRect(c, -28, -40, 56, 78, 4, "#8a5a2a"); roundRect(c, -23, -32, 46, 68, 2, "#fffdf4"); roundRect(c, -11, -45, 22, 11, 3, "#9aa7ad"); for (let i = 0; i < 4; i++) { line(c, [[-8, -18 + i * 13], [16, -18 + i * 13]], "#b9ac90", 2); line(c, [[-18, -19 + i * 13], [-16, -16 + i * 13], [-12, -22 + i * 13]], "#c8402c", 2); } c.restore();
   }
   function pumpkinImage(c) {
