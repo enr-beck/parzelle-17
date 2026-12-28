@@ -23,12 +23,20 @@ function fertig() {
   process.exitCode = fehler ? 1 : 0;
 }
 
-async function neueSeite(browser, name = "") {
+/* Auf dem Startbildschirm Woche (1) oder Saison (2) wählen */
+async function starte(seite, modus = "woche") {
+  await seite.waitForFunction(() => parzelle17.startbildschirm, null, { timeout: 9000 });
+  await taste(seite, modus === "saison" ? "2" : "1");
+}
+async function neuLaden(seite, modus) { await seite.reload(); await starte(seite, modus); }
+
+/* Neue Seite; ohne modus bleibt sie auf dem Startbildschirm stehen */
+async function neueSeite(browser, name = "", modus = "woche") {
   const kontext = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const seite = await kontext.newPage();
   seite.on("pageerror", e => ok(`${name} Skriptfehler: ${e.stack}`, false));
   await seite.goto(SEITE);
-  await seite.waitForTimeout(300);
+  if (modus) await starte(seite, modus);
   return seite;
 }
 const bild = (seite, name) => seite.screenshot({ path: path.join(BILDER, name + ".png") });
@@ -47,4 +55,4 @@ async function klick(seite, x, y) {
 }
 const feldMitte = i => [280 + i % 8 * 60, 186 + Math.floor(i / 8) * 60];
 
-module.exports = { chromium, SEITE, ok, fertig, neueSeite, bild, dialogDa, taste, klick, feldMitte };
+module.exports = { chromium, SEITE, ok, fertig, neueSeite, starte, neuLaden, bild, dialogDa, taste, klick, feldMitte };

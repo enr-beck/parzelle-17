@@ -12,7 +12,7 @@ async function vierWochen(seite, mitAltemStand) {
         localStorage.setItem("parzelle17.akte.v1", JSON.stringify({ begonnen: 1, gesehen: {}, wochen: [] }));
       });
     });
-    await seite.reload(); await dialogDa(seite); await taste(seite, "2"); // Neue Partie
+    await seite.reload(); await seite.getByRole("button", { name: "Woche neu beginnen" }).click(); await taste(seite, "2"); // Ja
   }
   for (let woche = 1; woche <= 4; woche++) {
     await dialogDa(seite); await taste(seite, "1"); if (await offen()) await taste(seite, "1");

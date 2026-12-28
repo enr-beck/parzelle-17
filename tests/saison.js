@@ -3,7 +3,7 @@
    Alle: node tests/saison.js   (läuft parallel, etwa 1 bis 2 Minuten)
    Einzeln: node tests/saison.js dreiWochen spielstaende
    Die Spieluhr läuft dabei dreimal so schnell. Die Bots versetzen den Spieler direkt an sein Ziel, Werkzeuge und Dialoge bedienen sie mit echten Eingaben. */
-const { chromium, ok, fertig, neueSeite, bild, dialogDa, klick, feldMitte } = require("./hilfe");
+const { chromium, ok, fertig, neueSeite, starte, neuLaden, bild, dialogDa, klick, feldMitte } = require("./hilfe");
 
 class Saisonbot {
   constructor(seite) { this.seite = seite; }
@@ -18,8 +18,9 @@ class Saisonbot {
     if (i < 0) throw Error(`Option „${text}“ fehlt in „${await this.titel()}“: ${JSON.stringify(liste)}`);
     await this.seite.keyboard.press(String(i + 1)); await this.seite.waitForTimeout(60);
   }
-  async beginne() { await this.option("ganze Saison"); await this.option("acht Wochen"); if ((await this.stand()).offen) await this.option("An die Arbeit"); }
-  async neuLaden() { await this.seite.reload(); await dialogDa(this.seite); }
+  async beginne() { await starte(this.seite, "saison"); await this.option("acht Wochen"); if ((await this.stand()).offen) await this.option("An die Arbeit"); }
+  neuLaden(modus = "saison") { return neuLaden(this.seite, modus); }
+  async zumStart() { await this.seite.keyboard.press("r"); await this.option("Startbildschirm"); }
   /* Wartet, bis das Spiel die nächste Eingabe annimmt: in Bildern statt Millisekunden, damit es auch unter Last stimmt */
   bereit() { return this.seite.evaluate(() => new Promise(f => { let n = 9; const zaehle = () => n-- ? requestAnimationFrame(zaehle) : f(); zaehle(); })); }
   /* Werkzeug (Taste) auf einem Feld benutzen */
@@ -86,9 +87,8 @@ async function dreiWochen(b) {
       }
       s = await b.stand(); if (tag < 6 && Object.values(s.lager).some(Boolean)) { await b.laube(); await b.option("Ernte verkaufen"); await b.option("verkaufen"); await b.option("hinaus"); }
       if (woche === 2 && tag === 3) { // mitten in der Woche
-        const vorher = await b.stand(); await b.neuLaden(); const text = await b.text(), nachher = await b.stand();
-        ok("Neuladen mitten in der Woche", text.includes("Woche 2 von 8") && nachher.tag === 3 && ["geld", "hecke", "bez", "zusatz", "felder", "saison"].every(k => JSON.stringify(vorher[k]) === JSON.stringify(nachher[k])));
-        await b.option("Weitergärtnern");
+        const vorher = await b.stand(); await b.neuLaden(); const nachher = await b.stand();
+        ok("Neuladen mitten in der Woche", !nachher.offen && nachher.saison.woche === 2 && nachher.tag === 3 && ["geld", "hecke", "bez", "zusatz", "felder", "saison"].every(k => JSON.stringify(vorher[k]) === JSON.stringify(nachher[k])));
       }
       if (tag < 7) { const t = await b.schlafe(antworten[woche]); if (t.length) szenen[woche] = t; }
     }
@@ -115,17 +115,18 @@ async function dreiWochen(b) {
 
 /* Beide Modi haben getrennte Spielstände, ein vorhandener Stand samt Ordner bleibt unberührt */
 async function spielstaende(b) {
-  await b.option(); await b.option(); await b.setze({ tag: 4, geld: 77 }); await b.seite.keyboard.press("r"); await b.option("ganze Saison"); await b.option("acht Wochen"); if ((await b.stand()).offen) await b.option();
-  await b.setze({ tag: 2, geld: 33 }); await b.neuLaden();
-  let s = await b.stand(); ok("Neuladen öffnet die Saison, wenn sie zuletzt lief", !!s.saison && s.geld === 33);
-  await b.option("Einzelwoche"); s = await b.stand(); ok("Einzelwoche liegt daneben unverändert", !s.saison && s.tag === 4 && s.geld === 77 && await b.titel() === "Willkommen zurück");
-  await b.option("Saison fortsetzen"); s = await b.stand(); ok("und zurück in die Saison", !!s.saison && s.geld === 33);
+  await starte(b.seite); await b.option(); await b.option(); await b.setze({ tag: 4, geld: 77 }); await b.zumStart(); await starte(b.seite, "saison"); await b.option("acht Wochen"); if ((await b.stand()).offen) await b.option();
+  await b.setze({ tag: 2, geld: 33 }); await b.seite.reload();
+  const karten = await b.seite.textContent("#startwahl"); ok("Startbildschirm zeigt beide Stände", karten.includes("Tag 4 von 7") && karten.includes("Woche 1, Tag 2 von 7")); await bild(b.seite, "start");
+  await starte(b.seite, "saison"); let s = await b.stand(); ok("Saison geht direkt weiter", !!s.saison && !s.offen && s.geld === 33);
+  await b.zumStart(); await starte(b.seite); s = await b.stand(); ok("Einzelwoche liegt daneben unverändert", !s.saison && s.tag === 4 && s.geld === 77 && !s.offen);
+  await b.zumStart(); await starte(b.seite, "saison"); s = await b.stand(); ok("und zurück in die Saison", !!s.saison && s.geld === 33);
   const a = await b.seite.evaluate(() => parzelle17.akte); ok("Ordner zählt Wochen und Saisons getrennt", a.begonnen === 1 && a.saison.begonnen === 1);
-  await b.option("Einzelwoche"); await b.option("Neue Partie"); await b.option("Saison fortsetzen"); // Übergabe nicht angenommen
+  await b.zumStart(); await b.seite.getByRole("button", { name: "Woche neu beginnen" }).click(); await b.option("Ja"); await b.option("Zurück"); // Übergabe nicht angenommen
   ok("nicht angenommene Einzelwoche zählt nicht", await b.seite.evaluate(() => parzelle17.akte.begonnen === 1 && JSON.parse(localStorage.getItem("parzelle17.v1")).geld === 77));
   // Ordner aus der Zeit vor der Saison
   await b.seite.evaluate(() => { addEventListener("pagehide", () => { const w = { ende: "vorbildlich", regeln: [["rot", true]], verstoesse: 0, ernte: 5, geld: 9 }; localStorage.clear(); localStorage.setItem("parzelle17.akte.v1", JSON.stringify({ begonnen: 2, gesehen: { rot: 1 }, texte: {}, wochen: [w, w] })); }); });
-  await b.neuLaden(); await b.option("nehme die Parzelle an"); await b.seite.keyboard.press("f"); await dialogDa(b.seite);
+  await b.neuLaden("woche"); await b.option("nehme die Parzelle an"); await b.seite.keyboard.press("f"); await dialogDa(b.seite);
   ok("alter Aktenordner funktioniert weiter", (await b.text()).includes("abgeschlossen: 2")); await b.option();
 }
 
@@ -136,9 +137,9 @@ async function abmahnungen(b) {
     ok(`Abmahnung ${woche}`, await b.kurzeWoche(false) === "abmahnung" && (await b.titel()).includes(["Erste", "Zweite", "Dritte"][woche - 1]));
     if (woche < 3) { await b.option("aufhängen"); const s = await b.stand(); ok(`nach Abmahnung ${woche} geht es ohne Freischaltung weiter`, s.phase === "uebergang" && !s.saison.frei.length); await b.option("beginnen"); }
   }
-  await bild(b.seite, "saison_abmahnung3"); await b.option("Schlüssel"); await b.neuLaden();
-  ok("Parzelle weg, auch nach Neuladen", await b.titel() === "Neuvergabe der Parzelle 17"); await bild(b.seite, "saison_verloren");
-  await b.option("neue Saison"); await b.option("acht Wochen"); const s = await b.stand(); ok("neue Saison beginnt bei null", s.saison.woche === 1 && s.saison.abmahnungen === 0 && s.saison.nr === 2);
+  await bild(b.seite, "saison_abmahnung3"); await b.option("Schlüssel"); await dialogDa(b.seite);
+  ok("Parzelle weg", await b.titel() === "Neuvergabe der Parzelle 17"); await bild(b.seite, "saison_verloren");
+  await b.seite.reload(); ok("auch nach Neuladen", (await b.seite.textContent("#startsaison")).includes("Die letzte Parzelle ist weg")); await starte(b.seite, "saison"); await b.option("acht Wochen"); const s = await b.stand(); ok("neue Saison beginnt bei null", s.saison.woche === 1 && s.saison.abmahnungen === 0 && s.saison.nr === 2);
 }
 
 /* Nachträge über alle acht Wochen und der Beweis, dass jede Kombination erfüllbar ist */
@@ -171,7 +172,7 @@ async function wohlwollen(b) {
   ok("Kürbis deckt den ersten Verstoß", await bruch() === "patt"); await b.option(); await b.option(); await b.option("beginnen");
   ok("den zweiten nicht mehr", await bruch() === "abmahnung"); await b.option(); await b.option("beginnen");
   await b.setze({ bez: 70 }); ok("Wohlwollen deckt einen Verstoß", await bruch() === "geduldet"); const nach = (await b.stand()).bez; ok("und ist danach verbraucht", nach < 60);
-  await b.option(); await b.option(); await b.neuLaden(); await b.option("Saison neu"); await b.option("Ja"); await b.option("acht Wochen"); if ((await b.stand()).offen) await b.option();
+  await b.option(); await b.option(); await b.seite.reload(); await b.seite.getByRole("button", { name: "Saison neu beginnen" }).click(); await b.option("Ja"); await b.option("acht Wochen"); if ((await b.stand()).offen) await b.option();
   await b.setze({ bez: 53 }); await b.kowalke(); await b.option(); await b.option(); let s = await b.stand(); ok("Obergrenze der Woche hält", s.bez === await b.seite.evaluate(() => SPIELWERTE.SAISON.BEZIEHUNG_HOECHSTENS[0]));
 }
 
@@ -222,9 +223,9 @@ const LAEUFE = { dreiWochen, spielstaende, abmahnungen, nachtraege, wohlwollen, 
   if (unbekannt.length) { console.log(`Unbekannt: ${unbekannt}. Möglich: ${Object.keys(LAEUFE).join(", ")}`); process.exitCode = 1; return; }
   const browser = await chromium.launch();
   await Promise.all((wunsch.length ? wunsch : Object.keys(LAEUFE)).map(async name => {
-    const seite = await neueSeite(browser, name);
+    const seite = await neueSeite(browser, name, null);
     await seite.addInitScript(() => { const echt = window.requestAnimationFrame.bind(window); let t = 0; window.requestAnimationFrame = f => echt(() => f(t += 48)); });
-    await seite.evaluate(() => localStorage.clear()); await seite.reload(); await dialogDa(seite);
+    await seite.evaluate(() => localStorage.clear()); await seite.reload();
     try { await LAEUFE[name](new Saisonbot(seite)); } catch (e) { ok(`${name}: ${e.message}`, false); await bild(seite, name + "_fehler"); }
     await seite.context().close();
   }));

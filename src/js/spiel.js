@@ -161,7 +161,7 @@ function dialog({ titel, text, bild, optionen }) {
     if (o.h) { const h = document.createElement("small"); h.textContent = o.h; k.append(h); }
     k.onclick = () => waehle(i); $("dopt").append(k);
   });
-  $("dialog").hidden = false; $("dialog").scrollTop = 0;
+  $("start").inert = true; $("dialog").hidden = false; $("dialog").scrollTop = 0;
   const erster = [...$("dopt").children].find(k => !k.disabled); if (erster) erster.focus({ preventScroll: true });
 }
 function waehle(i) {
@@ -187,10 +187,16 @@ function ordnung() {
     ${S.saison ? `<p style="margin-top:14px"><b>Abmahnungen:</b> ${S.saison.abmahnungen}. Bei der ${A.ABMAHNUNGEN_MAX}. ist die Parzelle weg.</p>` : ""}
     <p style="margin-top:14px"><b>Ermessen der Vorsitzenden:</b> Ist Frau Kowalke wohlwollend (weiße Marke im Balken), sieht sie über einen Verstoß hinweg. Gespräche und Gemüse helfen, Lärm schadet.${S.saison ? " In der Saison kostet das Wegsehen viel Wohlwollen." : ""}</p>
     <p><b>Kompost:</b> einmal täglich ${W.KOMPOST_PORTIONEN} Portionen, kostenlos. Damit wächst die nächste Aussaat einen Tag schneller.</p>${steuerung()}${dekoArten().length ? `<p><b>Dekoration</b> (Taste 5): auf freie Erde oder Rasen, wieder einpacken geht jederzeit.</p><ul class="lage">${sorten.concat(dekoArten()).filter(x => !W.SORTEN[x]).map(x => `<li><b>${(SORTE[x] || DEKO[x]).name}:</b> ${(SORTE[x] || DEKO[x]).info}.</li>`).join("")}</ul>` : ""}`,
-    optionen: S.saison ? saisonMenue() : [{ t: "Weitergärtnern" }, { t: "Partie neu beginnen", f: () => dialog({ titel: "Antrag auf Neubeginn", text: "<p>Der bisherige Garten wird dabei restlos vergessen. Frau Kowalke wird so tun, als wüsste sie von nichts. Der Aktenordner bleibt erhalten.</p>", optionen: [{ t: "Nein, weiterspielen" }, { t: "Ja, neu beginnen", f: neuePartie }] }) }, zurSaisonOption()] });
+    optionen: [{ t: "Weitergärtnern" }, S.saison ? neueSaisonOption() : neueWocheOption(), startOption()] });
 }
 function anleitung() { dialog({ titel: "Handhabung des Gartens", text: steuerung() + "<p>Frau Kowalke steht rechts am Zaun. Man kann mit ihr reden. Man sollte.</p>", optionen: [{ t: "An die Arbeit", f: () => { aktiv = true; } }] }); }
-function neuePartie() { const akteVorher = JSON.stringify(akte); merkeModus("woche"); S = neuerStand(); sorten = GRUNDSORTEN; baueSaaten(); S.zusatz = zieheZusatz(); akte.begonnen++; S.texte = zieheTexte(akte.begonnen === 1); akteSpeichern(); const wieder = akte.wochen.length > 0; aktiv = true; NPC.y = 300; kam.ruf = null; aktiv = false; anzeige(); dialog({ titel: "Übergabebescheid", text: (wieder ? fuelle(TEXTE.startWieder, { nr: akte.begonnen }) : TEXTE.start) + nachtrag(S), bild: "streng", optionen: [{ t: "Ich nehme die Parzelle an", f: () => { aktiv = true; speichern(); if (!wieder) { aktiv = false; anleitung(); } } }, zurSaisonOption(() => { akte = JSON.parse(akteVorher); akteSpeichern(); })] }); } // nicht angenommene Woche zählt nicht
+function neuePartie() {
+  startZu(); const akteVorher = JSON.stringify(akte); aktiv = false; S = neuerStand(); sorten = GRUNDSORTEN; S.zusatz = zieheZusatz(); akte.begonnen++; S.texte = zieheTexte(akte.begonnen === 1);
+  const wieder = akte.wochen.length > 0; NPC.y = 300; kam.ruf = null; anzeige();
+  dialog({ titel: "Übergabebescheid", text: (wieder ? fuelle(TEXTE.startWieder, { nr: akte.begonnen }) : TEXTE.start) + nachtrag(S), bild: "streng", optionen: [
+    { t: "Ich nehme die Parzelle an", f: () => { merkeModus("woche"); akteSpeichern(); aktiv = true; speichern(); if (!wieder) { aktiv = false; anleitung(); } } }, // erst jetzt wird eine frühere Woche überschrieben
+    { t: "Zurück zur Auswahl", f: () => { akte = JSON.parse(akteVorher); zeigeStart(); } }] });
+}
 
 function laube() {
   const vorrat = sorten.filter(s => S.lager[s]), wert = vorrat.reduce((a, s) => a + S.lager[s] * SORTE[s].verkauf, 0), letzter = S.tag >= W.TAGE;
@@ -321,7 +327,7 @@ function bescheid() {
   dialog({ titel: e.titel, bild: e.stimmung, text: `<div class="stempel ${e.stempel}">${e.stempel}</div><p>${e.text}</p>
     <div class="pruefung">${namen.map((n, i) => `<span>${n}</span><span class="${r.v[i] ? "nein2" : "ja"}">${r.v[i] ? geduldet ? "übersehen" : "Verstoß" : "erfüllt"}</span>`).join("")}
     <span>Ernten insgesamt</span><span>${S.statistik.ernte}</span><span>Vereinskasse, Endstand</span><span>${S.geld} €</span><span>Verhältnis zu Frau Kowalke</span><span>${bezWort(S.bez)}</span></div>`,
-    optionen: [{ t: "Neue Woche beginnen", h: W.ZUSATZ_PRO_WOCHE ? "mit neuen Nachträgen" : "", f: neuePartie }, { t: "Aktenordner ansehen", f: () => aktenordner(bescheid) }, zurSaisonOption()] });
+    optionen: [{ t: "Neue Woche beginnen", h: W.ZUSATZ_PRO_WOCHE ? "mit neuen Nachträgen" : "", f: neuePartie }, { t: "Aktenordner ansehen", f: () => aktenordner(bescheid) }, startOption()] });
 }
 
 /* ---------- Saison: Stand und Moduswechsel ---------- */
@@ -330,6 +336,7 @@ const merkeModus = m => { try { localStorage.setItem("parzelle17.modus", m); } c
 const grenzeBeziehung = () => A.BEZIEHUNG_HOECHSTENS[S.saison.woche - 1];
 function setzeSorten() { sorten = GRUNDSORTEN.concat(S.saison ? S.saison.frei.filter(x => SORTE[x]) : []); sorten.forEach(s => S.lager[s] = S.lager[s] || 0); }
 function neueSaison() {
+  startZu();
   const neuling = !akte.wochen.length && !akte.saison.wochen.length; aktiv = false;
   S = { ...neuerStand(), saison: { nr: akte.saison.begonnen + 1, woche: 1, abmahnungen: 0, frei: [], gewaehlt: 0, szenen: {}, fonds: 0, druckVerbraucht: false,
     rasen: {}, dekoLager: {}, gezeigt: [], gesessen: false, genutzt: [], montage: [], nachtraege: [], chronik: [] }, texte: ERSTE_TEXTE() };
@@ -337,30 +344,60 @@ function neueSaison() {
   dialog({ titel: "Übergabebescheid für eine Saison", bild: "streng", text: SAISONTEXTE.start, optionen: [
     { t: "Ich nehme die Parzelle für acht Wochen an", h: "jederzeit unterbrechbar", f: () => { // erst jetzt wird eine frühere Saison überschrieben
       merkeModus("saison"); akte.saison.begonnen++; S.texte = zieheSaisontexte(); akteSpeichern(); aktiv = true; speichern(); if (neuling) { aktiv = false; anleitung(); } } },
-    { t: "Doch lieber eine einzelne Woche", f: zurWoche }] });
+    { t: "Zurück zur Auswahl", f: zeigeStart }] });
 }
 function oeffneWoche(s) {
-  S = s; aktiv = false; merkeModus("woche"); setzeSorten(); NPC.y = 300; kam.ruf = null; if (S.phase === "ende") abheften(); anzeige();
+  startZu(); S = s; aktiv = false; merkeModus("woche"); setzeSorten(); NPC.y = 300; kam.ruf = null; anzeige();
   if (S.phase === "ende") return bescheid();
-  dialog({ titel: "Willkommen zurück", text: `<p>Ihre Akte liegt noch auf dem Tisch: Parzelle 17, Tag ${S.tag} von ${W.TAGE}, ${uhrzeit(S.uhr)} Uhr.</p>`, bild: "streng", optionen: [{ t: "Weitergärtnern", f: () => { aktiv = true; } }, { t: "Neue Partie beginnen", f: neuePartie }, zurSaisonOption()] });
+  weiter();
 }
 function oeffneSaison(s) {
-  S = s; aktiv = false; merkeModus("saison"); setzeSorten(); NPC.y = 300; kam.ruf = null; if (S.phase === "ende") saisonAbheften(); anzeige();
+  startZu(); S = s; aktiv = false; merkeModus("saison"); setzeSorten(); NPC.y = 300; kam.ruf = null; if (S.phase === "ende") saisonAbheften(); anzeige();
   if (S.phase === "ende") return saisonBescheid();
   if (S.phase === "uebergang") return wochenwechsel();
   if (S.phase === "verloren") return verloren();
   if (S.phase === "pause") { if (S.saison.woche >= A.SPIELBAR) return saisonpause(); naechsteWoche(); return wochenwechsel(); } // Fortsetzung ist inzwischen da
-  dialog({ titel: "Willkommen zurück", bild: "streng", text: fuelle(SAISONTEXTE.willkommen, { w: S.saison.woche, wochen: A.WOCHEN, tag: S.tag, tage: W.TAGE, uhr: uhrzeit(S.uhr) }), optionen: [{ t: "Weitergärtnern", f: () => { aktiv = true; } }, zurWocheOption()] });
+  weiter();
 }
-function zurSaison() { if (aktiv) speichern(); const s = laden(SPEICHER_SAISON); s ? oeffneSaison(s) : neueSaison(); }
-function zurWoche() { if (aktiv) speichern(); const s = laden(); s ? oeffneWoche(s) : neuePartie(); }
-function zurSaisonOption(vorher) {
-  const s = laden(SPEICHER_SAISON), laeuft = s && s.phase !== "verloren";
-  return { t: laeuft ? "Saison fortsetzen" : "Eine ganze Saison spielen", h: laeuft ? s.phase === "spiel" ? `Woche ${s.saison.woche}, Tag ${s.tag}` : `Woche ${s.saison.woche}` : `${A.WOCHEN} Wochen, der Garten bleibt`, f: () => { if (vorher) vorher(); zurSaison(); } };
+function weiter() { aktiv = true; anzeige(); toast("Willkommen zurück. Ihre Akte lag noch auf dem Tisch."); }
+const neubeginn = (t, text, zurueck, f) => ({ t, f: () => dialog({ titel: "Antrag auf Neubeginn", text: `<p>${text} Der Aktenordner bleibt erhalten.</p>`, optionen: [{ t: "Nein, alles so lassen", f: zurueck }, { t: "Ja, neu beginnen", f }] }) });
+const neueWocheOption = zurueck => neubeginn("Woche neu beginnen", "Der bisherige Garten wird dabei restlos vergessen. Frau Kowalke wird so tun, als wüsste sie von nichts.", zurueck, neuePartie);
+const neueSaisonOption = zurueck => neubeginn("Saison neu beginnen", "Garten, Kasse, Beziehung und Abmahnungen dieser Saison werden restlos vergessen. Frau Kowalke wird sich Mühe geben.", zurueck, neueSaison);
+
+/* ---------- Startbildschirm ---------- */
+/* Liegt über dem eigenen Garten. Woche und Saison haben getrennte Spielstände, jede Karte zeigt ihren. */
+let startAn = false;
+const startOption = () => ({ t: "Zum Startbildschirm", h: "der Spielstand bleibt", f: zeigeStart });
+function wochenKarte() {
+  const s = laden(), k = { id: "woche", titel: "Eine Woche", text: `${W.TAGE} Tage bis zur Begehung, dann ein Bescheid. Dauert etwa 10 Minuten.`, bild: c => ["radieschen", "salat", "tomate"].forEach((a, i) => Zeichne.pflanze(c, a, 1, 34 + i * 52, 72)) };
+  if (!s) return { ...k, wahl: [{ t: "Woche beginnen", f: neuePartie }] };
+  if (s.phase === "ende") return { ...k, stand: `Zuletzt: ${TEXTE.enden[s.ende].titel}`, wahl: [{ t: "Neue Woche beginnen", f: neuePartie }, { t: "Letzter Bescheid", f: () => oeffneWoche(s) }] };
+  return { ...k, stand: `Tag ${s.tag} von ${W.TAGE}, ${uhrzeit(s.uhr)} Uhr`, wahl: [{ t: "Weitergärtnern", f: () => oeffneWoche(s) }, neueWocheOption(zeigeStart)] };
 }
-const zurWocheOption = () => ({ t: "Einzelwoche spielen", h: "die Saison bleibt verwahrt", f: zurWoche });
-const neueSaisonOption = zurueck => ({ t: "Saison neu beginnen", f: () => dialog({ titel: "Antrag auf Neubeginn", text: "<p>Garten, Kasse, Beziehung und Abmahnungen dieser Saison werden restlos vergessen. Frau Kowalke wird sich Mühe geben. Der Aktenordner bleibt erhalten.</p>", optionen: [{ t: "Nein, alles so lassen", f: zurueck }, { t: "Ja, neu beginnen", f: neueSaison }] }) });
-const saisonMenue = () => [{ t: "Weitergärtnern" }, zurWocheOption(), neueSaisonOption()];
+function saisonKarte() {
+  const s = laden(SPEICHER_SAISON), k = { id: "saison", titel: "Eine Saison", text: `${A.WOCHEN} Wochen, in denen Garten, Geld und Ruf bleiben.${A.SPIELBAR < A.WOCHEN ? ` Bisher spielbar: Woche 1 bis ${A.SPIELBAR}.` : ""}`, bild: c => { Zeichne.deko(c, "bank", 58, 70); Zeichne.deko(c, "topf", 116, 70); } };
+  if (!s || s.phase === "verloren") return { ...k, stand: s && "Die letzte Parzelle ist weg", wahl: [{ t: "Saison beginnen", f: neueSaison }] };
+  const w = s.saison.woche, stand = { spiel: `Woche ${w}, Tag ${s.tag} von ${W.TAGE}, ${uhrzeit(s.uhr)} Uhr`, ende: `Woche ${w}: Der Bescheid liegt vor`, uebergang: `Woche ${w} beginnt`, pause: w < A.SPIELBAR ? `Woche ${w + 1} wartet` : `Woche ${w} ist geschafft` }[s.phase];
+  return { ...k, stand, wahl: [{ t: s.phase === "pause" && w >= A.SPIELBAR ? "Zwischenbescheid ansehen" : "Saison fortsetzen", f: () => oeffneSaison(s) }, neueSaisonOption(zeigeStart)] };
+}
+function zeigeStart() {
+  if (aktiv) speichern(); aktiv = false; let modus; try { modus = localStorage.getItem("parzelle17.modus"); } catch (e) { /* ohne Speicher spielbar */ }
+  const saison = laden(SPEICHER_SAISON); S = modus === "saison" && saison || laden() || saison || neuerStand(); setzeSorten(); NPC.y = 300; kam.ruf = null; ziel = null; tasten.clear(); $("toasts").textContent = ""; anzeige();
+  const karten = [wochenKarte(), saisonKarte()], akten = { t: "Aktenordner", f: () => aktenordner(zeigeStart) };
+  offen = [...karten.map(k => k.wahl[0]), ...karten.map(k => k.wahl[1]).filter(Boolean), akten]; offenSeit = performance.now(); // Tasten 1 und 2 wählen den Modus
+  const knopf = (o, klasse) => { const b = document.createElement("button"); b.type = "button"; b.className = klasse; b.textContent = o.t; b.onclick = () => waehle(offen.indexOf(o)); return b; };
+  $("startwahl").replaceChildren(...karten.map(k => {
+    const d = document.createElement("article"), c = document.createElement("canvas"), h = document.createElement("h3"), p = document.createElement("p"), n = document.createElement("p"); d.id = "start" + k.id;
+    c.width = 340; c.height = 170; c.setAttribute("aria-hidden", "true"); const x = c.getContext("2d"); x.scale(2, 2); k.bild(x); h.textContent = k.titel; p.textContent = k.text; n.className = "stand"; n.textContent = k.stand || "";
+    d.append(c, h, p, ...(k.stand ? [n] : []), knopf(k.wahl[0], "haupt"), ...(k.wahl[1] ? [knopf(k.wahl[1], "neben")] : [])); return d;
+  }));
+  $("startfuss").replaceChildren(knopf(akten, ""), $("app")); // „Installieren“ und „Neue Fassung“ gehören auch hierher
+  $("dialog").hidden = true; $("start").hidden = false; $("start").scrollTop = 0; $("start").inert = false; startAn = true; document.body.classList.add("start"); groesse();
+  if (!TOUCH.matches) $("start" + (modus === "saison" ? "saison" : "woche")).querySelector(".haupt").focus({ preventScroll: true });
+}
+function startZu() {
+  if (!startAn) return; startAn = false; $("start").hidden = true; document.body.classList.remove("start"); document.querySelector(".knoepfe").prepend($("app")); groesse();
+}
 
 /* ---------- Saison: Nachträge und Texte der Woche ---------- */
 function zieheNachtrag() { // einer kommt dazu, bei mehr als NACHTRAEGE_MAX läuft der älteste aus
@@ -444,10 +481,10 @@ const rueckblick = () => `<div class="pruefung">${S.saison.chronik.map(x => `<sp
 function saisonpause() {
   aktiv = false; anzeige(); const q = S.saison, T = SAISONTEXTE.pause, fragen = T.fragen.map((f, i) => i === 1 && q.fonds >= A.TISCHFONDS ? T.tischBleibt : f);
   dialog({ titel: T.titel, bild: S.bez >= A.SZENE_WARM ? "milde" : "streng", text: fuelle(T.text, { w: q.woche, von: q.woche + 1, wochen: A.WOCHEN }) + `<p><b>${T.offen}</b></p><ul>${fragen.map(f => `<li>${f}</li>`).join("")}</ul>` + rueckblick(),
-    optionen: [{ t: "Aktenordner ansehen", f: () => aktenordner(saisonpause) }, zurWocheOption(), neueSaisonOption(saisonpause)] });
+    optionen: [{ t: "Aktenordner ansehen", f: () => aktenordner(saisonpause) }, neueSaisonOption(saisonpause), startOption()] });
 }
 function verloren() {
-  aktiv = false; anzeige(); dialog({ titel: SAISONTEXTE.verloren.titel, bild: "streng", text: SAISONTEXTE.verloren.text + rueckblick(), optionen: [{ t: "Eine neue Saison beginnen", f: neueSaison }, { t: "Aktenordner ansehen", f: () => aktenordner(verloren) }, { t: "Einzelwoche spielen", f: zurWoche }] });
+  aktiv = false; anzeige(); dialog({ titel: SAISONTEXTE.verloren.titel, bild: "streng", text: SAISONTEXTE.verloren.text + rueckblick(), optionen: [{ t: "Eine neue Saison beginnen", f: neueSaison }, { t: "Aktenordner ansehen", f: () => aktenordner(verloren) }, startOption()] });
 }
 
 /* ---------- Saison: Szene der Woche ---------- */
@@ -575,8 +612,8 @@ addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const ziffer = /^(Digit|Numpad)[1-9]$/.test(e.code) ? +e.code.slice(-1) : 0;
   if (offen) {
-    const k = [...$("dopt").children].filter(b => !b.disabled), i = k.indexOf(document.activeElement);
-    if (["ArrowDown", "KeyS", "ArrowUp", "KeyW"].includes(e.code)) { e.preventDefault(); const d = e.code === "ArrowDown" || e.code === "KeyS" ? 1 : -1; k[(i + d + k.length) % k.length].focus(); }
+    const k = [...($("dialog").hidden ? $("start") : $("dopt")).querySelectorAll("button")].filter(b => !b.disabled && !b.hidden), i = k.indexOf(document.activeElement);
+    if (RICHTUNG[e.code]) { e.preventDefault(); const d = RICHTUNG[e.code][0] + RICHTUNG[e.code][1]; k[(i + d + k.length) % k.length].focus(); }
     else if (ziffer || ["KeyE", "Enter", "NumpadEnter", "Space"].includes(e.code)) { e.preventDefault(); if (e.repeat || performance.now() - offenSeit < 180) return; ziffer ? waehle(ziffer - 1) : i >= 0 && k[i].click(); }
     else if (e.code === "Tab") { e.preventDefault(); k[(i + (e.shiftKey ? -1 : 1) + k.length) % k.length].focus(); }
     return;
@@ -601,7 +638,7 @@ const punkt = e => { const r = karte.getBoundingClientRect(); return [kamera.x +
 const kamera = { x: 0, b: K.B, hand: null };
 const blicke = () => { const ende = K.B - kamera.b; return [["Laube", 0], ["Beet", klemme(K.GX + K.SP * K.T / 2 - kamera.b / 2, 0, ende)], ["Zaun", ende]]; };
 function kameraSoll() {
-  if (kamera.b >= K.B) return 0; if (S.laeuft) kamera.hand = null; if (kamera.hand !== null) return kamera.hand;
+  if (kamera.b >= K.B) return 0; if (startAn) return klemme(150 - kamera.b / 2, 0, K.B - kamera.b); if (S.laeuft) kamera.hand = null; if (kamera.hand !== null) return kamera.hand;
   const x = ziel ? ziel.x : S.x; return blicke()[x < K.GX + 12 ? 0 : x > 752 ? 2 : 1][1];
 }
 function naechsterBlick(d) { // Nachbar des Ausschnitts, falls dort noch nennenswert etwas verborgen ist
@@ -610,7 +647,7 @@ function naechsterBlick(d) { // Nachbar des Ausschnitts, falls dort noch nennens
 }
 function kameraTakt(dt) {
   const soll = kameraSoll(), d = soll - kamera.x; kamera.x = wisch?.zieht || Math.abs(d) < .5 || RUHIG.matches ? soll : kamera.x + d * (1 - Math.exp(-dt * 9));
-  [["nachlinks", -1], ["nachrechts", 1]].forEach(([id, r]) => { const n = kamera.b < K.B && naechsterBlick(r), k = $(id); if (k.hidden === !!n) k.hidden = !n; if (n) setze(id, r < 0 ? "‹ " + n[0] : n[0] + " ›"); });
+  [["nachlinks", -1], ["nachrechts", 1]].forEach(([id, r]) => { const n = !startAn && kamera.b < K.B && naechsterBlick(r), k = $(id); if (k.hidden === !!n) k.hidden = !n; if (n) setze(id, r < 0 ? "‹ " + n[0] : n[0] + " ›"); });
 }
 const RUHIG = matchMedia("(prefers-reduced-motion: reduce)");
 [["nachlinks", -1], ["nachrechts", 1]].forEach(([id, r]) => $(id).onclick = () => { const n = naechsterBlick(r); if (n && aktiv && !offen) kamera.hand = n[1]; });
@@ -741,7 +778,7 @@ function schritt(dt) {
 let hintergrund;
 const BEET_BREIT = K.SP * K.T + 30; // so viel Kartenbreite muss immer sichtbar sein: das ganze Beet
 function groesse() {
-  const r = $("buehne").getBoundingClientRect(), ganz = Math.min(r.width / K.B, r.height / K.H), s = Math.max(ganz, Math.min(r.width / BEET_BREIT, r.height / K.H, .8)); dpr = Math.min(devicePixelRatio || 1, 2); mass = s * dpr;
+  const r = $("buehne").getBoundingClientRect(), ganz = Math.min(r.width / K.B, r.height / K.H), s = startAn ? Math.max(r.width / K.B, r.height / K.H) : Math.max(ganz, Math.min(r.width / BEET_BREIT, r.height / K.H, .8)); dpr = Math.min(devicePixelRatio || 1, 2); mass = startAn ? Math.min(s * dpr, 2) : s * dpr; // Start: bildfüllend
   kamera.b = Math.min(K.B, r.width / s); if (kamera.hand !== null) kamera.hand = klemme(kamera.hand, 0, K.B - kamera.b); kamera.x = klemme(kamera.x, 0, K.B - kamera.b);
   karte.style.width = kamera.b * s + "px"; karte.style.height = K.H * s + "px"; karte.width = Math.max(1, kamera.b * mass | 0); karte.height = Math.max(1, K.H * mass | 0);
   hintergrund = document.createElement("canvas"); hintergrund.width = Math.max(1, K.B * mass | 0); hintergrund.height = karte.height; const c = hintergrund.getContext("2d"); c.scale(mass, mass); Zeichne.boden(c);
@@ -784,12 +821,11 @@ KOMPAKT.addEventListener("change", zettelOrt); zettelOrt();
 const touchKlasse = () => document.body.classList.toggle("touch", TOUCH.matches); TOUCH.addEventListener("change", touchKlasse); touchKlasse();
 new ResizeObserver(groesse).observe($("buehne")); groesse();
 if (alterStand && alterStand.phase !== "ende" && !akte.begonnen) { akte.begonnen = 1; akteSpeichern(); }
-let modus = "woche"; try { modus = localStorage.getItem("parzelle17.modus") || modus; } catch (e) { /* ohne Speicher spielbar */ }
-const saisonStand = modus === "saison" && laden(SPEICHER_SAISON);
-if (saisonStand) oeffneSaison(saisonStand); else if (alterStand) oeffneWoche(alterStand); else neuePartie();
+if (alterStand?.phase === "ende") { S = alterStand; setzeSorten(); abheften(); } // falls das Spiel vor dem Abheften geschlossen wurde
+zeigeStart();
 setInterval(speichern, 5000); requestAnimationFrame(bild);
 
 // Für Tests und Ausbalancieren in der Browserkonsole
 Object.assign(window, { SPIELWERTE, TEXTE, VORRAT, SAISONTEXTE });
-window.parzelle17 = { get stand() { return S; }, get dialogOffen() { return !!offen; }, kamera, nachbarin: NPC, bewerten, anzeige, get akte() { return akte; } };
+window.parzelle17 = { get stand() { return S; }, get dialogOffen() { return !!offen; }, get startbildschirm() { return startAn; }, kamera, nachbarin: NPC, bewerten, anzeige, get akte() { return akte; } };
 })();

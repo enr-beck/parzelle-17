@@ -215,7 +215,6 @@ export const SAISONTEXTE = {
     },
   },
 
-  willkommen: "<p>Ihre Akte liegt noch auf dem Tisch: Saison, <b>Woche {w} von {wochen}</b>, Tag {tag} von {tage}, {uhr} Uhr. Der Garten hat sich in Ihrer Abwesenheit nicht bewegt. Es wurde darauf geachtet.</p>",
   pause: {
     titel: "Zwischenbescheid",
     text: "<p>Woche {w} ist abgeschlossen. Die Wochen {von} bis {wochen} befinden sich noch in der Genehmigung. <b>Ihr Garten, Ihre Kasse und Ihre Entscheidungen sind verwahrt</b> und liegen bereit, sobald der Vorstand die Fortsetzung beschlossen hat.</p>",

@@ -8,7 +8,7 @@ async function handy(browser, [name, width, height, feldSoll]) {
   const kontext = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }), seite = await kontext.newPage();
   const pruefe = (t, x) => ok(`${name}: ${t}`, x);
   seite.on("pageerror", e => pruefe(`Skriptfehler ${e.stack}`, false));
-  await seite.goto(SEITE); await dialogDa(seite);
+  await seite.goto(SEITE); await seite.waitForFunction(() => parzelle17.startbildschirm);
   const weiter = async () => { while (await seite.evaluate(() => parzelle17.dialogOffen)) { await seite.waitForTimeout(250); await seite.locator("#dopt button:enabled").first().tap(); } };
   const k = () => seite.evaluate(() => ({ ...parzelle17.kamera }));
   const ruhig = async () => { await seite.waitForTimeout(150); await seite.evaluate(() => { window.letztesX = NaN; }); await seite.waitForFunction(() => { const x = parzelle17.kamera.x, gleich = x === window.letztesX; window.letztesX = x; return gleich && !parzelle17.stand.laeuft; }, null, { polling: 120 }); };
@@ -26,6 +26,9 @@ async function handy(browser, [name, width, height, feldSoll]) {
     pruefe(`${wann}: alles im Bild ${raus.join(" | ")}`, !raus.length);
   };
 
+  const waehle = async id => { await seite.waitForTimeout(250); await seite.locator(`#start${id} .haupt`).tap(); };
+  const startPasst = async wann => pruefe(`${wann}: Startbildschirm ohne Scrollen`, await seite.evaluate(() => { const e = document.getElementById("start"); return e.scrollHeight <= e.clientHeight + 1 && e.scrollWidth <= e.clientWidth; }));
+  await startPasst("neu"); await waehle("woche"); await dialogDa(seite);
   pruefe("keine Tastenhinweise", !/\((\d[),]|E\))|WASD|Taste/.test(await seite.locator("body").innerText()));
   await weiter(); await ruhig(); await passt("Einzelwoche"); await bild(seite, `handy-${name}`);
   const g = await seite.evaluate(() => { const r = document.getElementById("karte").getBoundingClientRect(); return r.height / 10; });
@@ -53,10 +56,10 @@ async function handy(browser, [name, width, height, feldSoll]) {
   await seite.waitForTimeout(250); await seite.getByRole("button", { name: "Wieder hinaus" }).tap();
 
   // Saison mit allen Freischaltungen in der Mittagsruhe ist der engste Fall
-  await seite.waitForTimeout(200); await seite.locator("#ordnung").tap(); await seite.waitForTimeout(250); await seite.locator("#dopt button", { hasText: "Saison" }).tap(); await weiter();
+  await seite.waitForTimeout(200); await seite.locator("#ordnung").tap(); await seite.waitForTimeout(250); await seite.locator("#dopt button", { hasText: "Startbildschirm" }).tap(); await waehle("saison"); await weiter();
   await seite.evaluate(() => { const s = parzelle17.stand; s.saison.woche = 3; s.saison.frei = ["moehre", "erbse", "zwerg", "bank"]; s.uhr = 13.5 * 60; s.tag = 3; s.lager.tomate = 12; s.lager.salat = 9; s.lager.radieschen = 7; s.werkzeug = "saat"; s.schritte = {}; parzelle17.anzeige(); });
   // Sorten übernimmt das Spiel beim Laden
-  await seite.reload(); await dialogDa(seite); await weiter(); await ruhig(); await passt("Saison"); await bild(seite, `handy-${name}-saison`);
+  await seite.reload(); await seite.waitForFunction(() => parzelle17.startbildschirm); await startPasst("beide Stände"); await bild(seite, `handy-${name}-start`); await waehle("saison"); await ruhig(); await passt("Saison"); await bild(seite, `handy-${name}-saison`);
   await seite.locator("#werkzeuge button").nth(4).tap(); await seite.waitForTimeout(150); await passt("Dekoration"); await bild(seite, `handy-${name}-deko`);
   await kontext.close();
 }
