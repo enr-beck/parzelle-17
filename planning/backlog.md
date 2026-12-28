@@ -47,7 +47,6 @@ Noch nicht entschieden. Die ersten beiden passen am besten zur Frage des Prototy
 ### Komfort
 
 9. **Gemächliche Uhr** (klein). Eine Einstellung, mit der die Uhr halb so schnell läuft oder beim Stehen anhält. Für alle, die lieber lesen und gestalten als sich beeilen.
-10. **Spielstand mitnehmen** (klein bis mittel). Stand als Datei speichern und auf einem anderen Gerät laden. Die installierte App auf dem iPhone beginnt sonst ohne den Stand aus Safari.
 11. **Geräuschkulisse** (klein bis mittel). Leise Amsel, Wind und Grillen am Abend, im Browser erzeugt und ohne Tondateien. In der Mittagsruhe wird es hörbar still.
 
 ### Später, falls die Saison ankommt
@@ -75,6 +74,10 @@ An ein bis zwei Tagen je Woche gilt der Aushang wirklich, in beiden Modi. Werte 
 - **Fünf Wirkungen:** Regen, offene Pforte, Chorprobe, mehr Kompost, Hitze. Regen und Hitze haben auch einen Nachteil.
 - **Klartext dazu:** Unter dem Aushang und unter „Ordnung“ steht, was gilt. Der Witz allein genügt nicht.
 - **Alles bleibt schaffbar:** Auch mit Regen reichen zwei Heckenschnitte, und Regen zählt nicht als Gießen außerhalb der Wasserzeiten.
+
+### Spielstand mitnehmen
+
+Der Stand wandert als Datei, weil es keinen Server gibt. Beim Einlesen ersetzt er den Stand auf dem Gerät, zusammengeführt wird nichts. Was die Datei nicht enthält, bleibt stehen.
 
 ### Bewusst nicht im Prototyp
 
