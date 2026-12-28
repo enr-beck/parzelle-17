@@ -67,7 +67,7 @@ Spielstand und Aktenordner liegen im localStorage des Browsers. Einzelwoche (`pa
 | `scripts/` | Build (`build.js`), lokaler Server (`serve.js`) und Bilder für dieses README (`screenshots.js`) |
 | `tests/` | Bots, die das Spiel im Browser durchspielen |
 | `CLAUDE.md` | Regeln und Stolperfallen für die Arbeit mit Claude Code, auch ein Wörterbuch der Namen |
-| `IDEAS.md` | Offene Ideen und nächste Schritte |
+| `planning/backlog.md` | Backlog: geplante Aufgaben, offene Fragen und Vorschläge |
 
 Ordner, Dateien und alle Namen im Code sind englisch. Deutsch sind die Kommentare und diese Dokumentation. Die Texte im Spiel gibt es in beiden Sprachen.
 
