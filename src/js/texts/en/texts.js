@@ -335,4 +335,41 @@ export const TEXTS_EN = {
     warning: { stamp: "Warning", title: "Formal Warning",
       text: "You are hereby issued with your first formal warning. It is to be hung in the shed in a clearly visible position, straight, at the Chair’s eye level (1.58 m). You are strongly advised to repeat the week." },
   },
+
+  certificate: {
+    outcomes: {
+      exemplary: [
+        "I found nothing. I looked twice. The second time was for pleasure.",
+        "One could calibrate a ruler against this hedge. I have done so.",
+        "Kindly change nothing. Not even by accident.",
+      ],
+      pumpkinGodparent: [
+        "No objections. Tuesday, 16:00. The minutes say no more than that, and neither shall I.",
+        "You are a person one can rely upon. I verified this while you were looking elsewhere.",
+        "Exemplary. The marble cake is unrelated. Largely.",
+      ],
+      tolerated: [
+        "I had something in my eye. It was roughly the size of the breach.",
+        "Tolerated does not mean approved. It means that I happened to be facing the other way.",
+        "I have seen the breach, and have decided that it has not seen me.",
+      ],
+      standoff: [
+        "I have nothing to object to. You have nothing to tell. Good evening.",
+        "I shall not disclose the grounds for this ruling. I have not disclosed them to myself.",
+        "Some matters weigh more than a hedge. Kindly do not ask how much more.",
+      ],
+      warning: [
+        "Kindly hang it straight. I shall be bringing the spirit level.",
+        "I am not angry. I am in writing.",
+        "Do not take it personally. It merely has your plot on it.",
+      ],
+    },
+    endings: {
+      friendship: ["I have read the form three times. There is nothing to be said against it. There is even something to be said for it."],
+      deputy: ["Welcome to the committee. Your clipboard has no spring. The spring has to be earned."],
+      neighborly: ["One further year. I have entered it in ink."],
+      standoff: ["We have agreed to remain silent. It was an excellent conversation."],
+      probation: ["Four weeks on probation. I have known people for less time and regretted it for longer."],
+    },
+  },
 };

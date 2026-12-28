@@ -343,4 +343,42 @@ export const TEXTS = {
     warning: { stamp: "Abmahnung", title: "Abmahnung", mood: "outraged",
       text: "Ihnen wird hiermit die erste Abmahnung erteilt. Sie ist gut sichtbar in der Laube aufzuhängen, gerade, auf Augenhöhe der Vorsitzenden (1,58 m). Eine Wiederholung der Woche wird dringend nahegelegt." },
   },
+
+  /* Zitate auf dem Bescheid als Bild. Es sehen auch Leute, die das Spiel nicht kennen: Wendungen der Geschichte nicht verraten */
+  certificate: {
+    outcomes: {
+      exemplary: [
+        "Ich habe nichts gefunden. Ich habe zweimal gesucht. Das zweite Mal aus Freude.",
+        "An dieser Hecke könnte man ein Lineal eichen. Ich habe es getan.",
+        "Bitte ändern Sie nichts. Auch nicht aus Versehen.",
+      ],
+      pumpkinGodparent: [
+        "Keine Beanstandung. Dienstag, 16 Uhr. Mehr steht nicht im Protokoll, und mehr sage ich auch nicht.",
+        "Man kann sich auf Sie verlassen. Ich habe das geprüft, während Sie wegsahen.",
+        "Vorbildlich. Der Marmorkuchen ist davon unabhängig. Weitgehend.",
+      ],
+      tolerated: [
+        "Ich hatte etwas im Auge. Es war ungefähr so groß wie der Verstoß.",
+        "Geduldet heißt nicht gebilligt. Es heißt, dass ich gerade woanders hingesehen habe.",
+        "Ich habe den Verstoß gesehen und beschlossen, dass er mich nicht gesehen hat.",
+      ],
+      standoff: [
+        "Ich habe nichts zu beanstanden. Sie haben nichts zu erzählen. Guten Abend.",
+        "Über die Gründe dieses Bescheids gebe ich keine Auskunft. Auch mir selbst nicht.",
+        "Es gibt Dinge, die wiegen schwerer als eine Hecke. Bitte fragen Sie nicht, wie viel.",
+      ],
+      warning: [
+        "Bitte gerade aufhängen. Ich komme mit der Wasserwaage.",
+        "Ich bin nicht wütend. Ich bin schriftlich.",
+        "Nehmen Sie es nicht persönlich. Es steht nur Ihre Parzelle darauf.",
+      ],
+    },
+    endings: {
+      friendship: ["Ich habe das Formular dreimal gelesen. Es spricht nichts dagegen. Es spricht sogar etwas dafür."],
+      deputy: ["Willkommen im Vorstand. Ihr Klemmbrett hat keine Feder. Die Feder muss man sich verdienen."],
+      neighborly: ["Ein weiteres Jahr. Ich habe es mit Kugelschreiber eingetragen."],
+      standoff: ["Wir haben uns auf Schweigen geeinigt. Es war ein sehr gutes Gespräch."],
+      probation: ["Vier Wochen auf Probe. Ich habe schon Menschen kürzer gekannt und länger bereut."],
+    },
+  },
 };

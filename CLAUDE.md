@@ -23,8 +23,8 @@ Feste Begriffe, damit nicht zwei Namen für dasselbe entstehen:
 | Aushang | `notices` | Störung | `disturbances` |
 | Gespräch | `talks` | Beziehung | `relationship` |
 | Vereinsordnung | `bylaws` | Tischfonds | `fund` |
+| Aushang mit Wirkung | `noticeEffects` | Bescheid als Bild | `certificate` |
 | Vorlesestunde | `reading` | Lesezeichen | `books` |
-| Aushang mit Wirkung | `noticeEffects` | | |
 
 ## Befehle
 
