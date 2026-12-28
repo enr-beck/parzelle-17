@@ -1,5 +1,5 @@
 "use strict";
-/* Zusatzregeln, Anträge, Aushänge mit Wirkung, Fundsachen, Aktenordner und unvollständige Spielstände. Dauer: etwa 25 Sekunden. */
+/* Zusatzregeln, Anträge, Einspruch, Aushänge mit Wirkung, Fundsachen, Aktenordner und unvollständige Spielstände. Dauer: etwa 25 Sekunden. */
 const { chromium, ok, finish, newPage, start, reload, image, dialogShown, press, click, fieldCenter } = require("./helpers");
 
 async function scoreRules(page) {
@@ -82,6 +82,35 @@ async function applications(page) { // Antrag stellen, die drei Entscheidungen, 
   for (let i = 0; i < 9 && (await state()).phase !== "ended"; i++) await press(page, "1");
   ok("Bescheid ohne Verstoß, mit Ausnahme", (await state()).outcome === "exemplary" && (await text("text")).includes("mit Ausnahme")); await image(page, "application_verdict");
   await option("Bild"); ok("Bescheid als Bild nach einer Ausnahme", await page.locator("img.certificate").count() === 1); await page.waitForTimeout(400); await page.locator("img.certificate").screenshot({ path: "tests/screenshots/application_certificate.png" });
+}
+
+async function appeal(page) { // Einspruch in der Einzelwoche: Quellen sammeln, scheitern, durchkommen
+  const cited = await page.evaluate(() => { const C = TEXTS.appeal.citations, at = k => k.split(".").reduce((o, x) => o?.[x], TEXT_POOL); return { broken: Object.entries(C).filter(([k, x]) => !at(k) || x.length !== 2 || x[0] === x[1]).map(x => x[0]), notices: Object.keys(C).filter(k => k.startsWith("notices")).length }; });
+  ok(`jede Bestimmung gehört zu einem Text ${cited.broken}`, !cited.broken.length && cited.notices >= 50);
+  const state = () => page.evaluate(() => parzelle17.state), text = id => page.textContent("#dialog-" + id), set = a => page.evaluate(a => { Object.assign(parzelle17.state, a); parzelle17.render(); }, a);
+  const option = async t => { await page.waitForTimeout(200); await page.locator("#dialog-options button", { hasText: t }).first().click(); await page.waitForTimeout(80); };
+  const button = () => page.locator("#dialog-options button", { hasText: "Einspruch einlegen" }), choices = () => page.locator("#dialog-options button span").allTextContents();
+  const begin = async () => { while (await page.evaluate(() => parzelle17.dialogOpen)) await press(page, "1"); };
+  const inspect = async () => { await set({ day: 7, hedge: 150, relationship: 30, x: 114, y: 290 }); await page.waitForTimeout(400); await press(page, "e"); await option("Begehung"); for (let i = 0; i < 12 && (await state()).phase !== "ended"; i++) await press(page, "1"); };
+  const answer = async right => { const s = await state(), i = s.appeal.choices.findIndex(x => x[1] === right); await press(page, String(i + 1)); };
+
+  await begin(); let s = await state(); ok("anfangs keine Quellen", !s.sources.length);
+  await set({ day: 2, clock: 600, talked: false, texts: { ...s.texts, talks: { ...s.texts.talks, middle: [4, 5, 16, 20, 21] } } }); await page.evaluate(() => { parzelle17.state.x = 775; parzelle17.state.y = parzelle17.neighbor.y; }); await press(page, "e"); await dialogShown(page); await press(page, "1"); await begin();
+  ok("ein Gespräch am Zaun wird zur Quelle", (await state()).sources.join() === "talks.middle.4");
+  await set({ x: 114, y: 290 }); await page.waitForTimeout(400); await press(page, "e"); await option("Schlafen"); await page.waitForTimeout(800); await dialogShown(page); s = await state(); ok("ein gelesener Aushang auch", s.day === 3 && s.sources[1] === `notices.middle.${s.texts.notices.middle[1]}`); await press(page, "1");
+  await set({ sources: ["talks.middle.4", "notices.middle.2", "notices.middle.17", "notices.middle.18", "notices.middle.33"] }); await inspect();
+  ok("Abmahnung mit Einspruch", (await state()).outcome === "warning" && await button().isEnabled()); await option("Einspruch"); await image(page, "appeal_form");
+  s = await state(); const offered = await choices(); ok("vier Bestimmungen, genau eine richtig", offered.length === 5 && s.appeal.choices.filter(x => x[1]).length === 1 && new Set(s.appeal.choices.map(x => x[0])).size === 4 && !/undefined|\{/.test(offered.join()));
+  await option("Doch lieber nicht"); await page.reload(); await page.waitForFunction(() => parzelle17.startScreen); await page.waitForTimeout(200); await page.getByRole("button", { name: "Letzter Bescheid" }).click(); await option("Einspruch"); ok("nach dem Neuladen dieselbe Auswahl", (await choices()).join() === offered.join());
+  await answer(false); ok("falsch zitiert: höflich zurückgewiesen, mit Auflösung", (await text("text")).includes("Zurückgewiesen") && (await text("text")).includes("Richtig wäre gewesen")); await image(page, "appeal_dismissed"); await option("Zurück");
+  s = await page.evaluate(() => ({ outcome: parzelle17.state.outcome, filed: parzelle17.records.weeks[0].outcome })); ok("Abmahnung bleibt, kein zweiter Versuch", s.outcome === "warning" && s.filed === "warning" && await button().isDisabled());
+
+  await option("Neue Woche"); await begin(); await set({ sources: [] }); await inspect(); ok("ohne Quellen kein Einspruch", (await state()).outcome === "warning" && !await button().count());
+  await option("Neue Woche"); await begin(); await set({ sources: ["notices.middle.2", "notices.middle.17", "notices.middle.18"] }); await inspect(); await option("Einspruch"); await answer(true); ok("richtig zitiert: stattgegeben", (await text("text")).includes("Stattgegeben")); await image(page, "appeal_upheld"); await option("Zum neuen Bescheid");
+  const upheld = async () => (await text("title")) === "Duldungsbescheid nach Einspruch" && (await text("text")).includes("geduldet") && !await button().count(); ok("aus der Abmahnung wird eine Duldung", await upheld()); await image(page, "appeal_verdict");
+  await option("Bild"); ok("Bescheid als Bild nach dem Einspruch", await page.locator("img.certificate").count() === 1); await page.waitForTimeout(400); await page.locator("img.certificate").screenshot({ path: "tests/screenshots/appeal_certificate.png" });
+  await page.reload(); await page.waitForFunction(() => parzelle17.startScreen); await page.waitForTimeout(200); await page.getByRole("button", { name: "Letzter Bescheid" }).click(); await page.waitForTimeout(200);
+  ok("auch nach dem Neuladen und im Aktenordner", await upheld() && await page.evaluate(() => parzelle17.records.weeks.map(x => x.outcome).join()) === "warning,warning,tolerated");
 }
 
 async function countersInGame(page) {
@@ -208,11 +237,11 @@ async function finds(page) { // Fundsachen: Auftauchen, die drei Entscheidungen,
 
 async function oldState(page) { // Spielstand von vor den Zusatzregeln
   await page.evaluate(() => {
-    const s = JSON.parse(JSON.stringify(parzelle17.state)); delete s.extraRules; delete s.counters; delete s.texts; delete s.noticeEffects; delete s.finds; s.day = 3;
+    const s = JSON.parse(JSON.stringify(parzelle17.state)); delete s.extraRules; delete s.counters; delete s.texts; delete s.noticeEffects; delete s.sources; delete s.finds; s.day = 3;
     addEventListener("pagehide", () => { localStorage.clear(); localStorage.setItem("parzelle17.week.v2", JSON.stringify(s)); });
   });
   await reload(page);
-  const good = await page.evaluate(() => parzelle17.state.day === 3 && parzelle17.state.extraRules.length === 0);
+  const good = await page.evaluate(() => parzelle17.state.day === 3 && parzelle17.state.extraRules.length === 0 && parzelle17.state.sources.join() === "notices.middle.0,notices.middle.1");
   ok("alter Spielstand lädt", good && !await page.evaluate(() => parzelle17.dialogOpen));
 }
 
@@ -220,7 +249,7 @@ async function oldState(page) { // Spielstand von vor den Zusatzregeln
   const browser = await chromium.launch();
   try {
     // zwei Gruppen, sonst reißen bei so vielen Seiten zugleich die Zeitlimits
-    for (const group of [[scoreRules, countersInGame, noticeEffects, guide, oldState], [exemptions, applications, recordFolder, reading, finds]]) await Promise.all(group.map(async t => t(await newPage(browser, t.name))));
+    for (const group of [[scoreRules, countersInGame, noticeEffects, guide, oldState], [exemptions, applications, recordFolder, reading], [appeal, finds]]) await Promise.all(group.map(async t => t(await newPage(browser, t.name))));
   } catch (e) { ok(e.message, false); }
   await browser.close(); finish();
 })();

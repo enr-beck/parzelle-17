@@ -140,6 +140,13 @@ export const SEASON_TEXTS_EN = {
   },
 
   monday: {
+    appealed: [
+      { says: "I have given your appeal further thought. It is still correct. I had hoped that would wear off overnight.",
+        answers: [
+          { t: "Your notices are simply well written.", a: "Nobody has … ever said that. I write each one three times. The first two are for the drawer." },
+          { t: "I read the board every morning.", a: "I know. Your lips move. Somewhat more slowly at the good parts." },
+          { t: "I suppose I won, then.", a: "In this association, one does not win. One is right. It is lonelier." } ] },
+    ],
     good: [
       { says: "Your report from yesterday was empty. I looked at it again in the evening. It was still empty. One does not get used to it.",
         answers: [

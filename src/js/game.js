@@ -28,14 +28,15 @@ function newState() {
   return { v: 2, finds: drawFinds(), phase: "playing", day: 1, clock: CONFIG.DAY_START, energy: CONFIG.ENERGY_PER_DAY, money: CONFIG.START_MONEY, fields,
     stock: Object.fromEntries(BASE_CROPS.map(s => [s, 0])), hedge: CONFIG.HEDGE_START, disturbances: 0, relationship: CONFIG.RELATIONSHIP_START,
     talked: false, gifts: 0, compost: false, portions: 0, pumpkin: "unknown", // unknown, discovered, friend, leverage
-    tool: "hoe", selectedCrop: "radish", x: 220, y: 330, steps: {}, extraRules: [], noticeEffects: {}, counters: { red: 0, watering: 0 }, stats: { harvest: 0, gifts: 0, income: 0 } };
+    tool: "hoe", selectedCrop: "radish", x: 220, y: 330, steps: {}, extraRules: [], noticeEffects: {}, sources: [], counters: { red: 0, watering: 0 }, stats: { harvest: 0, gifts: 0, income: 0 } };
 }
 function save(always) { if (state && (active || always === true)) try { localStorage.setItem(state.season ? SEASON_KEY : WEEK_KEY, JSON.stringify(state)); } catch (e) { /* ohne Speicher spielbar */ } }
 function load(key = WEEK_KEY, text) { // text: Stand aus einer Datei statt aus dem Speicher
   try { const s = JSON.parse(text ?? localStorage.getItem(key)); if (!s || s.v !== 2 || s.fields.length !== FIELD_COUNT || (key === SEASON_KEY) !== !!s.season) return null; s.extraRules = (s.extraRules || []).filter(id => EXTRA_RULES[id] && CONFIG.EXTRA_RULES[id]); s.counters = s.counters || { red: 0, watering: 0 }; s.texts = s.texts || FIRST_TEXTS();
     s.finds = s.finds || { hoed: 0, at: [] }; if (!isFind(s.finds.open)) delete s.finds.open;
     const granted = s.application?.granted; if (granted && (!CONFIG.APPLICATIONS.EASING[granted] || (EXTRA_RULES[granted] && !s.extraRules.includes(granted)))) s.application.granted = null; // Regel gibt es nicht mehr
-    s.noticeEffects = Object.fromEntries(Object.entries(s.noticeEffects || {}).filter(([, [id]]) => CONFIG.NOTICE_EFFECTS[id])); return s; } catch (e) { return null; }
+    s.noticeEffects = Object.fromEntries(Object.entries(s.noticeEffects || {}).filter(([, [id]]) => CONFIG.NOTICE_EFFECTS[id]));
+    s.sources = s.sources || pastNotices(s); return s; } catch (e) { return null; }
 }
 /* Es liegt ein Stand da, der sich nicht laden lässt: beschädigt, aus einer anderen Fassung oder noch unter dem alten Schlüssel „…v1“ */
 const OLD_KEYS = { [WEEK_KEY]: "parzelle17.v1", [SEASON_KEY]: "parzelle17.saison.v1" };
@@ -124,11 +125,18 @@ function effectHtml() { // was der heutige Aushang bewirkt, in klaren Worten
   const w = CONFIG.NOTICE_EFFECTS[id], hour = m => UI.hour(clockTime(m));
   return `<p><b>${T.label}</b> ${T[id]({ growth: w.hedgeGrowth, usual: CONFIG.HEDGE_GROWTH, percent: Math.round((w.priceFactor - 1) * 100), portions: w.portions, from: hour(w.from ?? w.quietFrom ?? 0), to: hour(CONFIG.QUIET_TO) })}</p>`;
 }
+/* Schlüssel des heutigen Textes, z. B. "notices.middle.3". Aushänge mit Wirkung und Gespräche der Saison am Montag haben keinen */
+function textKey(kind, s = state, day = s.day) {
+  if (kind === "notices" ? s.noticeEffects[day] : s.monday && day === 1) return null;
+  const part = day >= CONFIG.DAYS ? "last" : day === 1 && TEXT_POOL[kind].first ? "first" : "middle", l = s.texts[kind][part], i = l[Math.max(0, day - 2) % l.length];
+  return `${kind}.${part}.${TEXT_POOL[kind][part][i] ? i : 0}`;
+}
+const pastNotices = s => Array.from({ length: Math.max(0, s.day - 1) }, (_, i) => textKey("notices", s, i + 2)).filter(Boolean); // für Stände von vor dem Einspruch
+function rememberSource(kind) { const k = textKey(kind); if (k && !state.sources.includes(k)) state.sources.push(k); } // gelesen oder gehört: darauf darf sich ein Einspruch berufen
 function dayText(kind) {
   const effect = kind === "notices" && state.noticeEffects[state.day]; if (effect) { const l = TEXT_POOL.noticeEffects[effect[0]]; return l[effect[1]] ?? l[0]; }
   if (kind === "talks" && state.monday && state.day === 1) return SEASON_TEXTS.monday[state.monday[0]][state.monday[1]]; // Saison ab Woche 2
-  const part = state.day >= CONFIG.DAYS ? "last" : state.day === 1 && TEXT_POOL[kind].first ? "first" : "middle", l = state.texts[kind][part];
-  return TEXT_POOL[kind][part][l[Math.max(0, state.day - 2) % l.length]] ?? TEXT_POOL[kind][part][0];
+  return textKey(kind).split(".").reduce((o, k) => o[k], TEXT_POOL);
 }
 /* Kommentar der Begehung, z. B. comment("hedge.good"): seltenster zuerst. Erst beim Abheften gilt er als gehört. */
 const heard = new Set();
@@ -288,7 +296,7 @@ function giveGift(back) {
 }
 function talk() {
   if (isQuiet()) return dialog({ title: UI.kowalke.resting, text: `<p>${UI.kowalke.restingText}</p>`, options: [{ t: UI.kowalke.tiptoe }] });
-  playSound("talk");
+  playSound("talk"); rememberSource("talks");
   const g = dayText("talks"), basket = crops.some(s => state.stock[s]), o = [];
   state.steps.talk = true;
   if (!state.talked) g.answers.forEach(a => o.push({ t: a.t, f: () => { state.talked = true; changeRelationship(a.p + (a.p > 0 && isPlaced("hedgehogHouse") ? DECOR.hedgehogHouse.talk : 0)); if (a.p > 0) showHearts(); playSound("talk"); dialog({ title: UI.kowalke.name, image: a.p > 4 ? "mild" : a.p < 0 ? "outraged" : "stern", text: speech(a.a) + `<p>${a.p > 4 ? UI.kowalke.pleased : a.p < 0 ? UI.kowalke.cross : UI.kowalke.neutral}</p>`, options: [{ t: UI.next, f: basket || state.pumpkin === "discovered" ? talk : null }] }); } }));
@@ -411,6 +419,7 @@ function sleep() {
     if (thirsty) z.push(T.thirsty(thirsty));
     if (ripe) z.push(T.ripe(ripe));
     if (state.pumpkin === "friend" && state.day === CONFIG.READING.day) z.push(fill(TEXTS.reading.morning, readingValues()));
+    rememberSource("notices"); save();
     dialog({ title: T.title(state.day, CONFIG.DAYS), text: dayText("notices") + effectHtml() + `<p>${z.join(" ")}</p>`, options: [{ t: T.noted }] });
   }, 750);
 }
@@ -424,7 +433,7 @@ function evaluateGarden(s = state) {
   return { v, n, count, outcome };
 }
 const exemptions = () => { const r = evaluateGarden(), strict = evaluateGarden({ ...state, application: null }); return strict.v.map((x, i) => x && !r.v[i]); }; // wo erst die Ausnahme den Verstoß verhindert
-const ruleResult = (r, i, tolerated) => r.v[i] ? tolerated ? UI.verdict.overlooked : UI.verdict.breach : exemptions()[i] ? UI.verdict.exempt : UI.verdict.met;
+const ruleResult = (r, i, tolerated) => r.v[i] ? tolerated ? state.appeal?.upheld ? UI.appeal.waived : UI.verdict.overlooked : UI.verdict.breach : exemptions()[i] ? UI.verdict.exempt : UI.verdict.met;
 function pattern() { // wie der Garten angelegt ist, Schlüssel in TEXTS.inspection.impression
   const a = state.fields.map(f => f.crop), n = a.filter(Boolean).length, kinds = [...new Set(a.filter(Boolean))];
   if (n < 6) return "empty";
@@ -463,20 +472,52 @@ function inspection() {
 function conclude() { state.outcome = evaluateGarden().outcome; state.phase = "ended"; state.season ? fileSeasonWeek() : fileWeek(); verdict(); playSound("stamp"); }
 function verdict() {
   if (state.season) return seasonVerdict();
-  active = false; const e = TEXTS.outcomes[state.outcome], r = evaluateGarden(), names = [...UI.rules.names, ...state.extraRules.map(id => TEXTS.extraRules[id].name)], tolerated = state.outcome === "tolerated" || state.outcome === "standoff";
+  active = false; const e = outcomeTexts(), r = evaluateGarden(), names = [...UI.rules.names, ...state.extraRules.map(id => TEXTS.extraRules[id].name)], tolerated = state.outcome === "tolerated" || state.outcome === "standoff";
   dialog({ title: e.title, image: e.mood, text: `<div class="stamp ${state.outcome}">${e.stamp}</div><p>${e.text}</p>
     <div class="checks">${names.map((n, i) => `<span>${n}</span><span class="${r.v[i] ? "bad" : "good"}">${ruleResult(r, i, tolerated)}</span>`).join("")}
     <span>${UI.verdict.harvests}</span><span>${state.stats.harvest}</span><span>${UI.verdict.cash}</span><span>${money(state.money)}</span><span>${UI.verdict.relationship}</span><span>${relationshipWord(state.relationship)}</span></div>`,
-    options: [{ t: UI.start.weekNew, h: CONFIG.EXTRA_RULES_PER_WEEK ? UI.verdict.newAmendments : "", f: newWeek }, { t: UI.records.open, f: () => recordFolder(verdict) }, certificateOption(() => weekCertificate(e.title, UI.certificate.week), verdict), startOption()] });
+    options: [{ t: UI.start.weekNew, h: CONFIG.EXTRA_RULES_PER_WEEK ? UI.verdict.newAmendments : "", f: newWeek }, ...appealOption(verdict), { t: UI.records.open, f: () => recordFolder(verdict) }, certificateOption(() => weekCertificate(e.title, UI.certificate.week), verdict), startOption()] });
+}
+
+/* ---------- Einspruch gegen eine Abmahnung ---------- */
+/* state.sources: Aushänge und Gespräche dieser Woche. state.appeal: { choices: [[Schlüssel, richtig wiedergegeben]], cited: gewählte Position, upheld }.
+   Die Auswahl wird einmal gezogen und gespeichert, sonst verriete ein zweiter Blick die Lösung. */
+const citation = ([key, correct]) => TEXTS.appeal.citations[key][correct ? 0 : 1];
+const outcomeTexts = () => ({ ...TEXTS.outcomes[state.outcome], ...(state.appeal?.upheld && TEXTS.appeal.verdict) });
+function appealChoices() {
+  const known = key => !!TEXTS.appeal.citations[key], saved = state.appeal?.choices; if (saved?.every(([key]) => known(key))) return saved;
+  const shuffle = l => l.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  return shuffle(shuffle(state.sources.filter(known)).slice(0, CONFIG.APPEAL.choices).map((key, i) => [key, i === 0]));
+}
+function appealOption(back) {
+  const T = UI.appeal, used = state.appeal?.upheld === false, spent = !!state.season && state.season.chronicle.filter(x => x.appealed).length >= CONFIG.APPEAL.upheldPerSeason;
+  if (state.outcome !== "warning" || appealChoices().length < 2) return []; // wer nichts gelesen hat, kann sich auf nichts berufen
+  return [{ t: T.open, h: used ? T.used : spent ? T.spent : T.hint, disabled: used || spent, f: () => appealForm(back) }];
+}
+function appealForm(back) {
+  const T = UI.appeal, choices = appealChoices(); state.appeal = { choices }; save(true);
+  dialog({ title: T.title, image: "stern", text: TEXTS.appeal.form, options: [...choices.map((x, i) => ({ t: citation(x), f: () => decideAppeal(i, back) })), { t: T.back, f: back }] });
+}
+function decideAppeal(i, back) {
+  const { choices } = state.appeal, upheld = choices[i][1], decision = upheld ? "upheld" : "dismissed", T = UI.appeal; Object.assign(state.appeal, { cited: i, upheld });
+  if (upheld) withdrawWarning(); const quote = comment(decision, "appeal"); rememberHeard(); saveRecords(); save(true); playSound("stamp");
+  dialog({ title: T.decision, image: upheld ? "caught" : "mild", text: `<div class="stamp ${upheld ? "" : "warning"}">${T.stamps[decision]}</div>${speech(quote)}<p><b>${T.cited}</b> ${citation(choices[i])}</p>${upheld ? "" : `<p><b>${T.correct}</b> ${citation(choices.find(x => x[1]))}</p>`}`,
+    options: [{ t: T.done[decision], f: back }] });
+}
+function withdrawWarning() { // Die Woche ist schon abgeheftet: Stand, Saisonchronik und Aktenordner nachtragen
+  const q = state.season, filed = (q ? records.season.weeks : records.weeks).at(-1), change = { outcome: "tolerated", appealed: true };
+  if (filed?.outcome === "warning" && (q ? filed.number === q.number && filed.week === q.week : filed.harvest === state.stats.harvest && filed.money === state.money)) Object.assign(filed, change); // fehlt, wenn der Ordner vernichtet wurde
+  if (q) { q.warnings--; Object.assign(q.chronicle.at(-1), change); }
+  state.outcome = "tolerated";
 }
 
 /* ---------- Bescheid als Bild ---------- */
 const certificateOption = (content, back) => ({ t: UI.certificate.open, f: () => certificate(content(), back) });
 const quoteFor = list => list[(state.stats.harvest + state.hedge + state.money) % list.length]; // derselbe Bescheid zeigt immer dasselbe Zitat
 function weekCertificate(title, place) {
-  const o = state.outcome, e = TEXTS.outcomes[o], r = evaluateGarden(), T = UI.verdict, tolerated = o === "tolerated" || o === "standoff";
+  const o = state.outcome, e = outcomeTexts(), r = evaluateGarden(), T = UI.verdict, tolerated = o === "tolerated" || o === "standoff";
   const rules = [...UI.rules.names, ...state.extraRules.map(id => TEXTS.extraRules[id].name)].map((name, i) => ({ name, value: (i ? "" : UI.certificate.meters(state.hedge) + ", ") + ruleResult(r, i, tolerated), tone: r.v[i] ? "bad" : "good" }));
-  return { title, place, stamp: e.stamp, style: o, mood: e.mood, quote: quoteFor(TEXTS.certificate.outcomes[o]), rows: [...rules, { name: state.season ? T.harvestsWeek : T.harvests, value: state.stats.harvest }, { name: T.relationship, value: relationshipWord(state.relationship) }] };
+  return { title, place, stamp: e.stamp, style: o, mood: e.mood, quote: quoteFor(state.appeal?.upheld ? TEXTS.appeal.certificate : TEXTS.certificate.outcomes[o]), rows: [...rules, { name: state.season ? T.harvestsWeek : T.harvests, value: state.stats.harvest }, { name: T.relationship, value: relationshipWord(state.relationship) }] };
 }
 function endingCertificate() {
   const q = state.season, e = SEASON_TEXTS.endings[q.ending], c = q.chronicle, T = UI.verdict, C = UI.certificate;
@@ -630,7 +671,7 @@ function drawSeasonTexts() { // wie drawTexts, aber ohne Wiederholung innerhalb 
   rememberTexts(t); return t;
 }
 function drawMonday() { // Gespräch am ersten Tag, passend zum letzten Bescheid
-  const q = state.season, e = q.chronicle[q.chronicle.length - 1].outcome, kind = e === "warning" ? e : e === "tolerated" || e === "standoff" ? "tolerated" : "good";
+  const q = state.season, { outcome: e, appealed } = q.chronicle[q.chronicle.length - 1], kind = appealed ? "appealed" : e === "warning" ? e : e === "tolerated" || e === "standoff" ? "tolerated" : "good";
   const i = Math.max(0, SEASON_TEXTS.monday[kind].findIndex((_, i) => !q.mondays.includes(kind + i))); q.mondays.push(kind + i); return [kind, i];
 }
 
@@ -644,13 +685,13 @@ function fileSeasonWeek() {
   q.chronicle.push(week); records.season.weeks.push(week); records.season.started = Math.max(records.season.started, q.number); saveRecords(); save(true);
 }
 function seasonVerdict() {
-  active = false; const q = state.season, T = SEASON_TEXTS, e = TEXTS.outcomes[state.outcome], r = evaluateGarden(), isWarning = state.outcome === "warning", list = T.verdicts[state.outcome], tolerated = state.outcome === "tolerated" || state.outcome === "standoff";
+  active = false; const q = state.season, T = SEASON_TEXTS, e = outcomeTexts(), r = evaluateGarden(), isWarning = state.outcome === "warning", list = T.verdicts[state.outcome], tolerated = state.outcome === "tolerated" || state.outcome === "standoff";
   const number = isWarning ? q.warnings - 1 : q.chronicle.filter(x => x.outcome === state.outcome).length - 1, names = [...UI.rules.names, ...state.extraRules.map(id => TEXTS.extraRules[id].name)], gone = q.warnings >= SEASON.WARNINGS_MAX;
-  dialog({ title: UI.verdict.title(q.week, isWarning ? T.warningTitles[number] || e.title : e.title), image: e.mood, text: `<div class="stamp ${state.outcome}">${e.stamp}</div><p>${list[number % list.length]}${state.outcome === "tolerated" ? " " + T.leniency : ""}</p>
+  dialog({ title: UI.verdict.title(q.week, isWarning ? T.warningTitles[number] || e.title : e.title), image: e.mood, text: `<div class="stamp ${state.outcome}">${e.stamp}</div><p>${state.appeal?.upheld ? e.text : list[number % list.length] + (state.outcome === "tolerated" ? " " + T.leniency : "")}</p>
     <div class="checks">${names.map((n, i) => `<span>${n}</span><span class="${r.v[i] ? "bad" : "good"}">${ruleResult(r, i, tolerated)}</span>`).join("")}
     <span>${UI.verdict.harvestsWeek}</span><span>${state.stats.harvest}</span><span>${UI.verdict.cashWeek}</span><span>${money(state.money)}</span><span>${UI.verdict.relationship}</span><span>${relationshipWord(state.relationship)}</span><span>${UI.verdict.warnings}</span><span>${UI.verdict.warningsOf(q.warnings, SEASON.WARNINGS_MAX)}</span></div>
     ${!gone && T.outlook[q.week] ? `<p class="outlook">${T.outlook[q.week]}</p>` : ""}`,
-    options: [{ t: gone ? UI.verdict.handInKey : q.week >= SEASON.WEEKS ? UI.verdict.review : isWarning ? UI.verdict.hangUp : UI.verdict.choose, f: afterVerdict }, { t: UI.records.open, f: () => recordFolder(seasonVerdict) }, certificateOption(() => weekCertificate(isWarning ? T.warningTitles[number] || e.title : e.title, UI.certificate.seasonWeek(q.number, q.week)), seasonVerdict)] });
+    options: [{ t: gone ? UI.verdict.handInKey : q.week >= SEASON.WEEKS ? UI.verdict.review : isWarning ? UI.verdict.hangUp : UI.verdict.choose, f: afterVerdict }, ...appealOption(seasonVerdict), { t: UI.records.open, f: () => recordFolder(seasonVerdict) }, certificateOption(() => weekCertificate(isWarning ? T.warningTitles[number] || e.title : e.title, UI.certificate.seasonWeek(q.number, q.week)), seasonVerdict)] });
 }
 function afterVerdict() {
   const q = state.season, options = SEASON.UNLOCKS[q.week - 1];
@@ -678,7 +719,7 @@ function nextWeek() {
   state.hedge = Math.max(state.hedge + CONFIG.HEDGE_GROWTH, SEASON.MONDAY_HEDGE_MIN); state.relationship = Math.max(0, state.relationship + SEASON.RELATIONSHIP_WEEK_CHANGE);
   const subsidy = state.money < SEASON.MONDAY_MONEY_MIN; if (subsidy) state.money = SEASON.MONDAY_MONEY_MIN;
   Object.assign(state, { finds: drawFinds(), phase: "transition", day: 1, clock: CONFIG.DAY_START, energy: maxEnergy(), disturbances: 0, talked: false, gifts: 0, compost: false, counters: { red: 0, watering: 0 }, stats: { harvest: 0, gifts: 0, income: 0 }, filed: false, x: M.HUT.tx, y: M.HUT.ty + 8 });
-  delete state.outcome; delete state.application; delete state.read; q.satToday = false; NPC.y = 300; NPC.resting = false; shout.call = null; warnedDay = 0;
+  delete state.outcome; delete state.application; delete state.appeal; state.sources = []; delete state.read; q.satToday = false; NPC.y = 300; NPC.resting = false; shout.call = null; warnedDay = 0;
   const expired = drawAmendment(); state.texts = drawSeasonTexts(); state.noticeEffects = drawNoticeEffects(); state.monday = drawMonday();
   q.transition = { grown, overgrown, protectedCount, carriedOver: state.fields.filter(f => f.old).length, subsidy, expired }; saveRecords(); save(true);
 }

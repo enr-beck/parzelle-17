@@ -11,6 +11,8 @@ Auf dem Startbildschirm wählst du zwischen zwei Modi. Beide haben einen eigenen
 
 In beiden Modi liegt in der Laube ein Formularblock: Einmal je Woche lässt sich gegen Gebühr eine Ausnahme beantragen. Frau Kowalke genehmigt, lehnt ab oder genehmigt etwas anderes.
 
+Gegen eine Abmahnung ist ein Einspruch möglich: Wer noch weiß, was in der Woche am Brett stand oder am Zaun gesagt wurde, kommt mit einer Duldung davon.
+
 | Startbildschirm | Gespräch am Zaun | Auf dem Handy |
 |:---:|:---:|:---:|
 | <img src="https://enr-beck.github.io/parzelle-17/screenshots/start.png" width="340" alt="Startbildschirm mit der Wahl zwischen einer Woche und einer Saison"> | <img src="https://enr-beck.github.io/parzelle-17/screenshots/talk.png" width="340" alt="Gespräch mit Frau Kowalke und mehreren Antworten"> | <img src="https://enr-beck.github.io/parzelle-17/screenshots/mobile.png" width="150" alt="Handyansicht hochkant mit Laube und Beet"> |
@@ -112,10 +114,10 @@ npm test
 
 | Skript | Prüft | Dauer |
 |---|---|---|
-| `node tests/rules.js` | Zusatzregeln, Anträge, Aushänge mit Wirkung, Fundsachen, Aktenordner, Spielanleitung, Vorlesestunde, unvollständige Spielstände | etwa 25 Sekunden |
+| `node tests/rules.js` | Zusatzregeln, Anträge, Einspruch, Aushänge mit Wirkung, Fundsachen, Aktenordner, Spielanleitung, Vorlesestunde, unvollständige Spielstände | etwa 25 Sekunden |
 | `node tests/texts.js` | Vier Wochen ohne wiederholte Texte | gut 1 Minute |
 | `node tests/weeks.js` | Ganze Wochen bis zu allen fünf Ausgängen | 4 bis 5 Minuten |
-| `node tests/season.js` | Alle acht Saisonwochen, Übergang, Freischaltungen, Nachträge, Abmahnungen, Fortsetzungsgeschichte, Finale mit allen Ausgängen | etwa 4 bis 5 Minuten |
+| `node tests/season.js` | Alle acht Saisonwochen, Übergang, Freischaltungen, Nachträge, Abmahnungen, Einspruch, Fortsetzungsgeschichte, Finale mit allen Ausgängen | etwa 4 bis 5 Minuten |
 | `node tests/incompatible-saves.js` | Hinweis bei Spielständen, die nicht mehr passen | wenige Sekunden |
 | `node tests/transfer.js` | Spielstand mitnehmen: Datei erzeugen, einlesen, falsche Dateien ablehnen | wenige Sekunden |
 | `node tests/language.js` | Übersetzung vollständig, Sprachwahl, eine Woche in beiden Modi und das Finale auf Englisch | gut 1 Minute |

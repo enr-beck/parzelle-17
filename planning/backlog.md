@@ -30,7 +30,6 @@ Noch nicht entschieden.
 ### Kleinere Ergänzungen
 
 4. **Neue Nachträge** (klein je Nachtrag). „Symmetriegebot“: Das Beet ist spiegelbildlich, die Erkennung gibt es schon. „Grußpflicht“: jeden Tag ein Gespräch am Zaun. „Feierabendgebot“: ab 18 Uhr kein Werkzeug mehr in der Hand. Jede Kombination mit den vorhandenen muss erfüllbar bleiben.
-7. **Einspruch einlegen** (mittel). Nach einer Abmahnung darf man sich einmal auf einen Paragrafen berufen, der irgendwann in einem Aushang oder Gespräch vorkam. Wer aufgepasst hat, kommt mit einer Duldung davon. Alle anderen erhalten eine sehr höfliche Ablehnung.
 8. **Verschärfte Einzelwoche** (klein). Vor Beginn wählbar: „Schonfrist“ ohne Nachtrag, „üblich“ mit zwei, „Satzung von 1962“ mit vier. Ob sich immer vier zugleich erfüllen lassen, muss vorher geprüft werden. Gibt Geübten einen Grund für weitere Wochen.
 
 ### Komfort
@@ -79,6 +78,15 @@ Alle Werte stehen unter `FINDS` in `src/js/balance.js`:
 - **Zwei Funde je Woche,** in beiden Modi, der erste nach vier bis acht gehackten Feldern. Noch nicht Gefundenes kommt zuerst. Das Register im Aktenordner überdauert Wochen und Saisons.
 - **Zu jedem Fund passt eine Entscheidung,** der Text gibt einen Hinweis. Die passende bringt etwas Beziehung, zu Unrecht Behaltenes kostet welche.
 - **Jede Entscheidung hat einen eigenen Preis:** Behalten gibt Energie zurück, Melden dauert eine halbe Stunde. Regeln und Nachträge sind nie betroffen, auch „Unbestechlichkeit“ nicht: Zurückgeben ist kein Geschenk.
+
+### Einspruch gegen Abmahnungen
+
+In beiden Modi, direkt auf dem Bescheid. Werte unter `APPEAL` in `src/js/balance.js`:
+
+- **Aufpassen zahlt sich aus:** Zur Wahl stehen vier Bestimmungen aus den Aushängen und Gesprächen dieser Woche, nur eine ist richtig wiedergegeben. Gezählt wird, was man wirklich gelesen oder gehört hat.
+- **Ein Versuch je Abmahnung.** Die Auswahl bleibt gleich, auch nach dem Neuladen.
+- **In der Saison höchstens einmal mit Erfolg,** wie beim Kürbis. Sonst wäre die dritte Abmahnung für aufmerksame Spieler keine Gefahr mehr.
+- **Kein Preis:** Ein abgelehnter Einspruch kostet nichts, ein erfolgreicher auch kein Wohlwollen. Danach gibt es wie bei jeder Duldung eine Vergünstigung.
 
 ### Spielstand mitnehmen
 

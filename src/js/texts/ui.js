@@ -236,6 +236,11 @@ export const UI = {
     harvestsWeek: "Ernten diese Woche", cashWeek: "Kasse", warnings: "Abmahnungen", warningsOf: (n, max) => `${n} von ${max}`,
     title: (week, t) => `Woche ${week}: ${t}`, handInKey: "Den Schlüssel abgeben", review: "Zum Rückblick auf die Saison", hangUp: "Abmahnung aufhängen", choose: "Vergünstigung auswählen",
   },
+  appeal: { // Einspruch gegen eine Abmahnung
+    open: "Einspruch einlegen", hint: "ein Versuch", used: "wurde zurückgewiesen", spent: "in dieser Saison schon stattgegeben",
+    title: "Einspruch gegen die Abmahnung", back: "Doch lieber nicht", decision: "Entscheidung über Ihren Einspruch", cited: "Sie beriefen sich auf:", correct: "Richtig wäre gewesen:", waived: "geduldet",
+    stamps: { upheld: "Stattgegeben", dismissed: "Zurückgewiesen" }, done: { upheld: "Zum neuen Bescheid", dismissed: "Zurück zur Abmahnung" },
+  },
   certificate: { // Bescheid als Bild
     open: "Bescheid als Bild", title: "Beglaubigte Abschrift", share: "Teilen", save: "Bild speichern", back: "Zurück zum Bescheid", file: "bescheid-parzelle-17.png",
     week: "Parzelle 17, Einzelwoche", seasonWeek: (season, week) => `Parzelle 17, Saison ${season}, Woche ${week}`, season: n => `Parzelle 17, Bescheid über die Saison ${n}`,
