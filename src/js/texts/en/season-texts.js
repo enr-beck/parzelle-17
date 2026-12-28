@@ -241,6 +241,7 @@ export const SEASON_TEXTS_EN = {
       neighbors: ["Once again, radishes and lettuces were not present at the same time this week. They are avoiding each other. One knows how it is.", "One of the two is missing again. By now I am mentally putting out two chairs. Far apart."],
       cash: ["€{n} in the cash box, and the basket is bulging. I looked it up a second time. Vegetables are still not cash.", "€{n} and a basket like a vault. Should there ever be courgette inflation, we shall speak again."],
       gifts: ["Again, no gifts. And again, we are keeping silent. We have become quite good at it.", "No gifts. This time I have entered our joint silence under “Social Activities”."],
+      symmetry: ["Again, nothing on the left and nothing on the right. The emptiness is developing a distinct style.", "Both halves are empty, and equally so. I measured. It did not take long."],
     },
     even: ["An even number again, {n}. The tomatoes have linked arms. It looks like a small wedding.", "{n} tomato beds. I did not even count any more. I only looked out for lonely faces."],
     red: ["This Thursday, too, remained free of red. It has grown used to the attention.", "Thursday: no red. Friday has enquired about the terms."],
@@ -252,6 +253,9 @@ export const SEASON_TEXTS_EN = {
     watering: ["Watering hours were observed again. The rain barrel now sleeps through the night.", "Watering took place in the morning. The vegetables are setting their alarm for half past seven."],
     gifts: ["Again, no gifts. The plate is still there. I water it along with the rest.", "No gifts. I have looked up when this amendment expires. For purely professional reasons."],
     showBasket: ["Items in the show basket: {n}. Morale is slowly becoming self-supporting.", "Items in the show basket: {n}. I looked at one of them from the side. It looked back. Impeccable."],
+    symmetry: ["Left and right match once more. A butterfly stayed for a while. It took the bed for a relative.", "A mirror image again. It moved me to rearrange my teacups at home. Unfortunately, there are five."],
+    greeting: ["Again, a greeting every day. I now arrive at the fence five minutes early. That does not mean anything.", "Seven days, seven greetings. The tally requires a second sheet. I chose the good paper."],
+    afterHours: ["This week, too, work ended at {from}. The shears have taken up a hobby. They lie down.", "After {from}, all was quiet in the tool cupboard. I listened briefly. In an official capacity."],
   },
 
   scenes: {

@@ -55,6 +55,9 @@ export const BALANCE = {
     watering:   { to: 13 * 60, allowed: 1 }, // späteres Gießen: so oft geduldet
     gifts:      {},                          // keine Geschenke an die Vorsitzende
     showBasket: { pieces: 4 },               // so viel Gemüse liegt bei der Begehung im Korb
+    symmetry:   {},                          // linke und rechte Beethälfte spiegelbildlich
+    greeting:   {},                          // jeden Tag ein Gespräch am Zaun, auch am Tag der Begehung
+    afterHours: { from: 18 * 60, allowed: 1 }, // Werkzeug nach Feierabend: so oft geduldet
   },
 
   // Anträge in der Laube: einer je Woche. Eine Ausnahme lockert immer nur, sonst gehen Kombinationen von Regeln nicht mehr auf
@@ -68,6 +71,7 @@ export const BALANCE = {
       hedge: 5, squares: 4, quiet: 1,                                      // cm höher, Felder weniger, Störungen mehr
       even: 1, red: 2, variety: 1, edge: 2, neighbors: 2,                  // even: ungerade Zahl erlaubt
       privacy: 10, cash: 20, watering: 2, gifts: 2, showBasket: 2,
+      symmetry: 2, greeting: 1, afterHours: 2,                             // ungleiche Feldpaare, Tage ohne Gespräch, Handgriffe mehr
     },
   },
 
@@ -82,6 +86,19 @@ export const BALANCE = {
     choir:   { days: [2, 6], from: 14 * 60 },         // ab dann bis zum Ende der Mittagsruhe zählt kein Lärm
     compost: { days: [2, 5], portions: 3 },           // so viele Portionen zusätzlich
     heat:    { days: [2, 6], hedgeGrowth: 0, quietFrom: 12 * 60 }, // Hecke pausiert, Mittagsruhe beginnt früher
+  },
+
+  // Fundsachen beim Hacken. AFTER_FIELDS: ein Eintrag je Fund und Woche, er taucht beim so vielten fertig gehackten Feld auf (von, bis)
+  FINDS: {
+    AFTER_FIELDS: [[4, 8], [11, 16]],
+    FITTING: 4,                  // Beziehungspunkte für die passende Entscheidung
+    WRONGLY_KEPT: -3,            // behalten, obwohl es ihr gehört oder zu melden wäre
+    KEEP_ENERGY: 2,              // Behalten macht Freude
+    REPORT_MINUTES: 30,          // so lange dauert das Formular
+    KINDS: {                     // welche Entscheidung passt: keep, return oder report. Eine Zeile löschen = taucht nicht mehr auf
+      button: "return", glove: "report", gnomeHalf: "report", marble: "keep", pencil: "return", label: "report",
+      seedPacket: "keep", jar: "return", key: "report", tin: "keep", fork: "return", coin: "keep",
+    },
   },
 
   // Geräuschkulisse: Lautstärke von 0 bis 1. dialogShare = so viel davon bleibt, solange ein Dialog offen ist

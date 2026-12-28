@@ -59,7 +59,7 @@ export const UI = {
     hoe: "Hacke nehmen (1), ein Feld hacken (E)", seed: "Dort etwas säen (3, dann E)", can: "Gießen, sonst wächst nichts (2, dann E)", talk: "Frau Kowalke am Zaun grüßen", sleep: "Weitergärtnern, dann in der Laube schlafen",
     sale: "<b>Ernte im Korb:</b> an der Laube verkaufen oder verschenken", decor: "<b>Neu:</b> Dekoration nehmen (5), auf Erde oder Rasen stellen (E)",
   },
-  hint: { walk: "Laufen mit WASD, Pfeiltasten oder Klick", walkTouch: "Antippen, um hinzulaufen", energy: ", 1 Energie", loud: "Achtung, das ist laut!" },
+  hint: { walk: "Laufen mit WASD, Pfeiltasten oder Klick", walkTouch: "Antippen, um hinzulaufen", energy: ", 1 Energie", loud: "Achtung, das ist laut!", afterHours: "Achtung, das Werkzeug hat Feierabend!" },
 
   /* Stand der Regeln */
   rules: {
@@ -79,11 +79,15 @@ export const UI = {
     watering: (n, hour, max) => `Nach ${hour} Uhr gegossen: ${n} mal (höchstens ${max})`,
     gifts: n => `Geschenke an Fr. Kowalke: ${n} (keine erlaubt)`,
     showBasket: (n, min) => `Gemüse im Korb: ${n} von ${min}`,
+    symmetry: n => `Links und rechts ungleich: ${n} mal (nie erlaubt)`,
+    greeting: (n, min) => `Tage mit Gespräch am Zaun: ${n} (mindestens ${min})`,
+    afterHours: (n, hour, max) => `Werkzeug nach ${hour} Uhr: ${n} mal (höchstens ${max})`,
     eased: { // mit genehmigtem Antrag
       even: (n, min) => `Tomatenbeete: ${n} (ab ${min}, auch ungerade)`,
       red: (n, day, max) => `Rotes an Tag ${day} geerntet: ${n} (höchstens ${max})`,
       neighbors: (n, max) => `Radieschen neben Salat: ${n} mal (höchstens ${max})`,
       gifts: (n, max) => `Geschenke an Fr. Kowalke: ${n} (höchstens ${max})`,
+      symmetry: (n, max) => `Links und rechts ungleich: ${n} mal (höchstens ${max})`,
     },
   },
 
@@ -112,6 +116,7 @@ export const UI = {
     summary: (started, done) => `Begonnene Wochen: <b>${started}</b>, abgeschlossen: <b>${done}</b>.`,
     empty: " Der Ordner ist noch leer. Er riecht aber schon nach Verwaltung.",
     verdicts: (n, all) => `Bescheide: ${n} von ${all}`, amendments: (n, all) => `Nachträge eingehalten: ${n} von ${all}`,
+    finds: (n, all) => `Fundsachen: ${n} von ${all}`, findChoice: { keep: "behalten", return: "zurückgegeben", report: "ordnungsgemäß gemeldet" }, notFound: "Noch nicht gefunden", underground: "liegt vermutlich im Boden",
     lastWeeks: "Letzte Wochen", season: "Saison",
     seasonSummary: (started, done) => `Begonnene Saisons: <b>${started}</b>, darin abgeschlossene Wochen: <b>${done}</b>.`,
     shred: "Akten vernichten", shredHint: "löscht nur den Ordner", shredTitle: "Aktenvernichtung",
@@ -165,7 +170,7 @@ export const UI = {
     gift: "Geschenkkorb für Frau Kowalke packen", giftRefused: "nimmt sie nicht mehr an", giftEnough: "heute genug geschenkt", giftResting: "sie ruht gerade",
     coffee: "Kaffee trinken", coffeeHint: "eine Stunde vergeht", coffeeDone: time => `Kaffee, schwarz, geräuschlos. Es ist ${time} Uhr.`,
     donate: "Spendendose", donateHint: "Vereinsheim, Verschiedenes",
-    wait: "Auf die Begehung warten", waitHint: "beendet die Woche", sleep: "Schlafen gehen", sleepEnergy: n => `noch ${n} Energie übrig`, sleepHint: "beendet den Tag", leave: "Wieder hinaus",
+    wait: "Auf die Begehung warten", waitHint: "beendet die Woche", sleep: "Schlafen gehen", sleepEnergy: n => `noch ${n} Energie übrig`, sleepHint: "beendet den Tag", sleepNoGreeting: "Achtung, heute noch kein Gespräch am Zaun", leave: "Wieder hinaus",
   },
   application: {
     apply: "Antrag stellen", fee: n => `Gebühr ${money(n)}`, used: "diese Woche schon gestellt",
@@ -204,6 +209,11 @@ export const UI = {
     title: "Vorlesestunde", chapter: (n, all) => `Kapitel ${n} von ${all}`, again: "noch einmal von vorn", heading: (book, n) => `${book}, Kapitel ${n}`, nothing: "Heute nicht",
     cake: n => n ? `Auf dem Zaunpfahl steht danach ein Stück Marmorkuchen. Versehentlich. <b>${n} Energie zurück.</b>` : "Auf dem Zaunpfahl steht danach ein Stück Marmorkuchen. Versehentlich.",
     bookmark: "Lesezeichen einlegen", close: "Das Buch zuklappen", tuesdays: "Dienstags",
+  },
+
+  finds: { // beim Hacken aufgetaucht
+    title: t => `Fundsache: ${t}`, keep: "Behalten", keepHint: n => `macht Freude, ${n} Energie zurück`, report: "Ordnungsgemäß melden", reportHint: n => `Formular, dauert ${n} Minuten`,
+    register: "Register der Fundsachen:", registered: (n, all) => `${n} von ${all} eingetragen. Es liegt im Aktenordner.`, done: "Weiterhacken",
   },
 
   /* Kompost, Nacht und Aushang */
@@ -279,6 +289,7 @@ export const UI = {
     tooExpensive: (x, price, cash) => `${x.name} ${x.name === x.plural ? "kosten" : "kostet"} ${money(price)}. In der Kasse: ${money(cash)}`,
     sow: x => `${x.name} säen (${money(x.seed)}, ${days(x.days)}`, goodSoil: ", guter Boden", withCompost: ", mit Kompost",
     water: x => `${x.plural} gießen`, stillWet: x => `${x.plural}: noch feucht`, watered: x => `${x.plural}: heute schon gegossen`, lateWater: "Achtung, außerhalb der Wasserzeiten!",
+    afterHoursOnce: "Ein letzter Handgriff nach Feierabend. Einmal wird es hingenommen.", afterHoursAgain: "Schon wieder nach Feierabend gearbeitet. Das ist ein Verstoß.",
     lateOnce: "Nachmittags gegossen. Einmal wird es hingenommen.", lateAgain: "Schon wieder nachmittags gegossen. Das ist ein Verstoß.",
     status: (x, t) => `${x.plural}: ${t}`, growth: (n, wet) => `noch ${days(n)}, ${wet ? "heute gegossen" : "braucht Wasser (Taste 2)"}`,
     noEnergy: "Keine Energie mehr. Schlafen in der Laube hilft.", energyGone: "Feierabend: Die Energie ist aufgebraucht. In der Laube steht ein Bett.",

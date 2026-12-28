@@ -1,5 +1,5 @@
 "use strict";
-/* Zusatzregeln, Anträge, Einspruch, Aushänge mit Wirkung, Aktenordner und unvollständige Spielstände. Dauer: etwa 25 Sekunden. */
+/* Zusatzregeln, Anträge, Einspruch, Aushänge mit Wirkung, Fundsachen, Aktenordner und unvollständige Spielstände. Dauer: etwa 25 Sekunden. */
 const { chromium, ok, finish, newPage, start, reload, image, dialogShown, press, click, fieldCenter } = require("./helpers");
 
 async function scoreRules(page) {
@@ -19,6 +19,9 @@ async function scoreRules(page) {
       watering: [s => s.counters.watering = 1, s => s.counters.watering = 2],
       gifts: [s => { }, s => s.stats.gifts = 1],
       showBasket: [s => s.stock.lettuce = 4, s => s.stock.lettuce = 3],
+      symmetry: [s => plant(s, [[0, T], [7, T], [11, R], [12, R]]), s => plant(s, [[0, T], [7, S]]), s => plant(s, [[0, T], [40, T]])],
+      greeting: [s => { s.day = 7; s.counters.greeting = 7; }, s => { s.day = 7; s.counters.greeting = 6; }],
+      afterHours: [s => s.counters.afterHours = 1, s => s.counters.afterHours = 2],
     };
     const violations = (id, change) => {
       const s = JSON.parse(JSON.stringify(parzelle17.state));
@@ -37,8 +40,10 @@ async function exemptions(page) {
   const result = await page.evaluate(() => {
     const R = "radish", S = "lettuce", T = "tomato", base = JSON.parse(JSON.stringify(parzelle17.state));
     Object.assign(base, { hedge: 119, money: 20 }); base.stock.radish = 4;
-    // erfüllt alle Regeln zugleich
+    base.day = base.counters.greeting = 7;
+    // erfüllt alle Regeln außer dem Symmetriegebot, mit mirror auch dieses
     base.fields = base.fields.map((_, i) => ({ soil: "tilled", ...(i % 8 === 7 ? { crop: T } : i < 5 ? { crop: S } : i >= 40 && i < 45 ? { crop: R } : {}) }));
+    const mirror = s => { s.fields.forEach((f, i) => { const c = i % 8, crop = c % 7 === 0 ? T : c > 1 && c < 6 ? { 0: S, 5: R }[i / 8 | 0] : null; if (crop) f.crop = crop; else delete f.crop; }); return s; };
     const clear = (s, crop, n) => s.fields.filter(f => f.crop === crop).slice(0, n).forEach(f => delete f.crop);
     const fill = s => [24, 25, 26, 27, 28].forEach(i => s.fields[i].harvested = true); // hält die Bepflanzung über 16
     // je Ausnahme: gerade noch gedeckt, danach zu viel
@@ -49,12 +54,14 @@ async function exemptions(page) {
       edge: [s => { fill(s); clear(s, T, 2); }, s => { fill(s); clear(s, T, 3); }], neighbors: [s => { s.fields[8].crop = s.fields[9].crop = R; }, s => { s.fields[8].crop = s.fields[9].crop = s.fields[10].crop = R; }],
       privacy: [s => s.hedge = 105, s => s.hedge = 104], cash: [s => s.money = 40, s => s.money = 41], watering: [s => s.counters.watering = 3, s => s.counters.watering = 4],
       gifts: [s => s.stats.gifts = 2, s => s.stats.gifts = 3], showBasket: [s => s.stock.radish = 2, s => s.stock.radish = 1],
+      symmetry: [s => { mirror(s); delete s.fields[0].crop; s.fields[8].crop = R; }, s => { mirror(s); delete s.fields[0].crop; s.fields[8].crop = s.fields[9].crop = R; }],
+      greeting: [s => s.counters.greeting = 6, s => s.counters.greeting = 5], afterHours: [s => s.counters.afterHours = 3, s => s.counters.afterHours = 4],
     };
     const ids = Object.keys(BALANCE.EXTRA_RULES), grants = Object.keys(BALANCE.APPLICATIONS.EASING), count = (change, id, granted) => {
       const s = JSON.parse(JSON.stringify(base)); s.extraRules = ids.includes(id) ? [id] : []; s.application = granted ? { requested: id, granted } : null; change(s); return parzelle17.evaluateGarden(s).count; };
     return { missing: ["hedge", "squares", "quiet", ...ids].filter(id => !cases[id] || !BALANCE.APPLICATIONS.EASING[id] || !TEXTS.applications.kinds[id]),
       cases: grants.map(id => [id, [count(cases[id][0], id, null) >= 1, count(cases[id][0], id, id) === 0, count(cases[id][1], id, id) >= 1]]),
-      stricter: grants.filter(g => parzelle17.evaluateGarden({ ...base, extraRules: ids, application: { requested: g, granted: g } }).count) };
+      stricter: grants.filter(g => parzelle17.evaluateGarden({ ...mirror(JSON.parse(JSON.stringify(base))), extraRules: ids, application: { requested: g, granted: g } }).count) };
   });
   ok("zu jeder Regel gibt es einen Antrag " + result.missing, !result.missing.length);
   result.cases.forEach(([id, good]) => ok(`Ausnahme ${id} ${good}`, good.every(Boolean)));
@@ -129,6 +136,26 @@ async function countersInGame(page) {
   ok("Roter Donnerstag und Wasserzeiten zählen mit", z.red === 1 && z.watering === 2);
 }
 
+/* Grußpflicht und Feierabendgebot im laufenden Spiel, Umgraben beim Symmetriegebot, Stand ohne die neuen Zähler */
+async function newCountersInGame(page) {
+  await press(page, "1"); await press(page, "1");
+  const state = () => page.evaluate(() => parzelle17.state), set = a => page.evaluate(a => { Object.assign(parzelle17.state, a); parzelle17.render(); }, a), rules = () => page.textContent("#rules");
+  await set({ extraRules: ["symmetry", "greeting", "afterHours"], day: 1, clock: 600, x: 114, y: 290 });
+  ok("Grußpflicht ist offen, bis heute gegrüßt wurde", (await rules()).includes("Gespräch am Zaun: 0 (mindestens 1)"));
+  await press(page, "e"); await dialogShown(page); ok("Die Laube erinnert vor dem Schlafen an den Gruß", (await page.textContent("#dialog-options")).includes("noch kein Gespräch")); await page.locator("#dialog-options button").last().click();
+  const talk = async () => { await page.waitForTimeout(400); await page.evaluate(() => { const s = parzelle17.state; s.x = 775; s.y = parzelle17.neighbor.y; }); await press(page, "e"); await dialogShown(page); };
+  await talk(); await page.locator("#dialog-options button").last().click(); ok("„Später“ gilt nicht als Gruß", (await state()).counters.greeting === 0);
+  await talk(); await press(page, "1"); await press(page, "1"); await talk(); await press(page, "1"); ok("Ein Gespräch am Tag zählt genau einmal", (await state()).counters.greeting === 1 && !await page.evaluate(() => parzelle17.dialogOpen));
+  const hoe = async clock => { await page.waitForTimeout(400); await page.evaluate(c => { const s = parzelle17.state; s.clock = c; s.fields[30].soil = "wild"; delete s.fields[30].crop; s.x = 640; s.y = 380; }, clock); await press(page, "1"); await press(page, "e"); await page.waitForTimeout(300); return (await state()).counters.afterHours; };
+  ok("Vor 18 Uhr zählt kein Handgriff", await hoe(17 * 60 + 30) === 0); ok("Nach 18 Uhr wird einer hingenommen, der zweite nicht", await hoe(18 * 60 + 5) === 1 && (await rules()).includes("nach 18 Uhr: 1 mal") && await hoe(18 * 60 + 5) === 2);
+  await image(page, "amendments_new");
+  await page.waitForTimeout(400); await page.evaluate(() => { const s = parzelle17.state; Object.assign(s.fields[30], { soil: "tilled", crop: "tomato", growth: 5 }); s.clock = 18 * 60 + 5; s.x = 640; s.y = 380; }); await press(page, "e");
+  let s = await state(); ok("Ernten ist nach Feierabend erlaubt", s.stock.tomato === 1 && s.counters.afterHours === 2);
+  await page.waitForTimeout(400); await page.evaluate(() => Object.assign(parzelle17.state.fields[30], { crop: "tomato", growth: 0 })); await press(page, "e"); await dialogShown(page); await press(page, "2"); s = await state(); ok("Beim Symmetriegebot lässt sich eine falsche Sorte umgraben", !s.fields[30].crop && s.counters.afterHours === 2);
+  await set({ counters: { red: 1, watering: 0 }, extraRules: [] }); // wird beim Neuladen so gespeichert
+  await reload(page); s = await state(); ok("Stand ohne die neuen Zähler lädt", s.counters.red === 1 && s.counters.greeting === 0 && s.counters.afterHours === 0);
+}
+
 async function noticeEffects(page) {
   await press(page, "1"); await press(page, "1");
   const state = () => page.evaluate(() => parzelle17.state), text = () => page.textContent("#dialog-text");
@@ -165,18 +192,18 @@ async function noticeEffects(page) {
 
 async function recordFolder(page) {
   const drawn = [];
-  for (let week = 1; week <= 5; week++) {
+  for (let week = 1; week <= 7; week++) {
     drawn.push(...await page.evaluate(() => parzelle17.state.extraRules));
     await press(page, "1"); if (week === 1) await press(page, "1");
     await page.evaluate(() => { const s = parzelle17.state; s.day = 7; s.clock = 18 * 60; });
     for (let i = 0; i < 14 && await page.evaluate(() => parzelle17.state.phase) !== "ended"; i++) await press(page, "1");
     if (week === 3) await reload(page); // beginnt gleich die nächste Woche
-    else if (week < 5) await press(page, "1");
+    else if (week < 7) await press(page, "1");
   }
-  ok("alle zehn Regeln in fünf Wochen", new Set(drawn).size === 10);
+  ok("alle dreizehn Regeln in sieben Wochen", new Set(drawn).size === 13);
   await page.reload(); await page.reload(); await page.waitForFunction(() => parzelle17.startScreen);
   const a = await page.evaluate(() => parzelle17.records);
-  ok("Akte übersteht Neuladen ohne Doppeleinträge", a.started === 5 && a.weeks.length === 5);
+  ok("Akte übersteht Neuladen ohne Doppeleinträge", a.started === 7 && a.weeks.length === 7);
   await page.waitForTimeout(200); await page.getByRole("button", { name: "Letzter Bescheid" }).click(); await press(page, "2"); await image(page, "records");
   ok("Aktenordner vom Bescheid aus", (await page.textContent("#dialog-title")).startsWith("Aktenordner"));
   await press(page, "1");
@@ -211,6 +238,30 @@ async function reading(page) {
   ok("Im Buch steht kein Platzhalter und kein leeres Kapitel", await page.evaluate(() => Object.values(TEXTS.reading.books).every(b => b.name && b.chapters.length > 1 && b.chapters.every(t => t.length > 100 && !/[{}]|undefined/.test(t)))));
 }
 
+async function finds(page) { // Fundsachen: Auftauchen, die drei Entscheidungen, Neuladen, Register
+  while (await page.evaluate(() => parzelle17.dialogOpen)) await press(page, "1");
+  const state = () => page.evaluate(() => parzelle17.state), text = id => page.textContent("#dialog-" + id), choose = async n => { await press(page, String(n)); return state(); };
+  /* Hackt ein Feld fertig. id kommt als Nächstes, weil alle anderen im Register schon öfter vorkamen */
+  const hoe = async (id, s = {}) => {
+    await page.evaluate(([id, s]) => { const g = parzelle17.state, f = parzelle17.records.finds; Object.keys(BALANCE.FINDS.KINDS).forEach(k => { if (f[k] || s.others) f[k] = { choice: "keep", ...f[k], times: 5 }; }); delete s.others; if (f[id]) f[id].times = 0;
+      g.fields[0] = { soil: "wild" }; Object.assign(g, { x: 280, y: 196, tool: "hoe", clock: 600, energy: 10, relationship: 40, finds: { hoed: 0, at: [1] } }, s); parzelle17.render(); }, [id, s]);
+    for (let i = 0; i < 5 && await page.evaluate(() => parzelle17.state.fields[0].soil === "wild"); i++) await press(page, "e"); }; // unter Last kann ein Tastendruck gleich nach dem vorigen verfallen
+  const kinds = await page.evaluate(() => Object.entries(BALANCE.FINDS.KINDS)), choices = ["keep", "return", "report"];
+  await hoe("", { finds: { hoed: 0, at: [2] } }); ok("erstes Feld: noch kein Fund", !await page.evaluate(() => parzelle17.dialogOpen) && (await state()).finds.hoed === 1);
+  await hoe("", { clock: 14 * 60 }); let s = await state(); ok("in der Mittagsruhe bleibt der Fund liegen", s.finds.hoed === 1 && !s.finds.open && s.finds.at.length === 1);
+  await hoe("", { clock: 600, finds: s.finds }); s = await state(); ok("danach taucht er beim nächsten Feld auf", !!s.finds.open && !s.finds.at.length); await image(page, "find");
+  const id = s.finds.open; await reload(page); s = await state(); ok("offener Fund übersteht das Neuladen", s.finds.open === id && (await text("title")).startsWith("Fundsache") && await page.locator(".find canvas").count() === 1);
+  s = await choose(1); ok("Entscheidung steht im Register", !s.finds.open && await page.evaluate(id => parzelle17.records.finds[id].choice === "keep" && parzelle17.records.finds[id].times === 1, id)); await press(page, "1");
+  await hoe("", { finds: { hoed: 0, at: [1] } }); ok("ein neuer Fund kommt vor einem bekannten", (await state()).finds.open !== id); await choose(1); await press(page, "1");
+  for (const [i, [kind, fitting]] of kinds.entries()) {
+    const choice = i % 2 ? fitting : choices[i / 2 % 3]; await hoe(kind, { others: true }); const shown = (await state()).finds.open === kind; await image(page, "find_" + kind);
+    s = await choose(choices.indexOf(choice) + 1); const points = choice === fitting ? 4 : choice === "keep" ? -3 : 0;
+    ok(`Fund ${kind}, ${choice}`, shown && s.relationship === 40 + points && s.energy === (choice === "keep" ? 11 : 9) && Math.abs(s.clock - (choice === "report" ? 640 : 610)) < 5 && !/undefined|\{\w+\}/.test(await text("text")));
+    if (i < 3) await image(page, "find_answer_" + choice); await press(page, "1");
+  }
+  await press(page, "f"); ok("Register vollständig", (await text("text")).includes("Fundsachen: 12 von 12")); await image(page, "find_register");
+}
+
 /* Gang der Uhr: wirkt sofort, bleibt nach dem Neuladen und fällt bei unbekanntem Wert auf „üblich“ zurück */
 async function clockPace(page) {
   await press(page, "1"); await press(page, "1");
@@ -233,7 +284,7 @@ async function clockPace(page) {
 
 async function oldState(page) { // Spielstand von vor den Zusatzregeln
   await page.evaluate(() => {
-    const s = JSON.parse(JSON.stringify(parzelle17.state)); delete s.extraRules; delete s.counters; delete s.texts; delete s.noticeEffects; delete s.sources; s.day = 3;
+    const s = JSON.parse(JSON.stringify(parzelle17.state)); delete s.extraRules; delete s.counters; delete s.texts; delete s.noticeEffects; delete s.sources; delete s.finds; s.day = 3;
     addEventListener("pagehide", () => { localStorage.clear(); localStorage.setItem("parzelle17.week.v2", JSON.stringify(s)); });
   });
   await reload(page);
@@ -245,7 +296,7 @@ async function oldState(page) { // Spielstand von vor den Zusatzregeln
   const browser = await chromium.launch();
   try {
     // Gruppen, sonst reißen bei so vielen Seiten zugleich die Zeitlimits
-    for (const group of [[scoreRules, countersInGame, noticeEffects, guide, oldState], [exemptions, applications, recordFolder, reading], [appeal, clockPace]]) await Promise.all(group.map(async t => t(await newPage(browser, t.name))));
+    for (const group of [[scoreRules, countersInGame, newCountersInGame, noticeEffects, guide, oldState], [exemptions, applications, recordFolder, reading], [appeal, clockPace, finds]]) await Promise.all(group.map(async t => t(await newPage(browser, t.name))));
   } catch (e) { ok(e.message, false); }
   await browser.close(); finish();
 })();
