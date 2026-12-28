@@ -88,6 +88,7 @@ Spielstand und Aktenordner liegen im localStorage des Browsers. Einzelwoche (`pa
 | `CLAUDE.md` | Regeln und Stolperfallen für die Arbeit mit Claude Code, auch ein Wörterbuch der Namen |
 | `planning/backlog.md` | Backlog: geplante Aufgaben, offene Fragen und Vorschläge |
 | `planning/lease-years.md` | Konzepte für weitere Pachtjahre, noch nicht beschlossen |
+| `planning/colony-walk.md` | Konzept für einen Rundgang durch die Gartenanlage in Jahr 2, noch nicht beschlossen |
 
 Ordner, Dateien und alle Namen im Code sind englisch. Deutsch sind die Kommentare und diese Dokumentation. Die Texte im Spiel gibt es in beiden Sprachen.
 
