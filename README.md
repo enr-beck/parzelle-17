@@ -44,7 +44,7 @@ npm start       # Spiel auf http://localhost:8017/
 
 Nach einer Änderung genügt es, die Seite neu zu laden.
 
-Die „Spielanleitung“ auf dem Startbildschirm und unter „Ordnung“ erklärt Ziel, Regeln und Bedienung.
+Die „Spielanleitung“ auf dem Startbildschirm und unter „Ordnung“ erklärt Ziel, Regeln und Bedienung. „Was ist neu?“ auf dem Startbildschirm zeigt, was sich mit jeder Version geändert hat, nachzulesen auch im [Changelog](CHANGELOG.de.md) ([englisch](CHANGELOG.md)).
 
 | Taste | Wirkung |
 |---|---|
@@ -75,6 +75,8 @@ Spielstand und Aktenordner liegen im localStorage des Browsers. Einzelwoche (`pa
 | `src/js/sound.js` | Geräuschkulisse, Gießkanne und Heckenschere, im Browser erzeugt, ohne Tondateien |
 | `src/js/certificate.js` | Bescheid als Bild: zeichnen, teilen, speichern |
 | `src/js/transfer.js` | Spielstand als Datei verpacken, teilen und wieder auspacken |
+| `src/js/changelog.js` | Liest die beiden Changelogs und merkt sich, was schon gelesen ist |
+| `src/js/news.js` | Ansicht „Was ist neu?“ |
 | `src/js/pwa.js` | Knöpfe „Installieren“ und „Update laden“ |
 | `src/js/sw.js` | Service Worker für das Spielen ohne Netz |
 | `src/js/texts/conversations.js` | Gespräche und Aushänge (Neues immer ans Ende einer Liste) |
@@ -85,6 +87,7 @@ Spielstand und Aktenordner liegen im localStorage des Browsers. Einzelwoche (`pa
 | `public/` | Wird unverändert übernommen: Schriften, Symbole und Manifest der installierten App |
 | `scripts/` | Build (`build.js`), lokaler Server (`serve.js`) und Bilder für dieses README (`screenshots.js`) |
 | `tests/` | Bots, die das Spiel im Browser durchspielen |
+| `CHANGELOG.md`, `CHANGELOG.de.md` | Was sich mit jeder Version für Spieler geändert hat. Der Build bindet beide ins Spiel ein |
 | `CLAUDE.md` | Regeln und Stolperfallen für die Arbeit mit Claude Code, auch ein Wörterbuch der Namen |
 | `planning/backlog.md` | Backlog: geplante Aufgaben, offene Fragen und Vorschläge |
 | `planning/lease-years.md` | Konzepte für weitere Pachtjahre, noch nicht beschlossen |
@@ -125,6 +128,7 @@ npm test
 | `node tests/transfer.js` | Spielstand mitnehmen: Datei erzeugen, einlesen, falsche Dateien ablehnen | wenige Sekunden |
 | `node tests/language.js` | Übersetzung vollständig, Sprachwahl, eine Woche in beiden Modi und das Finale auf Englisch | gut 1 Minute |
 | `node tests/certificate.js` | Bescheid als Bild: alle Ausgänge in beiden Sprachen, Teilen und Speichern | etwa 25 Sekunden |
+| `node tests/changelog.js` | Format und Übereinstimmung der beiden Changelogs, „Was ist neu?“ im Spiel | etwa 30 Sekunden |
 | `node tests/mobile.js` | Handyansicht hochkant und quer, nur mit Tippen und Wischen | etwa 20 Sekunden |
 | `node tests/sound.js` | Geräuschkulisse je Tageszeit, Mittagsruhe, Chorprobe, Tonknopf | wenige Sekunden |
 | `node tests/pwa.js` | Veröffentlichte Dateien vollständig, Start ohne Netz, Wechsel auf eine neue Fassung | wenige Sekunden |

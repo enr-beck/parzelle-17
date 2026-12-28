@@ -5,6 +5,8 @@ import { MAP, Draw } from "./graphics.js";
 import { createAmbience, soundscape, playCan, playShears } from "./sound.js";
 import { drawCertificate, toFile, canShare, share } from "./certificate.js";
 import { pack, unpack, handOver, download } from "./transfer.js";
+import { unread, markRead } from "./changelog.js";
+import { newsPages, newsHtml } from "./news.js";
 
 (() => {
 const CONFIG = BALANCE, M = MAP, WEEK_KEY = "parzelle17.week.v2", SEASON_KEY = "parzelle17.season.v2", FIELD_COUNT = M.COLS * M.ROWS;
@@ -282,6 +284,16 @@ function guide(back) { // Spielanleitung, vom Startbildschirm und aus der Verein
   const section = k => `<h3>${T[k + "Title"]}</h3>${fill(T[k], values)}`;
   dialog({ title: UI.guide.title, text: `${fill(T.goal, values)}${["growing", "rules", "kowalke", "season"].map(section).join("")}<h3>${T.controlsTitle}</h3>${controls()}`, options: [{ t: UI.guide.close, f: back }] });
   $("dialog-text").querySelectorAll("[data-tool]").forEach(e => e.replaceWith(icon(c => { if (e.dataset.tool === "basket") { c.scale(.55, .55); return Draw.plant(c, "tomato", 1, 31, 55); } c.translate(14, 19); Draw.tool(c, e.dataset.tool); })));
+}
+/* „Was ist neu?“ vom Startbildschirm aus. fresh = Versionen, die beim Öffnen ungelesen waren, sie bleiben beim Blättern markiert */
+function news(page = 0, fresh = new Set(unread().map(v => v.version)), pressed) {
+  const T = UI.news, pages = newsPages(), turn = by => () => news(page + by, fresh, by); markRead();
+  const close = { t: T.close, f: () => { showStart(); if (!TOUCH.matches) $("news").focus({ preventScroll: true }); } };
+  dialog({ title: T.button, text: newsHtml(page, fresh), options: pages > 1 ? [{ t: T.newer, disabled: page === 0, f: turn(-1) }, { t: T.older, disabled: page === pages - 1, f: turn(1) }, close] : [close] });
+  $("sheet").classList.add("news"); const [newer, older] = $("dialog-options").children;
+  if (pages > 1) { const p = document.createElement("p"); p.id = "news-page"; p.textContent = T.page(page + 1, pages); newer.after(p); }
+  // Beim Blättern bleibt der gedrückte Knopf ausgewählt, solange er noch etwas bewirkt. preventScroll: Die neue Seite beginnt oben
+  (pressed ? (pressed < 0 ? [newer, older] : [older, newer]).find(k => !k.disabled) : $("dialog-options").lastChild).focus({ preventScroll: true });
 }
 function tutorial() { dialog({ title: UI.tutorial.title, text: controls() + TEXTS.growing + `<p>${UI.tutorial.text}</p>`, options: [{ t: UI.tutorial.go, f: () => { active = true; } }] }); }
 function newWeek() {
@@ -627,8 +639,8 @@ function seasonCard() {
 function showStart() {
   if (active) save(); active = false; const mode = rememberedMode();
   const season = load(SEASON_KEY); state = mode === "season" && season || load() || season || newState(); updateCrops(); NPC.y = 300; shout.call = null; target = null; keys.clear(); $("toasts").textContent = ""; render();
-  const cards = [weekCard(), seasonCard()], recordsButton = { t: UI.records.button, f: () => recordFolder(showStart) }, languageButton = { t: UI.otherLanguage, f: switchLanguage }, guideButton = { t: UI.guide.button, f: () => guide(showStart) }, transferButton = { t: UI.transfer.button, f: transfer }, paceButton = paceOption(showStart);
-  open = [...cards.map(k => k.choices[0]), ...cards.map(k => k.choices[1]).filter(Boolean), recordsButton, languageButton, guideButton, transferButton, paceButton]; openSince = performance.now(); // Tasten 1 und 2 wählen den Modus
+  const cards = [weekCard(), seasonCard()], recordsButton = { t: UI.records.button, f: () => recordFolder(showStart) }, languageButton = { t: UI.otherLanguage, f: switchLanguage }, guideButton = { t: UI.guide.button, f: () => guide(showStart) }, transferButton = { t: UI.transfer.button, f: transfer }, paceButton = paceOption(showStart), newsButton = { t: UI.news.button, f: () => news() }, count = unread().length;
+  open = [...cards.map(k => k.choices[0]), ...cards.map(k => k.choices[1]).filter(Boolean), recordsButton, languageButton, guideButton, transferButton, paceButton, newsButton]; openSince = performance.now(); // Tasten 1 und 2 wählen den Modus
   const makeButton = (o, className) => { const b = document.createElement("button"); b.type = "button"; b.className = className; b.textContent = o.t; b.onclick = () => choose(open.indexOf(o)); return b; };
   $("start-choices").replaceChildren(...cards.map(k => {
     const d = document.createElement("article"), c = document.createElement("canvas"), h = document.createElement("h3"), p = document.createElement("p"), n = document.createElement("p"); d.id = "start-" + k.id;
@@ -636,7 +648,8 @@ function showStart() {
     d.append(c, h, p, ...(k.status ? [n] : []), makeButton(k.choices[0], "primary"), ...(k.choices[1] ? [makeButton(k.choices[1], "secondary")] : [])); return d;
   }));
   const toggle = makeButton(languageButton, ""); toggle.id = "language"; toggle.lang = otherLanguage;
-  $("start-footer").replaceChildren(makeButton(guideButton, ""), makeButton(recordsButton, ""), makeButton(paceButton, ""), makeButton(transferButton, ""), toggle, $("app")); // „Installieren“ und „Update laden“ gehören auch hierher
+  const whatsNew = makeButton(newsButton, ""); whatsNew.id = "news"; if (count) { const n = document.createElement("b"); n.textContent = count; whatsNew.append(" ", n); whatsNew.setAttribute("aria-label", `${UI.news.button} ${UI.news.unread(count)}`); }
+  $("start-footer").replaceChildren(makeButton(guideButton, ""), whatsNew, makeButton(recordsButton, ""), makeButton(paceButton, ""), makeButton(transferButton, ""), toggle, $("app")); // „Installieren“ und „Update laden“ gehören auch hierher
   $("dialog").hidden = true; $("start").hidden = false; $("start").scrollTop = 0; $("start").inert = false; startShown = true; document.body.classList.add("start"); resize();
   if (!TOUCH.matches) $("start-" + (mode === "season" ? "season" : "week")).querySelector(".primary").focus({ preventScroll: true });
 }
@@ -951,7 +964,7 @@ addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const digit = /^(Digit|Numpad)[1-9]$/.test(e.code) ? +e.code.slice(-1) : 0;
   if (open) {
-    const k = [...($("dialog").hidden ? $("start") : $("dialog-options")).querySelectorAll("button")].filter(b => !b.disabled && !b.hidden), i = k.indexOf(document.activeElement);
+    const k = [...($("dialog").hidden ? $("start") : $("dialog-content")).querySelectorAll("button, summary")].filter(b => !b.disabled && !b.hidden), i = k.indexOf(document.activeElement);
     if (DIRECTION[e.code]) { e.preventDefault(); const d = DIRECTION[e.code][0] + DIRECTION[e.code][1]; if (k.length === 1) $("dialog").scrollBy(0, d * 80); else k[(i + d + k.length) % k.length].focus(); }
     else if (digit || ["KeyE", "Enter", "NumpadEnter", "Space"].includes(e.code)) { e.preventDefault(); if (e.repeat || performance.now() - openSince < 180) return; digit ? choose(digit - 1) : i >= 0 && k[i].click(); }
     else if (e.code === "Tab") { e.preventDefault(); k[(i + (e.shiftKey ? -1 : 1) + k.length) % k.length].focus(); }

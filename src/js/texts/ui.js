@@ -105,6 +105,13 @@ export const UI = {
 
   guide: { title: "Merkblatt für neue Mitglieder", button: "Spielanleitung", close: "Gelesen und verstanden" },
 
+  /* „Was ist neu?“. Die Einträge selbst stehen in CHANGELOG.de.md */
+  news: {
+    button: "Was ist neu?", unread: n => n === 1 ? "1 ungelesene Version" : `${n} ungelesene Versionen`, isNew: "Neu für Sie",
+    today: "Heute", yesterday: "Gestern", time: t => `${t} Uhr`, version: v => `Version ${v}`,
+    newer: "Neuere Versionen", older: "Ältere Versionen", page: (n, all) => `Seite ${n} von ${all}`, close: "Zur Kenntnis genommen",
+  },
+
   /* Aktenordner */
   records: {
     title: "Aktenordner Parzelle 17", open: "Aktenordner ansehen", button: "Aktenordner", close: "Ordner schließen",
