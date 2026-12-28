@@ -24,6 +24,8 @@ Lokal: `index.html` im Browser öffnen. Es gibt keinen Build-Schritt und keine A
 | R | Vereinsordnung und Pause |
 | F | Aktenordner |
 
+Auf dem Handy genügt Tippen. Die Karte zeigt dort einen Ausschnitt (Laube, Beet oder Zaun), der mitläuft. Wischen oder die Knöpfe am Kartenrand verschieben den Blick. Die Punkte am Knopf „Ordnung“ zeigen, welche Regeln gerade erfüllt sind.
+
 Spielstand und Aktenordner liegen im localStorage des Browsers. Einzelwoche (`parzelle17.v1`) und Saison (`parzelle17.saison.v1`) haben getrennte Spielstände, der Aktenordner sammelt beide.
 
 ## Dateien
@@ -60,6 +62,7 @@ npm test
 | `node texte.js` | Vier Wochen ohne wiederholte Texte | gut 1 Minute |
 | `node wochen.js` | Ganze Wochen bis zu allen fünf Ausgängen | 4 bis 5 Minuten |
 | `node saison.js` | Drei Saisonwochen, Übergang, Freischaltungen, Nachträge, Abmahnungen | etwa 2 bis 3 Minuten |
+| `node handy.js` | Handyansicht hochkant und quer, nur mit Tippen und Wischen | etwa 20 Sekunden |
 | `node pwa.js` | Veröffentlichte Dateien vollständig, Start ohne Netz, Wechsel auf eine neue Fassung | wenige Sekunden |
 
 Einzelne Wochen gehen schneller, zum Beispiel `node wochen.js faul laut`. Screenshots landen in `tests/bilder/`.

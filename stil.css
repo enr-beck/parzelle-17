@@ -57,7 +57,7 @@ footer{padding:8px 18px 12px}
 #saaten small{display:block;font-size:13px}
 #saaten [aria-pressed=true]{background:#cfe08a;color:var(--tinte)}
 
-#dialog{position:fixed;inset:0;display:grid;place-items:safe center;background:#2b1408b8;padding:14px;overflow:auto}
+#dialog{z-index:5;position:fixed;inset:0;display:grid;place-items:safe center;background:#2b1408b8;padding:14px;overflow:auto}
 #blatt{background:var(--papier);color:var(--tinte);width:min(760px,100%);display:grid;grid-template-columns:200px minmax(0,1fr);border-radius:6px;box-shadow:0 10px 0 #0004;overflow:hidden;animation:rein .2s}
 #blatt.ohne{grid-template-columns:minmax(0,1fr);width:min(640px,100%)}#blatt.ohne #dbild{display:none}
 #dbild{background:#f7cf87;display:flex;align-items:flex-end}
@@ -93,12 +93,45 @@ footer{padding:8px 18px 12px}
 .wahl p{margin:4px 0 0!important;line-height:1.3}.wahl .werte{font-size:15px;color:#6d4e2c}.wahl canvas{display:block;width:120px;height:100px;margin:0 auto}
 .kurz,.saison .saat small:not(.kurz){display:none!important}.saison .saat .kurz{display:block!important}
 @media(min-width:1100px){.saison #leisten{flex-wrap:nowrap;column-gap:14px}.saison #werkzeuge,.saison #saaten{gap:6px}.saison #werkzeuge>button{gap:5px;padding:4px 9px 4px 5px;font-size:16px}.saison #werkzeuge canvas{width:28px;height:28px}.saison #saaten button{padding:4px 8px;white-space:nowrap}}
-@media(max-width:560px){
- #kopf{padding-right:12px}.knoepfe kbd{display:none}
- #blatt{grid-template-columns:minmax(0,1fr)}#dbild{height:130px;overflow:hidden;align-items:flex-start;justify-content:center}#blatt.weit #dbild{height:auto}
- #dinhalt{padding:14px 16px}#leisten{gap:6px}#werkzeuge,#saaten{width:100%;gap:5px}#leisten button{flex:1 1 0}#werkzeuge>button{flex-direction:column;gap:0;padding:3px 2px;font-size:14px}#saaten button{padding:4px 6px}#werkzeuge kbd{display:none}footer{padding:6px 10px 10px}
- .saison #werkzeuge>button{font-size:12px}
- #zettel{font-size:13px;padding:6px 10px;left:6px;bottom:6px}
+#ampel{display:none}.touch kbd{display:none}
+.blick{position:absolute;top:6px;z-index:1;min-height:40px;padding:2px 14px;border:0;border-radius:20px;background:#5b3420e6;font-weight:700;font-size:15px;box-shadow:0 2px 0 #0004}
+#nachlinks{left:6px}#nachrechts{right:6px}
+
+/* Handy, hochkant und quer: Titel und Regelliste weichen der Karte, die Regeln stehen als Punkte am Knopf „Ordnung“ */
+@media(max-width:560px),(max-height:500px){
+ h1,#regeln,.knoepfe kbd,#werkzeuge kbd{display:none}
+ .wert{font-size:14px;gap:3px}#uhr{font-size:15px}.balken,#leiste{height:8px}.vorrat span{overflow:hidden;text-overflow:ellipsis}.vorrat span:first-child{flex:none}
+ .knoepfe{margin:0;gap:5px}.knoepfe button{flex:1 1 auto;min-height:40px;padding:2px 8px}
+ #ampel{display:inline-flex;gap:3px;margin-left:7px}#ampel i{width:10px;height:10px;border-radius:50%;background:var(--rot);box-shadow:inset 0 0 0 1.5px #fff9}#ampel .ok{background:#9ccc55}
+ #zettel{position:static;transform:none;font-size:14px;line-height:1.25;padding:5px 10px;box-shadow:none;border-radius:4px}
+ #werkzeuge,#saaten{gap:5px}#werkzeuge>button,.saison #werkzeuge>button{flex-direction:column;justify-content:center;gap:0;padding:2px;font-size:13px;line-height:1.15}
+ #werkzeuge canvas,.saison #werkzeuge canvas{width:30px;height:30px}
+ #saaten button{min-height:44px;padding:3px 6px;font-size:14px}#saaten small{font-size:12px}
+ #dialog{padding:8px}
 }
-@media(max-height:640px){#kopf{padding-block:4px 2px}h1{font-size:24px}#regeln{padding-bottom:4px}footer{padding:4px 12px 6px}#werkzeuge>button{min-height:44px}#hinweis{margin-bottom:2px}}
+@media(max-width:560px){
+ #kopf{display:grid;grid-template-columns:1.35fr 1fr;gap:6px 14px;padding:6px 10px}#uhrkasten{max-width:none}
+ .knoepfe{grid-column:1/-1}
+ footer{padding:5px 10px 8px}#hinweis{font-size:15px;line-height:1.25;min-height:20px;margin-bottom:4px}#zettel{margin-bottom:5px;text-align:center}
+ #leisten{gap:5px}#werkzeuge,#saaten{width:100%}#leisten button{flex:1 1 0}#werkzeuge>button{min-height:52px}
+ .saison #werkzeuge>button{font-size:12px}
+ #blatt{grid-template-columns:minmax(0,1fr)}#dbild{height:130px;overflow:hidden;align-items:flex-start;justify-content:center}#blatt.weit #dbild{height:auto}
+ #dinhalt{padding:14px 16px}
+}
+@media(max-height:350px) and (min-width:561px){.knoepfe button{min-height:32px}#saaten button{min-height:38px!important;line-height:1.05}}
+/* quer: Werkzeug links am Daumen, Karte über die volle Höhe, alles andere rechts */
+@media(max-height:500px) and (min-width:561px){
+ body{display:grid;grid-template:auto auto minmax(0,1fr)/82px minmax(0,1fr) 200px}
+ footer,#leisten{display:contents}
+ #kopf{grid-area:1/3;display:grid;grid-template-columns:minmax(0,1fr);gap:5px;padding:6px 8px}#uhrkasten{max-width:none}.vorrat{display:flex;gap:10px}
+ .knoepfe{flex-wrap:wrap}
+ #buehne{grid-area:1/2/-1/3}
+ #werkzeuge{grid-area:1/1/-1/2;flex-direction:column;justify-content:center;padding:4px}#werkzeuge>button{flex:0 1 62px;min-height:40px!important}
+ #saaten{grid-area:2/3;display:grid;grid-template-columns:1fr 1fr;padding:0 8px}.saat small:not(.kurz){display:none!important}.saat .kurz{display:block!important}
+ #zettel{grid-area:3/3;align-self:start;margin:6px 8px}
+ #hinweis{grid-area:3/2;align-self:end;justify-self:center;z-index:1;pointer-events:none;min-height:0;margin:0 0 5px!important;padding:2px 12px;border-radius:12px;background:#371d10d9;font-size:15px;line-height:1.25}#hinweis.leer{display:none}
+ #toasts{bottom:34px}.blick{top:3px;min-height:34px}
+ #blatt{grid-template-columns:140px minmax(0,1fr)}#dbild{align-items:flex-start}#portrait{width:140px;height:182px}#dinhalt{padding:12px 18px 14px}
+}
+@media(max-height:640px) and (min-width:561px) and (min-height:501px){#kopf{padding-block:4px 2px}h1{font-size:24px}#regeln{padding-bottom:4px}footer{padding:4px 12px 6px}#werkzeuge>button{min-height:44px}#hinweis{margin-bottom:2px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

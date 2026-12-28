@@ -246,9 +246,9 @@ const Zeichne = (() => {
     linie(c, k.wut ? [[-6, -35], [-1, -37], [4, -35]] : [[-5, -36], [2, -36]], "#8a3a2c", 1.7); c.restore();
   }
 
-  function blase(c, text, x, y, laut) {
+  function blase(c, text, x, y, laut, von = 0, bis = K.B) { // von, bis: sichtbarer Ausschnitt
     c.font = "700 17px 'Alegreya Sans',sans-serif"; const z = [""]; text.split(" ").forEach(w => { const p = z[z.length - 1]; if (c.measureText(p + " " + w).width > 190) z.push(w); else z[z.length - 1] = p ? p + " " + w : w; });
-    const b = Math.max(...z.map(q => c.measureText(q).width)) + 26, h = z.length * 20 + 16, l = Math.min(x - b + 20, K.B - b - 8), o = Math.max(6, y - h - 14);
+    const b = Math.max(...z.map(q => c.measureText(q).width)) + 26, h = z.length * 20 + 16, l = Math.max(von + 8, Math.min(x - b + 20, bis - b - 8)), o = Math.max(6, y - h - 14); x = Math.min(x, l + b - 6);
     form(c, "#0003", [[l + 5, o + h], [l + b, o + 6], [l + b + 3, o + h + 4], [l + 4, o + h + 4]]);
     rund(c, l, o, b, h, 9, laut ? "#c8402c" : "#fffdf4"); form(c, laut ? "#c8402c" : "#fffdf4", [[x - 22, o + h - 2], [x - 4, o + h - 2], [x - 2, o + h + 12]]);
     c.fillStyle = laut ? "#fff" : "#38220f"; c.textAlign = "left"; c.textBaseline = "middle"; z.forEach((q, i) => c.fillText(q, l + 13, o + 19 + i * 20));
