@@ -1,6 +1,6 @@
 # Parzelle 17
 
-Humorvolles Gartenspiel für den Browser: reines JavaScript, Canvas und CSS, kein Framework. esbuild fasst alles zusammen. Überblick, Dateien und Bedienung stehen im [README](README.md), offene Ideen in [IDEAS.md](IDEAS.md).
+Humorvolles Gartenspiel für den Browser: reines JavaScript, Canvas und CSS, kein Framework. esbuild fasst alles zusammen. Überblick, Dateien und Bedienung stehen im [README](README.md), offene Ideen im [Backlog](planning/backlog.md).
 
 ## Sprache
 

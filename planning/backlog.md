@@ -1,0 +1,75 @@
+# Backlog
+
+Alles, was am Spiel noch offen ist. **Geplant** und **Zu klären** stammen aus der bisherigen Ideensammlung. **Vorschläge** sind neue Ideen, über die noch nicht entschieden ist. Wird ein Vorschlag angenommen, wandert er nach „Geplant“. Erledigtes wird gelöscht, getroffene Entscheidungen bleiben unten stehen.
+
+Aufwand: **klein** heißt wenige Stellen im Code oder nur Texte, **mittel** eine neue Funktion samt Tests, **groß** ein größerer Umbau. Neue Texte braucht es immer auf Deutsch und Englisch.
+
+## Worum es gerade geht
+
+Der Prototyp soll zeigen, ob es Spaß macht, einen Garten zu gestalten und dabei absurde Vereinsregeln einzuhalten oder zu umgehen. Zurzeit testen wir, ob wechselnde Zusatzregeln, der Aktenordner und die Saison dazu motivieren, mehrere Wochen zu spielen.
+
+Woran man es merkt: Der Aktenordner (Taste F) zeigt begonnene und abgeschlossene Wochen. Wer freiwillig eine dritte oder vierte Woche beginnt, spricht für die Idee.
+
+## Geplant
+
+- **Mit Menschen testen** (kein Code). Drei bis fünf Leute ohne Erklärung spielen lassen. Kommt der Humor an? Wird die Bedienung verstanden? Wie lange dauert eine Woche wirklich?
+- **Übrige Texte abwechseln** (klein). Feste Sätze haben noch die Reaktionen auf Geschenke, das Kürbisgespräch und in der Einzelwoche der Bescheid sowie die Kommentare zu den Nachträgen. In der Saison wechseln Bescheide und Nachtragskommentare schon. Bei den Zurufen vom Zaun gibt es nur wenige Fassungen.
+- **Hecke schwieriger machen** (klein). In der Einzelwoche genügen zwei Schnitte. Vorschlag: `HEDGE_GROWTH` in `src/js/balance.js` von 4 auf 6 erhöhen. Dann braucht es drei Schnitte (1,51 m ohne Schnitt, 1,21 m mit drei), und der Mindestsichtschutz bleibt erreichbar. Der Wert gilt auch in der Saison. Die Wochen 1 bis 3 galten dort schon als „relativ schwer“, deshalb vielleicht nur für die Einzelwoche.
+
+## Zu klären
+
+- **Wollen Spieler in der Saison wissen, wie es weitergeht?** Der Aktenordner zeigt begonnene Saisons, abgeschlossene Saisonwochen und erreichte Ausgänge.
+- **Gestalten oder nur erfüllen?** In der Saison bringen Dekoration, Reihen und Symmetrie Wohlwollen, in der Einzelwoche nur einen Kommentar. Legen Spieler dort trotzdem Muster an, lohnt sich mehr Tiefe.
+- **Bleibt nach Woche 5 zu viel Geld übrig?** Beim Bot war es so.
+- **Ist das Freundschaftsende zu leicht?** Ein Bot, der täglich freundlich antwortet, liegt jede Woche an der Obergrenze der Beziehung.
+
+## Vorschläge
+
+Noch nicht entschieden. Die ersten drei passen am besten zur Frage des Prototyps und nutzen, was schon da ist.
+
+### Empfohlen
+
+1. **Anträge stellen** (mittel). In der Laube liegt ein Formularblock. Gegen Gebühr lässt sich je Woche ein Antrag stellen, zum Beispiel „Ausnahme vom Abstandsgebot für ein Beet“ oder „Hecke, vorübergehend 5 cm mehr Meinungsfreiheit“. Frau Kowalke genehmigt, lehnt ab oder genehmigt etwas anderes als beantragt.
+   *Warum:* Regeln umgehen wird zur eigenen Spielhandlung, und übriges Geld bekommt ab Woche 5 einen Zweck.
+   *Achtung:* Ein Antrag darf Regeln nur lockern, sonst gehen Kombinationen nicht mehr auf.
+2. **Dienstags, 16 Uhr: Günther vorlesen** (mittel). Wer sich mit Günther angefreundet hat, darf dienstags (Tag 2) an der losen Latte vorlesen und wählt das Buch: Satzung, Samenkatalog oder Frau Kowalkes Kriminalroman. In der Saison geht die Geschichte jede Woche weiter.
+   *Warum:* Das Spiel verspricht die Vorlesestunde mehrmals, spielen kann man sie nicht. Eine Fortsetzungsgeschichte ist außerdem ein Grund für die nächste Woche.
+   *Achtung:* Darf nicht noch mehr Beziehungspunkte bringen, siehe „Zu klären“.
+3. **Aushänge mit Wirkung** (mittel). An ein bis zwei Tagen je Woche gilt der Aushang wirklich: „Regen, genehmigt“ gießt alle Beete und lässt die Hecke schneller wachsen, „Tag der offenen Pforte“ bringt bessere Preise, „Probe des Vereinschors“ übertönt eine Stunde lang jeden Lärm.
+   *Warum:* Die Aushänge sind lustig, ändern aber nichts. So verläuft jede Woche anders, und Lesen lohnt sich.
+
+### Kleinere Ergänzungen
+
+4. **Neue Nachträge** (klein je Nachtrag). „Symmetriegebot“: Das Beet ist spiegelbildlich, die Erkennung gibt es schon. „Grußpflicht“: jeden Tag ein Gespräch am Zaun. „Feierabendgebot“: ab 18 Uhr kein Werkzeug mehr in der Hand. Jede Kombination mit den vorhandenen muss erfüllbar bleiben.
+5. **Fundsachen** (klein bis mittel). Beim Hacken taucht ab und zu etwas auf: Frau Kowalkes Knopf, ein linker Handschuh, die untere Hälfte eines Zwergs. Behalten, zurückgeben oder ordnungsgemäß melden? Der Aktenordner bekommt dafür ein Register zum Sammeln.
+6. **Bescheid als Bild teilen** (klein bis mittel). Ein Knopf unter dem Bescheid erzeugt eine Urkunde mit Stempel, Heckenhöhe und einem Zitat von Frau Kowalke. Hilft auch, Testspieler zu finden.
+7. **Einspruch einlegen** (mittel). Nach einer Abmahnung darf man sich einmal auf einen Paragrafen berufen, der irgendwann in einem Aushang oder Gespräch vorkam. Wer aufgepasst hat, kommt mit einer Duldung davon. Alle anderen erhalten eine sehr höfliche Ablehnung.
+8. **Verschärfte Einzelwoche** (klein). Vor Beginn wählbar: „Schonfrist“ ohne Nachtrag, „üblich“ mit zwei, „Satzung von 1962“ mit vier. Ob sich immer vier zugleich erfüllen lassen, muss vorher geprüft werden. Gibt Geübten einen Grund für weitere Wochen.
+
+### Komfort
+
+9. **Gemächliche Uhr** (klein). Eine Einstellung, mit der die Uhr halb so schnell läuft oder beim Stehen anhält. Für alle, die lieber lesen und gestalten als sich beeilen.
+10. **Spielstand mitnehmen** (klein bis mittel). Stand als Datei speichern und auf einem anderen Gerät laden. Die installierte App auf dem iPhone beginnt sonst ohne den Stand aus Safari.
+11. **Geräuschkulisse** (klein bis mittel). Leise Amsel, Wind und Grillen am Abend, im Browser erzeugt und ohne Tondateien. In der Mittagsruhe wird es hörbar still.
+
+### Später, falls die Saison ankommt
+
+12. **Zweites Pachtjahr** (groß). Eine weitere Saison, die sich an den Ausgang der ersten erinnert: per Du mit Ingrid, im Zweiten Vorsitz mit eigenem Klemmbrett oder auf Probe. Erst sinnvoll, wenn Testspieler die acht Wochen freiwillig zu Ende spielen.
+
+## Entschieden
+
+### Balancing der Saison
+
+Alle Werte stehen unter `SEASON` in `src/js/balance.js`:
+
+- **Ein Drittel bepflanzt:** Bestellt ist nur, was in der laufenden Woche gesät wurde. Pflanzen aus der Vorwoche bringen Ernte, zählen aber nicht. Leere Felder verwildern beim Wochenwechsel zur Hälfte.
+- **Geld:** Dekoration, dazu ein Tischfonds mit Bezug zur Geschichte. Die Spendendose nimmt jeden Betrag, damit ist auch der Nachtrag „Gemeinnützigkeit“ immer erfüllbar.
+- **Beziehung:** langsamerer Zuwachs, Obergrenze je Woche, Abkühlung beim Wochenwechsel. Ein übersehener Verstoß kostet Wohlwollen.
+- **Kürbis als Druckmittel:** wirkt genau einmal je Saison.
+- **Schwierigkeit ab Woche 4:** Der dritte Nachtrag kommt dazu, dafür gibt es täglich 2 Energie und eine Portion Kompost mehr (`PRACTICE`). Die Wochen 1 bis 3 galten im ersten Test als „relativ schwer, aber ok“.
+- **Zweites Sammelziel:** Ab Woche 5 braucht Günther 100 € (`PUMPKIN_FUND`).
+- **Ausgänge:** Bedingungen unter `ENDINGS`, die Reihenfolge in `ending()` in `game.js`.
+
+### Bewusst nicht im Prototyp
+
+Weitere Figuren, Jahreszeiten, Vereinsversammlungen, Handwerk, Mehrspieler. Die Vorschläge oben halten sich daran.
