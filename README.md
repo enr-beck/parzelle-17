@@ -99,6 +99,8 @@ npm test
 
 Jedes Skript baut das Spiel vorher frisch. Einzelne Wochen gehen schneller, zum Beispiel `node tests/weeks.js lazy loud`. Screenshots landen in `tests/screenshots/`.
 
-## Schriften
+## Lizenz
 
-Grenze Gotisch und Alegreya Sans, beide unter der SIL Open Font License (`public/fonts/LICENSE.txt`).
+- **Code:** [MIT-Lizenz](LICENSE), frei nutzbar, solange der Lizenzhinweis dabeibleibt.
+- **Texte und Figuren:** alle Rechte vorbehalten. Frau Kowalke, Horst und ihre Dialoge dürfen nicht in andere Projekte übernommen werden.
+- **Schriften:** Grenze Gotisch und Alegreya Sans, beide unter der SIL Open Font License (`public/fonts/LICENSE.txt`).
