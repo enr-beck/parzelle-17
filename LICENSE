@@ -5,7 +5,7 @@ Der Programmcode steht unter der MIT-Lizenz (unten). Ausgenommen sind:
 
 1. Texte und Figuren. Alle Rechte vorbehalten. Dazu gehören sämtliche Texte
    des Spiels in jeder Sprache, gleich in welcher Datei sie stehen, sowie die
-   Figuren wie Frau Kowalke und Horst mit Namen, Charakter und Aussehen, auch
+   Figuren wie Frau Kowalke mit Namen, Charakter und Aussehen, auch
    auf Symbolen und Bildern und soweit der Programmcode sie zeichnet. Das Spiel
    zu spielen und es dafür unverändert lokal zu starten, ist erlaubt.
 2. Die Schriften in public/fonts/. Für sie gilt die SIL Open Font License 1.1,
@@ -13,7 +13,7 @@ Der Programmcode steht unter der MIT-Lizenz (unten). Ausgenommen sind:
 
 In English: The source code is licensed under the MIT License below. This does
 not cover (1) the game's texts, in any language and in whichever file they
-appear, and its characters, such as Frau Kowalke and Horst, including their
+appear, and its characters, such as Frau Kowalke, including their
 names, personalities and appearance, also in icons and images and as drawn by
 the source code: all rights reserved, except that you may play the game and run
 it locally, unmodified, to do so; and (2) the fonts in public/fonts/, which are

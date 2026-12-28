@@ -102,5 +102,5 @@ Jedes Skript baut das Spiel vorher frisch. Einzelne Wochen gehen schneller, zum 
 ## Lizenz
 
 - **Code:** [MIT-Lizenz](LICENSE), frei nutzbar, solange der Lizenzhinweis dabeibleibt.
-- **Texte und Figuren:** alle Rechte vorbehalten. Frau Kowalke, Horst und ihre Dialoge dürfen nicht in andere Projekte übernommen werden.
+- **Texte und Figuren:** alle Rechte vorbehalten. Frau Kowalke und die Dialoge dürfen nicht in andere Projekte übernommen werden.
 - **Schriften:** Grenze Gotisch und Alegreya Sans, beide unter der SIL Open Font License (`public/fonts/LICENSE.txt`).
