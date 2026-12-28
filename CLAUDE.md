@@ -67,10 +67,10 @@ Keine automatisch erzeugten Namen wie `claude/project-thread-d8a8sc`, auch wenn 
 
 `CHANGELOG.md` (Englisch) und `CHANGELOG.de.md` (Deutsch) sind die einzige Quelle für „Was ist neu?“ im Spiel. `src/js/changelog.js` liest sie, `src/js/news.js` zeigt sie an, `node tests/changelog.js` prüft sie.
 
-- **Jeder Pull Request mit sichtbaren Änderungen an Oberfläche oder Mechanik** trägt oben in beiden Dateien die nächste Patch-Version ein (`0.1.24` → `0.1.25`). Alle anderen (Umbauten, Tests, Build, Dokumentation, Planung) bekommen weder Eintrag noch Version.
+- **Jeder Pull Request mit sichtbaren Änderungen an Oberfläche oder Mechanik** trägt oben in beiden Dateien die nächste Patch-Version ein (`0.1.25` → `0.1.26`). Alle anderen (Umbauten, Tests, Build, Dokumentation, Planung) bekommen weder Eintrag noch Version.
 - **Eine neue Minor-Version** gibt es nur, wenn Enrico darum bittet.
 - **Mehrere offene Pull Requests:** Der zuerst gemergte behält seine Nummer, die anderen nummerieren neu und setzen die Uhrzeit neu, damit die Reihenfolge stimmt.
-- **Überschrift:** `## [0.1.25] - 2026-12-28 14:05 UTC - Kurzer Titel`, mit der Zeit, zu der der Eintrag entsteht (`date -u '+%F %H:%M'`).
+- **Überschrift:** `## [0.1.26] - 2026-12-28 14:05 UTC - Kurzer Titel`, mit der Zeit, zu der der Eintrag entsteht (`date -u '+%F %H:%M'`).
 - **Gruppen** in dieser Reihenfolge und nur bei Bedarf: `### Added`, `### Changed`, `### Fixed`, auf Deutsch `### Neu`, `### Geändert`, `### Behoben`. Entferntes gehört zu „Changed“. Beide Dateien haben dieselben Versionen, Zeiten und Gruppen und je Gruppe gleich viele Einträge.
 - **Einträge** sind kurz und für Spieler verständlich, ohne Datei- oder Funktionsnamen, in Ton und Begriffen des Spiels. In der englischen Datei endet jeder mit dem Link zum Pull Request, das Spiel blendet ihn aus.
 - **Nichts verraten,** was Spieler erst im Spiel entdecken sollen, zum Beispiel, was hinter dem Zaun liegt.

@@ -2,11 +2,16 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben) und Zahl der Einträge stimmen mit dem Original überein, nur die Verweise auf Pull Requests fehlen. `tests/changelog.js` vergleicht beide.
 
-## [0.1.24] - 2026-12-28 22:16 UTC - Was ist neu?
+## [0.1.25] - 2026-12-28 22:21 UTC - Was ist neu?
 
 ### Neu
 - „Was ist neu?“ auf dem Startbildschirm zeigt, was sich mit jeder Version geändert hat, auch ohne Netz.
 - Am Knopf steht, wie viele Versionen Sie noch nicht gelesen haben.
+
+## [0.1.24] - 2026-12-28 22:18 UTC - Man wiederholt sich weniger
+
+### Geändert
+- Bescheide, Kommentare zu den Nachträgen, Dankesworte und Zurufe wechseln sich ab. Noch nicht Gehörtes kommt zuerst.
 
 ## [0.1.23] - 2026-12-28 22:11 UTC - Drei neue Nachträge
 

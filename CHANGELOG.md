@@ -4,11 +4,16 @@ All notable changes to Parzelle 17. The format follows [Keep a Changelog](https:
 
 Only what players notice is listed here, as the game shows it under “What’s new?”. Every pull request with visible changes gets the next patch version, in the order in which they are merged. Headings have a time in UTC and a title. The German version is [CHANGELOG.de.md](CHANGELOG.de.md).
 
-## [0.1.24] - 2026-12-28 22:16 UTC - What’s new?
+## [0.1.25] - 2026-12-28 22:21 UTC - What’s new?
 
 ### Added
 - “What’s new?” on the start screen shows what changed with each version, offline as well. ([#31](https://github.com/enr-beck/parzelle-17/pull/31))
 - The button states how many versions you have not yet read. ([#31](https://github.com/enr-beck/parzelle-17/pull/31))
+
+## [0.1.24] - 2026-12-28 22:18 UTC - One repeats oneself less
+
+### Changed
+- Rulings, remarks on the amendments, words of thanks and calls across the fence now vary. What one has not yet heard comes first. ([#33](https://github.com/enr-beck/parzelle-17/pull/33))
 
 ## [0.1.23] - 2026-12-28 22:11 UTC - Three new amendments
 
