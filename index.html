@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Parzelle 17</title>
+<meta name="claude:search" content="Gemütliches, humorvolles Gartenspiel auf Deutsch, gespielt in der Draufsicht. Man bestellt eine Woche lang eine verwilderte Kleingartenparzelle, pflanzt Gemüse, schneidet die Hecke, achtet auf die Mittagsruhe und besteht am Ende die Begehung durch die Vorsitzende des Gartenvereins. Warme Vektorgrafik, Bedienung mit Tastatur oder Klick. Auch: Schrebergarten-Simulator, Farming-Spiel.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<header id="kopf">
+  <h1>Parzelle 17</h1>
+  <div class="wert" id="uhrkasten"><span><b id="tag">Tag 1 von 7</b> <b id="uhr">8:00</b></span>
+    <div id="leiste" role="img" aria-label="Tagesverlauf mit Mittagsruhe"><i id="ruhe"></i><i id="zeiger"></i></div></div>
+  <div class="wert"><span>Energie <b id="energie">20</b></span><div class="balken"><i id="energiebalken"></i></div></div>
+  <div class="wert"><span>Fr. Kowalke: <b id="bezwort"></b></span><div class="balken rot"><i id="bezbalken"></i><u id="bezmarke"></u></div></div>
+  <div class="wert vorrat"><span>Kasse <b id="geld"></b></span><span id="ernte"></span></div>
+  <div class="knoepfe"><button id="ton" type="button">Ton an</button><button id="akten" type="button">Akten <kbd>F</kbd></button><button id="ordnung" type="button">Ordnung <kbd>R</kbd></button></div>
+</header>
+<div id="regeln" aria-label="Stand der drei Regeln"></div>
+<main id="buehne">
+  <canvas id="karte" tabindex="0" aria-label="Gartenkarte der Parzelle 17"></canvas>
+  <div id="zettel" hidden></div>
+  <div id="toasts" aria-live="polite"></div>
+  <div id="nacht"></div>
+</main>
+<footer>
+  <div id="hinweis" aria-live="off"></div>
+  <div id="leisten"><div id="werkzeuge"></div><div id="saaten" aria-label="Saatgut"></div></div>
+</footer>
+<div id="dialog" hidden><div id="blatt" role="dialog" aria-modal="true" aria-labelledby="dtitel">
+  <div id="dbild"><canvas id="portrait"></canvas></div>
+  <div id="dinhalt"><h2 id="dtitel"></h2><div id="dtext"></div><div id="dopt"></div></div>
+</div></div>
+<script src="spielwerte.js"></script>
+<script src="texte.js"></script>
+<script src="gespraeche.js"></script>
+<script src="grafik.js"></script>
+<script src="spiel.js"></script>
+</body>
+</html>
