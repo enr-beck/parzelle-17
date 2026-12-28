@@ -2,11 +2,17 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben) und Zahl der Einträge stimmen mit dem Original überein, nur die Verweise auf Pull Requests fehlen. `tests/changelog.js` vergleicht beide.
 
-## [0.1.21] - 2026-12-28 21:54 UTC - Was ist neu?
+## [0.1.22] - 2026-12-28 22:06 UTC - Was ist neu?
 
 ### Neu
 - „Was ist neu?“ auf dem Startbildschirm zeigt, was sich mit jeder Version geändert hat, auch ohne Netz.
 - Am Knopf steht, wie viele Versionen Sie noch nicht gelesen haben.
+
+## [0.1.21] - 2026-12-28 22:04 UTC - Fundsachen im Beet
+
+### Neu
+- Beim Hacken tauchen Fundsachen auf. Sie lassen sich behalten, zurückgeben oder ordnungsgemäß melden, und nicht jede Entscheidung kommt gut an.
+- Der Aktenordner führt ein Register aller Fundsachen, auch über Wochen und Saisons hinweg.
 
 ## [0.1.20] - 2026-12-28 21:51 UTC - Die Vereinsuhr lässt sich verstellen
 

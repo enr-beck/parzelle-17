@@ -4,11 +4,17 @@ All notable changes to Parzelle 17. The format follows [Keep a Changelog](https:
 
 Only what players notice is listed here, as the game shows it under “What’s new?”. Every pull request with visible changes gets the next patch version, in the order in which they are merged. Headings have a time in UTC and a title. The German version is [CHANGELOG.de.md](CHANGELOG.de.md).
 
-## [0.1.21] - 2026-12-28 21:54 UTC - What’s new?
+## [0.1.22] - 2026-12-28 22:06 UTC - What’s new?
 
 ### Added
 - “What’s new?” on the start screen shows what changed with each version, offline as well. ([#31](https://github.com/enr-beck/parzelle-17/pull/31))
 - The button states how many versions you have not yet read. ([#31](https://github.com/enr-beck/parzelle-17/pull/31))
+
+## [0.1.21] - 2026-12-28 22:04 UTC - Lost property in the bed
+
+### Added
+- Hoeing may bring lost property to light. One may keep it, return it or report it in due form, and not every decision is well received. ([#28](https://github.com/enr-beck/parzelle-17/pull/28))
+- The folder keeps a Register of Lost Property, across weeks and seasons alike. ([#28](https://github.com/enr-beck/parzelle-17/pull/28))
 
 ## [0.1.20] - 2026-12-28 21:51 UTC - The association clock can be adjusted
 
