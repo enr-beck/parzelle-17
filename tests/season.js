@@ -128,7 +128,7 @@ async function playWeeks(b, from, to) {
   ok("keine Platzhalter im Text", ![...talks, ...inspections, ...Object.values(scenes).flat()].some(t => /undefined|NaN|\{/.test(t)));
   return scenes;
 }
-async function weeks1to4(b) {
+async function weeks1to3(b) {
   await b.begin(); const scenes = await playWeeks(b, 1, 3), s = await b.state();
   ok("je Woche eine Szene, die auf frühere Antworten eingeht", [1, 2, 3].every(w => scenes[w]?.length >= 4) && scenes[2][0].includes("Wasserwaage") && s.season.scenes[1] === "invited");
   ok("nach Woche 3 geht es gleich in Woche 4", s.phase === "playing" && s.season.week === 4);
@@ -311,7 +311,7 @@ async function texts(b) {
   ok("Szenen und Texte vollständig" + (errors.length ? ": " + errors.slice(0, 5).join("; ") : ""), !errors.length);
 }
 
-const RUNS = { weeks1to4, weeks4to8, saveSlots, warnings, amendments, goodwill, cropsAndDecor, lateUnlocks, endings, donations, texts };
+const RUNS = { weeks1to3, weeks4to8, saveSlots, warnings, amendments, goodwill, cropsAndDecor, lateUnlocks, endings, donations, texts };
 (async () => {
   const requested = process.argv.slice(2), unknown = requested.filter(n => !RUNS[n]);
   if (unknown.length) { console.log(`Unbekannt: ${unknown}. Möglich: ${Object.keys(RUNS).join(", ")}`); process.exitCode = 1; return; }
