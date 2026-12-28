@@ -52,7 +52,7 @@ Noch nicht entschieden. Die ersten beiden passen am besten zur Frage des Prototy
 
 ### Später, falls die Saison ankommt
 
-12. **Zweites Pachtjahr** (groß). Eine weitere Saison, die sich an den Ausgang der ersten erinnert: per Du mit Ingrid, im Zweiten Vorsitz mit eigenem Klemmbrett oder auf Probe. Erst sinnvoll, wenn Testspieler die acht Wochen freiwillig zu Ende spielen.
+12. **Weitere Pachtjahre** (groß je Jahr). Drei Saisons, die sich an den Ausgang der ersten erinnern: Der Zweite Vorsitz, Das nachgeholte Jubiläum und Das Sparjahr. Ausgearbeitet in [lease-years.md](lease-years.md). Erst sinnvoll, wenn Testspieler die acht Wochen freiwillig zu Ende spielen.
 
 ## Entschieden
 
