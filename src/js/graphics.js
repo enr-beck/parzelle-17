@@ -437,6 +437,39 @@ export const Draw = (() => {
     if (st === "private") return;
     c.save(); c.translate(150, 226); c.rotate(-.12); roundRect(c, -28, -40, 56, 78, 4, "#8a5a2a"); roundRect(c, -23, -32, 46, 68, 2, "#fffdf4"); roundRect(c, -11, -45, 22, 11, 3, "#9aa7ad"); for (let i = 0; i < 4; i++) { line(c, [[-8, -18 + i * 13], [16, -18 + i * 13]], "#b9ac90", 2); line(c, [[-18, -19 + i * 13], [-16, -16 + i * 13], [-12, -22 + i * 13]], "#c8402c", 2); } c.restore();
   }
+  /* Fundsachen, Mitte (x,y), etwa 60 × 60 groß, auf einem Häufchen Erde */
+  function find(c, kind, x, y) {
+    const word = (t, a, b, size, f = "#38220f") => { c.fillStyle = f; c.font = `700 ${size}px 'Alegreya Sans',sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(t, a, b); };
+    c.save(); c.translate(x, y); circle(c, 0, 25, 35, "#7a4b26", 10); circle(c, -2, 23, 31, "#94603b", 8); [[-24, 24], [-12, 28], [15, 28], [25, 23]].forEach(([a, b]) => circle(c, a, b, 3, "#6a3f1f", 2));
+    if (kind === "button") {
+      circle(c, 0, 2, 20, "#23415c"); circle(c, -1, 0, 19, "#3f6fa0"); circle(c, -1, 0, 13, "#34608c"); [[-5, -4], [4, -4], [-5, 5], [4, 5]].forEach(([a, b]) => circle(c, a, b, 2.6, "#1c3348")); line(c, [[-5, -4], [4, 5], [12, 17], [22, 15]], "#fff6dd", 1.8);
+    } else if (kind === "glove") {
+      [[-13, -14, -.12], [-5, -19, -.04], [4, -19, .04], [12, -14, .12]].forEach(([a, b, w]) => { c.save(); c.translate(a, b); c.rotate(w); roundRect(c, -4, -9, 8, 26, 4, "#d9a13c"); c.restore(); });
+      c.save(); c.translate(17, 6); c.rotate(.75); roundRect(c, -4.5, -15, 9, 24, 4.5, "#c58c2e"); c.restore(); roundRect(c, -17, -6, 34, 22, 8, "#e0ae4a"); roundRect(c, -16, 13, 32, 11, 3, "#4d7a2f"); line(c, [[-13, 18], [13, 18]], "#8cbf5a", 2);
+    } else if (kind === "gnomeHalf") { // hier die untere Hälfte, vergleiche decor
+      roundRect(c, -14, -18, 28, 17, 4, "#6d4e2c"); [-14, 2].forEach(a => { roundRect(c, a, -6, 12, 24, 3, "#7f5b34"); roundRect(c, a - 3, 12, 17, 11, 5, "#38220f"); }); roundRect(c, -15, -21, 30, 6, 2, "#5b3420"); roundRect(c, -5, -22, 10, 8, 1, "#f6c445"); circle(c, 0, -21, 14, "#fffdf4", 2.5);
+    } else if (kind === "marble") {
+      circle(c, 0, 3, 18, "#3f8fce"); c.save(); c.beginPath(); c.arc(0, 3, 18, 0, 7); c.clip(); c.strokeStyle = "#f6c445"; c.lineWidth = 6; c.beginPath(); c.moveTo(-20, 12); c.bezierCurveTo(-6, -14, 6, 22, 20, -6); c.stroke(); c.strokeStyle = "#c8402c"; c.lineWidth = 3; c.beginPath(); c.moveTo(-18, 20); c.bezierCurveTo(-4, -4, 8, 28, 22, 4); c.stroke(); c.restore(); circle(c, -7, -5, 5, "#ffffffcc", 3.4, -.6);
+    } else if (kind === "pencil") {
+      c.save(); c.rotate(-.5); polygon(c, "#eabf80", [[-26, 0], [-14, -5], [-14, 5]]); polygon(c, "#38220f", [[-26, 0], [-21, -2.2], [-21, 2.2]]); c.fillStyle = "#4d7a2f"; c.fillRect(-14, -5, 28, 10); c.fillStyle = "#6aa83d"; c.fillRect(-14, -5, 28, 3.4); polygon(c, "#eabf80", [[26, 0], [14, -5], [14, 5]]); polygon(c, "#38220f", [[26, 0], [21, -2.2], [21, 2.2]]); c.restore();
+    } else if (kind === "label") {
+      polygon(c, "#8a5730", [[-4, 0], [4, 0], [2, 28], [-2, 28]]); c.save(); c.rotate(-.06); roundRect(c, -31, -22, 62, 30, 3, "#b27a42"); roundRect(c, -31, -22, 62, 27, 3, "#eabf80"); word("Radieschen", 0, -14, 11); word("1962", 0, -2, 13, "#7d2f1d"); c.restore();
+    } else if (kind === "seedPacket") {
+      c.save(); c.rotate(.1); roundRect(c, -19, -30, 38, 52, 2, "#d9bd85"); roundRect(c, -17, -28, 34, 48, 2, "#fff6dd"); c.fillStyle = "#4d7a2f"; c.fillRect(-17, -28, 34, 10); [-7, 0, 7].forEach((a, i) => circle(c, a, 2, 7, i === 1 ? "#f0923a" : "#d9731f", 9)); leaf(c, 0, -5, 9, 5, .3, "#4d7a2f"); word("max. 4 kg", 0, 15, 7.5); c.restore();
+    } else if (kind === "jar") {
+      roundRect(c, -17, -20, 34, 42, 7, "#a9cfd8cc"); c.save(); c.rotate(-.12); roundRect(c, -10, -11, 20, 27, 1, "#fffdf4"); [-6, -1, 4, 9].forEach((b, i) => line(c, [[-7, b], [i === 3 ? 1 : 7, b]], "#3f5f8a", 1.4)); c.restore(); roundRect(c, -15, -28, 30, 9, 2, "#8e9aa0"); roundRect(c, -15, -28, 30, 3.5, 2, "#c3ced2"); line(c, [[-12, -13], [-12, 12]], "#ffffffaa", 3);
+    } else if (kind === "key") {
+      c.save(); c.rotate(-.5); line(c, [[-6, 0], [25, 0]], "#a9782a", 5); line(c, [[17, 1], [17, 9]], "#a9782a", 4); line(c, [[24, 1], [24, 11]], "#a9782a", 4); c.strokeStyle = "#c99a3c"; c.lineWidth = 5; c.beginPath(); c.arc(-14, 0, 8.5, 0, 7); c.stroke(); c.restore();
+      line(c, [[-13, 8], [-17, 14]], "#7a4b26", 1.6); c.save(); c.translate(-17, 21); c.rotate(.12); roundRect(c, -15, -7, 30, 14, 2, "#fff6dd"); word("Haken", 0, 0, 9.5, "#7d2f1d"); c.restore();
+    } else if (kind === "tin") {
+      roundRect(c, -27, -10, 54, 31, 4, "#8f2f1f"); roundRect(c, -27, -10, 54, 12, 3, "#c8402c"); roundRect(c, -29, -17, 58, 10, 3, "#e0b34f"); roundRect(c, -29, -17, 58, 4, 2, "#f6d98a"); daisy(c, -14, 10, 5, "#fff6dd"); daisy(c, 14, 10, 5, "#fff6dd"); daisy(c, 0, 8, 6, "#fff6dd");
+    } else if (kind === "fork") {
+      c.save(); c.rotate(.6); line(c, [[0, -4], [0, 28]], "#8e9aa0", 5); line(c, [[-1, -4], [-1, 26]], "#dbe3e6", 1.8); roundRect(c, -7, -12, 14, 10, 4, "#a9b6bc"); [-5.5, 0, 5.5].forEach(a => line(c, [[a, -10], [a, -27]], "#a9b6bc", 2.8)); c.restore();
+    } else if (kind === "coin") {
+      circle(c, 1, 5, 20, "#7f898d"); circle(c, 0, 2, 20, "#c3ced2"); circle(c, 0, 2, 16.5, "#a9b6bc"); word("50", 0, 1, 17, "#4c565a"); word("1974", 0, 12, 6.5, "#4c565a"); circle(c, -9, -8, 4, "#ffffff99", 2, -.7);
+    }
+    c.restore();
+  }
   function pumpkinImage(c) {
     c.fillStyle = "#a9c763"; c.fillRect(0, 0, 560, 260); for (let i = 0; i < 8; i += 2) { c.fillStyle = "#9cbc56"; c.fillRect(i * 70, 0, 70, 260); }
     polygon(c, "#4e7796", [[60, 260], [96, 40], [210, 4], [360, 0], [470, 60], [510, 260]]); polygon(c, "#3e6380", [[380, 0], [470, 60], [510, 260], [450, 260]]);
@@ -445,5 +478,5 @@ export const Draw = (() => {
     c.save(); c.translate(400, 212); c.rotate(-.07); roundRect(c, -52, -22, 104, 42, 3, "#fffdf4"); c.fillStyle = "#7d2f1d"; c.font = "700 30px 'Grenze Gotisch',serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("Günther", 0, 0); c.restore();
     polygon(c, "#dba866", [[0, 0], [62, 0], [40, 260], [0, 260]]); polygon(c, "#b57a3c", [[62, 0], [74, 0], [52, 260], [40, 260]]); polygon(c, "#eabf80", [[560, 0], [506, 0], [506, 260], [560, 260]]); polygon(c, "#b57a3c", [[498, 0], [506, 0], [506, 260], [498, 260]]);
   }
-  return { sky, ground, field, bedShade, light, lightColor, cloudShadows, butterflies, particle, foliage, plant, drop, pennant, lawnSpot, decor, hedge, hedgeTop, fence, neighbor, hut, compost, tool, player, kowalke, bubble, portrait, pumpkinImage, circle, rnd };
+  return { sky, ground, field, bedShade, light, lightColor, cloudShadows, butterflies, particle, foliage, plant, drop, pennant, lawnSpot, decor, hedge, hedgeTop, fence, neighbor, hut, compost, tool, player, kowalke, bubble, portrait, find, pumpkinImage, circle, rnd };
 })();

@@ -106,6 +106,7 @@ export const UI = {
     summary: (started, done) => `Begonnene Wochen: <b>${started}</b>, abgeschlossen: <b>${done}</b>.`,
     empty: " Der Ordner ist noch leer. Er riecht aber schon nach Verwaltung.",
     verdicts: (n, all) => `Bescheide: ${n} von ${all}`, amendments: (n, all) => `Nachträge eingehalten: ${n} von ${all}`,
+    finds: (n, all) => `Fundsachen: ${n} von ${all}`, findChoice: { keep: "behalten", return: "zurückgegeben", report: "ordnungsgemäß gemeldet" }, notFound: "Noch nicht gefunden", underground: "liegt vermutlich im Boden",
     lastWeeks: "Letzte Wochen", season: "Saison",
     seasonSummary: (started, done) => `Begonnene Saisons: <b>${started}</b>, darin abgeschlossene Wochen: <b>${done}</b>.`,
     shred: "Akten vernichten", shredHint: "löscht nur den Ordner", shredTitle: "Aktenvernichtung",
@@ -185,6 +186,11 @@ export const UI = {
     title: "Vorlesestunde", chapter: (n, all) => `Kapitel ${n} von ${all}`, again: "noch einmal von vorn", heading: (book, n) => `${book}, Kapitel ${n}`, nothing: "Heute nicht",
     cake: n => n ? `Auf dem Zaunpfahl steht danach ein Stück Marmorkuchen. Versehentlich. <b>${n} Energie zurück.</b>` : "Auf dem Zaunpfahl steht danach ein Stück Marmorkuchen. Versehentlich.",
     bookmark: "Lesezeichen einlegen", close: "Das Buch zuklappen", tuesdays: "Dienstags",
+  },
+
+  finds: { // beim Hacken aufgetaucht
+    title: t => `Fundsache: ${t}`, keep: "Behalten", keepHint: n => `macht Freude, ${n} Energie zurück`, report: "Ordnungsgemäß melden", reportHint: n => `Formular, dauert ${n} Minuten`,
+    register: "Register der Fundsachen:", registered: (n, all) => `${n} von ${all} eingetragen. Es liegt im Aktenordner.`, done: "Weiterhacken",
   },
 
   /* Kompost, Nacht und Aushang */

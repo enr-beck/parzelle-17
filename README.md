@@ -15,6 +15,8 @@ Auf dem Startbildschirm wählst du zwischen zwei Modi. Beide haben einen eigenen
 
 An ein bis zwei Tagen je Woche gilt Frau Kowalkes Aushang wirklich: Genehmigter Regen gießt zum Beispiel alle Beete, lässt aber auch die Hecke schneller wachsen.
 
+Beim Hacken taucht ab und zu etwas auf, zum Beispiel ein Knopf von Frau Kowalke oder die untere Hälfte eines Zwergs. Behalten, zurückgeben oder ordnungsgemäß melden? Das Register im Aktenordner sammelt alle zwölf Fundsachen.
+
 Jeder Bescheid lässt sich als Bild teilen oder speichern, mit Stempel, Heckenhöhe und einem Zitat von Frau Kowalke.
 
 ## Spielen
@@ -108,7 +110,7 @@ npm test
 
 | Skript | Prüft | Dauer |
 |---|---|---|
-| `node tests/rules.js` | Zusatzregeln, Aushänge mit Wirkung, Aktenordner, Spielanleitung, Vorlesestunde, unvollständige Spielstände | etwa 25 Sekunden |
+| `node tests/rules.js` | Zusatzregeln, Aushänge mit Wirkung, Fundsachen, Aktenordner, Spielanleitung, Vorlesestunde, unvollständige Spielstände | etwa 25 Sekunden |
 | `node tests/texts.js` | Vier Wochen ohne wiederholte Texte | gut 1 Minute |
 | `node tests/weeks.js` | Ganze Wochen bis zu allen fünf Ausgängen | 4 bis 5 Minuten |
 | `node tests/season.js` | Alle acht Saisonwochen, Übergang, Freischaltungen, Nachträge, Abmahnungen, Fortsetzungsgeschichte, Finale mit allen Ausgängen | etwa 4 bis 5 Minuten |

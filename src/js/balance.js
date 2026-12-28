@@ -66,6 +66,19 @@ export const BALANCE = {
     heat:    { days: [2, 6], hedgeGrowth: 0, quietFrom: 12 * 60 }, // Hecke pausiert, Mittagsruhe beginnt früher
   },
 
+  // Fundsachen beim Hacken. AFTER_FIELDS: ein Eintrag je Fund und Woche, er taucht beim so vielten fertig gehackten Feld auf (von, bis)
+  FINDS: {
+    AFTER_FIELDS: [[4, 8], [11, 16]],
+    FITTING: 4,                  // Beziehungspunkte für die passende Entscheidung
+    WRONGLY_KEPT: -3,            // behalten, obwohl es ihr gehört oder zu melden wäre
+    KEEP_ENERGY: 2,              // Behalten macht Freude
+    REPORT_MINUTES: 30,          // so lange dauert das Formular
+    KINDS: {                     // welche Entscheidung passt: keep, return oder report. Eine Zeile löschen = taucht nicht mehr auf
+      button: "return", glove: "report", gnomeHalf: "report", marble: "keep", pencil: "return", label: "report",
+      seedPacket: "keep", jar: "return", key: "report", tin: "keep", fork: "return", coin: "keep",
+    },
+  },
+
   // Geräuschkulisse: Lautstärke von 0 bis 1. dialogShare = so viel davon bleibt, solange ein Dialog offen ist
   AMBIENCE: { volume: .7, dialogShare: .45 },
 
