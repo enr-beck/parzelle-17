@@ -31,7 +31,6 @@ Noch nicht entschieden.
 
 4. **Neue Nachträge** (klein je Nachtrag). „Symmetriegebot“: Das Beet ist spiegelbildlich, die Erkennung gibt es schon. „Grußpflicht“: jeden Tag ein Gespräch am Zaun. „Feierabendgebot“: ab 18 Uhr kein Werkzeug mehr in der Hand. Jede Kombination mit den vorhandenen muss erfüllbar bleiben.
 5. **Fundsachen** (klein bis mittel). Beim Hacken taucht ab und zu etwas auf: Frau Kowalkes Knopf, ein linker Handschuh, die untere Hälfte eines Zwergs. Behalten, zurückgeben oder ordnungsgemäß melden? Der Aktenordner bekommt dafür ein Register zum Sammeln.
-7. **Einspruch einlegen** (mittel). Nach einer Abmahnung darf man sich einmal auf einen Paragrafen berufen, der irgendwann in einem Aushang oder Gespräch vorkam. Wer aufgepasst hat, kommt mit einer Duldung davon. Alle anderen erhalten eine sehr höfliche Ablehnung.
 8. **Verschärfte Einzelwoche** (klein). Vor Beginn wählbar: „Schonfrist“ ohne Nachtrag, „üblich“ mit zwei, „Satzung von 1962“ mit vier. Ob sich immer vier zugleich erfüllen lassen, muss vorher geprüft werden. Gibt Geübten einen Grund für weitere Wochen.
 
 ### Komfort
@@ -72,6 +71,15 @@ An ein bis zwei Tagen je Woche gilt der Aushang wirklich, in beiden Modi. Werte 
 - **Fünf Wirkungen:** Regen, offene Pforte, Chorprobe, mehr Kompost, Hitze. Regen und Hitze haben auch einen Nachteil.
 - **Klartext dazu:** Unter dem Aushang und unter „Ordnung“ steht, was gilt. Der Witz allein genügt nicht.
 - **Alles bleibt schaffbar:** Auch mit Regen reichen zwei Heckenschnitte, und Regen zählt nicht als Gießen außerhalb der Wasserzeiten.
+
+### Einspruch gegen Abmahnungen
+
+In beiden Modi, direkt auf dem Bescheid. Werte unter `APPEAL` in `src/js/balance.js`:
+
+- **Aufpassen zahlt sich aus:** Zur Wahl stehen vier Bestimmungen aus den Aushängen und Gesprächen dieser Woche, nur eine ist richtig wiedergegeben. Gezählt wird, was man wirklich gelesen oder gehört hat.
+- **Ein Versuch je Abmahnung.** Die Auswahl bleibt gleich, auch nach dem Neuladen.
+- **In der Saison höchstens einmal mit Erfolg,** wie beim Kürbis. Sonst wäre die dritte Abmahnung für aufmerksame Spieler keine Gefahr mehr.
+- **Kein Preis:** Ein abgelehnter Einspruch kostet nichts, ein erfolgreicher auch kein Wohlwollen. Danach gibt es wie bei jeder Duldung eine Vergünstigung.
 
 ### Spielstand mitnehmen
 

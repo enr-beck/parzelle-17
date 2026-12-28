@@ -151,6 +151,13 @@ export const SEASON_TEXTS = {
 
   /* Gespräch am ersten Tag ab Woche 2, je nach letztem Bescheid. Jede Fassung kommt je Saison höchstens einmal. */
   monday: {
+    appealed: [ // nach einem erfolgreichen Einspruch
+      { says: "Ich habe über Ihren Einspruch noch einmal nachgedacht. Er stimmt immer noch. Ich hatte gehofft, das gibt sich über Nacht.",
+        answers: [
+          { t: "Ihre Aushänge sind eben gut geschrieben.", a: "Das … hat noch niemand gesagt. Ich schreibe jeden dreimal. Die ersten beiden sind für die Schublade.", p: 8 },
+          { t: "Ich lese jeden Morgen am Brett.", a: "Ich weiß. Sie bewegen dabei die Lippen. Bei den schönen Stellen etwas langsamer.", p: 7 },
+          { t: "Dann habe ich wohl gewonnen.", a: "Im Verein gewinnt man nicht. Man behält recht. Das ist einsamer.", p: 0 } ] },
+    ],
     good: [
       { says: "Ihr Protokoll von gestern war leer. Ich habe abends noch einmal hineingesehen. Es war immer noch leer. Man gewöhnt sich nicht daran.",
         answers: [
