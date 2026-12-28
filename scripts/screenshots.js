@@ -13,7 +13,7 @@ const PHONE = { viewport: { width: 390, height: 763 }, hasTouch: true, isMobile:
 
 /* Neue Seite auf dem Startbildschirm. Der Zufall ist festgelegt, damit sich Bilder nur mit dem Spiel ändern. */
 async function open(browser, options) {
-  const context = await browser.newContext({ ...options, deviceScaleFactor: 2, reducedMotion: "reduce" }), page = await context.newPage();
+  const context = await browser.newContext({ locale: "de-DE", ...options, deviceScaleFactor: 2, reducedMotion: "reduce" }), page = await context.newPage();
   page.on("pageerror", e => { console.error(e.stack); process.exitCode = 1; });
   await page.addInitScript(() => { let n = 17; Math.random = () => (n = n * 16807 % 2147483647) / 2147483647; });
   await page.goto(pathToFileURL(path.join(DIST, "index.html")).href);

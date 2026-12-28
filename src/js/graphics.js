@@ -1,4 +1,6 @@
 /* Zeichnen: alles Vektor, Licht von links oben. Logische Kartengröße 960 × 600. */
+import { UI } from "./language.js";
+
 export const MAP = {
   W: 960, H: 600, TILE: 60, COLS: 8, ROWS: 6, GX: 250, GY: 156,
   FENCE_X: 800, HEDGE_Y: 108, GAP_Y: 520, LOUNGER_Y: 270,
@@ -68,7 +70,7 @@ export const Draw = (() => {
     for (let i = 0; i < 70; i++) leaf(c, M.FENCE_X + rnd(i + 60) * w, 25 + rnd(i + 170) * 12, 7, 4, rnd(i) * 6, i % 2 ? "#4d7d32" : "#5c8e3a");
     // Schild
     [886, 926].forEach(x => { c.fillStyle = "#7a4b26"; c.fillRect(x, 392, 4, 28); }); circle(c, 910, 421, 28, "#0002", 4); roundRect(c, 876, 376, 64, 24, 3, "#c9b78e"); roundRect(c, 876, 374, 64, 24, 3, "#fff6dd");
-    c.fillStyle = "#4d7a2f"; c.font = "700 13px 'Alegreya Sans',sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("Rasen ruht", 908, 387);
+    c.fillStyle = "#4d7a2f"; c.font = "700 13px 'Alegreya Sans',sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(UI.signs.lawn, 908, 387);
   }
   function bedFrame(c) {
     const x = M.GX - 10, y = M.GY - 10, w = M.COLS * M.TILE + 20, h = M.ROWS * M.TILE + 20;
@@ -240,7 +242,7 @@ export const Draw = (() => {
     const y = hedgeTop(max) + 2;
     line(c, [[214, y], [750, y]], "#b02c1a", 3.4); c.setLineDash([9, 9]); c.lineCap = "butt"; c.strokeStyle = "#fffdf4"; c.beginPath(); c.moveTo(214, y); c.lineTo(750, y); c.stroke(); c.setLineDash([]);
     [214, 750].forEach(x => { circle(c, x + 4, u + 5, 10, "#0003", 3.5); roundRect(c, x - 4, y - 8, 8, u - y + 12, 2, "#c8402c"); [8, 34, 60].forEach(q => { c.fillStyle = "#fff1cf"; c.fillRect(x - 4, y + q, 8, 12); }); c.fillStyle = "#0002"; c.fillRect(x + 1, y - 7, 3, u - y + 10); circle(c, x, y - 9, 5, "#e05c42"); circle(c, x - 1.4, y - 10.4, 1.5, "#ffc9b8"); });
-    roundRect(c, 640, u - 40, 92, 27, 4, "#1c330f88"); roundRect(c, 640, u - 42, 92, 26, 4, "#fff6dd"); [646, 726].forEach(x => circle(c, x, u - 29, 1.5, "#b99a63")); c.fillStyle = cm > max ? "#b02c1a" : "#3d6a1e"; c.font = "700 19px 'Alegreya Sans',sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText((cm / 100).toFixed(2).replace(".", ",") + " m", 686, u - 28);
+    roundRect(c, 640, u - 40, 92, 27, 4, "#1c330f88"); roundRect(c, 640, u - 42, 92, 26, 4, "#fff6dd"); [646, 726].forEach(x => circle(c, x, u - 29, 1.5, "#b99a63")); c.fillStyle = cm > max ? "#b02c1a" : "#3d6a1e"; c.font = "700 19px 'Alegreya Sans',sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(UI.meters(cm) + " m", 686, u - 28);
   }
 
   function fence(c) {

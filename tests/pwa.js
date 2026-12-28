@@ -17,7 +17,7 @@ const versionId = () => { const { version, target } = buildTo({ target: fs.mkdte
   const address = `http://localhost:${server.address().port}${BASE_PATH}?pwa`;
   const browser = await chromium.launch();
   try {
-    const context = await browser.newContext({ viewport: { width: 1280, height: 800 } }), page = await context.newPage();
+    const context = await browser.newContext({ locale: "de-DE", viewport: { width: 1280, height: 800 } }), page = await context.newPage();
     page.on("pageerror", e => ok(`Skriptfehler: ${e.stack}`, false));
     const loaded = new Set(); page.on("response", r => { loaded.add(new URL(r.url()).pathname.slice(BASE_PATH.length)); if (r.status() >= 400) ok(`${r.url()} antwortet mit ${r.status()}`, false); });
     await page.goto(address); await start(page);

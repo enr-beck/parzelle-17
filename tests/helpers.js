@@ -32,7 +32,7 @@ async function reload(page, mode) { await page.reload(); await start(page, mode)
 
 /* Neue Seite; ohne mode bleibt sie auf dem Startbildschirm stehen */
 async function newPage(browser, name = "", mode = "week") {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const context = await browser.newContext({ locale: "de-DE", viewport: { width: 1280, height: 800 } });
   const page = await context.newPage();
   page.on("pageerror", e => ok(`${name} Skriptfehler: ${e.stack}`, false));
   await page.goto(PAGE_URL);

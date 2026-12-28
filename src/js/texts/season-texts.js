@@ -478,7 +478,6 @@ export const SEASON_TEXTS = {
       text: `<p>Die Pacht der Parzelle 17 wird um <b>vier Wochen auf Probe</b> verlängert. Danach wird neu entschieden, voraussichtlich wieder so.</p><p>Bielefeld hat bereits angefragt. Frau Kowalke hat geantwortet, die 17 sei derzeit nicht abkömmlich.</p>`,
     },
   },
-  endingsTitle: "Ausgänge der Saison",
 
   /* Eine Zeile je Entscheidung für den Rückblick. Schlüssel = remember der Antwort */
   memories: {

@@ -1,0 +1,226 @@
+/* Feste Texte der Oberfläche: Knöpfe, Hinweise, kurze Meldungen, Namen von Gemüse und Dekoration.
+   Die englische Fassung steht in en/ui.js. Neue Einträge bitte in beiden Dateien ergänzen, tests/language.js prüft das. */
+const meters = cm => (cm / 100).toFixed(2).replace(".", ","), money = n => `${n} €`;
+const days = n => `${n} ${n === 1 ? "Tag" : "Tage"}`, beds = n => n === 1 ? "Beet" : "Beete";
+
+export const UI = {
+  /* Zahlen und Zeichen */
+  meters, money,
+  quote: t => `„${t}“`,
+  hour: t => t.replace(":00", ""), // für „vor 13 Uhr“
+  otherLanguage: "English",
+
+  /* Feste Texte aus index.html: Schlüssel stehen dort als data-text und data-label */
+  page: {
+    dayBar: "Tagesverlauf mit Mittagsruhe", energy: "Energie", relationship: "Fr. Kowalke:", cash: "Kasse", records: "Akten", bylaws: "Ordnung",
+    rules: "Stand der drei Regeln", map: "Gartenkarte der Parzelle 17", seeds: "Saatgut", colony: "Kolonie „Abendfrieden e. V.“",
+    updateHint: "Es gibt eine neue Version des Spiels. „Update laden“ startet es neu, Ihr Spielstand bleibt erhalten.",
+  },
+  app: { install: "Installieren", update: "Update laden", loading: "Lädt …" },
+  sound: { on: "Ton an", off: "Ton aus" },
+  signs: { lawn: "Rasen ruht" },
+
+  /* Namen. info erscheint bei der Auswahl und in der Vereinsordnung, ohne Punkt am Ende */
+  items: {
+    radish: { name: "Radieschen", singular: "Radieschen", plural: "Radieschen" },
+    lettuce: { name: "Salat", singular: "Salat", plural: "Salate" },
+    tomato: { name: "Tomaten", singular: "Tomate", plural: "Tomaten" },
+    carrot: { name: "Möhren", singular: "Möhre", plural: "Möhren", info: "Einmal gießen reicht zwei Nächte" },
+    zucchini: { name: "Zucchini", singular: "Zucchini", plural: "Zucchini", info: "Trägt dreimal, alle zwei Tage" },
+    pea: { name: "Erbsen", singular: "Erbse", plural: "Erbsen", info: "Die nächste Aussaat dort wächst einen Tag schneller" },
+    squash: { name: "Kleinkürbis", singular: "Kleinkürbis", plural: "Kleinkürbisse", info: "Braucht lange, bringt am meisten Geld" },
+    strawberry: { name: "Erdbeeren", singular: "Erdbeere", plural: "Erdbeeren", info: "Trägt zweimal und ist Frau Kowalkes liebstes Geschenk" },
+    kohlrabi: { name: "Kohlrabi", singular: "Kohlrabi", plural: "Kohlrabi", info: "Jede Ernte bringt zwei Stück" },
+    cress: { name: "Kresse", singular: "Kresse", plural: "Kressen", info: "Ist über Nacht erntereif" },
+    pot: { name: "Blumentopf", info: "Drei nebeneinander zählen bei der Begehung extra" },
+    gnome: { name: "Halber Gartenzwerg", info: "Rund um ihn verwildert beim Wochenwechsel nichts" },
+    hedgehogHouse: { name: "Igelhaus", info: "Jedes Tagesgespräch bringt etwas mehr" },
+    bench: { name: "Gartenbank", info: "Einmal täglich hinsetzen: 3 Energie zurück" },
+    rainBarrel: { name: "Regentonne", info: "Gießt jeden Morgen die vier Felder direkt daneben" },
+    lantern: { name: "Laterne", info: "Der Tag dauert bis 21 Uhr, außer am Tag der Begehung" },
+    birdBath: { name: "Vogeltränke", info: "Jeden Morgen 2 Energie mehr" },
+    roseArch: { name: "Rosenbogen", info: "Zählt bei der Begehung als zwei Gestaltungspunkte" },
+  },
+  tools: { hoe: "Hacke", can: "Gießkanne", seed: "Saatgut", shears: "Heckenschere", decor: "Dekoration" },
+  seedInfo: (n, seed, sale) => `${days(n)}, ${money(seed)}, bringt ${money(sale)}`,
+  seedInfoShort: (n, seed, sale) => `${days(n)}, ${seed}\u00a0→\u00a0${sale}\u00a0€`,
+  views: { hut: "Laube", bed: "Beet", fence: "Zaun" },
+  relationship: ["frostig", "reserviert", "dienstlich", "wohlwollend", "fast herzlich"],
+
+  /* Anzeige */
+  day: (day, days) => `Tag ${day} von ${days}`,
+  weekDay: (week, day, days) => `Woche ${week}, Tag ${day} von ${days}`,
+  quietNow: "Mittagsruhe",
+  basket: "Korb: ", basketEmpty: "Korb leer",
+  warningsShort: (n, max) => `Abmahnungen: ${n} (bei ${max} ist Schluss)`,
+  harvests: n => n === 1 ? "1 Ernte" : `${n} Ernten`,
+  steps: {
+    label: (i, n) => `Schritt ${i} von ${n}:`,
+    hoe: "Hacke nehmen (1), ein Feld hacken (E)", seed: "Dort etwas säen (3, dann E)", can: "Gießen, sonst wächst nichts (2, dann E)", talk: "Frau Kowalke am Zaun grüßen", sleep: "Weitergärtnern, dann in der Laube schlafen",
+    sale: "<b>Ernte im Korb:</b> an der Laube verkaufen oder verschenken", decor: "<b>Neu:</b> Dekoration nehmen (5), auf Erde oder Rasen stellen (E)",
+  },
+  hint: { walk: "Laufen mit WASD, Pfeiltasten oder Klick", walkTouch: "Antippen, um hinzulaufen", energy: ", 1 Energie", loud: "Achtung, das ist laut!" },
+
+  /* Stand der Regeln */
+  rules: {
+    hedge: (cm, max) => `Hecke ${meters(cm)} m (höchstens ${meters(max)} m)`,
+    fields: (n, min) => `Felder bestellt: ${n} von mindestens ${min}`,
+    fieldsSeason: (n, min) => `Diese Woche bestellt: ${n} von mindestens ${min}`,
+    quiet: (n, max) => `Mittagsruhe gestört: ${n} mal (höchstens ${max})`,
+    names: ["Höhe der Hecke", "Bepflanzung", "Mittagsruhe"],
+    even: (n, min) => `Tomatenbeete: ${n} (gerade, ab ${min})`,
+    red: (n, day) => `Rotes an Tag ${day} geerntet: ${n} (keines erlaubt)`,
+    variety: (n, max) => `Sorten im Beet: ${n} von ${max}`,
+    varietySeason: (n, max) => `Radieschen, Salat, Tomaten im Beet: ${n} von ${max}`,
+    edge: (n, max) => `Streifen am Zaun: ${n} von ${max}`,
+    neighbors: n => `Radieschen neben Salat: ${n} mal (nie erlaubt)`,
+    privacy: min => `Hecke mindestens ${meters(min)} m`,
+    cash: (n, max) => `Kasse: ${money(n)} (höchstens ${money(max)})`,
+    watering: (n, hour, max) => `Nach ${hour} Uhr gegossen: ${n} mal (höchstens ${max})`,
+    gifts: n => `Geschenke an Fr. Kowalke: ${n} (keine erlaubt)`,
+    showBasket: (n, min) => `Gemüse im Korb: ${n} von ${min}`,
+  },
+
+  /* Vereinsordnung und Anleitung */
+  bylaws: {
+    title: "Vereinsordnung, Kurzfassung", good: "in Ordnung", bad: "zu beanstanden",
+    warnings: (n, max) => `<b>Abmahnungen:</b> ${n}. Bei der ${max}. ist die Parzelle weg.`,
+    leniency: "<b>Ermessen der Vorsitzenden:</b> Ist Frau Kowalke wohlwollend (weiße Marke im Balken), sieht sie über einen Verstoß hinweg. Gespräche und Gemüse helfen, Lärm schadet.",
+    leniencySeason: " In der Saison kostet das Wegsehen viel Wohlwollen.",
+    compost: n => `<b>Kompost:</b> einmal täglich ${n} Portionen, kostenlos. Damit wächst die nächste Aussaat einen Tag schneller.`,
+    decor: "<b>Dekoration</b> (Taste 5): auf freie Erde oder Rasen, wieder einpacken geht jederzeit.",
+    resume: "Weitergärtnern",
+  },
+  tutorial: { title: "Handhabung des Gartens", text: "Frau Kowalke steht rechts am Zaun. Man kann mit ihr reden. Man sollte.", go: "An die Arbeit" },
+
+  /* Aktenordner */
+  records: {
+    title: "Aktenordner Parzelle 17", open: "Aktenordner ansehen", button: "Aktenordner", close: "Ordner schließen",
+    times: n => `${n} mal erhalten`, notYet: "Noch nicht erteilt", stamp: t => `Stempel „${t}“`,
+    kept: n => `${n} mal eingehalten`, neverKept: "noch nie eingehalten", notIssued: "Noch nicht erlassen", unknown: "Aktenzeichen unbekannt",
+    endings: (n, all) => `Ausgänge der Saison: ${n} von ${all}`, reached: n => `${n} mal erreicht`, notReached: "Noch nicht erreicht", sealed: "Akte versiegelt",
+    ruleKept: "eingehalten", ruleBroken: "verletzt",
+    week: n => `Woche ${n}`, seasonWeek: (season, week) => `Saison ${season}, Woche ${week}`,
+    summary: (started, done) => `Begonnene Wochen: <b>${started}</b>, abgeschlossen: <b>${done}</b>.`,
+    empty: " Der Ordner ist noch leer. Er riecht aber schon nach Verwaltung.",
+    verdicts: (n, all) => `Bescheide: ${n} von ${all}`, amendments: (n, all) => `Nachträge eingehalten: ${n} von ${all}`,
+    lastWeeks: "Letzte Wochen", season: "Saison",
+    seasonSummary: (started, done) => `Begonnene Saisons: <b>${started}</b>, darin abgeschlossene Wochen: <b>${done}</b>.`,
+    shred: "Akten vernichten", shredHint: "löscht nur den Ordner", shredTitle: "Aktenvernichtung",
+    shredText: "Alle Bescheide gehen unwiderruflich verloren. Frau Kowalke besitzt allerdings Durchschläge.",
+    shredNo: "Nein, aufbewahren", shredYes: "Ja, vernichten",
+  },
+
+  /* Startbildschirm und Moduswechsel */
+  start: {
+    screen: "Zum Startbildschirm", screenHint: "der Spielstand bleibt", back: "Zurück zur Auswahl",
+    week: "Eine Woche", weekText: days => `${days} Tage bis zur Begehung, dann ein Bescheid. Dauert etwa 10 Minuten.`,
+    weekBegin: "Woche beginnen", weekNew: "Neue Woche beginnen", last: t => `Zuletzt: ${t}`, lastVerdict: "Letzter Bescheid", resume: "Weitergärtnern",
+    season: "Eine Saison", seasonText: weeks => `${weeks} Wochen, in denen Garten, Geld und Ruf bleiben. Am Ende steht die Große Begehung.`, seasonNew: "Neue Saison beginnen", lastSeason: "Letzter Saisonbescheid",
+    seasonBegin: "Saison beginnen", seasonResume: "Saison fortsetzen", seasonLost: "Die letzte Parzelle ist weg",
+    status: (day, days, time) => `Tag ${day} von ${days}, ${time} Uhr`, seasonStatus: (week, day, days, time) => `Woche ${week}, Tag ${day} von ${days}, ${time} Uhr`,
+    ended: week => `Woche ${week}: Der Bescheid liegt vor`, transition: week => `Woche ${week} beginnt`, waiting: week => `Woche ${week} wartet`, finale: "Der Saisonbescheid liegt vor",
+    welcome: "Willkommen zurück. Ihre Akte lag noch auf dem Tisch.",
+  },
+  restart: {
+    title: "Antrag auf Neubeginn", keepsRecords: "Der Aktenordner bleibt erhalten.", no: "Nein, alles so lassen", yes: "Ja, neu beginnen",
+    week: "Woche neu beginnen", weekText: "Der bisherige Garten wird dabei restlos vergessen. Frau Kowalke wird so tun, als wüsste sie von nichts.",
+    season: "Saison neu beginnen", seasonText: "Garten, Kasse, Beziehung und Abmahnungen dieser Saison werden restlos vergessen. Frau Kowalke wird sich Mühe geben.",
+  },
+  handover: { title: "Übergabebescheid", accept: "Ich nehme die Parzelle an", titleSeason: "Übergabebescheid für eine Saison", acceptSeason: "Ich nehme die Parzelle für acht Wochen an", acceptSeasonHint: "jederzeit unterbrechbar" },
+
+  /* Laube */
+  hut: {
+    title: "Die Laube", basket: t => `Im Korb: ${t}.`, empty: "Es riecht nach Holz, Kaffee und Satzung. Geerntetes Gemüse lässt sich hier verkaufen oder verschenken.",
+    sell: "Ernte verkaufen", sellHint: n => `alles zusammen ${money(n)}`, sellEmpty: "Korb leer, erst ernten",
+    gift: "Geschenkkorb für Frau Kowalke packen", giftRefused: "nimmt sie nicht mehr an", giftEnough: "heute genug geschenkt", giftResting: "sie ruht gerade",
+    coffee: "Kaffee trinken", coffeeHint: "eine Stunde vergeht", coffeeDone: time => `Kaffee, schwarz, geräuschlos. Es ist ${time} Uhr.`,
+    donate: "Spendendose", donateHint: "Vereinsheim, Verschiedenes",
+    wait: "Auf die Begehung warten", waitHint: "beendet die Woche", sleep: "Schlafen gehen", sleepEnergy: n => `noch ${n} Energie übrig`, sleepHint: "beendet den Tag", leave: "Wieder hinaus",
+  },
+  sale: {
+    title: "Verkauf ab Laube", text: "Der Verkauf erfolgt auf Vertrauensbasis. Die Vertrauensbasis ist abgeschlossen, der Schlüssel liegt unter der Matte.",
+    all: "Alles verkaufen", some: t => `${t} verkaufen`, done: n => `Verkauft für ${money(n)}. Quittung in dreifacher Ausfertigung.`,
+  },
+  back: "Zurück", next: "Weiter",
+
+  /* Frau Kowalke */
+  kowalke: {
+    name: "Frau Kowalke", title: "Frau Kowalke, 1. Vorsitzende", pale: "Frau Kowalke, sehr blass",
+    resting: "Frau Kowalke ruht", restingText: "Sie liegt im Liegestuhl, die Augen geschlossen, das Klemmbrett auf dem Bauch. An der Rückenlehne hängt ein Schild: „Ansprache ab 15 Uhr.“", tiptoe: "Auf Zehenspitzen weitergehen",
+    pleased: "Sie wirkt eine Spur weniger dienstlich.", cross: "Der Bleistift kratzt hörbar über das Papier.", neutral: "Sie nickt. Einmal.",
+    handOver: "Gemüse überreichen", enough: "heute genug", goodDay: "Einen geordneten Tag noch", later: "Später",
+  },
+  gift: {
+    title: "Zuwendung an die Vorsitzende", text: "Was soll es sein? Jeweils ein Stück, höchstens zwei Zuwendungen am Tag.", forbidden: "Achtung: Zuwendungen sind diese Woche per Nachtrag untersagt.",
+    give: t => `${t} verschenken`, left: n => `noch ${n} im Korb`, nothing: "Doch nichts", welcome: "Gern geschehen", understood: "Verstanden",
+  },
+  pumpkin: {
+    raise: "Auf den Riesenkürbis ansprechen",
+    friend: "Er ist wunderschön. Von mir erfährt es niemand.", friendHint: "Freundschaft", friendDone: "Dienstag passt mir gut",
+    leverage: "§ 14 b, Frau Kowalke. Fünf Kilo. Wir verstehen uns?", leverageHint: "Druckmittel", leverageDone: "Wir verstehen uns",
+    leverageText: "Bei der Begehung wird ein Verstoß übersehen. Geschenke nimmt sie von Ihnen nicht mehr an.",
+    leverageSeason: "Bei einer einzigen Begehung dieser Saison wird ein Verstoß übersehen. Bis dahin: Geschenke nimmt sie von Ihnen nicht mehr an.",
+    nothing: "Ein schöner Sichtschutz. Ich habe nichts gesagt.",
+    gapTitle: "Eine lose Latte", gapNothing: "Natürlich. Nichts gesehen.", foundTitle: "Verstoß gegen § 14 b", foundDone: "Die Latte leise zurückschieben",
+  },
+
+  /* Kompost, Nacht und Aushang */
+  compost: { resting: "Der Kompost ruht. Er arbeitet nach Dienstplan, morgen wieder.", done: n => `${n} Portionen Kompost. Die nächsten Aussaaten wachsen einen Tag schneller.` },
+  morning: {
+    title: (day, days) => `Aushang, Tag ${day} von ${days}`, noted: "Zur Kenntnis genommen",
+    hedge: cm => `Die Hecke misst jetzt ${meters(cm)} m.`,
+    grown: n => `${n} ${beds(n)} ${n === 1 ? "ist" : "sind"} über Nacht gewachsen.`,
+    thirsty: n => `<b>${n} ${beds(n)} ${n === 1 ? "war" : "waren"} nicht gegossen</b> und ${n === 1 ? "hat" : "haben"} das Wachstum eingestellt.`,
+    ripe: n => `<b>${n} ${beds(n)} ${n === 1 ? "ist" : "sind"} erntereif.</b>`,
+  },
+  bedtime: time => `${time} Uhr. Nachtruhe. Auch für Sie.`,
+
+  /* Begehung und Bescheid */
+  inspection: {
+    title: "Die Begehung", begin: "Bitte sehr", names: ["Regel 1: Höhe der Hecke", "Regel 2: Bepflanzung", "Regel 3: Mittagsruhe"], amendment: t => `Nachtrag: ${t}`,
+    breach: "Verstoß", met: "Erfüllt", impression: "Gesamteindruck",
+    hearing: "Anhörung", pumpkin: "Da wäre noch die Sache mit dem Riesenkürbis.", stand: "Nein. Ich stehe zu meinem Garten.", toVerdict: "Zum Bescheid",
+  },
+  verdict: {
+    overlooked: "übersehen", breach: "Verstoß", met: "erfüllt",
+    harvests: "Ernten insgesamt", cash: "Vereinskasse, Endstand", relationship: "Verhältnis zu Frau Kowalke", newAmendments: "mit neuen Nachträgen",
+    harvestsWeek: "Ernten diese Woche", cashWeek: "Kasse", warnings: "Abmahnungen", warningsOf: (n, max) => `${n} von ${max}`,
+    title: (week, t) => `Woche ${week}: ${t}`, handInKey: "Den Schlüssel abgeben", review: "Zum Rückblick auf die Saison", hangUp: "Abmahnung aufhängen", choose: "Vergünstigung auswählen",
+  },
+
+  /* Saison */
+  unlock: {
+    crop: (x, info) => `Sorte: ${days(x.days)}, kostet ${money(x.seed)}, bringt ${money(x.sale)}. ${info}.`, decor: (x, info) => `Dekoration: ${money(x.price)}. ${info}.`,
+    request: t => `${t} beantragen`, newCrop: "neue Gemüsesorte", newDecor: "neue Dekoration",
+  },
+  review: { spotless: "Wochen ohne Beanstandung", decor: "Aufgestellte Dekoration", donated: "Gespendet" },
+  week: { title: (week, weeks) => `Woche ${week} von ${weeks}`, granted: t => `Neu bewilligt: ${t}.`, begin: week => `Woche ${week} beginnen`, newSeason: "Eine neue Saison beginnen" },
+  donation: { title: "Die Spendendose", titleBoth: "Die Spendendosen", progress: (n, target) => `${n} von ${money(target)}`, table: (n, target) => `Tisch ${n} von ${money(target)}`, pumpkin: (n, target) => `Günther ${n} von ${money(target)}`,
+    balance: (fund, cash) => `In der Dose: <b>${money(fund)}</b>. In Ihrer Kasse: <b>${money(cash)}</b>.`, give: n => `${money(n)} einwerfen`, leaves: n => `danach bleiben ${money(n)}` },
+  decor: {
+    stored: n => `${n} im Schuppen`, placed: "steht im Garten", price: (price, n) => `${money(price)}${n ? `, ${n} aufgestellt` : ""}`,
+    look: t => `${t} betrachten`, sit: n => `Auf die Bank setzen (eine Stunde, ${n} Energie zurück)`, pack: t => `${t} wieder einpacken`,
+    occupied: "Hier wächst schon etwas. Dekoration braucht freie Erde oder Rasen",
+    tooMany: max => `Mehr als ${max} Blumentöpfe wären eine Gärtnerei`, onlyOne: t => `${t}: zulässig ist ein Stück je Parzelle`,
+    tooExpensive: (t, price, cash) => `${t} kostet ${money(price)}. In der Kasse: ${money(cash)}`,
+    place: (t, price) => `${t} aufstellen (${price ? money(price) : "aus dem Schuppen"})`, note: t => `Zettel am Zaun: „${t}“`,
+    points: n => `Gestaltung: <b>${n} ${n === 1 ? "Punkt" : "Punkte"}</b>. Das Wohlwollen steigt.`,
+  },
+
+  /* Was E an dieser Stelle täte */
+  action: {
+    hut: "Laube betreten (verkaufen, schlafen)", compost: "Kompost holen (kostenlos)", compostUsed: "Kompost ist für heute verbraucht", talk: "Mit Frau Kowalke reden", gap: "Durch die lose Latte sehen", fence: "Zaun betrachten",
+    needShears: "Für die Hecke braucht es die Heckenschere (Taste 4)", trim: cm => `Hecke um ${cm} cm schneiden`, onlyHedge: "Die Heckenschere ist für die Hecke. Es steht im Namen.",
+    harvest: x => `${x.plural} ernten (kostenlos)`, noRed: "Achtung, heute nichts Rotes!", redPicked: "Rotes Gemüse am Donnerstag. Das ist ein Verstoß.",
+    weedFirst: "Erst das Unkraut hacken (Taste 1)", brambles: "Brombeeren roden (braucht zwei Durchgänge)", hoe: "Feld hacken", hoed: "Schon gehackt. Jetzt säen (Taste 3)", sowFirst: "Hier wächst noch nichts. Erst säen (Taste 3)",
+    dig: (x, status) => `${x.plural} umgraben (${status})`, digTitle: "Antrag auf Umgraben", digText: x => `${x.plural} auf diesem Feld werden dem Kompost zugeführt. Das Saatgut wird nicht erstattet.`, digNo: "Doch stehen lassen", digYes: "Umgraben",
+    tooExpensive: (x, price, cash) => `${x.name} ${x.name === x.plural ? "kosten" : "kostet"} ${money(price)}. In der Kasse: ${money(cash)}`,
+    sow: x => `${x.name} säen (${money(x.seed)}, ${days(x.days)}`, goodSoil: ", guter Boden", withCompost: ", mit Kompost",
+    water: x => `${x.plural} gießen`, stillWet: x => `${x.plural}: noch feucht`, watered: x => `${x.plural}: heute schon gegossen`, lateWater: "Achtung, außerhalb der Wasserzeiten!",
+    lateOnce: "Nachmittags gegossen. Einmal wird es hingenommen.", lateAgain: "Schon wieder nachmittags gegossen. Das ist ein Verstoß.",
+    status: (x, t) => `${x.plural}: ${t}`, growth: (n, wet) => `noch ${days(n)}, ${wet ? "heute gegossen" : "braucht Wasser (Taste 2)"}`,
+    noEnergy: "Keine Energie mehr. Schlafen in der Laube hilft.", energyGone: "Feierabend: Die Energie ist aufgebraucht. In der Laube steht ein Bett.",
+    noiseOnce: "Mittagsruhe gestört. Einmal ist zulässig. Einmal.", noiseAgain: n => `Mittagsruhe zum ${n}. Mal gestört. Das ist ein Verstoß.`,
+  },
+};
