@@ -2,6 +2,7 @@
 import { BALANCE } from "./balance.js";
 import { LANGUAGE, TEXTS, TEXT_POOL, SEASON_TEXTS, UI, otherLanguage, switchLanguage } from "./language.js";
 import { MAP, Draw } from "./graphics.js";
+import { drawCertificate, toFile, canShare, share, download } from "./certificate.js";
 
 (() => {
 const CONFIG = BALANCE, M = MAP, WEEK_KEY = "parzelle17.week.v2", SEASON_KEY = "parzelle17.season.v2", FIELD_COUNT = M.COLS * M.ROWS;
@@ -371,7 +372,31 @@ function verdict() {
   dialog({ title: e.title, image: e.mood, text: `<div class="stamp ${state.outcome}">${e.stamp}</div><p>${e.text}</p>
     <div class="checks">${names.map((n, i) => `<span>${n}</span><span class="${r.v[i] ? "bad" : "good"}">${r.v[i] ? tolerated ? UI.verdict.overlooked : UI.verdict.breach : UI.verdict.met}</span>`).join("")}
     <span>${UI.verdict.harvests}</span><span>${state.stats.harvest}</span><span>${UI.verdict.cash}</span><span>${money(state.money)}</span><span>${UI.verdict.relationship}</span><span>${relationshipWord(state.relationship)}</span></div>`,
-    options: [{ t: UI.start.weekNew, h: CONFIG.EXTRA_RULES_PER_WEEK ? UI.verdict.newAmendments : "", f: newWeek }, { t: UI.records.open, f: () => recordFolder(verdict) }, startOption()] });
+    options: [{ t: UI.start.weekNew, h: CONFIG.EXTRA_RULES_PER_WEEK ? UI.verdict.newAmendments : "", f: newWeek }, { t: UI.records.open, f: () => recordFolder(verdict) }, certificateOption(() => weekCertificate(e.title, UI.certificate.week), verdict), startOption()] });
+}
+
+/* ---------- Bescheid als Bild ---------- */
+const certificateOption = (content, back) => ({ t: UI.certificate.open, f: () => certificate(content(), back) });
+const quoteFor = list => list[(state.stats.harvest + state.hedge + state.money) % list.length]; // derselbe Bescheid zeigt immer dasselbe Zitat
+function weekCertificate(title, place) {
+  const o = state.outcome, e = TEXTS.outcomes[o], { v } = evaluateGarden(), T = UI.verdict, broken = o === "tolerated" || o === "standoff" ? T.overlooked : T.breach;
+  const rules = [...UI.rules.names, ...state.extraRules.map(id => TEXTS.extraRules[id].name)].map((name, i) => ({ name, value: (i ? "" : UI.certificate.meters(state.hedge) + ", ") + (v[i] ? broken : T.met), tone: v[i] ? "bad" : "good" }));
+  return { title, place, stamp: e.stamp, style: o, mood: e.mood, quote: quoteFor(TEXTS.certificate.outcomes[o]), rows: [...rules, { name: state.season ? T.harvestsWeek : T.harvests, value: state.stats.harvest }, { name: T.relationship, value: relationshipWord(state.relationship) }] };
+}
+function endingCertificate() {
+  const q = state.season, e = SEASON_TEXTS.endings[q.ending], c = q.chronicle, T = UI.verdict, C = UI.certificate;
+  return { title: e.title, place: C.season(q.number), stamp: e.stamp, style: e.style, mood: e.mood, quote: quoteFor(TEXTS.certificate.endings[q.ending]), rows: [
+    { name: UI.rules.names[0], value: C.meters(state.hedge) }, { name: T.harvests, value: c.reduce((a, x) => a + x.harvest, 0) }, { name: UI.review.spotless, value: T.warningsOf(c.filter(x => !x.violations).length, c.length) },
+    { name: T.warnings, value: q.warnings }, { name: UI.review.donated, value: money(q.fund + (q.pumpkinFund || 0)) }] };
+}
+function certificate(content, back) { // Das Bild steht schon vor dem Klick auf „Teilen“ bereit: Browser erlauben das Teilen nur unmittelbar danach
+  const T = UI.certificate, url = drawCertificate(content).toDataURL("image/png"), file = toFile(url, T.file);
+  const show = () => {
+    dialog({ title: T.title, text: `<img class="certificate" width="1080" height="1350">`, options: [
+      ...(canShare(file) ? [{ t: T.share, f: () => { share(file, T.message(content.title)); show(); } }] : []), { t: T.save, f: () => { download(file); show(); } }, { t: T.back, f: back }] });
+    Object.assign($("dialog-text").querySelector("img"), { src: url, alt: T.alt(content.title, content.stamp, content.quote) });
+  };
+  show();
 }
 
 /* ---------- Saison: Stand und Moduswechsel ---------- */
@@ -483,7 +508,7 @@ function seasonVerdict() {
     <div class="checks">${names.map((n, i) => `<span>${n}</span><span class="${r.v[i] ? "bad" : "good"}">${r.v[i] ? tolerated ? UI.verdict.overlooked : UI.verdict.breach : UI.verdict.met}</span>`).join("")}
     <span>${UI.verdict.harvestsWeek}</span><span>${state.stats.harvest}</span><span>${UI.verdict.cashWeek}</span><span>${money(state.money)}</span><span>${UI.verdict.relationship}</span><span>${relationshipWord(state.relationship)}</span><span>${UI.verdict.warnings}</span><span>${UI.verdict.warningsOf(q.warnings, SEASON.WARNINGS_MAX)}</span></div>
     ${!gone && T.outlook[q.week] ? `<p class="outlook">${T.outlook[q.week]}</p>` : ""}`,
-    options: [{ t: gone ? UI.verdict.handInKey : q.week >= SEASON.WEEKS ? UI.verdict.review : isWarning ? UI.verdict.hangUp : UI.verdict.choose, f: afterVerdict }, { t: UI.records.open, f: () => recordFolder(seasonVerdict) }] });
+    options: [{ t: gone ? UI.verdict.handInKey : q.week >= SEASON.WEEKS ? UI.verdict.review : isWarning ? UI.verdict.hangUp : UI.verdict.choose, f: afterVerdict }, { t: UI.records.open, f: () => recordFolder(seasonVerdict) }, certificateOption(() => weekCertificate(isWarning ? T.warningTitles[number] || e.title : e.title, UI.certificate.seasonWeek(q.number, q.week)), seasonVerdict)] });
 }
 function afterVerdict() {
   const q = state.season, options = SEASON.UNLOCKS[q.week - 1];
@@ -566,7 +591,7 @@ function seasonFinale() {
 function seasonEnding() {
   active = false; render(); const e = SEASON_TEXTS.endings[state.season.ending], l = situation(), farewell = e.farewell?.find(x => matches(x.when, l));
   dialog({ title: e.title, image: e.mood, text: `<div class="stamp ${e.style}">${e.stamp}</div>${e.text}${farewell ? `<p>${farewell.text}</p>` : ""}<div class="checks"><span>${UI.verdict.relationship}</span><span>${state.season.ending === "friendship" ? "Ingrid" : relationshipWord(state.relationship)}</span></div>`,
-    options: [{ t: UI.week.newSeason, f: newSeason }, { t: UI.records.open, f: () => recordFolder(seasonEnding) }, startOption()] });
+    options: [{ t: UI.week.newSeason, f: newSeason }, { t: UI.records.open, f: () => recordFolder(seasonEnding) }, certificateOption(endingCertificate, seasonEnding), startOption()] });
 }
 
 /* ---------- Saison: Szene der Woche ---------- */

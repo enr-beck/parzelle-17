@@ -198,6 +198,13 @@ export const UI = {
     harvestsWeek: "Ernten diese Woche", cashWeek: "Kasse", warnings: "Abmahnungen", warningsOf: (n, max) => `${n} von ${max}`,
     title: (week, t) => `Woche ${week}: ${t}`, handInKey: "Den Schlüssel abgeben", review: "Zum Rückblick auf die Saison", hangUp: "Abmahnung aufhängen", choose: "Vergünstigung auswählen",
   },
+  certificate: { // Bescheid als Bild
+    open: "Bescheid als Bild", title: "Beglaubigte Abschrift", share: "Teilen", save: "Bild speichern", back: "Zurück zum Bescheid", file: "bescheid-parzelle-17.png",
+    week: "Parzelle 17, Einzelwoche", seasonWeek: (season, week) => `Parzelle 17, Saison ${season}, Woche ${week}`, season: n => `Parzelle 17, Bescheid über die Saison ${n}`,
+    meters: cm => `${meters(cm)} m`, board: "Der Vorstand", signature: "gez. Kowalke", office: "1. Vorsitzende",
+    message: t => `Parzelle 17 hat einen Bescheid erhalten: ${t}. Selbst eine Parzelle übernehmen:`,
+    alt: (title, stamp, quote) => `${title}, Stempel „${stamp}“. Frau Kowalke: „${quote}“`,
+  },
 
   /* Saison */
   unlock: {

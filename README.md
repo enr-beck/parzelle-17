@@ -15,6 +15,8 @@ Auf dem Startbildschirm wählst du zwischen zwei Modi. Beide haben einen eigenen
 
 An ein bis zwei Tagen je Woche gilt Frau Kowalkes Aushang wirklich: Genehmigter Regen gießt zum Beispiel alle Beete, lässt aber auch die Hecke schneller wachsen.
 
+Jeder Bescheid lässt sich als Bild teilen oder speichern, mit Stempel, Heckenhöhe und einem Zitat von Frau Kowalke.
+
 ## Spielen
 
 Das Spiel gibt es auf Deutsch und Englisch. Beim ersten Aufruf richtet es sich nach der bevorzugten Sprache des Browsers, danach gilt die Wahl auf dem Startbildschirm. Der Spielstand bleibt beim Umschalten erhalten.
@@ -58,6 +60,7 @@ Spielstand und Aktenordner liegen im localStorage des Browsers. Einzelwoche (`pa
 | `src/js/game.js` | Spiellogik, Bedienung, Dialoge |
 | `src/js/language.js` | Wählt die Sprache und stellt die Texte bereit |
 | `src/js/graphics.js` | Vektorgrafik auf Canvas |
+| `src/js/certificate.js` | Bescheid als Bild: zeichnen, teilen, speichern |
 | `src/js/pwa.js` | Knöpfe „Installieren“ und „Update laden“ |
 | `src/js/sw.js` | Service Worker für das Spielen ohne Netz |
 | `src/js/texts/conversations.js` | Gespräche und Aushänge (Neues immer ans Ende einer Liste) |
@@ -104,6 +107,7 @@ npm test
 | `node tests/season.js` | Alle acht Saisonwochen, Übergang, Freischaltungen, Nachträge, Abmahnungen, Finale mit allen Ausgängen | etwa 4 bis 5 Minuten |
 | `node tests/incompatible-saves.js` | Hinweis bei Spielständen, die nicht mehr passen | wenige Sekunden |
 | `node tests/language.js` | Übersetzung vollständig, Sprachwahl, eine Woche in beiden Modi und das Finale auf Englisch | gut 1 Minute |
+| `node tests/certificate.js` | Bescheid als Bild: alle Ausgänge in beiden Sprachen, Teilen und Speichern | etwa 25 Sekunden |
 | `node tests/mobile.js` | Handyansicht hochkant und quer, nur mit Tippen und Wischen | etwa 20 Sekunden |
 | `node tests/pwa.js` | Veröffentlichte Dateien vollständig, Start ohne Netz, Wechsel auf eine neue Fassung | wenige Sekunden |
 

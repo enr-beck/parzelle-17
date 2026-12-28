@@ -186,6 +186,13 @@ export const UI_EN = {
     harvestsWeek: "Harvests this week", cashWeek: "Cash", warnings: "Formal warnings", warningsOf: (n, max) => `${n} of ${max}`,
     title: (week, t) => `Week ${week}: ${t}`, handInKey: "Hand in the key", review: "Review the season", hangUp: "Hang up the warning", choose: "Choose a privilege",
   },
+  certificate: {
+    open: "Ruling as a picture", title: "Certified Copy", share: "Share", save: "Save picture", back: "Back to the ruling", file: "ruling-plot-17.png",
+    week: "Plot 17, Single Week", seasonWeek: (season, week) => `Plot 17, Season ${season}, Week ${week}`, season: n => `Plot 17, Ruling on Season ${n}`,
+    meters: cm => `${meters(cm)} m`, board: "The Committee", signature: "signed Kowalke", office: "Chair",
+    message: t => `Plot 17 has received a ruling: ${t}. Take on a plot of your own:`,
+    alt: (title, stamp, quote) => `${title}, stamped “${stamp}”. Frau Kowalke: “${quote}”`,
+  },
 
   unlock: {
     crop: (x, info) => `Variety: ${days(x.days)}, costs ${money(x.seed)}, sells for ${money(x.sale)}. ${info}.`, decor: (x, info) => `Decoration: ${money(x.price)}. ${info}.`,
