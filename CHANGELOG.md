@@ -7,8 +7,8 @@ Only what players notice is listed here, as the game shows it under “What’s 
 ## [0.1.21] - 2026-12-28 21:54 UTC - What’s new?
 
 ### Added
-- “What’s new?” on the start screen shows what changed with each version, offline as well. ([#PRNR](https://github.com/enr-beck/parzelle-17/pull/PRNR))
-- The button states how many versions you have not yet read. ([#PRNR](https://github.com/enr-beck/parzelle-17/pull/PRNR))
+- “What’s new?” on the start screen shows what changed with each version, offline as well. ([#31](https://github.com/enr-beck/parzelle-17/pull/31))
+- The button states how many versions you have not yet read. ([#31](https://github.com/enr-beck/parzelle-17/pull/31))
 
 ## [0.1.20] - 2026-12-28 21:51 UTC - The association clock can be adjusted
 
