@@ -28,7 +28,12 @@ Feste Begriffe, damit nicht zwei Namen für dasselbe entstehen:
 | Vorlesestunde | `reading` | Lesezeichen | `books` |
 | Geräuschkulisse | `ambience` | Fundsache | `find` |
 | Einspruch | `appeal` | Gang der Uhr | `pace` |
-| Was ist neu? | `news` | | |
+| Was ist neu? | `news` | Pachtjahr | `year` |
+| Hauptweg | `path` | Gartentor | `gate` |
+| Nachbar, Nachbarin | `neighbor` | Vertrauen | `trust` |
+| Entwurf | `draft` | Gegenleistung, Gefälligkeit | `benefit` |
+| Dienstgang | `duty` | Gegenbegehung | `counter` |
+| Erinnerungsstück | `memento` | | |
 
 ## Befehle
 
@@ -47,6 +52,8 @@ Die Tests spielen das gebaute Spiel mit Playwright im Browser. Nicht alle Skript
 ## Aufbau
 
 - `src/js/game.js` hält den ganzen Spielstand in `state` und speichert ihn als JSON. `state.season` gibt es nur in der Saison.
+- **Pachtjahre:** `state.season.year` (fehlt im ersten Jahr) entscheidet, welche Werte und Saisontexte gelten. `SEASON.YEARS[2]` in `balance.js` und `SECOND_YEAR.season` überschreiben nur, was im zweiten Jahr anders ist. Umgeschaltet wird in `updateCrops()`.
+- **Weitere Gärten am Hauptweg:** `PATH.NEIGHBORS` in `balance.js`, dazu Zeichnung in `path.js` und Texte in `second-year.js`. Der Weg wird von selbst länger.
 - Zahlen zum Ausbalancieren gehören nach `src/js/balance.js`, alle Texte nach `src/js/texts/`: Knöpfe, kurze Meldungen und Namen in `ui.js`, längere Texte in die übrigen Dateien. In `game.js` stehen keine Spieltexte.
 - `src/js/texts/en/` hat dieselben Dateien und denselben Aufbau, aber nur Texte. `src/js/language.js` legt sie über das Deutsche. Bilder, Bedingungen und Punkte stehen nur in der deutschen Datei. Alle anderen Skripte holen Texte aus `language.js`, nie direkt aus `texts/`.
 - Zum Ausprobieren in der Browserkonsole: `parzelle17.state`, danach `parzelle17.render()`.

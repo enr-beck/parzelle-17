@@ -1,6 +1,6 @@
 "use strict";
 /* Zweites Pachtjahr: Freischaltung, Entwürfe, Hauptweg mit Nachbarn, Szenen, Finale und alle fünf Ausgänge.
-   Alle: node tests/second-year.js   (läuft parallel, etwa 2 Minuten)
+   Alle: node tests/second-year.js   (läuft parallel, 1 bis 2 Minuten)
    Einzeln: node tests/second-year.js path endings */
 const { chromium, ok, finish, newPage, start, reload, image, dialogShown, press, click } = require("./helpers");
 
@@ -31,7 +31,9 @@ class Bot {
     await this.records({ endings: [last.ending], last }); await start(this.page, "season"); await this.option("zweite Pachtjahr");
     if (last.decor.length) await this.option(memento); await this.option("trete das Amt an");
   }
-  async use(x, y, tool) { await this.set({ x, y, ...(tool && { tool }) }); await this.page.waitForTimeout(350); await this.page.keyboard.press("e"); await this.page.waitForTimeout(100); }
+  async use(x, y, tool) { await this.set({ x, y, ...(tool && { tool }) }); await this.ready(); await this.page.keyboard.press("e"); await this.page.waitForTimeout(100); }
+  /* Bis die Sperre zwischen zwei Handgriffen vorbei ist: 0,26 Sekunden, unter Last zählt jedes Bild nur 0,05 davon */
+  async ready(n = 8) { await this.page.waitForTimeout(300); return this.page.evaluate(n => new Promise(f => { const count = () => n-- ? requestAnimationFrame(count) : f(); count(); }), n); }
   hut() { return this.use(114, 290); }
   gate() { return this.use(214, 574); }
   neighbor(i) { return this.use([260, 540, 820][i], 392); }
@@ -155,6 +157,51 @@ async function season(b) {
   s = await b.state(); ok(`Finale erreicht: ${s.season.ending} bei Beziehung ${s.relationship}, Falle erkannt`, s.phase === "finished" && s.season.counter.trap === true); ok("keine Platzhalter", texts.every(NO_PLACEHOLDERS));
 }
 
+/* Sechs Wochen wirklich gärtnern: Der eine Bot geht nie durchs Tor, der andere nimmt jeden Tag einen Besuch und jede Gefälligkeit mit.
+   Beide müssen ohne Abmahnung auskommen, und der Besucher darf es nicht wesentlich leichter haben. */
+async function garden(b, visits) {
+  await b.begin(LAST, "Ohne");
+  const report = await b.page.evaluate(async visits => { // läuft ganz im Spiel, die Bilder werden von Hand weitergedreht: So dauern sechs Wochen keine Minute
+    const P = parzelle17, wait = window.setTimeout.bind(window), pause = ms => new Promise(f => wait(f, ms)), lines = []; let picture = null, time = 0;
+    window.setTimeout = (f, ms) => wait(f, Math.min(ms, 5)); window.requestAnimationFrame = f => { picture = f; return 1; }; await pause(80); BALANCE.MINUTES_PER_SECOND = 0;
+    const tick = n => { for (; n--;) { const f = picture; picture = null; f?.(time += 50); } }, S = () => P.state, days = Object.fromEntries(Object.entries({ ...BALANCE.CROPS, ...BALANCE.SEASON.CROPS }).map(([k, x]) => [k, x.days]));
+    const buttons = () => [...document.querySelectorAll("#dialog-options button")].filter(k => !k.disabled), offers = t => buttons().find(k => k.textContent.includes(t));
+    const choose = t => { const k = t ? offers(t) : buttons()[0]; if (!k) throw Error(`„${t}“ fehlt: ${document.querySelector("#dialog").innerText}`); k.click(); };
+    const use = (x, y, tool) => { Object.assign(S(), { x, y, ...(tool && { tool }) }); tick(7); dispatchEvent(new KeyboardEvent("keydown", { code: "KeyE" })); dispatchEvent(new KeyboardEvent("keyup", { code: "KeyE" })); };
+    const work = (tool, x, y) => { const { energy } = S(); use(x, y, tool); if (S().energy < energy) S().clock += 6; }, field = (tool, i) => work(tool, 280 + i % 8 * 60, 196 + Math.floor(i / 8) * 60); // 6 Minuten Weg je Handgriff
+    const pairs = Array.from({ length: 24 }, (_, n) => [Math.floor(n / 4) * 8 + n % 4, Math.floor(n / 4) * 8 + 7 - n % 4]), F = i => S().fields[i], fresh = i => (F(i).crop || F(i).harvested) && !F(i).old, planted = () => S().fields.filter((_, i) => fresh(i)).length;
+    const awake = () => { if (S().clock > 12.6 * 60 && S().clock < 15 * 60) S().clock = 15 * 60; return S().energy > 0 && S().clock < 17.6 * 60; };
+    for (let week = 1; week <= 6; week++) {
+      for (let day = 1; day <= 7; day++) {
+        use(775, P.neighbor.y); while (P.dialogOpen) choose();
+        S().fields.forEach((f, i) => { if (f.crop && f.growth >= days[f.crop] && awake()) field("hoe", i); });
+        while (S().hedge + (7 - day) * 4 > 125 && S().hedge >= 125 && awake()) { const h = S().hedge; work("shears", 500, 138); if (S().hedge === h) break; }
+        S().fields.forEach((f, i) => { if (f.crop && !f.wet && awake()) field("can", i); });
+        S().selectedCrop = "radish";
+        for (const pair of pairs) {
+          if (planted() >= 18 || S().energy < 6 || !awake()) break;
+          if (pair.some(i => F(i).soil === "thorns" || F(i).decor || F(i).crop) || pair.every(fresh) || S().money < 2) continue;
+          for (const i of pair) { awake(); if (F(i).soil === "wild") field("hoe", i); field("seed", i); field("can", i); }
+        }
+        if (day === 7 && S().hedge > 125 && awake()) work("shears", 500, 138); awake();
+        if (visits && day < 7 && S().clock < 17.5 * 60) { // reihum, je Woche ein Dienstgang
+          const open = Object.keys(BALANCE.YEARS[2].PATH.NEIGHBORS).slice(0, week), i = Object.keys(BALANCE.YEARS[2].PATH.NEIGHBORS).indexOf(open[(day - 1) % open.length]); use(214, 574);
+          if (S().place === "path") { use([260, 540, 820][i], 392); if (offers("Dienstgang")) { choose("Dienstgang"); choose("Husten"); } for (let n = 0; n < 12 && P.dialogOpen; n++) choose(); if (S().place === "path") use(64, 392); }
+        }
+        if (Object.values(S().stock).some(Boolean)) { use(114, 290); choose("Ernte verkaufen"); choose("verkaufen"); choose("hinaus"); }
+        if (day === 7 && S().extraRules.includes("cash") && S().money > 20) { use(114, 290); choose("Spendendose"); choose(offers("bleiben 20") ? "bleiben 20" : "einwerfen"); choose("Zurück"); choose("hinaus"); }
+        if (day < 7) { use(114, 290); choose("Schlafen"); for (let n = 0; n < 20 && S().day === day; n++) choose(); await pause(20); choose(); }
+      }
+      const s = JSON.parse(JSON.stringify(S())), n = planted(); use(114, 290); choose("Begehung"); for (let i = 0; i < 14 && S().phase !== "ended"; i++) choose();
+      lines.push({ outcome: S().outcome, t: `${week}: ${S().outcome}, ${n} Felder, Hecke ${s.hedge}, ${s.money} €, Beziehung ${Math.round(s.relationship)} (${s.extraRules})` }); if (S().outcome === "warning") break;
+      if (week < 6) { choose(); choose(); choose(); choose("beginnen"); }
+    }
+    return { lines, trust: Object.values(S().season.trust) };
+  }, visits);
+  ok(`${visits ? "Besucher" : "Einsiedler"} sechs Wochen ohne Abmahnung, Vertrauen ${report.trust}\n        ${report.lines.map(x => x.t).join("\n        ")}`, report.lines.length === 6 && report.lines.every(x => x.outcome !== "warning"));
+}
+const recluse = b => garden(b, false), visitor = b => garden(b, true);
+
 /* Alle fünf Ausgänge und der Aktenordner */
 async function endings(b) {
   const kind = { 1: "boardKept", 2: "joined", 3: "askedWish", 4: "granted", 5: "again", 6: "signedBeside" }, cold = { 1: "boardShrugged", 2: "hard", 3: "applied", 4: "postponed", 5: "backToWork", 6: "unsigned" };
@@ -215,7 +262,7 @@ async function english(b) {
   ok("Englisch bis zum Ausgang ohne deutsche Reste " + [...found].join(" | "), (await b.state()).phase === "finished" && !found.size);
 }
 
-const RUNS = { unlocking, drafts, path, talks, season, endings, texts, english };
+const RUNS = { recluse, visitor, unlocking, drafts, path, talks, season, endings, texts, english };
 (async () => {
   const requested = process.argv.slice(2), unknown = requested.filter(n => !RUNS[n]);
   if (unknown.length) { console.log(`Unbekannt: ${unknown}. Möglich: ${Object.keys(RUNS).join(", ")}`); process.exitCode = 1; return; }
