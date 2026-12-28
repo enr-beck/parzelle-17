@@ -30,7 +30,6 @@ Noch nicht entschieden.
 ### Kleinere Ergänzungen
 
 5. **Fundsachen** (klein bis mittel). Beim Hacken taucht ab und zu etwas auf: Frau Kowalkes Knopf, ein linker Handschuh, die untere Hälfte eines Zwergs. Behalten, zurückgeben oder ordnungsgemäß melden? Der Aktenordner bekommt dafür ein Register zum Sammeln.
-7. **Einspruch einlegen** (mittel). Nach einer Abmahnung darf man sich einmal auf einen Paragrafen berufen, der irgendwann in einem Aushang oder Gespräch vorkam. Wer aufgepasst hat, kommt mit einer Duldung davon. Alle anderen erhalten eine sehr höfliche Ablehnung.
 8. **Verschärfte Einzelwoche** (klein). Vor Beginn wählbar: „Schonfrist“ ohne Nachtrag, „üblich“ mit zwei, „Satzung von 1962“ mit vier. Ob sich immer vier zugleich erfüllen lassen, muss vorher geprüft werden. Gibt Geübten einen Grund für weitere Wochen.
 
 ### Komfort
@@ -79,6 +78,15 @@ Dreizehn gibt es, Werte unter `EXTRA_RULES` in `src/js/balance.js`. Alle dreizeh
 - **Symmetriegebot:** Links und rechts zählt die Sorte, nicht die Größe. Damit eine falsche Aussaat keine Sackgasse ist, lässt sich dann auch in der Einzelwoche umgraben.
 - **Grußpflicht:** ein beantwortetes Gespräch an allen sieben Tagen. Die Laube erinnert vor dem Schlafen daran.
 - **Feierabendgebot:** Ab 18 Uhr zählt jeder Handgriff mit Werkzeug, einer wird hingenommen. Ernten und Dekorieren bleiben erlaubt.
+
+### Einspruch gegen Abmahnungen
+
+In beiden Modi, direkt auf dem Bescheid. Werte unter `APPEAL` in `src/js/balance.js`:
+
+- **Aufpassen zahlt sich aus:** Zur Wahl stehen vier Bestimmungen aus den Aushängen und Gesprächen dieser Woche, nur eine ist richtig wiedergegeben. Gezählt wird, was man wirklich gelesen oder gehört hat.
+- **Ein Versuch je Abmahnung.** Die Auswahl bleibt gleich, auch nach dem Neuladen.
+- **In der Saison höchstens einmal mit Erfolg,** wie beim Kürbis. Sonst wäre die dritte Abmahnung für aufmerksame Spieler keine Gefahr mehr.
+- **Kein Preis:** Ein abgelehnter Einspruch kostet nichts, ein erfolgreicher auch kein Wohlwollen. Danach gibt es wie bei jeder Duldung eine Vergünstigung.
 
 ### Spielstand mitnehmen
 

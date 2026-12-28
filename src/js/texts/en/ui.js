@@ -221,6 +221,11 @@ export const UI_EN = {
     harvestsWeek: "Harvests this week", cashWeek: "Cash", warnings: "Formal warnings", warningsOf: (n, max) => `${n} of ${max}`,
     title: (week, t) => `Week ${week}: ${t}`, handInKey: "Hand in the key", review: "Review the season", hangUp: "Hang up the warning", choose: "Choose a privilege",
   },
+  appeal: {
+    open: "Lodge an appeal", hint: "one attempt", used: "was dismissed", spent: "already upheld once this season",
+    title: "Appeal against the Formal Warning", back: "On second thoughts, no", decision: "Decision on Your Appeal", cited: "You cited:", correct: "The correct wording would have been:", waived: "tolerated",
+    stamps: { upheld: "Upheld", dismissed: "Dismissed" }, done: { upheld: "To the new ruling", dismissed: "Back to the warning" },
+  },
   certificate: {
     open: "Ruling as a picture", title: "Certified Copy", share: "Share", save: "Save picture", back: "Back to the ruling", file: "ruling-plot-17.png",
     week: "Plot 17, Single Week", seasonWeek: (season, week) => `Plot 17, Season ${season}, Week ${week}`, season: n => `Plot 17, Ruling on Season ${n}`,

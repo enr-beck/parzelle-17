@@ -179,6 +179,18 @@ async function warnings(b) {
   await b.page.reload(); ok("auch nach Neuladen", (await b.page.textContent("#start-season")).includes("Die letzte Parzelle ist weg")); await start(b.page, "season"); await b.option("acht Wochen"); const s = await b.state(); ok("neue Saison beginnt bei null", s.season.week === 1 && s.season.warnings === 0 && s.season.number === 2);
 }
 
+/* Einspruch: rettet selbst nach der dritten Abmahnung die Parzelle, aber nur einmal je Saison */
+async function appeal(b) {
+  const sources = ["notices.middle.2", "notices.middle.17", "notices.middle.18", "talks.middle.4"], button = () => b.page.locator("#dialog-options button", { hasText: "Einspruch einlegen" });
+  await b.begin(); await b.jumpTo(3, { season: { warnings: 2 } }); ok("dritte Abmahnung", await b.shortWeek(false, { sources }) === "warning" && (await b.page.textContent("#dialog-options")).includes("Schlüssel"));
+  const before = (await b.state()).relationship; await b.option("Einspruch"); let s = await b.state(); await b.option(await b.page.evaluate(() => TEXTS.appeal.citations[parzelle17.state.appeal.choices.find(x => x[1])[0]][0])); await b.option("neuen Bescheid"); s = await b.state();
+  ok("Einspruch nimmt die Abmahnung zurück, ohne Wohlwollen zu kosten", s.outcome === "tolerated" && s.season.warnings === 2 && s.relationship === before && s.season.chronicle.at(-1).outcome === "tolerated" && await b.page.evaluate(() => parzelle17.records.season.weeks.at(-1).outcome) === "tolerated"); await image(b.page, "season_appeal");
+  await b.page.reload(); await start(b.page, "season"); s = await b.state(); ok("auch nach dem Neuladen", s.outcome === "tolerated" && s.season.warnings === 2 && s.season.chronicle.length === 3 && (await b.title()).includes("nach Einspruch"));
+  await b.option("Vergünstigung"); await b.option(); await b.option("beginnen"); s = await b.state(); ok("die nächste Woche beginnt ohne alte Quellen", s.season.week === 4 && !s.appeal && !s.sources.length);
+  await b.kowalke(); ok("Frau Kowalke kommt am Montag darauf zurück", (await b.text()).includes("Ihren Einspruch")); await b.option("Später"); ok("das Montagsgespräch ist keine Quelle", !(await b.state()).sources.length);
+  await b.shortWeek(false, { sources }); ok("ein zweites Mal gibt es das in dieser Saison nicht", await button().isDisabled()); await b.option("Schlüssel"); ok("dann ist die Parzelle weg", (await b.state()).phase === "lost");
+}
+
 /* Nachträge über alle acht Wochen und der Beweis, dass jede Kombination erfüllbar ist */
 async function amendments(b) {
   await b.begin(); const history = [];
@@ -334,7 +346,7 @@ async function texts(b) {
   ok("Szenen und Texte vollständig" + (errors.length ? ": " + errors.slice(0, 5).join("; ") : ""), !errors.length);
 }
 
-const RUNS = { weeks1to3, weeks4to8, saveSlots, warnings, amendments, goodwill, applications, cropsAndDecor, lateUnlocks, endings, donations, reading, texts };
+const RUNS = { weeks1to3, weeks4to8, saveSlots, warnings, appeal, amendments, goodwill, applications, cropsAndDecor, lateUnlocks, endings, donations, reading, texts };
 (async () => {
   const requested = process.argv.slice(2), unknown = requested.filter(n => !RUNS[n]);
   if (unknown.length) { console.log(`Unbekannt: ${unknown}. Möglich: ${Object.keys(RUNS).join(", ")}`); process.exitCode = 1; return; }
