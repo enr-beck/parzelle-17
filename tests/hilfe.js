@@ -1,0 +1,45 @@
+"use strict";
+/* Gemeinsames für alle Tests: Browser, Seite, Prüfliste, Karten-Klicks. */
+const path = require("path"), fs = require("fs");
+const { pathToFileURL } = require("url");
+const { chromium } = require("playwright");
+
+const SEITE = pathToFileURL(path.join(__dirname, "..", "index.html")).href;
+const BILDER = path.join(__dirname, "bilder");
+fs.mkdirSync(BILDER, { recursive: true });
+
+let fehler = 0;
+function ok(name, bestanden) {
+  if (!bestanden) fehler++;
+  console.log((bestanden ? "ok      " : "FEHLER  ") + name);
+}
+function fertig() {
+  console.log(fehler ? `\n${fehler} Fehler` : "\nAlles bestanden");
+  process.exitCode = fehler ? 1 : 0;
+}
+
+async function neueSeite(browser, name = "") {
+  const kontext = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const seite = await kontext.newPage();
+  seite.on("pageerror", e => ok(`${name} Skriptfehler: ${e.stack}`, false));
+  await seite.goto(SEITE);
+  await seite.waitForTimeout(300);
+  return seite;
+}
+const bild = (seite, name) => seite.screenshot({ path: path.join(BILDER, name + ".png") });
+const dialogDa = seite => seite.waitForFunction(() => parzelle17.dialogOffen, null, { timeout: 9000 });
+
+/* Taste mit kurzer Pause davor und danach (Dialoge nehmen Tasten erst nach 180 ms an) */
+async function taste(seite, t) {
+  await seite.waitForTimeout(200);
+  await seite.keyboard.press(t);
+  await seite.waitForTimeout(80);
+}
+/* Klick auf Kartenkoordinaten (960 × 600) */
+async function klick(seite, x, y) {
+  const r = await seite.locator("#karte").boundingBox();
+  await seite.mouse.click(r.x + x / 960 * r.width, r.y + y / 600 * r.height);
+}
+const feldMitte = i => [280 + i % 8 * 60, 186 + Math.floor(i / 8) * 60];
+
+module.exports = { chromium, SEITE, ok, fertig, neueSeite, bild, dialogDa, taste, klick, feldMitte };

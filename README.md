@@ -26,6 +26,27 @@ Spielstand und Aktenordner liegen im localStorage des Browsers.
 | `grafik.js` | Vektorgrafik auf Canvas |
 | `spiel.js` | Spiellogik, Bedienung, Dialoge |
 | `stil.css` | Gestaltung der Oberfläche |
+| `tests/` | Bots, die das Spiel im Browser durchspielen |
+| `IDEEN.md` | Offene Ideen und nächste Schritte |
+
+## Tests
+
+Nur zum Entwickeln nötig, mit Node.js und Playwright:
+
+```bash
+cd tests
+npm install
+npx playwright install chromium
+npm test
+```
+
+| Skript | Prüft | Dauer |
+|---|---|---|
+| `node regeln.js` | Zusatzregeln, Aktenordner, alte Spielstände | etwa 25 Sekunden |
+| `node texte.js` | Vier Wochen ohne wiederholte Texte | gut 1 Minute |
+| `node wochen.js` | Ganze Wochen bis zu allen fünf Ausgängen | 4 bis 5 Minuten |
+
+Einzelne Wochen gehen schneller, zum Beispiel `node wochen.js faul laut`. Screenshots landen in `tests/bilder/`.
 
 ## Schriften
 

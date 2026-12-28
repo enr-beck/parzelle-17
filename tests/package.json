@@ -1,0 +1,10 @@
+{
+  "name": "parzelle-17-tests",
+  "private": true,
+  "scripts": {
+    "test": "node regeln.js && node texte.js && node wochen.js"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}
