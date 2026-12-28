@@ -16,10 +16,16 @@ export const SEASON_TEXTS_EN = {
     subsidy: "Your cash box has been topped up to €{n}. This is the seed subsidy, not pity. Pity requires a separate application.",
     decor: "<b>New: decorations</b> (key 5). Flowerpots are permitted with immediate effect, on bare soil and on the lawn. Frau Kowalke notices such things. Frau Kowalke notices everything.",
     donationBox: "There is now a <b>donation tin</b> in the shed. It is labelled “Clubhouse, Miscellaneous”. The association put it there. The association wears glasses and a bun.",
+    practice: "<b>Practice is paying off:</b> from now on you have {energy} energy and {compost} portions of compost every day. The committee attributes this to itself.",
   },
   weekChange: {
     2: "The grace period has expired. The committee met again last night. It was present in full, sat in a deckchair and adopted an amendment.",
     3: "The committee has met again and is developing a taste for it. There are now two amendments. They have been introduced to one another.",
+    4: "With the third amendment, the board is full. No more than three will fit on it at once. The committee applied for a larger board and rejected the application. It was relieved.",
+    5: "Half-time. To mark the occasion, the committee has put a second cushion on the deckchair. An old amendment goes, a new one comes. It remains at three.",
+    6: "As of today, the display case contains a site plan of all the plots. Number 17 is coloured in green. It is the only one. The committee speaks of a printing error. One can see the crayon.",
+    7: "Two more weeks until the Grand Inspection. Frau Kowalke has swept the path, oiled the gate and then explained to the gate why it sounds different now.",
+    8: "The final week. On Sunday at 18:00 there will be the <b>Grand Inspection</b>. The criteria are the same as ever, only grander. The committee slept badly and has recorded this in due form.",
   },
 
   verdicts: {
@@ -27,16 +33,28 @@ export const SEASON_TEXTS_EN = {
       "The committee finds that there is nothing to find. The minutes of this inspection are the shortest since the association was founded. They are being framed.",
       "Once again, no objections. Frau Kowalke turned the clipboard over twice to be on the safe side. There was nothing on the back either.",
       "Nothing again. The Chair has filed the matter under “Habit”. Until now, that folder existed only for the hedgehog.",
+      "No objections. Frau Kowalke hummed on the way home. It was Section 3, the chorus.",
+      "No objections. The pencil came back without needing to be sharpened. It seemed well rested.",
+      "No objections. The Chair used the empty line for “Defects” to draw a small flower. Scale 1 : 1.",
+      "No objections. With immediate effect, the form will be printed with less space for objections. This saves paper and palpitations.",
+      "No objections. It was the last opportunity, and Frau Kowalke let it pass. On purpose, she stresses.",
     ],
     pumpkinGodparent: [
       "No objections. Off the record, you are to be informed that a certain Günther followed the inspection attentively and is satisfied.",
       "No objections. Günther sends his regards. He would also like to know how Tuesday’s book ends.",
       "No objections. The Chair notes that two of the three present smiled today. The third is a pumpkin.",
+      "No objections. Günther voted in favour. As a matter of principle he never votes against, but this time it was clearer.",
+      "No objections. To mark the day, the hat was straightened. His. Hers was already straight.",
+      "No objections. The minutes will be read aloud on Tuesday. They are short, but he likes happy endings.",
+      "No objections. Somebody clapped behind the fence. Twice, muffled. Günther has no hands.",
+      "No objections. Günther bore the Grand Inspection with composure. And with a hat.",
     ],
     tolerated: [
       "There has been a breach. At the relevant moment, the Chair had something in her eye. The left one. Her goodwill is thereby exhausted for the time being.",
       "There has been a breach. This time it was the right eye. You are advised that the Chair has no further eyes.",
       "There has been a breach. The Chair saw it, took a deep breath and talked about the weather. There was no weather.",
+      "There has been a breach. At the relevant moment, the Chair was tying her shoelace. She wears wellington boots.",
+      "There has been a breach. It has been filed under “Optical Illusions”. The folder is slim, but it exists.",
     ],
     standoff: [
       "For reasons weighing 312 kg, the objections were not pursued further. Frau Kowalke coughed and turned the page. Once, as agreed. <b>That makes you even. She will not cough a second time.</b>",
@@ -54,6 +72,10 @@ export const SEASON_TEXTS_EN = {
     1: "P.S.: There is a table in the clubhouse that will need to be discussed next week. I merely bring it to your attention. It is a very ordinary table.",
     2: "P.S.: A letter has arrived from the District Association. I have not opened it yet. It is lying there, looking decidedly official.",
     3: "P.S.: Five weeks until the Grand Inspection. I have done the sums. He does not fit through the gate.",
+    4: "P.S.: Next week I must speak to you about § 14 b. He is round. The section, I mean.",
+    5: "P.S.: This coming Tuesday at four o’clock I have no appointment. I never do. I merely wished to tell you so at long last.",
+    6: "P.S.: Next week I shall require your eyes. Both of them. And a clipboard, but I shall bring that.",
+    7: "P.S.: The District Association has written again. The envelope is conspicuously thin. Thin envelopes are the worst.",
   },
 
   unlock: {
@@ -65,6 +87,14 @@ export const SEASON_TEXTS_EN = {
     gnome: "Half a gnome is permitted per plot. The upper half will be supplied. The lower half is on Plot 9.",
     hedgehogHouse: "Quarters for Herr Lehmann. With a name plate, so that his post arrives.",
     bench: "A bench for two. No reason need be given for the second seat.",
+    squash: "Guaranteed under five kilos. One simply has to know when to stop. The committee knows somebody who did not.",
+    rainBarrel: "Collects rain and hands it out in the morning. No questions are asked about whom the rain belonged to before.",
+    strawberry: "The Chair does not eat strawberries. The Chair inspects strawberries. Very thoroughly. Repeatedly, if need be.",
+    lantern: "A lantern, out at 21:00. It shines on your plot only. Anything next door that becomes brighter as a result is a coincidence.",
+    kohlrabi: "Always comes out of the ground in pairs. One of the two is in charge.",
+    birdBath: "For local birds. Arrival and departure times are fluid, which for once is meant literally.",
+    cress: "Sown yesterday, ripe today. The committee finds this pace unsettling. It approved it nevertheless, but by then it was already finished.",
+    roseArch: "An arch that leads nowhere. Approved as a “gate without a fence”. Please process through it, do not walk.",
   },
 
   decor: {
@@ -72,6 +102,10 @@ export const SEASON_TEXTS_EN = {
     gnome: { shout: "Half a gnome. Exactly the permitted amount. It quite warms the statutes of my heart.", look: "The half gnome gazes ahead with resolve. From the belt down, he is a matter of trust." },
     hedgehogHouse: { shout: "For Herr Lehmann? With a name plate? … I have pollen in my eye.", look: "Two crumbs of marble cake are missing inside. Herr Lehmann does not receive visitors during the day." },
     bench: { shout: "A bench. With two seats. I only notice because I can count.", look: "You have already sat down today. The bench needs a rest now, too." },
+    rainBarrel: { shout: "A rain barrel. Full to the brim. My rain gauge feels passed over.", look: "A piece of sky is reflected in the water. It is yours until somebody waters the plants." },
+    lantern: { shout: "A lantern. Then one can see in the evening whether somebody is still there. … That is good to know.", look: "A warm light. Since yesterday a book has been lying ready over by the fence. Open, and facing your side." },
+    birdBath: { shout: "A bird bath! I shall draw up bathing regulations at once. Lenient ones.", look: "A blackbird has bathed here. Outside bathing hours, but with a great deal of joy." },
+    roseArch: { shout: "A rose arch. I am not moved. I merely happen to be standing still.", look: "One walks through it and is on the same plot afterwards. And yet something about it was solemn." },
   },
   benchBreak: "You are sitting. Beyond the fence, somebody moves a deckchair three centimetres closer.",
   design: {
@@ -86,13 +120,22 @@ export const SEASON_TEXTS_EN = {
     carrot: "A carrot. Straight as a die. I own rulers that are more crooked.",
     zucchini: "A courgette. Thank you. I shall put it with the others. There are always others.",
     pea: "A pea. You have presented me with a single pea. I shall have to … keep it.",
+    squash: "Four point nine kilos? … You stopped in time. I admire that. I could not.",
+    strawberry: "A strawberry. I must inspect it. … I should need to inspect a second one to be certain.",
+    kohlrabi: "A kohlrabi. It looks like a satellite. I shall treat it with respect.",
+    cress: "Cress. From yesterday. I mean that as a compliment. Everything else here is from 1974.",
   },
 
   donation: {
     before: "<p>A tin with a slot and a padlock. It is labelled “Clubhouse, Miscellaneous”. Below that, in smaller letters: “Will be counted.”</p>",
-    table: "<p>Somebody has pasted over the label: <b>“Table Fund. Target: €{target}.”</b> The table in the clubhouse is to be preserved, including a certain spot.</p>",
+    table: "<p>Somebody has pasted over the label: <b>“Table Fund. Target: €{target}.”</b> The table in the clubhouse is to be preserved, including a certain spot. Sanding will commence no earlier than after the Grand Inspection in Week 8.</p>",
     reached: "<p>There is a new note on the tin: “Target reached. The table stays.” Further donations go to the clubhouse. It is in urgent need of clipboards.</p>",
     goalThanks: "The Table Fund is full. Over by the fence, somebody is polishing her glasses for a very long time.",
+    choose: "<p>Next to the square tin there is now a round one. It is wearing a small knitted hat. Both are looking at you, as far as tins are able.</p>",
+    tableBox: "Table Fund", pumpkinBox: "Günther’s tin",
+    pumpkin: "<p>A round tin with a hat. It is labelled <b>“Günther. Target: €{target}.”</b> The sum must be raised <b>by the Grand Inspection in Week 8</b>, otherwise § 14 b applies.</p>",
+    pumpkinReached: "<p>There is a note on the round tin: “Thank you. G.” The handwriting is remarkably tidy for a pumpkin.</p>",
+    pumpkinGoalThanks: "Günther’s tin is full. Behind the fence, somebody is being read something very beautiful.",
     thanks: "€{n} donated. The tin rattles appreciatively.",
   },
 
@@ -108,6 +151,31 @@ export const SEASON_TEXTS_EN = {
           { t: "How did it sound?", a: "Unpractised. I am working on it." },
           { t: "You are welcome to repeat it.", a: "Once a quarter. It ought to remain something special." },
           { t: "Talking to yourself, then.", a: "I call it a committee meeting." } ] },
+      { says: "After yesterday’s inspection I stood at the gate for another ten minutes. There was nothing left to do. It was … not unpleasant.",
+        answers: [
+          { t: "You could have stayed.", a: "Without a clipboard? In what capacity?" },
+          { t: "Ten minutes of time off.", a: "So that is what it is called. I had entered it under “idle running”." },
+          { t: "Don’t you have anything better to do?", a: "I do. But that was at home and very quiet." } ] },
+      { says: "The District Association has enquired whether everything is all right with Number 17. They no longer receive any complaints from there. They are worried.",
+        answers: [
+          { t: "What did you reply?", a: "“It is growing.” I felt that covered everything." },
+          { t: "I can gladly supply one.", a: "After office hours, please." },
+          { t: "They shouldn’t make such a fuss.", a: "They should. That is what they are for. It says so above the door." } ] },
+      { says: "I have now hung your empty report on the wall. Visitors ask what it represents. I have no visitors. But in case.",
+        answers: [
+          { t: "I should like to see it.", a: "It is a white sheet in a frame. One needs to take one’s time over it. I would have tea." },
+          { t: "Modern art.", a: "Administrative art. It is older, and comes with carbon copies." },
+          { t: "What a waste.", a: "It is blank on both sides. I can still turn it over." } ] },
+      { says: "Last night I dreamt that I found a fault at yours. I woke up and was disappointed. In both directions.",
+        answers: [
+          { t: "What sort of fault?", a: "A crooked carrot. Underground. In the dream I could see through the soil. A lovely dream, in fact." },
+          { t: "Do you often dream about me?", a: "About the plot. You were merely standing in it. … And waving." },
+          { t: "You work too much.", a: "When one is asleep, it does not count as working time. Regrettably." } ] },
+      { says: "The box for “no objections” has worn through. I have ticked it too often on your account. It is being replaced. By a larger one.",
+        answers: [
+          { t: "I almost feel sorry for it.", a: "It had a full life. The other boxes are pale." },
+          { t: "With room for a comment?", a: "For a short one. “Lovely” fits. I have tried it." },
+          { t: "Then tick more gently.", a: "I tick as I feel. That is precisely the problem." } ] },
     ],
     tolerated: [
       { says: "My eye is in order again. I can now see everything. I merely mention it.",
@@ -120,6 +188,11 @@ export const SEASON_TEXTS_EN = {
           { t: "Did it help?", a: "Not against the silence. Against the cake, yes." },
           { t: "I’ll make it up to you.", a: "Start on the left. That is where I look first." },
           { t: "It wasn’t that bad.", a: "You see, now I have to start keeping silent all over again." } ] },
+      { says: "My shoelace is done up again, by the way. In case anybody was wondering yesterday. Myself, for example, given the wellington boots.",
+        answers: [
+          { t: "It was very thoroughly tied.", a: "A double knot. It takes exactly as long as looking away thoroughly once." },
+          { t: "I am in your debt.", a: "There is still room there. But do not make yourself too comfortable." },
+          { t: "I didn’t notice anything.", a: "Then it was all for nothing." } ] },
     ],
     warning: [
       { says: "Is the warning up? Straight? … Good. I used very nice paper for it, by the way.",
@@ -133,6 +206,24 @@ export const SEASON_TEXTS_EN = {
           { t: "What can I do?", a: "Sow, trim, keep quiet. In that order. I shall keep my pencils crossed for you." },
           { t: "Perhaps gardening isn’t for me.", a: "That is decided here by three formal warnings, not by you. Carry on." } ] },
     ],
+  },
+
+  amendmentsAgain: {
+    loophole: {
+      neighbors: ["Once again, radishes and lettuces were not present at the same time this week. They are avoiding each other. One knows how it is.", "One of the two is missing again. By now I am mentally putting out two chairs. Far apart."],
+      cash: ["€{n} in the cash box, and the basket is bulging. I looked it up a second time. Vegetables are still not cash.", "€{n} and a basket like a vault. Should there ever be courgette inflation, we shall speak again."],
+      gifts: ["Again, no gifts. And again, we are keeping silent. We have become quite good at it.", "No gifts. This time I have entered our joint silence under “Social Activities”."],
+    },
+    even: ["An even number again, {n}. The tomatoes have linked arms. It looks like a small wedding.", "{n} tomato beds. I did not even count any more. I only looked out for lonely faces."],
+    red: ["This Thursday, too, remained free of red. It has grown used to the attention.", "Thursday: no red. Friday has enquired about the terms."],
+    variety: ["All three varieties have turned up again. The vegetables now have a seating plan.", "Radishes, lettuces, tomatoes: all present. This time they even passed a resolution. They would like water."],
+    edge: ["The strip along the fence is complete once more. I have now rehung the kitchen lamp so that there is no glare.", "The strip along the fence: six of six. These days I have breakfast standing up. At the window."],
+    neighbors: ["Radishes and lettuces continue to keep their distance. There was eye contact, but no incident.", "Radishes and lettuces: calm. 1962 telephoned yesterday to say thank you."],
+    privacy: ["{h} m. In the window again. Between too high and too low there evidently lives somebody who is serious about it.", "{h} m. High enough. I no longer see in. I have memorised what it looks like."],
+    cash: ["€{n} in the cash box. Non-profit once more. The corporation has been averted.", "€{n} in the cash box. You spend your money like somebody who would like to stay."],
+    watering: ["Watering hours were observed again. The rain barrel now sleeps through the night.", "Watering took place in the morning. The vegetables are setting their alarm for half past seven."],
+    gifts: ["Again, no gifts. The plate is still there. I water it along with the rest.", "No gifts. I have looked up when this amendment expires. For purely professional reasons."],
+    showBasket: ["Items in the show basket: {n}. Morale is slowly becoming self-supporting.", "Items in the show basket: {n}. I looked at one of them from the side. It looked back. Impeccable."],
   },
 
   scenes: {
@@ -199,14 +290,205 @@ export const SEASON_TEXTS_EN = {
         { text: `<p>She folds the letter, edge exactly to edge, and puts it away.</p><p class="speech">“Five weeks. That is a long time. For a radish harvest. … Good night.”</p>` },
       ],
     },
+    4: {
+      title: "Missing Person Report",
+      pages: [
+        { text: `<p>There is a knock before dark. Frau Kowalke has a torch in one hand and a list in the other. There is one name on the list.</p><p class="speech">“Herr Lehmann is overdue. By two nights. He did not sign out. That is not like him.”</p>` },
+        { text: `<p>A knock. Frau Kowalke is standing at the prescribed distance from the door, reading from a slip of paper.</p><p class="speech">“Official enquiry. Have you seen a hedgehog? Medium-sized, snuffles, answers to the name of Lehmann. That is to say, he hears it. Nothing more.”</p>` },
+        { text: `<p class="speech">“I have already knocked at his house. The one on your plot. There was only the post inside. He had not opened it. He never does open it, but this time it worried me.”</p>` },
+        { text: `<p class="speech">“They say that hedgehogs simply move on. That may be. But since 2009 I have been keeping a record of who is still there in the evening. There are not so many lines in it that one could be missing.”</p>` },
+      ],
+      answers: [
+        { t: "I’ll get my lamp. We’ll go and look for him.", a: "A search party. … You take the left, I take the right, we meet at the compost. I have never had a search party before. I was only ever one person with a lamp." },
+        { t: "We’ll put out some cake and wait.", a: "Waiting. It is a long time since I last did that in company. Marble cake, two crumbs. He is not a glutton." },
+        { t: "Hedgehogs come and go.", a: "Yes. It is chiefly the second part that I have noticed." },
+      ],
+      after: [
+        { text: `<p>At 23:04 there is a snuffling behind the compost. Frau Kowalke does not shine the lamp at it. Out of decency.</p><p class="speech">“That is him. I recognise him by the reproach.”</p><p>She enters the time. After it she writes, very small: “Thank God”. And below that, smaller still: “Search party: 2 persons”.</p>` },
+        { text: `<p>You are sitting on the step outside the shed, between you a plate with two crumbs and a regulation distance. At 23:04 the plate is empty.</p><p class="speech">“Did you hear anything?”</p><p>You heard nothing. But something snuffled as you said so.</p>` },
+        { text: `<p>The next morning there is a note wedged in your door: “Herr L. is back. 23:04. For information only. K.” One can tell that somebody stood in the wet grass for a very long time.</p>` },
+      ],
+    },
+    5: {
+      title: "Section 14 b",
+      pages: [
+        { text: `<p>A knock. Frau Kowalke looks around, although nobody is there.</p><p class="speech">“Under the tarpaulin there is no tarpaulin. … Come with me. And tread softly. He goes to sleep early.”</p>` },
+        { text: `<p>He is the size of a small car and is wearing a hand-knitted hat and a little name tag: “Günther”.</p><p class="speech">“I meant to harvest him at four kilos. Then he gave me such a look.”</p>` },
+        { text: `<p>A knock. Frau Kowalke speaks more quietly than usual.</p><p class="speech">“You have seen him. Through the slat. I know, he was so quiet afterwards. Then I may as well speak openly. His name is Günther.”</p>` },
+        { text: `<p>A knock. Frau Kowalke has brought a folding rule and a slice of marble cake. The folding rule is not for the cake.</p><p class="speech">“Günther sends his regards. He has put on weight again since yesterday. It is the excitement.”</p>` },
+        { text: `<p>A knock. Only two this time.</p><p class="speech">“You of all people are the one I ought not to ask. But nobody knows except you. That is the trouble with secrets: they leave one so little choice.”</p>` },
+        { text: `<p class="speech">“You said that we would find a place for him. I have entered the ‘we’ in my calendar. For today.”</p>` },
+        { text: `<p class="speech">“And please, not the word beginning with S again. He has been sleeping badly ever since.”</p>` },
+        { text: `<p class="speech">“The Grand Inspection is in three weeks. He weighs three hundred and twelve kilos. Five are permitted. I weighed him three times. The third time, I held my breath. It was not enough.”</p>` },
+      ],
+      answers: [
+        { t: "Then we’ll re-register him. As an outbuilding.", a: "As an … § 14 b applies to pumpkins. Outbuildings come under § 9. He has a footprint. He has a hat, that is a roof. … Either you are very clever or you have been here too long." },
+        { t: "Then he’ll have to move. To the association meadow.", a: "§ 14 b applies to plots. The meadow is not a plot. The meadow is merely … meadow. One would have to take the gate off its hinges. For him, I shall take a gate off its hinges." },
+        { t: "I’ll forget what I know. We’ll register him as a building.", a: "You are simply giving that back to me? Without a receipt? … As a building. He has a footprint. He has a hat, that is a roof. I need to sit down." },
+        { t: "I’ll forget what I know. He’s moving to the association meadow.", a: "You are simply giving that back to me? Without a receipt? … The meadow is not a plot. § 14 b does not apply there. One would have to take the gate off its hinges. I shall fetch the screwdriver." },
+        { t: "I’m afraid I can’t help you there.", a: "No. I thought as much. I cannot, either, after all. And I wrote the statutes." },
+        { t: "I’m afraid I can’t help you there.", a: "No. I thought as much. I cannot, either, after all. And I wrote the statutes." },
+      ],
+      after: [
+        { text: `<p>In the morning there is a round donation tin in your shed next to the square one. It is wearing a small hat.</p><p><b>Günther: €{pumpkinTarget}</b> for the planning application, the survey and a house number, due <b>by the Grand Inspection in Week 8</b>. Donations can be made in the shed.</p>` },
+        { text: `<p>In the morning there is a round donation tin in your shed next to the square one. It is wearing a small hat.</p><p><b>Günther: €{pumpkinTarget}</b> for a trolley, straw and an unhinged gate, due <b>by the Grand Inspection in Week 8</b>. Donations can be made in the shed.</p>` },
+        { text: `<p>In the morning there is a second tin in your shed all the same. It is round and is trying not to attract attention.</p><p>It is labelled <b>“Miscellaneous, round. €{pumpkinTarget}.”</b> Below that: “By Week 8. It is only a tin.”</p>` },
+      ],
+    },
+    6: {
+      title: "Tuesday, Four O’Clock",
+      pages: [
+        { text: `<p>A knock. Frau Kowalke reads from a slip of paper.</p><p class="speech">“Do you have a moment? … That is all it says. I was not sure that you would say yes.”</p>` },
+        { text: `<p>A knock. Frau Kowalke holds up a key.</p><p class="speech">“I am returning the key to the clubhouse. You have not lost it. I merely needed an occasion.”</p>` },
+        { text: `<p>You walk the few steps to the clubhouse. A lamp, a table, two chairs. “H. and I., 1979”, crooked in the tabletop. There is a seal on the table leg: “Stays.”</p>` },
+        { text: `<p>You walk the few steps to the clubhouse. A lamp, a table, two chairs. “H. and I., 1979”, crooked in the tabletop. The sander is already leaning against the wall. There is a note on it: “After the Grand Inspection. Unless the fund is full.”</p>` },
+        { text: `<p class="speech">“Horst died on a Tuesday. At four o’clock. Ever since, there has always been so much time left over on Tuesdays at four o’clock.”</p><p>She straightens the left-hand chair. It was straight.</p><p class="speech">“At some point I began to read aloud. Günther was the first who did not tell me that things would look up.”</p>` },
+      ],
+      answers: [
+        { t: "May I sit in the right-hand seat?", a: "Since 2009 it has … It wobbles. Horst always put a beer mat under it. … Wait. I have one with me. I always have one with me." },
+        { t: "What did you do together on Tuesdays?", a: "He read me the garden regulations. In different voices. I was the hedge. I did not have many lines, but he looked up at every cue." },
+        { t: "I’m sorry. I’m afraid I still have to do the watering.", a: "Of course. Watering comes first. That is what I said at the time, too." },
+      ],
+      after: [
+        { text: `<p>The chair does not wobble. You sit there for a while and say nothing that would need to be minuted.</p><p class="speech">“From there, one sees the heart the right way round. I did not know that. I always sat here, you see.”</p>` },
+        { text: `<p>Then she reads Section 3 to you. The chorus really is beautiful. At the hedge, she looks up briefly.</p>` },
+        { text: `<p>When you look out again later, there is a light on in the clubhouse. It stays on for a long time.</p>` },
+      ],
+    },
+    7: {
+      title: "Dress Rehearsal",
+      pages: [
+        { text: `<p>A knock. Frau Kowalke holds out the clipboard to you. The good one. With the spring.</p><p class="speech">“Next week, my plot is to be inspected, too. I know every rule. I have simply never seen them from below. Take it. You are now me.”</p>` },
+        { text: `<p class="speech">“I could have asked Number 9. But Number 9 thinks a folding rule is a toy. In your case, I at least know that you are familiar with the rules. In part from breaches.”</p>` },
+        { text: `<p class="speech">“On my left, please. And breathe normally. … I beg your pardon. That is your line now.”</p>` },
+        { text: `<p>For the first time, you are standing on the other side of the fence. The lawn is striped, the pots are evenly spaced. Frau Kowalke stands beside you and tries not to look at your pencil.</p>` },
+        { text: `<p>A sign hangs from the hat: “Outbuilding 17 a. Application pending.” Günther looks as if he has sat down in order to appear larger. Like a building.</p>` },
+        { text: `<p>Next to Günther there is a trolley with fresh straw. A luggage label hangs from the hat: “Meadow, second left”. He seems ready to travel.</p>` },
+        { text: `<p>Günther is lying under his tarpaulin, making an effort to weigh less. The round tin is still short of money.</p>` },
+      ],
+      answers: [
+        { t: "Your hedge is one centimetre too high.", a: "One … Indeed. One centimetre. For forty years I have been waiting for somebody to notice. I was beginning to think that nobody looked." },
+        { t: "No objections, Frau Kowalke.", a: "You did not even measure. … That was exceedingly unprofessional. Thank you." },
+        { t: "One pumpkin over five kilos. Breach.", a: "Yes. That is what it says there. I had merely hoped that you would have to cough at that point." },
+      ],
+      after: [
+        { text: `<p>She takes a pair of nail scissors from her apron. It takes four minutes. Afterwards the hedge is exactly right, and so is Frau Kowalke.</p>` },
+        { text: `<p>She takes back the clipboard and reads your tick. Then she reads it again. Then she does not file it, but puts it in her pocket.</p>` },
+        { text: `<p>She signs for the breach herself, neatly, with the date. Then she straightens the tarpaulin again, the way one tucks somebody in.</p>` },
+      ],
+    },
+    8: {
+      title: "In Case of Emergency",
+      pages: [
+        { text: `<p>A knock. The envelope in her hand really is very thin.</p><p class="speech">“The District Association is indisposed. All eleven persons, on the same day, with the same cold. The Grand Inspection is therefore delegated to the local Chair. That is me.”</p>` },
+        { text: `<p class="speech">“So on Sunday I shall inspect you. And after that, me. I have already given myself an appointment. I am very strict, you know. I know me.”</p>` },
+        { text: `<p class="speech">“Perhaps I shall bring the lamp. Things went better with the lamp the other day. And with two of us.”</p>` },
+        { text: `<p>She puts the form down in front of you. It has been completed in full, apart from one box.</p><p class="speech">“‘In case of emergency, please notify.’ On mine it has been empty since 2009. One is not allowed to skip it. I have tried seventeen times.”</p>` },
+      ],
+      answers: [
+        { t: "Put me down.", a: "You. … Not in pencil. I have a fountain pen here somewhere. It is Horst’s. For things that are to stay." },
+        { t: "Put down “Plot 17”.", a: "An address and no name. That is tactful. One would find it at once, too. It is twelve paces. I have never counted them." },
+        { t: "Why not just leave it empty?", a: "Yes. I have had practice at that." },
+      ],
+      after: [
+        { text: `<p>She writes slowly. Then she blows on the ink until it is dry, and then a little longer.</p><p class="speech">“There. If anything is the matter, you now have to come. But nothing needs to be the matter.”</p>` },
+        { text: `<p>She writes it in block capitals. After the 17 she puts a full stop. It turns out somewhat larger than necessary.</p>` },
+        { text: `<p>She draws a line in the box. It is perfectly straight. At the door she turns round once more, but only to close it quietly.</p>` },
+      ],
+    },
   },
 
-  pause: {
-    title: "Interim Ruling",
-    text: "<p>Week {week} is complete. Weeks {from} to {weeks} are still awaiting approval. <b>Your garden, your cash box and your decisions are in safekeeping</b> and will be ready as soon as the committee has resolved to continue.</p>",
-    open: "Outstanding at this time:",
-    questions: ["What will become of Günther when the District Association arrives?", "Will the heart in the table stay?", "Will Frau Kowalke ever enter a shed, and will she admit it?"],
-    tableStays: "Who will sit in the right-hand seat at the table?",
+  finale: {
+    title: "The Grand Inspection",
+    opening: "Sunday, 18:00. I hereby open the Grand Inspection. The District Association is represented by me, as is this association. We have greeted one another. Your plot first. After that … the other one.",
+    recordTitle: "Your File",
+    record: `<p>Frau Kowalke sits down on the step of your shed and opens the folder. It has grown thicker.</p>`,
+    memoriesTitle: "Under “Miscellaneous”",
+    memories: `<p>She turns the page. Behind the rulings there is one more section. It has been labelled by hand.</p>`,
+    neighborTitle: "The Plot Next Door",
+    neighbor: [
+      { text: `<p>Then Frau Kowalke walks through the gate to her own plot, knocks at her own shed and introduces herself.</p><p class="speech">“Kowalke. This is an official matter.” – “I know”, she says. “I have been expecting you.”</p>` },
+      { text: `<p>Günther’s place is empty and raked. He now lives on the association meadow, in the straw, with a view of the unhinged gate. The meadow is not a plot. <b>No objections.</b></p><p>On Tuesdays, there are two folding chairs there.</p>` },
+      { text: `<p>Under “Pumpkins over 5 kg” she enters a zero. Under “Buildings” she enters: “Günther, single-storey, roof knitted, house number 17 a.” <b>No objections.</b></p><p>Günther now has a letterbox.</p>` },
+      { text: `<p>The round tin did not fill up. Frau Kowalke writes “One pumpkin, 312 kg. Breach” and issues herself with a formal warning. She hangs it at eye level.</p><p>On Monday there is soup in the clubhouse, for all the plots. She does not have a bowl. She keeps the hat. And the seeds, in an envelope: “Günther, next year. Four kilos this time.”</p>` },
+      { text: `<p>In the clubhouse, there is nothing to object to. The table is standing. The heart is still not symmetrical. Under “Defects” she writes: “Thank God”.</p>` },
+      { text: `<p>The clubhouse smells of sawdust. The Table Fund did not fill up, the tabletop is smooth. Beforehand, Frau Kowalke traced the heart onto greaseproof paper. It is now kept in the statutes. At § 1.</p>` },
+    ],
+  },
+
+  endings: {
+    friendship: {
+      title: "First-Name Ruling", stamp: "First names",
+      pages: [
+        { text: `<p>It is already dark when there is one more knock. Not three. Just a knock.</p><p class="speech">“This is not an official matter. I have checked whether it is an official matter. I do not even have a clipboard with me.”</p>` },
+        { text: `<p>She looks at the threshold. Then she is standing in your shed, right in the middle of it, and sits down.</p><p class="speech">“I do not enter sheds. … I do. This one.”</p><p>She checks the table with the spirit level. It leans two millimetres to the left. She puts the spirit level aside and lets it be.</p>` },
+        { text: `<p>From her apron she takes a sheet of paper. Its edges have gone soft.</p><p class="speech">“The application of 1981. For first names. I approved it today. There were no votes against. … I am Ingrid.”</p>` },
+      ],
+      text: `<p>The tenancy of Plot 17 is extended <b>indefinitely</b>. Reading aloud is compulsory on Tuesdays at 16:00. There will be marble cake, twelve slices. She eats two.</p><p>On the form, under “Relationship to member”, there is no box that fits. She has drawn one in.</p>`,
+      farewell: [
+        { text: "At the table in the clubhouse, both seats are now taken again. The right-hand one no longer wobbles." },
+        { text: "If anything is the matter, you will be notified. Nothing is the matter. You are notified all the same, usually towards four." },
+        { text: "Herr Lehmann has taken note of the ruling and snuffled. It sounded like approval." },
+      ],
+    },
+    deputy: {
+      title: "Appointment as Deputy Chair", stamp: "Appointed",
+      pages: [
+        { text: `<p>Frau Kowalke counts the pages without objections. She counts twice. Then she stands up straight.</p><p class="speech">“The office of Deputy Chair has been vacant since 1974. Nobody was ever found who would have let me sleep soundly at night.”</p>` },
+      ],
+      text: `<p>You are hereby unanimously appointed to the committee. You will receive <b>a clipboard of your own</b> (without a spring), a pencil and the right to be kept informed about the rain gauge.</p><p>The Chair asks that this not be construed as affection. It is trust, she says. That is rarer.</p>`,
+    },
+    neighborly: {
+      title: "Extension of Tenancy", stamp: "Extended",
+      pages: [
+        { text: `<p>Frau Kowalke closes the folder and keeps her hand on it.</p><p class="speech">“You were not always in the right. But you were always there. That sets you apart from most regulations.”</p>` },
+      ],
+      text: `<p>The tenancy of Plot 17 is extended by <b>one further year</b>. In the morning there is a slice of marble cake on the fence post. By accident, according to the note beside it.</p><p>You now greet one another. In the morning, with “Morning”. Once.</p>`,
+    },
+    standoff: {
+      title: "Standstill Agreement", stamp: "Tolerated",
+      pages: [
+        { text: `<p>Frau Kowalke closes the folder. The two of you are conspicuously not looking towards the fence.</p><p class="speech">“For eight weeks, you had something on me. For eight weeks, I took notes. I propose that we leave it at that.”</p>` },
+      ],
+      text: `<p>The tenancy of Plot 17 is extended <b>for as long as both parties keep silent</b>. The agreement is one page long. On the back it says: “A pity, really.” This has been crossed out, but in pencil.</p>`,
+    },
+    probation: {
+      title: "Extension on Probation", stamp: "On probation",
+      pages: [
+        { text: `<p>Frau Kowalke shuts the folder. It gives off a little dust.</p><p class="speech">“Legally, there is a good deal to be said against you. On the human side, I have not yet completed my review. It may take some time. I am thorough.”</p>` },
+      ],
+      text: `<p>The tenancy of Plot 17 is extended by <b>four weeks on probation</b>. After that, a new decision will be made, in all likelihood the same one.</p><p>Bielefeld has already enquired. Frau Kowalke replied that Number 17 could not be spared at present.</p>`,
+    },
+  },
+
+  memories: {
+    invited: "You invited me in. I stayed on the threshold. You left the door open all the same.",
+    asked: "You asked about Horst. Nobody asks about Horst. People ask about the rake.",
+    turnedAway: "Two millimetres. It was all the same to you. I straightened them later on my own. In my thoughts.",
+    collect: "You wanted to raise money for a table at which you had never sat.",
+    horst: "You wanted to know who H. and I. are. I said it out loud. It was all right.",
+    tableIndifferent: "“A table is a table.” I have filed that sentence. It does not lie comfortably.",
+    curious: "You wanted to take a look at the tarpaulin. That midday I kept my eyes closed especially tightly.",
+    followedUp: "You asked why I was telling you. I am still thinking about it.",
+    promised: "You said “we”. And “promise”. Both in one evening.",
+    reconciled: "You apologised. I have opened a new section for that. There is still plenty of room in it.",
+    soup: "Soup. Today I read the word out without emphasis.",
+    rulesAreRules: "“Rules are rules.” You were quoting me. I have seldom been so unhappy to be right.",
+    searched: "Search party, two persons. Missing: one hedgehog. Found: one hedgehog. And quite a few other things.",
+    waited: "We waited for a hedgehog. I should not have minded if he had come even later.",
+    shrugged: "Hedgehogs come and go, you said. He wishes it to be known that he is still here.",
+    building: "You turned Günther into a building. Planning law is seldom so beautiful.",
+    moving: "You found a meadow for Günther. I have lived next to it for forty years and had not seen it.",
+    noHelp: "You were unable to help with Günther. That is not a breach. I looked it up specially.",
+    satDown: "You sat down in the right-hand seat. Before that, you asked. Both were right.",
+    listened: "You asked what happened on Tuesdays. I was the hedge. Nobody knows that but you.",
+    excused: "You had to do the watering. It rained that evening. I measured it.",
+    honest: "One centimetre. You looked.",
+    praised: "You acquitted me without measuring. I still carry the slip with me. By accident.",
+    strict: "You found a breach at mine. It was there. That does not make things any rounder. Actually, it does.",
+    contact: "In case of emergency, please notify: you. In ink.",
+    address: "In case of emergency, please notify: Plot 17. Twelve paces.",
+    blank: "In case of emergency, please notify: a line.",
   },
   lost: {
     title: "Reassignment of Plot 17",

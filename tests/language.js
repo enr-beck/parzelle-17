@@ -6,7 +6,7 @@ const { chromium, PAGE_URL, ok, finish, image, press, dialogShown } = require(".
 
 const TEXT_FILES = [["texts", "TEXTS"], ["conversations", "TEXT_POOL"], ["season-texts", "SEASON_TEXTS"], ["ui", "UI"]];
 /* Diese Angaben stehen nur in der deutschen Fassung und gelten für beide */
-const SHARED = { image: 1, when: 1, remember: 1, pumpkin: 1, mood: 1, p: 1 };
+const SHARED = { image: 1, when: 1, remember: 1, pumpkin: 1, mood: 1, style: 1, p: 1 };
 
 function loadTexts() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "parzelle17-texts-")), src = path.join(__dirname, "../src/js/texts");
@@ -26,8 +26,10 @@ function differences(de, en, at, key) {
   return [...Object.keys(en).filter(k => !(k in de)).map(k => `${at}.${k} gibt es im Deutschen nicht`), ...Object.keys(de).flatMap(k => differences(de[k], en[k], `${at}.${k}`, k))];
 }
 
-const GERMAN = /[äöüßÄÖÜ„]|\b(der|die|das|und|nicht|ist|Sie|Woche|Tag|Uhr|von|mit|noch|Hecke|Laube|undefined|NaN)\b/;
+const GERMAN = /[äöüßÄÖÜ„]|\b(der|das|und|nicht|ist|Sie|Woche|Tag|Uhr|von|mit|noch|Hecke|Laube|undefined|NaN)\b/;
 const NAMES = /Günther|Büsum/g; // Eigennamen bleiben
+
+const strings = x => typeof x === "string" ? [x] : x && typeof x === "object" ? Object.values(x).flatMap(strings) : [];
 
 async function open(browser, options, before) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, ...options }), page = await context.newPage();
@@ -84,11 +86,33 @@ async function englishGame(browser, mode) {
   await page.waitForTimeout(200); await read(); await image(page, `english-${mode}-verdict`);
   ok(`${mode}: englisches Spiel bis zum Bescheid`, await page.evaluate(() => parzelle17.state.phase) === "ended");
   ok(`${mode}: keine deutschen Reste ${[...found].join(" | ")}`, !found.size);
+  if (mode === "season") await englishFinale(page, read, found);
   await page.context().close();
 }
 
+/* Letzter Saisonabend mit allen Entscheidungen, von der Spendendose bis zum Saisonbescheid */
+async function englishFinale(page, read, found) {
+  await page.evaluate(() => {
+    const s = JSON.parse(JSON.stringify(parzelle17.state)), q = s.season, week = q.chronicle[0];
+    Object.assign(q, { week: 8, chosen: 7, unlocked: Object.keys(BALANCE.SEASON.CROPS).concat("lantern", "roseArch"), fund: 60, pumpkinFund: 40, warnings: 0, lawn: { 1: "pot", 4: "lantern", 5: "roseArch" }, chronicle: Array.from({ length: 7 }, (_, i) => ({ ...week, week: i + 1 })),
+      scenes: { 1: "asked", 2: "collect", 3: "promised", 4: "searched", 5: "building", 6: "satDown", 7: "honest", 8: "contact" } });
+    Object.assign(s, { phase: "playing", day: 7, clock: 10 * 60, relationship: 95, money: 50, pumpkin: "friend", filed: false, extraRules: ["cash", "privacy", "variety"], tool: "seed" }); delete s.outcome;
+    addEventListener("pagehide", () => localStorage.setItem("parzelle17.season.v2", JSON.stringify(s)));
+  });
+  await page.reload(); await page.waitForFunction(() => parzelle17.startScreen); await read(); await press(page, "2"); await read(); await image(page, "english-season-week-8");
+  await page.evaluate(() => { parzelle17.state.x = 114; parzelle17.state.y = 290; }); await press(page, "e"); await dialogShown(page); await read();
+  await page.locator("#dialog-options button", { hasText: "Donation tin" }).click(); await read(); await image(page, "english-donation"); await page.waitForTimeout(200); await page.locator("#dialog-options button").last().click();
+  await page.waitForTimeout(200); await page.locator("#dialog-options button", { hasText: "Wait for the inspection" }).click();
+  for (let i = 0; i < 30 && await page.evaluate(() => parzelle17.state.phase) !== "finished"; i++) { await read(); await press(page, "1"); }
+  await page.waitForTimeout(200); await read(); await image(page, "english-ending");
+  ok("season: englisches Finale bis zum Saisonbescheid", (await page.textContent("#dialog-title")) === "First-Name Ruling");
+  await page.locator("#dialog-options button", { hasText: "View the folder" }).click(); await read(); await image(page, "english-records");
+  ok(`season: Finale ohne deutsche Reste ${[...found].join(" | ")}`, !found.size);
+}
+
 (async () => {
-  for (const [file, de, en] of loadTexts()) { const d = differences(de, en, file); ok(`${file}: Übersetzung vollständig ${d.join(", ")}`, !d.length); }
+  for (const [file, de, en] of loadTexts()) { const d = differences(de, en, file); ok(`${file}: Übersetzung vollständig ${d.join(", ")}`, !d.length);
+    const left = strings(en).filter(t => GERMAN.test(t.replace(NAMES, "").replace("Deutsch", ""))); ok(`${file}: keine deutschen Reste ${left.join(" | ")}`, !left.length); }
   const browser = await chromium.launch();
   try { await Promise.all([detection(browser), switching(browser), englishGame(browser, "week"), englishGame(browser, "season")]); } catch (e) { ok(e.stack, false); }
   await browser.close(); finish();

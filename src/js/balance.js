@@ -68,7 +68,6 @@ export const BALANCE = {
      Alles hier gilt nur in der Saison. Die Werte oben gelten in beiden Modi. */
   SEASON: {
     WEEKS: 8,
-    PLAYABLE: 3,                 // Etappe 1: nach dieser Woche ruht die Saison
     AMENDMENTS_MAX: 3,           // Woche 1 ohne, danach jede Woche einer mehr, der älteste läuft aus
     WARNINGS_MAX: 3,             // bei der letzten ist die Parzelle weg
 
@@ -82,6 +81,9 @@ export const BALANCE = {
     MONDAY_HEDGE_MIN: 95,        // so hoch ist die Hecke montags mindestens, damit der Mindestsichtschutz erreichbar bleibt
     MONDAY_MONEY_MIN: 10,        // Saatgutbeihilfe: darauf wird die Kasse montags aufgefüllt
 
+    // Ab Woche 4 gelten drei Nachträge auf einmal. Damit es nicht spürbar schwerer wird, kommt gleichzeitig Übung dazu
+    PRACTICE: { fromWeek: 4, energy: 2, compost: 1 }, // so viel mehr Energie und Kompostportionen am Tag
+
     // Beziehung: wächst langsamer, hat eine Obergrenze je Woche und kühlt beim Wochenwechsel ab
     RELATIONSHIP_FACTOR: 0.4,    // nur auf Zugewinne
     RELATIONSHIP_CAPS: [55, 65, 75, 80, 85, 90, 95, 100],
@@ -92,6 +94,8 @@ export const BALANCE = {
     TABLE_FUND: 60,              // Ziel in €
     TABLE_FUND_THANKS: 16,       // Beziehungspunkte beim Erreichen (vor dem Faktor)
     DONATIONS: [5, 10, 25],
+    PUMPKIN_FUND: 100,           // zweites Sammelziel in €, ab der Szene in Woche 5
+    PUMPKIN_FUND_THANKS: 16,
 
     // Neue Sorten. water = eine Wassergabe reicht so viele Nächte; yields und regrowth = trägt mehrfach,
     // so viele Tage bis zur nächsten Ernte; goodSoil = die nächste Aussaat auf dem Feld wächst einen Tag schneller
@@ -99,6 +103,10 @@ export const BALANCE = {
       carrot:   { days: 4, seed: 2, sale: 7, gift: 11, water: 2 },
       zucchini: { days: 4, seed: 4, sale: 5, gift: 4,  yields: 3, regrowth: 2 },
       pea:      { days: 3, seed: 2, sale: 6, gift: 8,  goodSoil: true },
+      squash:     { days: 5, seed: 5, sale: 18, gift: 12 },
+      strawberry: { days: 4, seed: 4, sale: 6,  gift: 20, yields: 2, regrowth: 2 },
+      kohlrabi:   { days: 3, seed: 3, sale: 4,  gift: 7,  pieces: 2 },
+      cress:      { days: 1, seed: 1, sale: 2,  gift: 3 },
     },
 
     // Dekoration: Preis in €, höchstens so viele Stück. Der Blumentopf ist ab Woche 2 für alle da.
@@ -108,11 +116,24 @@ export const BALANCE = {
       gnome:         { price: 20, max: 1 },
       hedgehogHouse: { price: 25, max: 1,  talk: 2 },
       bench:         { price: 40, max: 1,  energy: 3 },
+      rainBarrel:    { price: 45, max: 1 },
+      lantern:       { price: 30, max: 1,  minutes: 60 },
+      birdBath:      { price: 35, max: 1,  energy: 2 },
+      roseArch:      { price: 50, max: 1,  design: 2 },
     },
     DESIGN_POINT: 2,             // Beziehungspunkte je Gestaltungspunkt bei der Begehung (ohne Faktor)
     DESIGN_KINDS_MAX: 3,         // so viele verschiedene Dekorationen zählen
 
     // Nach der Begehung von Woche 1, 2, 3 … zur Wahl: Sorte oder Dekoration
-    UNLOCKS: [["carrot", "gnome"], ["zucchini", "hedgehogHouse"], ["pea", "bench"]],
+    UNLOCKS: [["carrot", "gnome"], ["zucchini", "hedgehogHouse"], ["pea", "bench"],
+      ["squash", "rainBarrel"], ["strawberry", "lantern"], ["kohlrabi", "birdBath"], ["cress", "roseArch"]],
+
+    /* Ausgänge der Saison. Der erste zutreffende gilt, die Reihenfolge steht in ending() in game.js.
+       kindness zählt freundliche Antworten in den acht Szenen, dazu je einen Punkt für Tischfonds und Günther. */
+    ENDINGS: {
+      friendship: { relationship: 70, kindness: 7 },
+      probation:  { warnings: 2, relationship: 30 }, // so viele Abmahnungen oder darunter liegende Beziehung
+      deputy:     { spotless: 6 },                   // so viele Wochen ohne jede Beanstandung, dazu keine Abmahnung
+    },
   },
 };

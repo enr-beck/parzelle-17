@@ -1,7 +1,7 @@
 /* Feste Texte der Oberfläche: Knöpfe, Hinweise, kurze Meldungen, Namen von Gemüse und Dekoration.
    Die englische Fassung steht in en/ui.js. Neue Einträge bitte in beiden Dateien ergänzen, tests/language.js prüft das. */
 const meters = cm => (cm / 100).toFixed(2).replace(".", ","), money = n => `${n} €`;
-const beds = n => n === 1 ? "Beet" : "Beete";
+const days = n => `${n} ${n === 1 ? "Tag" : "Tage"}`, beds = n => n === 1 ? "Beet" : "Beete";
 
 export const UI = {
   /* Zahlen und Zeichen */
@@ -28,14 +28,22 @@ export const UI = {
     carrot: { name: "Möhren", singular: "Möhre", plural: "Möhren", info: "Einmal gießen reicht zwei Nächte" },
     zucchini: { name: "Zucchini", singular: "Zucchini", plural: "Zucchini", info: "Trägt dreimal, alle zwei Tage" },
     pea: { name: "Erbsen", singular: "Erbse", plural: "Erbsen", info: "Die nächste Aussaat dort wächst einen Tag schneller" },
+    squash: { name: "Kleinkürbis", singular: "Kleinkürbis", plural: "Kleinkürbisse", info: "Braucht lange, bringt am meisten Geld" },
+    strawberry: { name: "Erdbeeren", singular: "Erdbeere", plural: "Erdbeeren", info: "Trägt zweimal und ist Frau Kowalkes liebstes Geschenk" },
+    kohlrabi: { name: "Kohlrabi", singular: "Kohlrabi", plural: "Kohlrabi", info: "Jede Ernte bringt zwei Stück" },
+    cress: { name: "Kresse", singular: "Kresse", plural: "Kressen", info: "Ist über Nacht erntereif" },
     pot: { name: "Blumentopf", info: "Drei nebeneinander zählen bei der Begehung extra" },
     gnome: { name: "Halber Gartenzwerg", info: "Rund um ihn verwildert beim Wochenwechsel nichts" },
     hedgehogHouse: { name: "Igelhaus", info: "Jedes Tagesgespräch bringt etwas mehr" },
     bench: { name: "Gartenbank", info: "Einmal täglich hinsetzen: 3 Energie zurück" },
+    rainBarrel: { name: "Regentonne", info: "Gießt jeden Morgen die vier Felder direkt daneben" },
+    lantern: { name: "Laterne", info: "Der Tag dauert bis 21 Uhr, außer am Tag der Begehung" },
+    birdBath: { name: "Vogeltränke", info: "Jeden Morgen 2 Energie mehr" },
+    roseArch: { name: "Rosenbogen", info: "Zählt bei der Begehung als zwei Gestaltungspunkte" },
   },
   tools: { hoe: "Hacke", can: "Gießkanne", seed: "Saatgut", shears: "Heckenschere", decor: "Dekoration" },
-  seedInfo: (days, seed, sale) => `${days} Tage, ${money(seed)}, bringt ${money(sale)}`,
-  seedInfoShort: (days, seed, sale) => `${days} Tage, ${seed} → ${money(sale)}`,
+  seedInfo: (n, seed, sale) => `${days(n)}, ${money(seed)}, bringt ${money(sale)}`,
+  seedInfoShort: (n, seed, sale) => `${days(n)}, ${seed}\u00a0→\u00a0${sale}\u00a0€`,
   views: { hut: "Laube", bed: "Beet", fence: "Zaun" },
   relationship: ["frostig", "reserviert", "dienstlich", "wohlwollend", "fast herzlich"],
 
@@ -90,6 +98,7 @@ export const UI = {
     title: "Aktenordner Parzelle 17", open: "Aktenordner ansehen", button: "Aktenordner", close: "Ordner schließen",
     times: n => `${n} mal erhalten`, notYet: "Noch nicht erteilt", stamp: t => `Stempel „${t}“`,
     kept: n => `${n} mal eingehalten`, neverKept: "noch nie eingehalten", notIssued: "Noch nicht erlassen", unknown: "Aktenzeichen unbekannt",
+    endings: (n, all) => `Ausgänge der Saison: ${n} von ${all}`, reached: n => `${n} mal erreicht`, notReached: "Noch nicht erreicht", sealed: "Akte versiegelt",
     ruleKept: "eingehalten", ruleBroken: "verletzt",
     week: n => `Woche ${n}`, seasonWeek: (season, week) => `Saison ${season}, Woche ${week}`,
     summary: (started, done) => `Begonnene Wochen: <b>${started}</b>, abgeschlossen: <b>${done}</b>.`,
@@ -107,10 +116,10 @@ export const UI = {
     screen: "Zum Startbildschirm", screenHint: "der Spielstand bleibt", back: "Zurück zur Auswahl",
     week: "Eine Woche", weekText: days => `${days} Tage bis zur Begehung, dann ein Bescheid. Dauert etwa 10 Minuten.`,
     weekBegin: "Woche beginnen", weekNew: "Neue Woche beginnen", last: t => `Zuletzt: ${t}`, lastVerdict: "Letzter Bescheid", resume: "Weitergärtnern",
-    season: "Eine Saison", seasonText: weeks => `${weeks} Wochen, in denen Garten, Geld und Ruf bleiben.`, seasonPlayable: n => ` Bisher spielbar: Woche 1 bis ${n}.`,
-    seasonBegin: "Saison beginnen", seasonResume: "Saison fortsetzen", seasonPause: "Zwischenbescheid ansehen", seasonLost: "Die letzte Parzelle ist weg",
+    season: "Eine Saison", seasonText: weeks => `${weeks} Wochen, in denen Garten, Geld und Ruf bleiben. Am Ende steht die Große Begehung.`, seasonNew: "Neue Saison beginnen", lastSeason: "Letzter Saisonbescheid",
+    seasonBegin: "Saison beginnen", seasonResume: "Saison fortsetzen", seasonLost: "Die letzte Parzelle ist weg",
     status: (day, days, time) => `Tag ${day} von ${days}, ${time} Uhr`, seasonStatus: (week, day, days, time) => `Woche ${week}, Tag ${day} von ${days}, ${time} Uhr`,
-    ended: week => `Woche ${week}: Der Bescheid liegt vor`, transition: week => `Woche ${week} beginnt`, waiting: week => `Woche ${week} wartet`, done: week => `Woche ${week} ist geschafft`,
+    ended: week => `Woche ${week}: Der Bescheid liegt vor`, transition: week => `Woche ${week} beginnt`, waiting: week => `Woche ${week} wartet`, finale: "Der Saisonbescheid liegt vor",
     welcome: "Willkommen zurück. Ihre Akte lag noch auf dem Tisch.",
   },
   restart: {
@@ -126,7 +135,7 @@ export const UI = {
     sell: "Ernte verkaufen", sellHint: n => `alles zusammen ${money(n)}`, sellEmpty: "Korb leer, erst ernten",
     gift: "Geschenkkorb für Frau Kowalke packen", giftRefused: "nimmt sie nicht mehr an", giftEnough: "heute genug geschenkt", giftResting: "sie ruht gerade",
     coffee: "Kaffee trinken", coffeeHint: "eine Stunde vergeht", coffeeDone: time => `Kaffee, schwarz, geräuschlos. Es ist ${time} Uhr.`,
-    donate: "Spendendose", donateFund: (n, target) => `Tischfonds: ${n} von ${money(target)}`, donateHint: "Vereinsheim, Verschiedenes",
+    donate: "Spendendose", donateHint: "Vereinsheim, Verschiedenes",
     wait: "Auf die Begehung warten", waitHint: "beendet die Woche", sleep: "Schlafen gehen", sleepEnergy: n => `noch ${n} Energie übrig`, sleepHint: "beendet den Tag", leave: "Wieder hinaus",
   },
   sale: {
@@ -177,16 +186,18 @@ export const UI = {
     overlooked: "übersehen", breach: "Verstoß", met: "erfüllt",
     harvests: "Ernten insgesamt", cash: "Vereinskasse, Endstand", relationship: "Verhältnis zu Frau Kowalke", newAmendments: "mit neuen Nachträgen",
     harvestsWeek: "Ernten diese Woche", cashWeek: "Kasse", warnings: "Abmahnungen", warningsOf: (n, max) => `${n} von ${max}`,
-    title: (week, t) => `Woche ${week}: ${t}`, handInKey: "Den Schlüssel abgeben", hangUp: "Abmahnung aufhängen", choose: "Vergünstigung auswählen",
+    title: (week, t) => `Woche ${week}: ${t}`, handInKey: "Den Schlüssel abgeben", review: "Zum Rückblick auf die Saison", hangUp: "Abmahnung aufhängen", choose: "Vergünstigung auswählen",
   },
 
   /* Saison */
   unlock: {
-    crop: (x, info) => `Sorte: ${x.days} Tage, kostet ${money(x.seed)}, bringt ${money(x.sale)}. ${info}.`, decor: (x, info) => `Dekoration: ${money(x.price)}. ${info}.`,
+    crop: (x, info) => `Sorte: ${days(x.days)}, kostet ${money(x.seed)}, bringt ${money(x.sale)}. ${info}.`, decor: (x, info) => `Dekoration: ${money(x.price)}. ${info}.`,
     request: t => `${t} beantragen`, newCrop: "neue Gemüsesorte", newDecor: "neue Dekoration",
   },
+  review: { spotless: "Wochen ohne Beanstandung", decor: "Aufgestellte Dekoration", donated: "Gespendet" },
   week: { title: (week, weeks) => `Woche ${week} von ${weeks}`, granted: t => `Neu bewilligt: ${t}.`, begin: week => `Woche ${week} beginnen`, newSeason: "Eine neue Saison beginnen" },
-  donation: { title: "Die Spendendose", balance: (fund, cash) => `In der Dose: <b>${money(fund)}</b>. In Ihrer Kasse: <b>${money(cash)}</b>.`, give: n => `${money(n)} einwerfen`, leaves: n => `danach bleiben ${money(n)}` },
+  donation: { title: "Die Spendendose", titleBoth: "Die Spendendosen", progress: (n, target) => `${n} von ${money(target)}`, table: (n, target) => `Tisch ${n} von ${money(target)}`, pumpkin: (n, target) => `Günther ${n} von ${money(target)}`,
+    balance: (fund, cash) => `In der Dose: <b>${money(fund)}</b>. In Ihrer Kasse: <b>${money(cash)}</b>.`, give: n => `${money(n)} einwerfen`, leaves: n => `danach bleiben ${money(n)}` },
   decor: {
     stored: n => `${n} im Schuppen`, placed: "steht im Garten", price: (price, n) => `${money(price)}${n ? `, ${n} aufgestellt` : ""}`,
     look: t => `${t} betrachten`, sit: n => `Auf die Bank setzen (eine Stunde, ${n} Energie zurück)`, pack: t => `${t} wieder einpacken`,
@@ -205,10 +216,10 @@ export const UI = {
     weedFirst: "Erst das Unkraut hacken (Taste 1)", brambles: "Brombeeren roden (braucht zwei Durchgänge)", hoe: "Feld hacken", hoed: "Schon gehackt. Jetzt säen (Taste 3)", sowFirst: "Hier wächst noch nichts. Erst säen (Taste 3)",
     dig: (x, status) => `${x.plural} umgraben (${status})`, digTitle: "Antrag auf Umgraben", digText: x => `${x.plural} auf diesem Feld werden dem Kompost zugeführt. Das Saatgut wird nicht erstattet.`, digNo: "Doch stehen lassen", digYes: "Umgraben",
     tooExpensive: (x, price, cash) => `${x.name} ${x.name === x.plural ? "kosten" : "kostet"} ${money(price)}. In der Kasse: ${money(cash)}`,
-    sow: x => `${x.name} säen (${money(x.seed)}, ${x.days} Tage`, goodSoil: ", guter Boden", withCompost: ", mit Kompost",
+    sow: x => `${x.name} säen (${money(x.seed)}, ${days(x.days)}`, goodSoil: ", guter Boden", withCompost: ", mit Kompost",
     water: x => `${x.plural} gießen`, stillWet: x => `${x.plural}: noch feucht`, watered: x => `${x.plural}: heute schon gegossen`, lateWater: "Achtung, außerhalb der Wasserzeiten!",
     lateOnce: "Nachmittags gegossen. Einmal wird es hingenommen.", lateAgain: "Schon wieder nachmittags gegossen. Das ist ein Verstoß.",
-    status: (x, t) => `${x.plural}: ${t}`, growth: (days, wet) => `noch ${days} ${days === 1 ? "Tag" : "Tage"}, ${wet ? "heute gegossen" : "braucht Wasser (Taste 2)"}`,
+    status: (x, t) => `${x.plural}: ${t}`, growth: (n, wet) => `noch ${days(n)}, ${wet ? "heute gegossen" : "braucht Wasser (Taste 2)"}`,
     noEnergy: "Keine Energie mehr. Schlafen in der Laube hilft.", energyGone: "Feierabend: Die Energie ist aufgebraucht. In der Laube steht ein Bett.",
     noiseOnce: "Mittagsruhe gestört. Einmal ist zulässig. Einmal.", noiseAgain: n => `Mittagsruhe zum ${n}. Mal gestört. Das ist ein Verstoß.`,
   },

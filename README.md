@@ -7,7 +7,7 @@ Ein gemütliches, humorvolles Gartenspiel für den Browser. Du übernimmst eine 
 Auf dem Startbildschirm wählst du zwischen zwei Modi. Beide haben einen eigenen Spielstand, „Zum Startbildschirm“ unter „Ordnung“ führt jederzeit zurück:
 
 - **Einzelwoche:** sieben Tage, zwei zufällige Nachträge, ein Bescheid.
-- **Saison:** acht Wochen zu je etwa 10 Minuten, jederzeit unterbrechbar. Garten, Geld, Hecke und Beziehung bleiben, jede Woche kommt ein Nachtrag dazu, und Frau Kowalke taut langsam auf. Zurzeit sind die **Wochen 1 bis 3** spielbar.
+- **Saison:** acht Wochen zu je etwa 10 Minuten, jederzeit unterbrechbar. Garten, Geld, Hecke und Beziehung bleiben, jede Woche kommt ein Nachtrag dazu, höchstens drei gelten gleichzeitig, und Frau Kowalke taut langsam auf. Nach jeder Begehung ohne Abmahnung gibt es eine neue Sorte oder Dekoration. Am Ende steht die Große Begehung mit sechs möglichen Ausgängen.
 
 | Startbildschirm | Gespräch am Zaun | Auf dem Handy |
 |:---:|:---:|:---:|
@@ -57,7 +57,7 @@ Spielstand und Aktenordner liegen im localStorage des Browsers. Einzelwoche (`pa
 | `src/js/pwa.js` | Knöpfe „Installieren“ und „Update laden“ |
 | `src/js/sw.js` | Service Worker für das Spielen ohne Netz |
 | `src/js/texts/conversations.js` | Gespräche und Aushänge (Neues immer ans Ende einer Liste) |
-| `src/js/texts/season-texts.js` | Texte der Saison: Szenen, Bescheide, Wochenwechsel, Dekoration |
+| `src/js/texts/season-texts.js` | Texte der Saison: Szenen, Bescheide, Wochenwechsel, Dekoration, Rückblick und Ausgänge |
 | `src/js/texts/texts.js` | Übrige längere Texte, auch die Kommentare der Begehung |
 | `src/js/texts/ui.js` | Knöpfe, Hinweise, kurze Meldungen, Namen von Gemüse und Dekoration |
 | `src/js/texts/en/` | Englische Fassung derselben Dateien, nur die Texte |
@@ -97,9 +97,9 @@ npm test
 | `node tests/rules.js` | Zusatzregeln, Aktenordner, unvollständige Spielstände | etwa 25 Sekunden |
 | `node tests/texts.js` | Vier Wochen ohne wiederholte Texte | gut 1 Minute |
 | `node tests/weeks.js` | Ganze Wochen bis zu allen fünf Ausgängen | 4 bis 5 Minuten |
-| `node tests/season.js` | Drei Saisonwochen, Übergang, Freischaltungen, Nachträge, Abmahnungen | etwa 2 bis 3 Minuten |
+| `node tests/season.js` | Alle acht Saisonwochen, Übergang, Freischaltungen, Nachträge, Abmahnungen, Finale mit allen Ausgängen | etwa 4 bis 5 Minuten |
 | `node tests/incompatible-saves.js` | Hinweis bei Spielständen, die nicht mehr passen | wenige Sekunden |
-| `node tests/language.js` | Übersetzung vollständig, Sprachwahl, eine Woche auf Englisch in beiden Modi | gut 1 Minute |
+| `node tests/language.js` | Übersetzung vollständig, Sprachwahl, eine Woche in beiden Modi und das Finale auf Englisch | gut 1 Minute |
 | `node tests/mobile.js` | Handyansicht hochkant und quer, nur mit Tippen und Wischen | etwa 20 Sekunden |
 | `node tests/pwa.js` | Veröffentlichte Dateien vollständig, Start ohne Netz, Wechsel auf eine neue Fassung | wenige Sekunden |
 
