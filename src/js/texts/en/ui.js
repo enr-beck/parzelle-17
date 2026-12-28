@@ -109,6 +109,7 @@ export const UI_EN = {
     summary: (started, done) => `Weeks started: <b>${started}</b>, completed: <b>${done}</b>.`,
     empty: " The folder is still empty. But it already smells of administration.",
     verdicts: (n, all) => `Rulings: ${n} of ${all}`, amendments: (n, all) => `Amendments observed: ${n} of ${all}`,
+    finds: (n, all) => `Lost property: ${n} of ${all}`, findChoice: { keep: "kept", return: "returned", report: "duly reported" }, notFound: "Not yet found", underground: "presumably underground",
     lastWeeks: "Recent weeks", season: "Season",
     seasonSummary: (started, done) => `Seasons started: <b>${started}</b>, weeks completed in them: <b>${done}</b>.`,
     shred: "Shred the files", shredHint: "only deletes the folder", shredTitle: "Destruction of Files",
@@ -196,6 +197,11 @@ export const UI_EN = {
     title: "Reading Hour", chapter: (n, all) => `chapter ${n} of ${all}`, again: "once more from the beginning", heading: (book, n) => `${book}, Chapter ${n}`, nothing: "Not today",
     cake: n => n ? `Afterwards, a slice of marble cake is standing on the fence post. By accident. <b>${n} energy restored.</b>` : "Afterwards, a slice of marble cake is standing on the fence post. By accident.",
     bookmark: "Insert the bookmark", close: "Close the book", tuesdays: "Tuesdays",
+  },
+
+  finds: {
+    title: t => `Lost property: ${t}`, keep: "Keep it", keepHint: n => `a small joy, ${n} energy back`, report: "Report it in due form", reportHint: n => `paperwork, takes ${n} minutes`,
+    register: "Register of Lost Property:", registered: (n, all) => `${n} of ${all} entered. It is kept in the folder.`, done: "Carry on hoeing",
   },
 
   compost: { resting: "The compost is resting. It works to a rota, back tomorrow.", done: n => `${n} portions of compost. The next seeds you sow will grow one day faster.` },

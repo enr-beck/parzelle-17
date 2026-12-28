@@ -26,7 +26,7 @@ function newState() {
   const fields = Array.from({ length: FIELD_COUNT }, () => ({ soil: "wild" }));
   const order = fields.map((_, i) => i); for (let i = FIELD_COUNT - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[order[i], order[j]] = [order[j], order[i]]; }
   order.slice(0, CONFIG.THORN_FIELDS).forEach(i => fields[i].soil = "thorns");
-  return { v: 2, phase: "playing", day: 1, clock: CONFIG.DAY_START, energy: CONFIG.ENERGY_PER_DAY, money: CONFIG.START_MONEY, fields,
+  return { v: 2, finds: drawFinds(), phase: "playing", day: 1, clock: CONFIG.DAY_START, energy: CONFIG.ENERGY_PER_DAY, money: CONFIG.START_MONEY, fields,
     stock: Object.fromEntries(BASE_CROPS.map(s => [s, 0])), hedge: CONFIG.HEDGE_START, disturbances: 0, relationship: CONFIG.RELATIONSHIP_START,
     talked: false, gifts: 0, compost: false, portions: 0, pumpkin: "unknown", // unknown, discovered, friend, leverage
     tool: "hoe", selectedCrop: "radish", x: 220, y: 330, steps: {}, extraRules: [], noticeEffects: {}, sources: [], counters: newCounters(), stats: { harvest: 0, gifts: 0, income: 0 } };
@@ -34,6 +34,7 @@ function newState() {
 function save(always) { if (state && (active || always === true)) try { localStorage.setItem(state.season ? SEASON_KEY : WEEK_KEY, JSON.stringify(state)); } catch (e) { /* ohne Speicher spielbar */ } }
 function load(key = WEEK_KEY, text) { // text: Stand aus einer Datei statt aus dem Speicher
   try { const s = JSON.parse(text ?? localStorage.getItem(key)); if (!s || s.v !== 2 || s.fields.length !== FIELD_COUNT || (key === SEASON_KEY) !== !!s.season) return null; s.extraRules = (s.extraRules || []).filter(id => EXTRA_RULES[id] && CONFIG.EXTRA_RULES[id]); s.counters = { ...newCounters(), ...s.counters }; s.texts = s.texts || FIRST_TEXTS();
+    s.finds = s.finds || { hoed: 0, at: [] }; if (!isFind(s.finds.open)) delete s.finds.open;
     const granted = s.application?.granted; if (granted && (!CONFIG.APPLICATIONS.EASING[granted] || (EXTRA_RULES[granted] && !s.extraRules.includes(granted)))) s.application.granted = null; // Regel gibt es nicht mehr
     s.noticeEffects = Object.fromEntries(Object.entries(s.noticeEffects || {}).filter(([, [id]]) => CONFIG.NOTICE_EFFECTS[id]));
     s.sources = s.sources || pastNotices(s); return s; } catch (e) { return null; }
@@ -100,7 +101,7 @@ const isAfterHours = () => applies("afterHours") && state.clock >= CONFIG.EXTRA_
 const amendmentHtml = s => s.extraRules.length ? `<div class="amendment"><b>${TEXTS.amendments}</b><ul>${s.extraRules.map(id => `<li>${fill(TEXTS.extraRules[id].rule, ruleValues(id))}${s.season && s.extraRules.length > 1 && id === s.extraRules[s.extraRules.length - 1] ? ` <b>(${SEASON_TEXTS.newAmendment})</b>` : ""}</li>`).join("")}</ul></div>` : "";
 
 /* ---------- Aktenordner (überdauert Neustarts) ---------- */
-const RECORDS_KEY = "parzelle17.records.v2", emptyRecords = () => ({ started: 0, seen: {}, texts: {}, weeks: [], season: { started: 0, weeks: [] } });
+const RECORDS_KEY = "parzelle17.records.v2", emptyRecords = () => ({ started: 0, seen: {}, texts: {}, finds: {}, weeks: [], season: { started: 0, weeks: [] } });
 let recordsWithoutTexts = false; // Ordner aus der Zeit, als es nur eine Textwoche gab
 let records = emptyRecords(); try { const a = JSON.parse(localStorage.getItem(RECORDS_KEY)); if (a && Array.isArray(a.weeks)) { recordsWithoutTexts = !a.texts; records = { ...emptyRecords(), ...a }; } } catch (e) { /* ohne Speicher spielbar */ }
 const saveRecords = () => { try { localStorage.setItem(RECORDS_KEY, JSON.stringify(records)); } catch (e) { /* ohne Speicher spielbar */ } };
@@ -169,6 +170,7 @@ function recordFolder(back) {
   dialog({ title: T.title, text: `<p>${T.summary(records.started, w.length)}${w.length ? "" : T.empty}</p>
     <h3>${T.verdicts(outcomes.filter(times).length, outcomes.length)}</h3><div class="badges">${verdicts}</div>
     <h3>${T.amendments(extraRuleIds.filter(kept).length, extraRuleIds.length)}</h3><div class="badges">${rules}</div>
+    <h3>${T.finds(findIds.filter(id => records.finds[id]).length, findIds.length)}</h3><div class="badges">${findIds.map(id => records.finds[id] ? badge(1, TEXTS.finds[id].name, T.findChoice[records.finds[id].choice]) : badge(0, T.notFound, T.underground)).join("")}</div>
     ${weeks && `<h3>${T.lastWeeks}</h3><ul class="weeks">${weeks}</ul>`}
     ${records.season.started ? `<h3>${T.season}</h3><p>${T.seasonSummary(records.season.started, sw.length)}</p><ul class="weeks">${seasonWeeks}</ul>
     <h3>${T.endings(endings.filter(reached).length, endings.length)}</h3><div class="badges">${endings.map(e => reached(e) ? badge(1, e === "lost" ? SEASON_TEXTS.lost.title : SEASON_TEXTS.endings[e].title, T.reached(reached(e))) : badge(0, T.notReached, T.sealed)).join("")}</div>` : ""}`,
@@ -353,6 +355,31 @@ function readChapter(id) {
 function compost() {
   if (state.compost) return toast(UI.compost.resting);
   state.compost = true; state.portions += compostPortions(); playSound("seed"); toast(UI.compost.done(compostPortions()));
+}
+
+/* ---------- Fundsachen ---------- */
+/* state.finds: hoed = fertig gehackte Felder dieser Woche, at = bei welchen davon etwas auftaucht, open = Fund, über den noch nicht entschieden ist.
+   Das Register liegt im Aktenordner: records.finds = Kennung -> { times, choice }, choice = letzte Entscheidung (keep, return, report) */
+const FINDS = CONFIG.FINDS, findIds = Object.keys(FINDS.KINDS), isFind = id => findIds.includes(id);
+function drawFinds() { return { hoed: 0, at: FINDS.AFTER_FIELDS.map(([from, to]) => from + (Math.random() * (to - from + 1) | 0)) }; }
+function searchSoil(x, y) { // nach jedem fertig gehackten Feld. In der Mittagsruhe bleibt der Fund liegen, sie könnte sonst nicht antworten
+  const q = state.finds; q.hoed++; if (!q.at.length || q.hoed < q.at[0] || isQuiet()) return;
+  q.at.shift(); q.open = findIds.map(id => [id, (records.finds[id]?.times || 0) + Math.random() * .9]).sort((a, b) => a[1] - b[1])[0]?.[0]; if (!q.open) return;
+  playSound("harvest"); for (let k = 0; k < 9; k++) spawnParticle(x, y, "#ffe27a", 110, "star"); findDialog();
+}
+function findDialog() {
+  const id = state.finds.open, F = TEXTS.finds[id], T = UI.finds;
+  dialog({ title: T.title(F.name), text: `<div class="find"></div>${F.found}`, options: [
+    { t: T.keep, h: T.keepHint(FINDS.KEEP_ENERGY), f: () => decideFind("keep") }, { t: F.to, f: () => decideFind("return") }, { t: T.report, h: T.reportHint(FINDS.REPORT_MINUTES), f: () => decideFind("report") }] });
+  const b = document.createElement("canvas"); b.width = b.height = 240; const c = b.getContext("2d"); c.scale(3, 3); Draw.find(c, id, 40, 40); $("dialog-text").querySelector(".find").append(b);
+}
+function decideFind(choice) {
+  const id = state.finds.open, F = TEXTS.finds[id], T = UI.finds, K = UI.kowalke, fits = FINDS.KINDS[id] === choice, points = fits ? FINDS.FITTING : choice === "keep" ? FINDS.WRONGLY_KEPT : 0;
+  delete state.finds.open; records.finds[id] = { times: (records.finds[id]?.times || 0) + 1, choice }; saveRecords(); changeRelationship(points); if (points > 0) showHearts();
+  if (choice === "keep") state.energy = Math.min(Math.max(state.energy, maxEnergy()), state.energy + FINDS.KEEP_ENERGY);
+  if (choice === "report") state.clock = Math.min(state.clock + FINDS.REPORT_MINUTES, dayEnd());
+  playSound(choice === "report" ? "stamp" : points < 0 ? "anger" : "talk");
+  dialog({ title: F.name, image: points > 0 ? "mild" : points < 0 ? "outraged" : "stern", text: `${F[choice]}<p>${points > 0 ? K.pleased : points < 0 ? K.cross : K.neutral}</p><p><b>${T.register}</b> ${T.registered(findIds.filter(x => records.finds[x]).length, findIds.length)}</p>`, options: [{ t: T.done }] });
 }
 
 /* ---------- Anträge ---------- */
@@ -558,7 +585,7 @@ function openSeason(s) {
   if (state.phase === "paused") { nextWeek(); return weekChange(); }
   resumeGame();
 }
-function resumeGame() { active = true; render(); toast(UI.start.welcome); }
+function resumeGame() { active = true; render(); toast(UI.start.welcome); if (state.finds.open) findDialog(); }
 const restartOption = (t, text, back, f) => ({ t, f: () => dialog({ title: UI.restart.title, text: `<p>${text} ${UI.restart.keepsRecords}</p>`, options: [{ t: UI.restart.no, f: back }, { t: UI.restart.yes, f }] }) });
 const newWeekOption = back => restartOption(UI.restart.week, UI.restart.weekText, back, newWeek);
 const newSeasonOption = back => restartOption(UI.restart.season, UI.restart.seasonText, back, newSeason);
@@ -708,7 +735,7 @@ function nextWeek() {
   });
   state.hedge = Math.max(state.hedge + CONFIG.HEDGE_GROWTH, SEASON.MONDAY_HEDGE_MIN); state.relationship = Math.max(0, state.relationship + SEASON.RELATIONSHIP_WEEK_CHANGE);
   const subsidy = state.money < SEASON.MONDAY_MONEY_MIN; if (subsidy) state.money = SEASON.MONDAY_MONEY_MIN;
-  Object.assign(state, { phase: "transition", day: 1, clock: CONFIG.DAY_START, energy: maxEnergy(), disturbances: 0, talked: false, gifts: 0, compost: false, counters: newCounters(), stats: { harvest: 0, gifts: 0, income: 0 }, filed: false, x: M.HUT.tx, y: M.HUT.ty + 8 });
+  Object.assign(state, { finds: drawFinds(), phase: "transition", day: 1, clock: CONFIG.DAY_START, energy: maxEnergy(), disturbances: 0, talked: false, gifts: 0, compost: false, counters: newCounters(), stats: { harvest: 0, gifts: 0, income: 0 }, filed: false, x: M.HUT.tx, y: M.HUT.ty + 8 });
   delete state.outcome; delete state.application; delete state.appeal; state.sources = []; delete state.read; q.satToday = false; NPC.y = 300; NPC.resting = false; shout.call = null; warnedDay = 0;
   const expired = drawAmendment(); state.texts = drawSeasonTexts(); state.noticeEffects = drawNoticeEffects(); state.monday = drawMonday();
   q.transition = { grown, overgrown, protectedCount, carriedOver: state.fields.filter(f => f.old).length, subsidy, expired }; saveRecords(); save(true);
@@ -877,7 +904,7 @@ function actionAt(z) {
   if (isRipe(f)) return { ok: true, free: true, warn: applies("red") && state.counters.red >= easing("red") && state.day === CONFIG.EXTRA_RULES.red.day && RED_CROPS.includes(f.crop) ? T.noRed : "", t: T.harvest(a), f: () => { const s = f.crop; if (applies("red") && state.day === CONFIG.EXTRA_RULES.red.day && RED_CROPS.includes(s)) { state.counters.red++; toast(state.counters.red <= easing("red") ? T.exempt : T.redPicked, true); } const pieces = a.pieces || 1; state.stock[s] += pieces; state.stats.harvest++; f.wet = false; f.moisture = 0; f.harvested = true;
     f.harvests = (f.harvests || 0) + 1; if (f.harvests < (a.yields || 1)) f.growth = a.days - a.regrowth; else { delete f.crop; f.growth = 0; f.harvests = 0; f.fertilized = f.goodSoil = !!a.goodSoil; } playSound("harvest"); floatText(`+${quantity(s, pieces)}`, mx, my - 20); for (let k = 0; k < 9; k++) spawnParticle(mx, my, pick(["#ffe27a", "#79b843", "#fff6dd"]), 110, k % 3 ? "star" : "leaf"); } };
   if (w === "shears") return { ok: false, t: T.onlyHedge };
-  if (f.soil === "wild" || f.soil === "thorns") return w !== "hoe" ? { ok: false, t: UI.action.weedFirst } : { ok: true, loud: true, t: f.soil === "thorns" ? T.brambles : T.hoe, f: () => { f.soil = f.soil === "thorns" ? "wild" : "tilled"; state.steps.hoe = true; for (let k = 0; k < 10; k++) spawnParticle(mx, my + 10, k % 2 ? "#8b5a2e" : "#6f9440", 90, k % 2 ? "" : "leaf"); } };
+  if (f.soil === "wild" || f.soil === "thorns") return w !== "hoe" ? { ok: false, t: UI.action.weedFirst } : { ok: true, loud: true, t: f.soil === "thorns" ? T.brambles : T.hoe, f: () => { f.soil = f.soil === "thorns" ? "wild" : "tilled"; state.steps.hoe = true; if (f.soil === "tilled") searchSoil(mx, my); for (let k = 0; k < 10; k++) spawnParticle(mx, my + 10, k % 2 ? "#8b5a2e" : "#6f9440", 90, k % 2 ? "" : "leaf"); } };
   if (f.crop && w === "hoe" && (state.season || applies("symmetry"))) return { ok: true, free: true, single: true, t: T.dig(a, growthStatus(f, a)), f: () => dialog({ title: T.digTitle, text: `<p>${T.digText(a)}</p>`, options: [{ t: T.digNo }, { t: T.digYes, f: () => { delete f.crop; f.growth = 0; f.wet = false; f.moisture = 0; f.harvests = 0; f.fertilized = false; playSound("hoe"); } }] }) };
   if (!f.crop) {
     if (w === "hoe") return { ok: false, t: T.hoed };

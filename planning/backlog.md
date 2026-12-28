@@ -29,7 +29,6 @@ Noch nicht entschieden.
 
 ### Kleinere Ergänzungen
 
-5. **Fundsachen** (klein bis mittel). Beim Hacken taucht ab und zu etwas auf: Frau Kowalkes Knopf, ein linker Handschuh, die untere Hälfte eines Zwergs. Behalten, zurückgeben oder ordnungsgemäß melden? Der Aktenordner bekommt dafür ein Register zum Sammeln.
 8. **Einzelwoche mit mehr oder weniger Nachträgen** (klein). Die verschärfte Uhr gibt es schon. Zusätzlich vor Beginn wählbar: „Schonfrist“ ohne Nachtrag, „üblich“ mit zwei, „Satzung von 1962“ mit vier. Ob sich immer vier zugleich erfüllen lassen, muss vorher geprüft werden. Gibt Geübten einen Grund für weitere Wochen.
 
 ### Später, falls die Saison ankommt
@@ -74,6 +73,14 @@ Dreizehn gibt es, Werte unter `EXTRA_RULES` in `src/js/balance.js`. Alle dreizeh
 - **Symmetriegebot:** Links und rechts zählt die Sorte, nicht die Größe. Damit eine falsche Aussaat keine Sackgasse ist, lässt sich dann auch in der Einzelwoche umgraben.
 - **Grußpflicht:** ein beantwortetes Gespräch an allen sieben Tagen. Die Laube erinnert vor dem Schlafen daran.
 - **Feierabendgebot:** Ab 18 Uhr zählt jeder Handgriff mit Werkzeug, einer wird hingenommen. Ernten und Dekorieren bleiben erlaubt.
+
+### Fundsachen
+
+Alle Werte stehen unter `FINDS` in `src/js/balance.js`:
+
+- **Zwei Funde je Woche,** in beiden Modi, der erste nach vier bis acht gehackten Feldern. Noch nicht Gefundenes kommt zuerst. Das Register im Aktenordner überdauert Wochen und Saisons.
+- **Zu jedem Fund passt eine Entscheidung,** der Text gibt einen Hinweis. Die passende bringt etwas Beziehung, zu Unrecht Behaltenes kostet welche.
+- **Jede Entscheidung hat einen eigenen Preis:** Behalten gibt Energie zurück, Melden dauert eine halbe Stunde. Regeln und Nachträge sind nie betroffen, auch „Unbestechlichkeit“ nicht: Zurückgeben ist kein Geschenk.
 
 ### Gang der Uhr
 

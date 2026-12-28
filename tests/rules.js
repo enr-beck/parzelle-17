@@ -1,5 +1,5 @@
 "use strict";
-/* Zusatzregeln, Anträge, Einspruch, Aushänge mit Wirkung, Aktenordner und unvollständige Spielstände. Dauer: etwa 25 Sekunden. */
+/* Zusatzregeln, Anträge, Einspruch, Aushänge mit Wirkung, Fundsachen, Aktenordner und unvollständige Spielstände. Dauer: etwa 25 Sekunden. */
 const { chromium, ok, finish, newPage, start, reload, image, dialogShown, press, click, fieldCenter } = require("./helpers");
 
 async function scoreRules(page) {
@@ -238,6 +238,30 @@ async function reading(page) {
   ok("Im Buch steht kein Platzhalter und kein leeres Kapitel", await page.evaluate(() => Object.values(TEXTS.reading.books).every(b => b.name && b.chapters.length > 1 && b.chapters.every(t => t.length > 100 && !/[{}]|undefined/.test(t)))));
 }
 
+async function finds(page) { // Fundsachen: Auftauchen, die drei Entscheidungen, Neuladen, Register
+  while (await page.evaluate(() => parzelle17.dialogOpen)) await press(page, "1");
+  const state = () => page.evaluate(() => parzelle17.state), text = id => page.textContent("#dialog-" + id), choose = async n => { await press(page, String(n)); return state(); };
+  /* Hackt ein Feld fertig. id kommt als Nächstes, weil alle anderen im Register schon öfter vorkamen */
+  const hoe = async (id, s = {}) => {
+    await page.evaluate(([id, s]) => { const g = parzelle17.state, f = parzelle17.records.finds; Object.keys(BALANCE.FINDS.KINDS).forEach(k => { if (f[k] || s.others) f[k] = { choice: "keep", ...f[k], times: 5 }; }); delete s.others; if (f[id]) f[id].times = 0;
+      g.fields[0] = { soil: "wild" }; Object.assign(g, { x: 280, y: 196, tool: "hoe", clock: 600, energy: 10, relationship: 40, finds: { hoed: 0, at: [1] } }, s); parzelle17.render(); }, [id, s]);
+    for (let i = 0; i < 5 && await page.evaluate(() => parzelle17.state.fields[0].soil === "wild"); i++) await press(page, "e"); }; // unter Last kann ein Tastendruck gleich nach dem vorigen verfallen
+  const kinds = await page.evaluate(() => Object.entries(BALANCE.FINDS.KINDS)), choices = ["keep", "return", "report"];
+  await hoe("", { finds: { hoed: 0, at: [2] } }); ok("erstes Feld: noch kein Fund", !await page.evaluate(() => parzelle17.dialogOpen) && (await state()).finds.hoed === 1);
+  await hoe("", { clock: 14 * 60 }); let s = await state(); ok("in der Mittagsruhe bleibt der Fund liegen", s.finds.hoed === 1 && !s.finds.open && s.finds.at.length === 1);
+  await hoe("", { clock: 600, finds: s.finds }); s = await state(); ok("danach taucht er beim nächsten Feld auf", !!s.finds.open && !s.finds.at.length); await image(page, "find");
+  const id = s.finds.open; await reload(page); s = await state(); ok("offener Fund übersteht das Neuladen", s.finds.open === id && (await text("title")).startsWith("Fundsache") && await page.locator(".find canvas").count() === 1);
+  s = await choose(1); ok("Entscheidung steht im Register", !s.finds.open && await page.evaluate(id => parzelle17.records.finds[id].choice === "keep" && parzelle17.records.finds[id].times === 1, id)); await press(page, "1");
+  await hoe("", { finds: { hoed: 0, at: [1] } }); ok("ein neuer Fund kommt vor einem bekannten", (await state()).finds.open !== id); await choose(1); await press(page, "1");
+  for (const [i, [kind, fitting]] of kinds.entries()) {
+    const choice = i % 2 ? fitting : choices[i / 2 % 3]; await hoe(kind, { others: true }); const shown = (await state()).finds.open === kind; await image(page, "find_" + kind);
+    s = await choose(choices.indexOf(choice) + 1); const points = choice === fitting ? 4 : choice === "keep" ? -3 : 0;
+    ok(`Fund ${kind}, ${choice}`, shown && s.relationship === 40 + points && s.energy === (choice === "keep" ? 11 : 9) && Math.abs(s.clock - (choice === "report" ? 640 : 610)) < 5 && !/undefined|\{\w+\}/.test(await text("text")));
+    if (i < 3) await image(page, "find_answer_" + choice); await press(page, "1");
+  }
+  await press(page, "f"); ok("Register vollständig", (await text("text")).includes("Fundsachen: 12 von 12")); await image(page, "find_register");
+}
+
 /* Gang der Uhr: wirkt sofort, bleibt nach dem Neuladen und fällt bei unbekanntem Wert auf „üblich“ zurück */
 async function clockPace(page) {
   await press(page, "1"); await press(page, "1");
@@ -260,7 +284,7 @@ async function clockPace(page) {
 
 async function oldState(page) { // Spielstand von vor den Zusatzregeln
   await page.evaluate(() => {
-    const s = JSON.parse(JSON.stringify(parzelle17.state)); delete s.extraRules; delete s.counters; delete s.texts; delete s.noticeEffects; delete s.sources; s.day = 3;
+    const s = JSON.parse(JSON.stringify(parzelle17.state)); delete s.extraRules; delete s.counters; delete s.texts; delete s.noticeEffects; delete s.sources; delete s.finds; s.day = 3;
     addEventListener("pagehide", () => { localStorage.clear(); localStorage.setItem("parzelle17.week.v2", JSON.stringify(s)); });
   });
   await reload(page);
@@ -272,7 +296,7 @@ async function oldState(page) { // Spielstand von vor den Zusatzregeln
   const browser = await chromium.launch();
   try {
     // Gruppen, sonst reißen bei so vielen Seiten zugleich die Zeitlimits
-    for (const group of [[scoreRules, countersInGame, newCountersInGame, noticeEffects, guide, oldState], [exemptions, applications, recordFolder, reading], [appeal, clockPace]]) await Promise.all(group.map(async t => t(await newPage(browser, t.name))));
+    for (const group of [[scoreRules, countersInGame, newCountersInGame, noticeEffects, guide, oldState], [exemptions, applications, recordFolder, reading], [appeal, clockPace, finds]]) await Promise.all(group.map(async t => t(await newPage(browser, t.name))));
   } catch (e) { ok(e.message, false); }
   await browser.close(); finish();
 })();
