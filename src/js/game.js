@@ -184,6 +184,17 @@ function playSound(kind) {
   } catch (e) { /* Ton ist Zugabe */ }
 }
 
+/* ---------- Gang der Uhr ---------- */
+/* Gilt wie der Ton für das Gerät, nicht für den Spielstand: jederzeit änderbar, in Woche und Saison gleich */
+const PACE_KEY = "parzelle17.pace"; let pace = "usual"; try { const p = localStorage.getItem(PACE_KEY); if (Object.hasOwn(CONFIG.PACES, p)) pace = p; } catch (e) { /* ohne Speicher spielbar */ }
+const minutesPerSecond = (p = pace) => CONFIG.MINUTES_PER_SECOND * CONFIG.PACES[p];
+const paceOption = back => ({ t: UI.pace.button(UI.pace.names[pace]), f: () => choosePace(back) });
+function choosePace(back) {
+  const T = UI.pace, dayMinutes = p => Math.round((CONFIG.DAY_END - CONFIG.DAY_START) / minutesPerSecond(p) / 6) / 10; // echte Minuten, auf eine Stelle
+  const choice = p => ({ t: T.options[p], h: T.hint(dayMinutes(p), p === pace), f: () => { pace = p; try { localStorage.setItem(PACE_KEY, p); } catch (e) { /* ohne Speicher spielbar */ } back(); } });
+  dialog({ title: T.title, text: T.text, options: [...Object.keys(CONFIG.PACES).map(choice), { t: UI.back, f: back }] });
+}
+
 /* ---------- Touch statt Tastatur ---------- */
 const TOUCH = matchMedia("(hover: none) and (pointer: coarse)");
 const withoutKeys = t => TOUCH.matches ? t.replace(/ \(((Taste|key) \d|\d(, (dann|then) E)?|E)\)/g, "") : t; // Tastenhinweise in Klammern weglassen
@@ -233,7 +244,7 @@ function bylaws() {
     ${state.season ? `<p style="margin-top:14px">${T.warnings(state.season.warnings, SEASON.WARNINGS_MAX)}</p>` : ""}
     <p style="margin-top:14px">${T.leniency}${state.season ? T.leniencySeason : ""}</p>
     <p>${T.compost(compostPortions())}</p>${controls()}${TEXTS.growing}${decorKinds().length ? `<p>${T.decor}</p><ul class="situation">${crops.concat(decorKinds()).filter(x => !CONFIG.CROPS[x]).map(x => `<li><b>${(CROP[x] || DECOR[x]).name}:</b> ${(CROP[x] || DECOR[x]).info}.</li>`).join("")}</ul>` : ""}`,
-    options: [{ t: T.resume }, state.season ? newSeasonOption() : newWeekOption(), { t: UI.guide.button, f: () => guide(bylaws) }, startOption()] });
+    options: [{ t: T.resume }, state.season ? newSeasonOption() : newWeekOption(), { t: UI.guide.button, f: () => guide(bylaws) }, startOption(), paceOption(bylaws)] });
 }
 function guide(back) { // Spielanleitung, vom Startbildschirm und aus der Vereinsordnung
   const T = TEXTS.guide, hour = m => UI.hour(clockTime(m)), values = { days: CONFIG.DAYS, inspection: hour(CONFIG.INSPECTION_AT), minutes: CONFIG.MINUTES_PER_ACTION, hedge: meters(CONFIG.RULE_HEDGE_MAX), growth: CONFIG.HEDGE_GROWTH, cut: CONFIG.HEDGE_CUT,
@@ -495,8 +506,8 @@ function seasonCard() {
 function showStart() {
   if (active) save(); active = false; const mode = rememberedMode();
   const season = load(SEASON_KEY); state = mode === "season" && season || load() || season || newState(); updateCrops(); NPC.y = 300; shout.call = null; target = null; keys.clear(); $("toasts").textContent = ""; render();
-  const cards = [weekCard(), seasonCard()], recordsButton = { t: UI.records.button, f: () => recordFolder(showStart) }, languageButton = { t: UI.otherLanguage, f: switchLanguage }, guideButton = { t: UI.guide.button, f: () => guide(showStart) }, transferButton = { t: UI.transfer.button, f: transfer };
-  open = [...cards.map(k => k.choices[0]), ...cards.map(k => k.choices[1]).filter(Boolean), recordsButton, languageButton, guideButton, transferButton]; openSince = performance.now(); // Tasten 1 und 2 wählen den Modus
+  const cards = [weekCard(), seasonCard()], recordsButton = { t: UI.records.button, f: () => recordFolder(showStart) }, languageButton = { t: UI.otherLanguage, f: switchLanguage }, guideButton = { t: UI.guide.button, f: () => guide(showStart) }, transferButton = { t: UI.transfer.button, f: transfer }, paceButton = paceOption(showStart);
+  open = [...cards.map(k => k.choices[0]), ...cards.map(k => k.choices[1]).filter(Boolean), recordsButton, languageButton, guideButton, transferButton, paceButton]; openSince = performance.now(); // Tasten 1 und 2 wählen den Modus
   const makeButton = (o, className) => { const b = document.createElement("button"); b.type = "button"; b.className = className; b.textContent = o.t; b.onclick = () => choose(open.indexOf(o)); return b; };
   $("start-choices").replaceChildren(...cards.map(k => {
     const d = document.createElement("article"), c = document.createElement("canvas"), h = document.createElement("h3"), p = document.createElement("p"), n = document.createElement("p"); d.id = "start-" + k.id;
@@ -504,7 +515,7 @@ function showStart() {
     d.append(c, h, p, ...(k.status ? [n] : []), makeButton(k.choices[0], "primary"), ...(k.choices[1] ? [makeButton(k.choices[1], "secondary")] : [])); return d;
   }));
   const toggle = makeButton(languageButton, ""); toggle.id = "language"; toggle.lang = otherLanguage;
-  $("start-footer").replaceChildren(makeButton(guideButton, ""), makeButton(recordsButton, ""), makeButton(transferButton, ""), toggle, $("app")); // „Installieren“ und „Update laden“ gehören auch hierher
+  $("start-footer").replaceChildren(makeButton(guideButton, ""), makeButton(recordsButton, ""), makeButton(paceButton, ""), makeButton(transferButton, ""), toggle, $("app")); // „Installieren“ und „Update laden“ gehören auch hierher
   $("dialog").hidden = true; $("start").hidden = false; $("start").scrollTop = 0; $("start").inert = false; startShown = true; document.body.classList.add("start"); resize();
   if (!TOUCH.matches) $("start-" + (mode === "season" ? "season" : "week")).querySelector(".primary").focus({ preventScroll: true });
 }
@@ -978,7 +989,7 @@ function step(dt) {
   cooldown = Math.max(0, cooldown - dt); swing = Math.max(0, swing - dt * 4);
   move(dt); if (interactHeld && !open && cooldown <= 0) { const z = targetHere(), v = actionAt(z); if (z?.type === "field" && v?.ok && !v.single || z?.type === "hedge" && v?.ok) { if (state.energy || v.free) interact(z); } }
   if (open) return;
-  state.clock += dt * CONFIG.MINUTES_PER_SECOND; kowalkeTick(dt);
+  state.clock += dt * minutesPerSecond(); kowalkeTick(dt);
   if (state.clock >= dayEnd()) { if (state.day >= CONFIG.DAYS) inspection(); else { toast(UI.bedtime(clockTime(dayEnd()))); sleep(); } }
 }
 
