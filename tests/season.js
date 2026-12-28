@@ -284,6 +284,20 @@ async function donations(b) {
   await b.jumpTo(3, { pumpkin: "leverage", season: { scenes: { 3: "reconciled" }, leverageUsed: true } }); await b.shortWeek(true); await b.option(); await b.option(); s = await b.state(); ok("Versöhnung aus einem älteren Stand gilt als Freundschaft", s.season.week === 4 && s.pumpkin === "friend");
 }
 
+/* Günther vorlesen: Der Roman geht jede Woche weiter, übersteht das Neuladen und steht im Rückblick */
+async function reading(b) {
+  await b.begin(); await b.set({ pumpkin: "friend" }); await b.sleep(); // Stand ohne das Feld books, wie vor dieser Funktion
+  const readAloud = async book => { await b.set({ day: 2, clock: 16 * 60 + 5, x: 776, y: 520 }); await b.page.keyboard.press("e"); await b.option(book); const t = await b.title(); await b.option(); return t; };
+  const titles = [];
+  for (let week = 1; week <= 6; week++) {
+    titles.push(await readAloud("Spur im Spinat")); if (week === 2) { await b.reload(); ok("Nach dem Neuladen wird nicht noch einmal vorgelesen", (await b.state()).read === true); }
+    if (week < 6) { await b.shortWeek(true); await b.option("Vergünstigung"); await b.option(); await b.option("beginnen"); }
+  }
+  ok("Fünf Kapitel in fünf Wochen, danach von vorn", titles.map(t => t.slice(-1)).join() === "1,2,3,4,5,1");
+  await b.jumpTo(8, { season: { scenes: { 1: "asked" } }, read: false }); ok("Jedes Buch hat ein eigenes Lesezeichen", (await readAloud("Samenkatalog")).endsWith("Kapitel 1"));
+  await b.shortWeek(true); await b.option("Rückblick"); await b.option(); ok("Der Rückblick erinnert an die letzte Seite", (await b.text()).includes("Dienstags:") && (await b.text()).includes("Handschrift")); await image(b.page, "season_reading_memory");
+}
+
 /* Jede Lage ergibt in jeder Szene eine lesbare Folge mit mindestens zwei Antworten; Listen sind vollständig */
 async function texts(b) {
   const errors = await b.page.evaluate(() => {
@@ -311,7 +325,7 @@ async function texts(b) {
   ok("Szenen und Texte vollständig" + (errors.length ? ": " + errors.slice(0, 5).join("; ") : ""), !errors.length);
 }
 
-const RUNS = { weeks1to3, weeks4to8, saveSlots, warnings, amendments, goodwill, cropsAndDecor, lateUnlocks, endings, donations, texts };
+const RUNS = { weeks1to3, weeks4to8, saveSlots, warnings, amendments, goodwill, cropsAndDecor, lateUnlocks, endings, donations, reading, texts };
 (async () => {
   const requested = process.argv.slice(2), unknown = requested.filter(n => !RUNS[n]);
   if (unknown.length) { console.log(`Unbekannt: ${unknown}. Möglich: ${Object.keys(RUNS).join(", ")}`); process.exitCode = 1; return; }

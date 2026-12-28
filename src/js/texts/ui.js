@@ -167,6 +167,12 @@ export const UI = {
     gapTitle: "Eine lose Latte", gapNothing: "Natürlich. Nichts gesehen.", foundTitle: "Verstoß gegen § 14 b", foundDone: "Die Latte leise zurückschieben",
   },
 
+  reading: {
+    title: "Vorlesestunde", chapter: (n, all) => `Kapitel ${n} von ${all}`, again: "noch einmal von vorn", heading: (book, n) => `${book}, Kapitel ${n}`, nothing: "Heute nicht",
+    cake: n => n ? `Auf dem Zaunpfahl steht danach ein Stück Marmorkuchen. Versehentlich. <b>${n} Energie zurück.</b>` : "Auf dem Zaunpfahl steht danach ein Stück Marmorkuchen. Versehentlich.",
+    bookmark: "Lesezeichen einlegen", close: "Das Buch zuklappen", tuesdays: "Dienstags",
+  },
+
   /* Kompost, Nacht und Aushang */
   compost: { resting: "Der Kompost ruht. Er arbeitet nach Dienstplan, morgen wieder.", done: n => `${n} Portionen Kompost. Die nächsten Aussaaten wachsen einen Tag schneller.` },
   morning: {
@@ -220,7 +226,7 @@ export const UI = {
 
   /* Was E an dieser Stelle täte */
   action: {
-    hut: "Laube betreten (verkaufen, schlafen)", compost: "Kompost holen (kostenlos)", compostUsed: "Kompost ist für heute verbraucht", talk: "Mit Frau Kowalke reden", gap: "Durch die lose Latte sehen", fence: "Zaun betrachten",
+    hut: "Laube betreten (verkaufen, schlafen)", compost: "Kompost holen (kostenlos)", compostUsed: "Kompost ist für heute verbraucht", talk: "Mit Frau Kowalke reden", gap: "Durch die lose Latte sehen", readAloud: "Günther vorlesen (dauert eine Stunde)", fence: "Zaun betrachten",
     needShears: "Für die Hecke braucht es die Heckenschere (Taste 4)", trim: cm => `Hecke um ${cm} cm schneiden`, onlyHedge: "Die Heckenschere ist für die Hecke. Es steht im Namen.",
     harvest: x => `${x.plural} ernten (kostenlos)`, noRed: "Achtung, heute nichts Rotes!", redPicked: "Rotes Gemüse am Donnerstag. Das ist ein Verstoß.",
     weedFirst: "Erst das Unkraut hacken (Taste 1)", brambles: "Brombeeren roden (braucht zwei Durchgänge)", hoe: "Feld hacken", hoed: "Schon gehackt. Jetzt säen (Taste 3)", sowFirst: "Hier wächst noch nichts. Erst säen (Taste 3)",

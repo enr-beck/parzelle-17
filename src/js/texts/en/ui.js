@@ -157,6 +157,12 @@ export const UI_EN = {
     gapTitle: "A Loose Slat", gapNothing: "Of course. Saw nothing.", foundTitle: "Breach of § 14 b", foundDone: "Quietly slide the slat back",
   },
 
+  reading: {
+    title: "Reading Hour", chapter: (n, all) => `chapter ${n} of ${all}`, again: "once more from the beginning", heading: (book, n) => `${book}, Chapter ${n}`, nothing: "Not today",
+    cake: n => n ? `Afterwards, a slice of marble cake is standing on the fence post. By accident. <b>${n} energy restored.</b>` : "Afterwards, a slice of marble cake is standing on the fence post. By accident.",
+    bookmark: "Insert the bookmark", close: "Close the book", tuesdays: "Tuesdays",
+  },
+
   compost: { resting: "The compost is resting. It works to a rota, back tomorrow.", done: n => `${n} portions of compost. The next seeds you sow will grow one day faster.` },
   morning: {
     title: (day, n) => `Notice, Day ${day} of ${n}`, noted: "Duly noted",
@@ -206,7 +212,7 @@ export const UI_EN = {
   },
 
   action: {
-    hut: "Enter the shed (sell, sleep)", compost: "Fetch compost (free)", compostUsed: "Compost is used up for today", talk: "Talk to Frau Kowalke", gap: "Look through the loose slat", fence: "Look at the fence",
+    hut: "Enter the shed (sell, sleep)", compost: "Fetch compost (free)", compostUsed: "Compost is used up for today", talk: "Talk to Frau Kowalke", gap: "Look through the loose slat", readAloud: "Read to Günther (takes an hour)", fence: "Look at the fence",
     needShears: "The hedge calls for the shears (key 4)", trim: cm => `Trim the hedge by ${cm} cm`, onlyHedge: "Those are hedge shears. They are for the hedge. It is in the name.",
     harvest: x => `Harvest ${x.plural} (free)`, noRed: "Careful, nothing red today!", redPicked: "Red vegetables on a Thursday. That is a breach.",
     weedFirst: "Hoe the weeds first (key 1)", brambles: "Clear the brambles (takes two goes)", hoe: "Hoe the square", hoed: "Already hoed. Now sow (key 3)", sowFirst: "Nothing is growing here yet. Sow first (key 3)",
