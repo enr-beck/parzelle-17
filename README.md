@@ -73,6 +73,7 @@ Spielstand und Aktenordner liegen im localStorage des Browsers. Einzelwoche (`pa
 | `tests/` | Bots, die das Spiel im Browser durchspielen |
 | `CLAUDE.md` | Regeln und Stolperfallen für die Arbeit mit Claude Code, auch ein Wörterbuch der Namen |
 | `planning/backlog.md` | Backlog: geplante Aufgaben, offene Fragen und Vorschläge |
+| `planning/lease-years.md` | Konzepte für weitere Pachtjahre, noch nicht beschlossen |
 
 Ordner, Dateien und alle Namen im Code sind englisch. Deutsch sind die Kommentare und diese Dokumentation. Die Texte im Spiel gibt es in beiden Sprachen.
 
@@ -101,10 +102,10 @@ npm test
 
 | Skript | Prüft | Dauer |
 |---|---|---|
-| `node tests/rules.js` | Zusatzregeln, Aushänge mit Wirkung, Aktenordner, Spielanleitung, unvollständige Spielstände | etwa 25 Sekunden |
+| `node tests/rules.js` | Zusatzregeln, Aushänge mit Wirkung, Aktenordner, Spielanleitung, Vorlesestunde, unvollständige Spielstände | etwa 25 Sekunden |
 | `node tests/texts.js` | Vier Wochen ohne wiederholte Texte | gut 1 Minute |
 | `node tests/weeks.js` | Ganze Wochen bis zu allen fünf Ausgängen | 4 bis 5 Minuten |
-| `node tests/season.js` | Alle acht Saisonwochen, Übergang, Freischaltungen, Nachträge, Abmahnungen, Finale mit allen Ausgängen | etwa 4 bis 5 Minuten |
+| `node tests/season.js` | Alle acht Saisonwochen, Übergang, Freischaltungen, Nachträge, Abmahnungen, Fortsetzungsgeschichte, Finale mit allen Ausgängen | etwa 4 bis 5 Minuten |
 | `node tests/incompatible-saves.js` | Hinweis bei Spielständen, die nicht mehr passen | wenige Sekunden |
 | `node tests/transfer.js` | Spielstand mitnehmen: Datei erzeugen, einlesen, falsche Dateien ablehnen | wenige Sekunden |
 | `node tests/language.js` | Übersetzung vollständig, Sprachwahl, eine Woche in beiden Modi und das Finale auf Englisch | gut 1 Minute |

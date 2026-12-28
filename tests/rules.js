@@ -111,6 +111,22 @@ async function guide(page) { // Spielanleitung aus dem laufenden Spiel, nur mit 
   ok("Die Uhr steht dabei still", await clock() === before); await press(page, "1"); ok("und weiter im Garten", !await page.evaluate(() => parzelle17.dialogOpen));
 }
 
+/* Vorlesen in der Einzelwoche: nur als Freund, nur dienstags zwischen 16 und 18 Uhr, einmal. Das Lesezeichen überdauert die Woche im Ordner */
+async function reading(page) {
+  await press(page, "1"); await press(page, "1");
+  const set = a => page.evaluate(a => { Object.assign(parzelle17.state, { x: 776, y: 520 }, a); parzelle17.render(); }, a), title = () => page.textContent("#dialog-title"), opened = () => page.evaluate(() => parzelle17.dialogOpen);
+  const refused = async a => { await set(a); await press(page, "e"); const open = await opened(); if (open) await press(page, "1"); return !open; };
+  await set({ day: 2, clock: 16 * 60 + 5, pumpkin: "leverage", hedge: 115 }); ok("Mit Druckmittel wird nicht vorgelesen", await refused({}));
+  ok("Vor 16 Uhr, nach 18 Uhr und an anderen Tagen auch nicht", await refused({ pumpkin: "friend", clock: 15 * 60 + 30 }) && await refused({ clock: 18 * 60 + 5 }) && await refused({ day: 3, clock: 16 * 60 + 5 }));
+  await set({ day: 2, clock: 16 * 60 + 5, energy: 7 }); const before = await page.evaluate(() => parzelle17.state.relationship);
+  await press(page, "e"); ok("Dienstags ab 16 Uhr beginnt die Vorlesestunde", await title() === "Vorlesestunde" && await page.locator("#dialog-options button").count() === 4); await image(page, "reading_choice");
+  await press(page, "1"); ok("Der Kriminalroman beginnt mit Kapitel 1", (await title()).endsWith("Kapitel 1")); await image(page, "reading_chapter"); await press(page, "1");
+  const s = await page.evaluate(() => parzelle17.state); ok("Vorlesen kostet eine Stunde, bringt 2 Energie und keine Beziehungspunkte", s.clock >= 17 * 60 + 5 && s.clock < 17 * 60 + 30 && s.energy === 9 && s.relationship === before);
+  ok("Einmal am Dienstag genügt", await refused({}));
+  ok("Das Lesezeichen steht im gespeicherten Ordner", await page.evaluate(() => JSON.parse(localStorage.getItem("parzelle17.records.v2")).books.novel === 1));
+  ok("Im Buch steht kein Platzhalter und kein leeres Kapitel", await page.evaluate(() => Object.values(TEXTS.reading.books).every(b => b.name && b.chapters.length > 1 && b.chapters.every(t => t.length > 100 && !/[{}]|undefined/.test(t)))));
+}
+
 async function oldState(page) { // Spielstand von vor den Zusatzregeln
   await page.evaluate(() => {
     const s = JSON.parse(JSON.stringify(parzelle17.state)); delete s.extraRules; delete s.counters; delete s.texts; delete s.noticeEffects; s.day = 3;
@@ -124,7 +140,7 @@ async function oldState(page) { // Spielstand von vor den Zusatzregeln
 (async () => {
   const browser = await chromium.launch();
   try {
-    await Promise.all([scoreRules, countersInGame, noticeEffects, recordFolder, guide, oldState].map(async t => t(await newPage(browser, t.name))));
+    await Promise.all([scoreRules, countersInGame, noticeEffects, recordFolder, guide, reading, oldState].map(async t => t(await newPage(browser, t.name))));
   } catch (e) { ok(e.message, false); }
   await browser.close(); finish();
 })();
