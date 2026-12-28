@@ -71,6 +71,8 @@ async function englishGame(browser, mode) {
   while (await page.evaluate(() => parzelle17.dialogOpen)) { await press(page, "1"); await read(); }
   const goTo = (x, y) => page.evaluate(([x, y]) => { parzelle17.state.x = x; parzelle17.state.y = y ?? parzelle17.neighbor.y; }, [x, y]);
   await press(page, "r"); await read(); await image(page, `english-${mode}-rules`); await press(page, "1");
+  const morning = await page.evaluate(() => { const { day, clock, energy, pumpkin } = parzelle17.state; Object.assign(parzelle17.state, { day: 2, clock: 965, pumpkin: "friend" }); return { day, clock, energy, pumpkin }; }); // Vorlesestunde
+  await goTo(776, 520); await press(page, "e"); await dialogShown(page); await read(); await press(page, "1"); await read(); await image(page, `english-${mode}-reading`); await press(page, "1"); await page.evaluate(a => Object.assign(parzelle17.state, a), morning);
   await press(page, "f"); await read(); await press(page, "1");
   await page.evaluate(() => Object.assign(parzelle17.state.stock, { radish: 1, tomato: 2, lettuce: 1 }));
   for (let day = 1; day <= 7; day++) {
