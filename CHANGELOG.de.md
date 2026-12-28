@@ -1,0 +1,175 @@
+# Changelog auf Deutsch
+
+Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben) und Zahl der Einträge stimmen mit dem Original überein, nur die Verweise auf Pull Requests fehlen. `tests/changelog.js` vergleicht beide.
+
+## [0.1.20] - 2026-12-28 21:49 UTC - Was ist neu?
+
+### Neu
+- „Was ist neu?“ auf dem Startbildschirm zeigt, was sich mit jeder Version geändert hat, auch ohne Netz.
+- Am Knopf steht, wie viele Versionen Sie noch nicht gelesen haben.
+
+## [0.1.19] - 2026-12-28 21:41 UTC - Einspruch einlegen
+
+### Neu
+- Gegen jede Abmahnung ist ein Einspruch möglich. Dafür müssen Sie richtig zitieren, was in dieser Woche am Brett stand oder am Zaun gesagt wurde.
+- Mit Erfolg wird aus der Abmahnung eine Duldung. In der Saison gelingt das höchstens einmal, und die Abmahnung zählt dann nicht mehr.
+
+## [0.1.18] - 2026-12-28 21:22 UTC - Anträge auf Ausnahme
+
+### Neu
+- In der Laube können Sie einmal je Woche gegen Gebühr eine Ausnahme von einer Regel oder einem Nachtrag beantragen.
+- Frau Kowalke genehmigt, lehnt ab oder genehmigt etwas anderes. Ein gutes Verhältnis verbessert die Aussichten.
+- Bewilligte Ausnahmen gelten bis zum Ende der Woche. „Ordnung“, Begehung und Bescheid berücksichtigen sie.
+
+## [0.1.17] - 2026-12-28 21:15 UTC - Der Garten klingt
+
+### Neu
+- Im Garten singen Vögel, und abends zirpen Grillen. In der Mittagsruhe wird es hörbar still.
+
+### Geändert
+- Gießkanne und Heckenschere klingen nach Wasser und Metall.
+- Der Tonknopf hat drei Stufen: „Ton an“, „Nur Effekte“ und „Ton aus“.
+
+## [0.1.16] - 2026-12-28 21:05 UTC - Bescheid als Bild
+
+### Neu
+- Jeder Bescheid lässt sich als Bild speichern oder teilen, mit Stempel, Heckenhöhe und einem Zitat von Frau Kowalke. Das gilt auch für den Saisonbescheid.
+
+## [0.1.15] - 2026-12-28 20:52 UTC - Umzug auf ein anderes Gerät
+
+### Neu
+- „Gerät wechseln“ auf dem Startbildschirm macht aus Woche, Saison und Aktenordner eine Datei, die Sie auf einem anderen Gerät einlesen.
+- Vor dem Einlesen steht da, was die Datei enthält und was sie ersetzt. Unpassende Dateien werden abgelehnt, ohne etwas zu verändern.
+
+### Geändert
+- Der Startbildschirm ist auf dem Handy etwas enger gesetzt.
+
+## [0.1.14] - 2026-12-28 20:46 UTC - Ein Termin am Dienstag
+
+### Neu
+- Dienstags kann es am späten Nachmittag einen Termin geben. Eingeladen wird nur, wer sich Vertrauen erworben hat. Näheres steht in keiner Ordnung.
+
+## [0.1.13] - 2026-12-28 20:36 UTC - Aushänge mit Wirkung
+
+### Neu
+- An ein bis zwei Tagen je Woche gilt der Aushang wirklich. Genehmigter Regen gießt zum Beispiel alle gehackten Beete, lässt aber auch die Hecke schneller wachsen.
+- Was heute gilt, steht unter dem Aushang und unter „Ordnung“.
+
+### Geändert
+- Uhr und Tagesbalken richten sich nach der Mittagsruhe des Tages, auch wenn sie sich verschiebt.
+
+## [0.1.12] - 2026-12-28 20:07 UTC - Spielanleitung
+
+### Neu
+- Die „Spielanleitung“ auf dem Startbildschirm und unter „Ordnung“ erklärt Ziel, Gemüseanbau, Regeln und Bedienung.
+
+### Geändert
+- In langen Dialogen mit nur einem Knopf blättern die Pfeiltasten.
+
+## [0.1.11] - 2026-12-28 19:32 UTC - Auch auf Englisch
+
+### Neu
+- Das ganze Spiel gibt es jetzt auf Deutsch und Englisch. Beim ersten Besuch entscheidet die Sprache des Browsers.
+- Ein Knopf auf dem Startbildschirm wechselt die Sprache. Der Spielstand bleibt erhalten.
+
+## [0.1.10] - 2026-12-28 19:30 UTC - Die ganze Saison
+
+### Neu
+- Die Saison ist bis zum Ende spielbar: Wochen 4 bis 8, die Große Begehung und ein Rückblick. Sechs Ausgänge sind möglich. Angefangene Saisons gehen weiter.
+- Je vier weitere Gemüsesorten und Dekorationen stehen zur Wahl.
+- Neue Abende mit Frau Kowalke, 22 neue Gespräche und 26 neue Aushänge.
+- Der Aktenordner zählt, welche Ausgänge der Saison Sie schon erreicht haben.
+
+### Geändert
+- Ab Woche 4 gibt es täglich 2 Energie und eine Portion Kompost mehr, weil dann drei Nachträge gleichzeitig gelten.
+- Bei vielen Sorten wird die Saatgutleiste zweizeilig, damit alle hineinpassen.
+
+### Behoben
+- Die Meldung, dass Frau Kowalke diese Woche nicht freundlicher wird, nennt wieder die richtige Woche.
+- Nicht mögliche Aktionen sind wieder zu hören.
+
+## [0.1.9] - 2026-12-28 18:44 UTC - Hinweis bei alten Spielständen
+
+### Neu
+- Passt ein Spielstand nicht mehr zum Spiel, weist der Startbildschirm darauf hin.
+
+### Geändert
+- Spielstände und Aktenordner in einem älteren Format werden nicht mehr übernommen. Dann beginnt ein neuer Garten.
+
+## [0.1.8] - 2026-12-28 18:30 UTC - Updates verständlich erklärt
+
+### Neu
+- Liegt eine neue Version bereit, erklärt der Startbildschirm, was der Knopf bewirkt und dass Ihr Spielstand erhalten bleibt.
+
+### Geändert
+- Der Knopf „Neue Fassung“ heißt jetzt „Update laden“ und zeigt nach dem Klick, dass er arbeitet.
+
+## [0.1.7] - 2026-12-28 18:26 UTC - Ein schönerer Garten
+
+### Neu
+- Über der Hecke sind Himmel, Wolken und die übrige Kolonie zu sehen. Das Licht folgt der Uhrzeit, und abends leuchten Fenster, Lichterkette und Glühwürmchen.
+- Beim Arbeiten fliegen Laub, Wassertropfen und Staub, und Pflanzen federn nach.
+
+### Geändert
+- Beete, Unkraut, Gemüse, Hecke, Laube und beide Figuren sind detaillierter gezeichnet.
+- Die Schnur an der Hecke ist rot-weiß und damit besser zu erkennen.
+
+## [0.1.6] - 2026-12-28 17:30 UTC - Weniger Fehlalarm
+
+### Geändert
+- „Neue Fassung“ erscheint nur noch, wenn sich am Spiel wirklich etwas geändert hat.
+
+## [0.1.5] - 2026-12-28 17:24 UTC - Ein Startbildschirm
+
+### Neu
+- Das Spiel öffnet mit einem Startbildschirm. Dort wählen Sie zwischen Woche und Saison und sehen beide Spielstände.
+- „Zum Startbildschirm“ unter „Ordnung“ führt jederzeit zurück.
+
+### Geändert
+- Eine neue Woche ersetzt die alte erst, wenn Sie den Übergabebescheid annehmen. Vorher zählt sie auch im Aktenordner nicht.
+- Statt des Dialogs „Willkommen zurück“ geht es direkt in den Garten, mit einer kurzen Begrüßung.
+
+## [0.1.4] - 2026-12-28 17:00 UTC - Gärtnern auf dem Handy
+
+### Neu
+- Auf schmalen Bildschirmen zeigt die Karte einen größeren Ausschnitt, der mitläuft. Wischen oder die Knöpfe am Kartenrand verschieben den Blick.
+- Im Querformat nutzt die Karte die volle Höhe, mit dem Werkzeug links und dem Saatgut rechts.
+
+### Geändert
+- Auf kleinen Bildschirmen zeigen Punkte am Knopf „Ordnung“, welche Regeln gerade erfüllt sind. Sie ersetzen dort die Regelliste.
+- Bei Bedienung mit dem Finger entfallen Tastenhinweise, und die Anleitung erklärt Tippen und Wischen.
+
+## [0.1.3] - 2026-12-28 16:47 UTC - Als App und ohne Netz
+
+### Neu
+- Das Spiel lässt sich als App installieren: in Chrome und Edge über „Installieren“, auf dem iPhone über „Zum Home-Bildschirm“.
+- Nach dem ersten Laden läuft es auch ohne Netz.
+- Der Knopf „Neue Fassung“ meldet eine neue Version und startet sie.
+
+### Geändert
+- Der Spielstand wird auch gespeichert, wenn die App in den Hintergrund wechselt.
+
+## [0.1.2] - 2026-12-28 13:04 UTC - Die Saison beginnt
+
+### Neu
+- **Saison:** Garten, Kasse, Hecke und das Verhältnis zu Frau Kowalke bleiben von Woche zu Woche bestehen. Spielbar sind die ersten drei von acht Wochen.
+- Nach jeder Begehung ohne Abmahnung wählen Sie eine Vergünstigung: eine neue Gemüsesorte oder eine Dekoration.
+- Dekoration kommt auf freie Erde oder Rasen (Taste 5). Blumentöpfe gibt es ab der zweiten Woche.
+- Jede Woche kommt ein Nachtrag hinzu, höchstens drei gelten gleichzeitig. Bei der dritten Abmahnung ist die Parzelle weg.
+- An einem Abend jeder Woche hat Frau Kowalke etwas zu besprechen. Sie merkt sich Ihre Antworten.
+- Einzelwoche und Saison haben getrennte Spielstände. Der Aktenordner sammelt beide.
+
+## [0.1.1] - 2026-12-28 11:20 UTC - Neue Worte zur Begehung
+
+### Geändert
+- Frau Kowalke wiederholt sich bei der Begehung seltener: Für jede Lage hat sie drei bis vier Kommentare, und noch nicht gehörte kommen zuerst.
+
+## [0.1.0] - 2026-12-28 10:55 UTC - Erste Version
+
+### Neu
+- **Erste Version:** Sie übernehmen eine verwilderte Kleingartenparzelle und haben sieben Tage Zeit bis zur Begehung durch die Vorsitzende, Frau Kowalke.
+- Hacken, säen, gießen und ernten Sie Radieschen, Salat und Tomaten. Dabei gelten Heckenhöhe, Mindestbepflanzung und Mittagsruhe.
+- Jede Woche gelten zwei wechselnde Nachträge zur Vereinsordnung. Am Ende steht einer von fünf Bescheiden.
+- Mit Frau Kowalke lässt sich am Zaun reden. Gespräche und Aushänge wechseln von Woche zu Woche.
+- Der Aktenordner sammelt alle Bescheide und eingehaltenen Nachträge.
+- Bedienung mit Tastatur oder Maus.

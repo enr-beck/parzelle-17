@@ -95,6 +95,12 @@ export const UI_EN = {
 
   guide: { title: "Leaflet for New Members", button: "How to play", close: "Read and understood" },
 
+  news: {
+    button: "What’s new?", unread: n => n === 1 ? "1 unread version" : `${n} unread versions`, isNew: "New to you",
+    today: "Today", yesterday: "Yesterday", time: t => t, version: v => `Version ${v}`,
+    newer: "Newer versions", older: "Older versions", page: (n, all) => `Page ${n} of ${all}`, close: "Duly noted",
+  },
+
   records: {
     title: "Folder for Plot 17", open: "View the folder", button: "Folder", close: "Close the folder",
     times: n => `received ${times(n)}`, notYet: "Not yet issued", stamp: t => `Stamp “${t}”`,

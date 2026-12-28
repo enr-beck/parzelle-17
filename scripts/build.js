@@ -12,9 +12,12 @@ const src = p => path.join(ROOT, "src", p);
 const files = dir => fs.readdirSync(dir, { recursive: true, withFileTypes: true })
   .filter(d => d.isFile()).map(d => path.relative(dir, path.join(d.parentPath, d.name)).split(path.sep).join("/")).sort();
 
+/* Die beiden Changelogs landen als Text im Spiel („Was ist neu?“). tests/changelog.js bündelt damit denselben Code */
+const LOADER = { ".md": "text" };
+
 /* dev: lesbar statt verkleinert, Fehlermeldungen zeigen auf die Dateien in src/ */
 function build({ target = DIST, version, dev = false } = {}) {
-  const options = { bundle: true, minify: !dev, sourcemap: dev && "inline", charset: "utf8", target: "es2022", logLevel: "silent" };
+  const options = { bundle: true, minify: !dev, sourcemap: dev && "inline", charset: "utf8", target: "es2022", loader: LOADER, logLevel: "silent" };
   const script = esbuild.buildSync({ ...options, entryPoints: [src("js/main.js")], format: "iife", write: false });
   // Schriften liegen in public/ und stehen im CSS mit ihrem Pfad in dist/
   const style = esbuild.buildSync({ ...options, entryPoints: [src("css/style.css")], external: ["fonts/*"], write: false });
@@ -38,7 +41,7 @@ function build({ target = DIST, version, dev = false } = {}) {
   return { target, version, files: precache.length };
 }
 
-module.exports = { build, DIST };
+module.exports = { build, DIST, LOADER };
 if (require.main === module) {
   const { version, files } = build();
   console.log(`dist/ gebaut: Fassung ${version}, ${files} Dateien offline verfügbar`);
