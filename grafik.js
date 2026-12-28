@@ -5,6 +5,8 @@ const KARTE = {
   ZAUN_X: 800, HECKE_Y: 108, LUECKE_Y: 520, LIEGE_Y: 270,
   LAUBE: { x: 28, y: 96, b: 172, h: 160, tx: 114, ty: 282 },
   KOMPOST: { x: 52, y: 412, b: 116, h: 84, tx: 110, ty: 522 },
+  // Plätze für Dekoration auf dem Rasen (nur Saison): Reihe unter dem Beet, dann links
+  RASEN: [280, 340, 400, 460, 520, 580, 640, 700].map(x => [x, 562]).concat([[40, 320], [40, 380], [214, 432], [214, 492], [90, 562], [150, 562]]),
 };
 const Zeichne = (() => {
   const K = KARTE;
@@ -68,6 +70,21 @@ const Zeichne = (() => {
       for (let k = 0; k < 9; k++) { const a = k / 9 * 6.28; kreis(c, Math.cos(a) * R * .68, -R * .62 + Math.sin(a) * R * .42, R * .52, k % 2 ? "#6fae3c" : "#82c14a", R * .42, a); }
       for (let k = 0; k < 6; k++) { const a = k / 6 * 6.28 + .4; kreis(c, Math.cos(a) * R * .33, -R * .74 + Math.sin(a) * R * .2, R * .38, k % 2 ? "#a4d765" : "#b9e47c", R * .32, a); }
       if (reif) kreis(c, -3, -R * .85, R * .3, "#e0f5ac", R * .22);
+    } else if (art === "moehre") {
+      (reif ? [-14, 1, 15] : [-11, 0, 11]).forEach((d, k) => { const h = 12 + r * 20, o = k === 1 ? 4 : 0;
+        if (reif) { form(c, "#e8812a", [[d - 7, -12 + o], [d + 7, -12 + o], [d + 1.5, 6 + o], [d - 1.5, 6 + o]]); kreis(c, d, -12 + o, 7.2, "#f29a45", 4.2); }
+        [-.5, 0, .5].forEach((a, i) => { const gruen = i % 2 ? "#4f8f35" : "#6aa83d", p = q => [d + Math.sin(a) * h * q, -13 + o - Math.cos(a) * h * q]; linie(c, [p(0), p(1)], gruen, 2); [.45, .7, .95].forEach(q => { const [u, v] = p(q), l = 6 * (1.3 - q); linie(c, [[u - l, v - l * .8], [u, v], [u + l, v - l * .8]], gruen, 1.8); }); }); });
+    } else if (art === "zucchini") {
+      const R = 9 + r * 14;
+      [[-1, -.5], [1, -.45], [-.6, -1.25], [.65, -1.2], [0, -.8]].forEach(([a, b], k) => { linie(c, [[0, -2], [a * R * .8, b * R]], "#5b8a34", 3); kreis(c, a * R * .85, b * R, R * .5, k % 2 ? "#4b8232" : "#5f9a3d", R * .38, a * .4); kreis(c, a * R * .85 - 1, b * R - 2, R * .2, "#8fbe62", R * .12, a * .4); });
+      if (r >= .5) { kreis(c, 7, -R * 1.45, 5.5, "#f7b92e", 4.5); kreis(c, 7, -R * 1.45, 2, "#d98316"); }
+      if (reif) [[-9, -3, -.2], [10, 0, .25]].forEach(([a, b, q]) => { kreis(c, a, b, 13, "#2f6b2a", 5.2, q); kreis(c, a - 2, b - 1.8, 8, "#5d9a45", 1.3, q); kreis(c, a + 12 * Math.cos(q), b + 12 * Math.sin(q), 2.6, "#c9d98a"); });
+    } else if (art === "erbse") {
+      const h = 16 + r * 34;
+      [-13, 0, 13].forEach(d => linie(c, [[d, 2], [d * .55, -h - 5]], "#c89a58", 2.6)); [.35, .7].forEach(q => linie(c, [[-13 + 5.8 * q, -h * q], [13 - 5.8 * q, -h * q]], "#d9b27a", 1.8));
+      const n = 3 + Math.round(r * 6); for (let k = 0; k < n; k++) { const yy = -h * (k + .6) / n, x2 = Math.sin(k * 2.1) * 10; kreis(c, x2, yy, 6, k % 2 ? "#7dbb63" : "#5fa14c", 4.6, k); }
+      if (r >= .6 && !reif) [[-7, -20], [8, -30]].forEach(([a, b]) => { kreis(c, a, b, 3.6, "#fff"); kreis(c, a, b + 1, 1.5, "#d9a7d6"); });
+      if (reif) [[-10, -12, .5], [9, -21, -.5], [-6, -34, .4], [11, -7, -.3]].forEach(([a, b, q]) => { kreis(c, a, b, 9.5, "#a9dc6b", 3.8, q); [-4.5, 0, 4.5].forEach(e => kreis(c, a + e * Math.cos(q), b + e * Math.sin(q), 2.3, "#d8f5a2")); });
     } else {
       const h = 14 + r * 38;
       if (r > .35) linie(c, [[1, 2], [1, -h - 6]], "#c89a58", 3.5);
@@ -80,6 +97,39 @@ const Zeichne = (() => {
     if (reif) { const p = (t * .8 + rnd(x)) % 1, s = Math.sin(p * 3.14) * 5; form(c, "#fff6c4", [[x + 18, y - 34 - s], [x + 20, y - 32], [x + 18 + s, y - 32], [x + 20, y - 30], [x + 18, y - 30 + s], [x + 16, y - 31], [x + 18 - s, y - 32], [x + 16, y - 33]]); }
   }
   const tropfen = (c, x, y, s) => { c.fillStyle = "#3f8fce"; c.beginPath(); c.moveTo(x, y - s); c.bezierCurveTo(x + s, y, x + s * .8, y + s, x, y + s); c.bezierCurveTo(x - s * .8, y + s, x - s, y, x, y - s); c.fill(); kreis(c, x - s * .25, y + s * .3, s * .2, "#d8f0ff"); };
+
+  /* Kennzeichen für Pflanzen aus der Vorwoche (Saison) */
+  const faehnchen = (c, x, y) => { linie(c, [[x, y], [x, y - 17]], "#7a4b26", 2.4); form(c, "#fff6dd", [[x, y - 18], [x + 13, y - 14], [x, y - 9]]); linie(c, [[x + 3, y - 14.5], [x + 7, y - 13.8]], "#b02c1a", 1.8); };
+
+  /* Dekoration (Saison), Fußpunkt (x,y) wie bei Pflanzen */
+  function rasenplatz(c, x, y, an) { c.fillStyle = an ? "#fff6c455" : "#fff6c422"; c.strokeStyle = an ? "#fff6c4" : "#fff6c4aa"; c.lineWidth = an ? 3.5 : 2; c.setLineDash(an ? [] : [5, 5]); c.beginPath(); c.roundRect(x - 25, y - 23, 50, 46, 8); c.fill(); c.stroke(); c.setLineDash([]); }
+  function deko(c, art, x, y) {
+    c.save(); c.translate(x, y); kreis(c, 4, 0, 23, "#0003", 7);
+    if (art === "topf") {
+      form(c, "#b5532f", [[-13, -18], [13, -18], [9, 2], [-9, 2]]); form(c, "#c9653d", [[-13, -18], [-5, -18], [-4, 2], [-9, 2]]); rund(c, -16, -23, 32, 8, 2, "#d16a40");
+      [[-10, -31], [0, -35], [10, -31], [-5, -27], [6, -27]].forEach(([a, b], i) => blatt(c, a, b + 8, 13, 11, (i - 2) * .4, i % 2 ? "#4d7a2f" : "#6aa83d"));
+      [[-11, -36], [0, -42], [11, -36], [-5, -31], [6, -32]].forEach(([a, b]) => { [0, 1.26, 2.5, 3.8, 5].forEach(w => kreis(c, a + Math.cos(w) * 3.4, b + Math.sin(w) * 3.4, 3, "#e65f7e")); kreis(c, a, b, 2, "#ffd84a"); });
+    } else if (art === "zwerg") { // nur die obere Hälfte, der Rest ist nicht genehmigt
+      kreis(c, 0, -1, 19, "#7a4b26", 6); kreis(c, 0, -3, 17, "#94603b", 5);
+      rund(c, -14, -22, 28, 20, 8, "#3f6fa0"); rund(c, -14, -22, 9, 20, 6, "#5686b6"); c.fillStyle = "#5b3420"; c.fillRect(-14, -8, 28, 5); rund(c, -4, -9, 8, 7, 1, "#f6c445");
+      kreis(c, -16, -13, 4.5, "#e9b48a"); kreis(c, 16, -13, 4.5, "#e9b48a");
+      kreis(c, 0, -31, 11, "#e9b48a"); form(c, "#fffdf4", [[-11, -31], [11, -31], [7, -18], [0, -12], [-7, -18]]); kreis(c, 0, -30, 3.6, "#d98f6a", 3);
+      kreis(c, -5, -34, 1.7, "#38220f"); kreis(c, 5, -34, 1.7, "#38220f"); linie(c, [[-8, -38], [-3, -37]], "#fffdf4", 2.4); linie(c, [[8, -38], [3, -37]], "#fffdf4", 2.4);
+      form(c, "#c8402c", [[-13, -38], [13, -38], [3, -63], [-1, -64]]); form(c, "#e05c42", [[-13, -38], [-4, -38], [-1, -64]]); rund(c, -14, -41, 28, 5, 2.5, "#a83220");
+    } else if (art === "igelhaus") {
+      c.fillStyle = "#a9793f"; c.fillRect(-21, -24, 42, 25); [-17, -10].forEach(q => { c.fillStyle = "#946034"; c.fillRect(-21, q + 1, 42, 1.8); });
+      c.fillStyle = "#2c190c"; c.beginPath(); c.ellipse(-6, 1, 9, 15, 0, Math.PI, 0); c.fill();
+      form(c, "#7f3523", [[-27, -22], [0, -43], [27, -22]]); form(c, "#a94c32", [[-27, -25], [0, -46], [27, -25], [21, -22], [0, -38], [-21, -22]]);
+      [[-13, -34], [-3, -42], [8, -38]].forEach(([a, b]) => kreis(c, a, b, 4.5, "#6b9f43", 2.6));
+      rund(c, 1, -18, 19, 9, 1.5, "#fff6dd"); c.fillStyle = "#38220f"; c.font = "700 6px 'Alegreya Sans',sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("Lehmann", 10.5, -13);
+      kreis(c, 14, 5, 8, "#4b8f8c", 3); kreis(c, 14, 4, 6, "#bfe0f0", 1.8);
+    } else if (art === "bank") {
+      [-21, 17].forEach(q => { rund(c, q, -14, 5, 16, 1, "#4a5a50"); rund(c, q, -36, 5, 24, 1, "#5f7266"); });
+      [-36, -28].forEach(q => { rund(c, -27, q, 54, 6, 2, "#b27a42"); rund(c, -27, q, 54, 2.4, 1.2, "#d9a566"); });
+      rund(c, -28, -17, 56, 8, 2, "#c58c4b"); rund(c, -28, -17, 56, 3, 1.5, "#eabf80"); rund(c, 3, -23, 17, 7, 3, "#a83a52"); kreis(c, 8, -20, 1.4, "#fff1cf"); kreis(c, 15, -20, 1.4, "#fff1cf");
+    }
+    c.restore();
+  }
 
   const heckenOberkante = cm => K.HECKE_Y - (30 + (cm - 80) * 1.12);
   function hecke(c, cm, max) {
@@ -159,6 +209,7 @@ const Zeichne = (() => {
     if (w === "hacke") { linie(c, [[0, 14], [0, -20]], "#a8763d", 4); form(c, "#8e9aa0", [[-3, -23], [14, -21], [15, -12], [10, -15], [-3, -17]]); }
     if (w === "kanne") { form(c, "#4b8f8c", [[-10, -8], [8, -8], [10, 10], [-12, 10]]); linie(c, [[9, 5], [21, -9]], "#3c7976", 4.5); linie(c, [[17, -11], [25, -6]], "#6fb3ae", 4); c.strokeStyle = "#3c7976"; c.lineWidth = 3; c.beginPath(); c.arc(-2, -9, 8, 3.14, 6.28); c.stroke(); form(c, "#6fb3ae", [[-10, -8], [-4, -8], [-5, 10], [-12, 10]]); }
     if (w === "saat") { rund(c, -10, -12, 20, 26, 2, "#fff1cf"); c.fillStyle = "#4d7a2f"; c.fillRect(-10, -12, 20, 7); kreis(c, 0, 5, 5.5, "#d8325c"); blatt(c, 0, 1, 8, 4, -.3, "#5c9a34"); blatt(c, 0, 1, 8, 4, .4, "#5c9a34"); }
+    if (w === "deko") { c.save(); c.translate(-2, 12); c.scale(.62, .62); deko(c, "topf", 0, 0); c.restore(); }
     if (w === "schere") { linie(c, [[-7, 13], [4, -20]], "#9aa7ad", 5); linie(c, [[7, 13], [-4, -20]], "#c5d0d4", 5); linie(c, [[-8, 15], [-4, 3]], "#c8402c", 6); linie(c, [[8, 15], [4, 3]], "#e05c42", 6); kreis(c, 0, -5, 2.4, "#6d7a80"); }
   }
 
@@ -233,5 +284,5 @@ const Zeichne = (() => {
     c.save(); c.translate(400, 212); c.rotate(-.07); rund(c, -52, -22, 104, 42, 3, "#fffdf4"); c.fillStyle = "#7d2f1d"; c.font = "700 30px 'Grenze Gotisch',serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("Günther", 0, 0); c.restore();
     form(c, "#dba866", [[0, 0], [62, 0], [40, 260], [0, 260]]); form(c, "#b57a3c", [[62, 0], [74, 0], [52, 260], [40, 260]]); form(c, "#eabf80", [[560, 0], [506, 0], [506, 260], [560, 260]]); form(c, "#b57a3c", [[498, 0], [506, 0], [506, 260], [498, 260]]);
   }
-  return { boden, feld, pflanze, tropfen, hecke, heckenOberkante, zaun, nachbarin, laube, kompost, werkzeug, spieler, kowalke, blase, portrait, kuerbisbild, kreis, rnd };
+  return { boden, feld, pflanze, tropfen, faehnchen, rasenplatz, deko, hecke, heckenOberkante, zaun, nachbarin, laube, kompost, werkzeug, spieler, kowalke, blase, portrait, kuerbisbild, kreis, rnd };
 })();
