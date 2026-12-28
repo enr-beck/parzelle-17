@@ -9,7 +9,7 @@ export const SECOND_YEAR_EN = {
     probation: `<p class="speech">“The District Association recommends that difficult members be given responsibility. Here you are.”</p>`,
   },
   handover: `<p>The winter was adjourned. Plot 17 has run wild all the same; the committee speaks of initiative. Money, bed and impression begin afresh.</p>
-<p>What is new is your office: for <b>six weeks</b> you are <b>Second Chair</b>.</p>
+<p>What is new is your office: for <b>eight weeks</b> you are <b>Second Chair</b>.</p>
 <ul><li>From Week 2 <b>you enact the amendments yourself</b>. Each brings one rule and one thing in return.</li><li><b>The garden gate opens.</b> Once a day you may step out onto the main path and call on a neighbour.</li><li>Hedge, 16 planted squares and Midday Quiet are inspected as ever. After the <b>third formal warning</b> the office is gone. The plot remains.</li></ul>`,
   missing: {
     title: "Your File Is Incomplete",
@@ -71,6 +71,10 @@ export const SECOND_YEAR_EN = {
           answers: [{ t: "What is the timber for?", a: "A bench for doing nothing on. It will never be finished. That’s the part I’m looking forward to most." }, { t: "That is not doing nothing.", a: "You see, that’s why I need somebody on the committee." }] },
         { says: "If ever you’re quite at a loss, come here and stand among the dahlias. After ten minutes one is taken for one. It helps.",
           answers: [{ t: "Have you tried it?", a: "For half of a September. A bumblebee thanked me." }, { t: "I think I shall use the shed.", a: "That’s fine too. But one gets fewer bumblebees." }] },
+        { says: "I’m knitting you a scarf. I’ve got the beginning already. One could wear it if one had very little neck.",
+          answers: [{ t: "Perhaps it would fit Günther.", a: "He has no neck at all! That’s the answer. I’ll start a new one for you, then." }, { t: "When will it be finished?", a: "Finished. What a word. It sounds as though one weren’t allowed to think about it any more." }] },
+        { says: "Can you hear the rustling? That’s the bamboo. It was a present, in a tiny little pot. The pot is still here somewhere too.",
+          answers: [{ t: "How tall will it get?", a: "I’d rather not ask. It always grows as though one had." }, { t: "Bamboo requires approval.", a: "I told it so. It bowed. That was the wind, but a politer one." }] },
       ],
       benefit: { offer: "I’ll give you some seed. Three packets, unmarked, it keeps one young. In return I’d like two vegetables. Finished ones. I never get that far.", yes: "Swap two vegetables for three sowings", done: "So that’s what it looks like if one waits until the end. Pretty. I’ll put it on the shelf.", none: "I’d need two vegetables for a swap. You haven’t brought anything either, I see. Welcome to the club." },
       hit: { symmetry: "Symmetry? I have two halves. They have never met. I shall have to introduce them, and that leaves no hand free for anything else this week.", cash: "Twenty euros at most! And my gherkin jar full of coins? I now have to decant it into a great many small gherkin jars. Swapping resumes next week." },
@@ -107,6 +111,10 @@ export const SECOND_YEAR_EN = {
           answers: [{ t: "Do bring her along.", a: "I will. She laughs even louder. At home I’m considered the quiet one." }, { t: "There is a waiting list.", a: "I know. I’m still on it myself. Since 1995. Nobody has ever noticed." }] },
         { says: "I’ll tell you something, and for once I’m not laughing. It’s good that there are two people walking this path now and looking. … There. That was it. As you were.",
           answers: [{ t: "Thank you.", a: "Not so serious, please. I can’t keep it up for a minute. Cake?" }, { t: "Was that a compliment?", a: "It was a vegetable show with a supporting programme." }] },
+        { says: "Our barbecue is called Herbert now. Which makes him a guest rather than an appliance. And guests may stay until they’ve gone cold.",
+          answers: [{ t: "And if Herbert smokes?", a: "Then we ask him to step outside. He has wheels, after all." }, { t: "A barbecue is not a guest.", a: "He always says that too. He’s very modest." }] },
+        { says: "It was perfectly quiet here last night. Eleven people, not a word. We were listening to the blackbird. Number Twelve reported it all the same: “Conspicuous silence.”",
+          answers: [{ t: "How long did you keep it up?", a: "Nine minutes. Then somebody shouted “Bravo”. That was me." }, { t: "You could do that more often.", a: "We shall. It’ll be called a blackbird show. I already have the form." }] },
       ],
       benefit: { offer: "", yes: "", done: "And should you be filing an application this week: write “in the alternative” in it. Anywhere. Then <b>she can’t reject it</b>. She can still approve something else, mind you. She’s an artist at that.", none: "Your application for this week has already gone through. A pity. I had the most beautiful phrase for you." },
       hit: { privacy: "Minimum screening! Now I have to shout over the hedge. I’m quite hoarse and haven’t found a single loophole all week. Well, one can’t see anything.", gifts: "No gifts for her? And my cake? It’s standing here now, disappointed. I can’t discuss sections in this state." },
@@ -143,6 +151,10 @@ export const SECOND_YEAR_EN = {
           answers: [{ t: "You have grown more lenient.", a: "Kindly do not write that down. … Or do. In pencil." }, { t: "What was it?", a: "I left a flower standing. In the lawn. It is exactly on a line. It looked almost planned." }] },
         { says: "When you leave, I watch you as far as the gate. It is 212 steps. That is not surveillance. It would merely be a pity not to count them.",
           answers: [{ t: "Then I shall walk slowly.", a: "The other day it was 214. I was very pleased about the two." }, { t: "By all means keep counting.", a: "I should have done so. But with approval it is another matter entirely." }] },
+        { says: "I laughed yesterday. At 16:20, for four seconds. Nobody was present. I inform you of it because there would otherwise be no record.",
+          answers: [{ t: "What about?", a: "A footnote. It referred to itself. I have called on it twice since." }, { t: "Four seconds are permissible.", a: "I know. I had three more available. I am saving them." }] },
+        { says: "There was light at your plot until 20:40 yesterday. I am not reporting it. I only wished to say: from here it looked very lived-in.",
+          answers: [{ t: "That is a lovely sentence.", a: "It is factual. … I did, however, rewrite it three times." }, { t: "Please do not count my lamps.", a: "There is only one. It did not take long. I apologise, in a single copy." }] },
       ],
       benefit: { offer: "Your hedge is not 1.20 m high. I dislike saying so. I could cut it, to the millimetre. I should, however, have to report to Frau Kowalke that you received assistance. That will cost you some standing.", yes: "Have the hedge cut to exactly 1.20 m", done: "Done. 1.20 m, at every point. At one point I cut twice. It was not necessary. It was merely nice.", none: "Your hedge is no higher than 1.20 m. I cannot cut upwards. I have tried it on my own." },
       hit: { greeting: "Daily? Orally? I have prepared some sentences, seven of them, one for each day. This week I lack the nerves for your hedge.", afterHours: "No tools after 18:00. My lawn comb has been in the drawer since yesterday. One can hear it. I cannot cut anything this week; my hands do not know what time it is." },
@@ -197,9 +209,11 @@ export const SECOND_YEAR_EN = {
     weekChange: {
       2: "Your first Monday in office. Frau Kowalke has laid out three drafts and a pencil, already sharpened. She says she will abide by everything. It sounded like a threat to herself.",
       3: "Your amendment has hung in the display case for a week. It has been read. One can tell by the nose prints, three different ones.",
-      4: "Half-time. People on the main path are talking about § 22. They stop when Frau Kowalke approaches. Then she stops too, namely approaching.",
+      4: "People on the main path are talking about § 22. They stop when Frau Kowalke approaches. Then she stops too, namely approaching.",
       5: "One box in this week of Frau Kowalke’s calendar is empty. She has framed it with a ruler, lest anybody take it for an oversight.",
-      6: "The final week. On Sunday at 18:00 there will be the <b>Grand Inspection</b>, this time for two. First she inspects you. Then you inspect her. She has raked for it already. Twice, crosswise.",
+      6: "Frau Kowalke now carries the clipboard under the other arm. She says the first one was in need of a change. The arm has declined to comment.",
+      7: "The District Association has sent a questionnaire. Forty questions, and all of them are about you. Frau Kowalke has been sharpening pencils since Saturday. They are now very short pencils.",
+      8: "The final week. On Sunday at 18:00 there will be the <b>Grand Inspection</b>, this time for two. First she inspects you. Then you inspect her. She has raked for it already. Twice, crosswise.",
     },
     verdicts: {
       exemplary: [
@@ -208,6 +222,8 @@ export const SECOND_YEAR_EN = {
         "No objections. During the inspection, the second clipboard lay beside the first. It behaved well.",
         "No objections. Frau Kowalke held out the pencil so that you could tick the box yourself. Then she went over it again after all.",
         "No objections. The Chair skipped something today: her suspicion.",
+        "No objections. Frau Kowalke was there on the stroke of 18:00. She mentions it specifically. These days, she says, one can no longer count on it.",
+        "No objections. It went so quickly that Frau Kowalke finished by inspecting whether she had inspected.",
         "No objections at the Grand Inspection. The form has a separate line for this. It had never been used, and squeaks.",
       ],
       pumpkinGodparent: [
@@ -216,6 +232,8 @@ export const SECOND_YEAR_EN = {
         "No objections. Günther has followed your official rounds, as far as a fence permits. He finds your gait official but friendly.",
         "No objections. Günther has nothing to say about § 22. He says it very thoughtfully.",
         "No objections. Günther saw Frau Kowalke without her clipboard and recognised her all the same.",
+        "No objections. Günther slept through the inspection. In his case it is known as growth.",
+        "No objections. Günther has signed as your referee. It is only an imprint, but a very round one.",
         "No objections at the Grand Inspection. Günther raised his hat to both Chairs. It was the wind, but the right one.",
       ],
       tolerated: [
@@ -235,7 +253,9 @@ export const SECOND_YEAR_EN = {
       2: "P.S.: The District Association has found a section. I thought I had hidden it well. It is in the statutes.",
       3: "P.S.: I filled in a form this week and do not know to whom one submits it. Until now that was always me.",
       4: "P.S.: I have time off next week. One day. I am already practising. So far I can manage eleven minutes.",
-      5: "P.S.: Next Sunday is the Grand Inspection. After that, § 22 must be decided. I slept well. I merely started very late.",
+      5: "P.S.: I have been sleeping well of late. I mention it only in case it should ever become noticeable.",
+      6: "P.S.: The District Association is sending a questionnaire about you. I know nearly all the answers. One of them I do not know, and it concerns me.",
+      7: "P.S.: Next Sunday is the Grand Inspection. After that, § 22 must be decided. I slept well. I merely started very late.",
     },
     monday: {
       newYear: [
@@ -266,6 +286,16 @@ export const SECOND_YEAR_EN = {
             { t: "What did you do with them?", a: "Tea. With both. One then has a cup in the one and a cup in the other. I made too much." },
             { t: "One gets used to it.", a: "That is precisely what I fear." },
             { t: "And what about your notes?", a: "I remembered something. Just like that. In my head. It was not nearly as full in there as I thought." } ] },
+        { says: "Today I stopped in the middle of the main path. There was no reason. I looked for one. Then I studied the clouds, so that it should look like something.",
+          answers: [
+            { t: "What sort of clouds were they?", a: "Three. Not aligned. I let it pass." },
+            { t: "Standing still is permitted.", a: "I know. I looked it up. Standing." },
+            { t: "I trust you were not in the way.", a: "Two ants had to go round. I apologised. To each of them separately." } ] },
+        { says: "I have written down what I am besides the Chair. A neighbour. Second voice in the choir, dormant. Part of Günther’s … surroundings. It came to more than would fit on the sheet.",
+          answers: [
+            { t: "“A neighbour” is rightly at the top.", a: "That is alphabetical. … No. It is not." },
+            { t: "And where did the rest go?", a: "I turned the sheet over. There was room. I never turn sheets over as a rule." },
+            { t: "Is being the Chair not enough?", a: "For the association it is." } ] },
         { says: "This week is the Grand Inspection. I have measured my flowerpots again. Then I moved one. And then straightened it. Nearly. I shall not say which.",
           answers: [
             { t: "I shall look very closely.", a: "Please do. It is so long since anybody looked for something at my place." },
@@ -378,6 +408,45 @@ export const SECOND_YEAR_EN = {
         ],
       },
       6: {
+        title: "Overrun",
+        pages: [
+          { text: `<p>There is no knock. It is nearly eight o’clock, and there is no knock. After ten minutes you go across and knock yourself. Three, evenly spaced.</p>` },
+          { text: `<p>Frau Kowalke is lying in the deckchair, asleep. The clipboard is serving as a sunshade, although there is no sun left.</p>` },
+          { text: `<p>Frau Kowalke is lying in the deckchair, asleep. She is holding the clipboard in both arms, as other people hold a cushion.</p>` },
+          { text: `<p>She sits up with a start.</p><p class="speech">“What time … Eight? I have overrun the Midday Quiet. By five hours! That is a breach. And it is mine.”</p>` },
+          { text: `<p class="speech">“Well? What happened while I was not looking?”</p><p>You think about it. There was laughing at Number Four’s. There was combing at Number Twelve’s. Nothing happened.</p><p class="speech">“Nothing”, she repeats. “So it managed without me.” She notices a woollen blanket over her knees. “That is not mine.”</p>` },
+        ],
+        answers: [
+          { t: "That was not a breach. That was the end of a working day.", a: "The end of a working day. I know the phrase from amendments. I did not know that it leaves marks on one’s face." },
+          { t: "I was on duty in the meantime.", a: "You kept watch? The whole time? … Then I was not unattended at all. Then I was deputised for." },
+          { t: "Strictly speaking, I ought to note that down.", a: "Yes. Five hours, recumbent. Do write. I shall dictate it to you, then at least it will be correct." },
+        ],
+        after: [
+          { text: `<p>She folds the blanket, edge to edge, and looks out over the fences. There is still light in three sheds.</p><p class="speech">“I shall take it back tomorrow. I merely do not know to whom. I suppose I shall have to ask everywhere.”</p>` },
+          { text: `<p>She reads through your entry and adds a missing comma. Then she folds the blanket. She does not put it away. She does not know under which letter.</p>` },
+        ],
+      },
+      7: {
+        title: "Question Forty",
+        pages: [
+          { text: `<p>There is a knock. Frau Kowalke has brought a questionnaire, eleven pages, and a very short pencil.</p><p class="speech">“Assessment of suitability. Yours. Forty questions. I have answered thirty-nine. It was not difficult. I had the files.”</p>` },
+          { text: `<p class="speech">“Your own declaration is enclosed as Annex 1. You have, after all, already found yourself suitable. It saved me a page.”</p>` },
+          { text: `<p class="speech">“Question 31. ‘Is the person able to turn a blind eye?’ I wrote ‘yes’. And in brackets: ‘Both of mine were shut at the time.’”</p>` },
+          { text: `<p class="speech">“Question 31. ‘Does the person recognise breaches?’ I wrote ‘yes’. And in brackets: ‘Even sleeping ones.’”</p>` },
+          { text: `<p>She turns to the last page. There has been a great deal of rubbing out. The paper has worn quite thin there.</p><p class="speech">“Question 40. ‘Will the present Chair still be required thereafter?’ Two boxes. I am biased. You would have to fill that in.”</p>` },
+        ],
+        answers: [
+          { t: "Yes. I shall tick that one myself.", a: "You did not even stop to think. I was counting. It was less than a second. … Kindly do not press so hard. Or do." },
+          { t: "A box is too small for that. It needs a sentence.", a: "A sentence? In the margin? It expressly says ‘leave margin blank’. … Write. I shall hold the sheet still." },
+          { t: "That will be settled on Sunday. By § 22.", a: "Certainly. There is no hurry. I have only been looking at the question for six days." },
+        ],
+        after: [
+          { text: `<p>She regards the tick. It is crooked and runs over the edge. She does not rub it out. She even moves the rubber a little to one side.</p>` },
+          { text: `<p>It turns into three sentences, once round the entire sheet. To read them she has to rotate it. She is still rotating it when she is already on her way home.</p>` },
+          { text: `<p>She puts the form in its envelope without sealing it. There is light over there until late at night. One can hear rubbing out.</p>` },
+        ],
+      },
+      8: {
         title: "Two Signatures",
         pages: [
           { text: `<p>There is a knock. Frau Kowalke has brought the minutes of the Grand Inspection. They are still blank. She would like, she says, to discuss the end beforehand.</p>` },
@@ -481,6 +550,12 @@ export const SECOND_YEAR_EN = {
       again: "Thursday. Main path. It is in the calendar. No reason is given beside it.",
       yourPath: "You said it was my path. I have walked it three times since. Without a broom.",
       backToWork: "You wanted me to take up the clipboard again. It was lying very obediently in the drawer.",
+      restKept: "You called it the end of a working day. I looked that up. One is allowed it every day.",
+      keptWatch: "You kept watch while I slept. For forty years I believed that something would fall over.",
+      napNoted: "Five hours, recumbent. Properly noted. The comma is mine.",
+      stillNeeded: "Question 40. Your tick ran over the edge of the box. The District Association counted it as “yes, very”.",
+      neededWords: "Question 40. Three sentences in the margin. I made myself a copy. It is not kept with the files.",
+      leftOpen: "Question 40 remained open. I have rubbed right through the paper there. One can now see through it.",
       signedBeside: "Two signatures, side by side. I had to alter the form. It did not resist.",
       signedBelow: "Your name, on the second line. The line was most surprised.",
       unsigned: "There is a dash on the second line. It is a little crooked. It was my last.",

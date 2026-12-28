@@ -790,7 +790,7 @@ function seasonVerdict() {
     options: [{ t: gone ? UI.verdict[SEASON.PATH ? "handInBoard" : "handInKey"] : q.week >= SEASON.WEEKS ? UI.verdict.review : isWarning ? UI.verdict.hangUp : UI.verdict.choose, f: afterVerdict }, ...appealOption(seasonVerdict), { t: UI.records.open, f: () => recordFolder(seasonVerdict) }, certificateOption(() => weekCertificate(isWarning ? T.warningTitles[number] || e.title : e.title, UI.certificate.seasonWeek(q.number, q.week)), seasonVerdict)] });
 }
 function afterVerdict() {
-  const q = state.season, options = SEASON.UNLOCKS[q.week - 1]?.map(x => q.unlocked.includes(x) ? SEASON.SPARE_UNLOCK : x);
+  const q = state.season, spare = () => [SEASON.SPARE_UNLOCK, ...SEASON.UNLOCKS.slice(0, q.week - 1).flat()].find(x => x && !q.unlocked.includes(x)), options = SEASON.UNLOCKS[q.week - 1]?.map(x => q.unlocked.includes(x) ? spare() : x);
   if (q.warnings >= SEASON.WARNINGS_MAX && SEASON.PATH) { recordEnding("impeached"); state.phase = "finished"; save(true); return turnPages(SEASON_TEXTS.endings.impeached.pages, { title: SEASON_TEXTS.finale.title, end: seasonEnding }); } // im zweiten Jahr ist nur das Amt weg
   if (q.warnings >= SEASON.WARNINGS_MAX) { state.phase = "lost"; recordEnding("lost"); save(true); return seasonLost(); }
   if (q.week >= SEASON.WEEKS) { state.phase = "finale"; save(true); return seasonFinale(); }

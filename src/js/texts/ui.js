@@ -173,7 +173,7 @@ export const UI = {
   /* Zweites Pachtjahr */
   years: {
     title: "Welches Pachtjahr?", text: "<p>Beide Jahre sind für sich spielbar. Es gibt nur einen Spielstand für die Saison: Er wird erst ersetzt, wenn Sie die Parzelle annehmen.</p>",
-    second: "Das zweite Pachtjahr", secondHint: "sechs Wochen, mit eigenem Amt", first: "Noch einmal das erste Jahr", firstHint: "acht Wochen, von vorn", take: "Das zweite Pachtjahr antreten",
+    second: "Das zweite Pachtjahr", secondHint: "acht Wochen, mit eigenem Amt", first: "Noch einmal das erste Jahr", firstHint: "acht Wochen, von vorn", take: "Das zweite Pachtjahr antreten",
     status: t => `Zweites Jahr, ${t}`,
   },
   drafts: {

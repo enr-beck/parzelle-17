@@ -18,7 +18,7 @@ export const SECOND_YEAR = {
     probation: `<p class="speech">„Der Bezirksverband empfiehlt, schwierige Mitglieder einzubinden. Bitte sehr.“</p>`,
   },
   handover: `<p>Der Winter wurde vertagt. Die Parzelle 17 ist dennoch verwildert, der Vorstand spricht von Eigeninitiative. Geld, Beet und Eindruck beginnen von vorn.</p>
-<p>Neu ist Ihr Amt: Sie sind für <b>sechs Wochen Zweiter Vorsitz</b>.</p>
+<p>Neu ist Ihr Amt: Sie sind für <b>acht Wochen Zweiter Vorsitz</b>.</p>
 <ul><li>Ab Woche 2 <b>erlassen Sie die Nachträge selbst</b>. Jeder bringt eine Regel und eine Gegenleistung.</li><li><b>Das Gartentor geht auf.</b> Einmal am Tag dürfen Sie auf den Hauptweg und einen Nachbarn besuchen.</li><li>Hecke, 16 bestellte Felder und Mittagsruhe werden geprüft wie immer. Nach der <b>dritten Abmahnung</b> ist das Amt weg. Die Parzelle bleibt.</li></ul>`,
   missing: { // wenn der Aktenordner den Ausgang kennt, aber keine Einzelheiten
     title: "Ihre Akte ist unvollständig",
@@ -82,6 +82,10 @@ export const SECOND_YEAR = {
           answers: [{ t: "Wofür das Holz?", a: "Für eine Bank zum Nichtstun. Sie wird nie fertig. Darauf freue ich mich am meisten.", p: 1 }, { t: "Das ist nicht Nichtstun.", a: "Sehen Sie, deshalb brauche ich jemanden im Vorstand.", p: 0 }] },
         { says: "Wenn Sie einmal gar nicht mehr weiterwissen, kommen Sie her und stellen Sie sich zwischen die Dahlien. Nach zehn Minuten hält man Sie für eine. Es hilft.",
           answers: [{ t: "Haben Sie das ausprobiert?", a: "Einen halben September lang. Eine Hummel hat sich bei mir bedankt.", p: 1 }, { t: "Ich gehe dann doch lieber in die Laube.", a: "Auch gut. Aber da kommen weniger Hummeln.", p: 0 }] },
+        { says: "Ich stricke Ihnen einen Schal. Den Anfang habe ich schon. Man könnte ihn tragen, wenn man sehr wenig Hals hat.",
+          answers: [{ t: "Vielleicht passt er Günther.", a: "Dem fehlt der Hals ganz! Das ist die Lösung. Für Sie fange ich dann einen neuen an.", p: 1 }, { t: "Wann wird er denn fertig?", a: "Fertig. Das ist so ein Wort. Es klingt, als dürfte man danach nicht mehr daran denken.", p: 0 }] },
+        { says: "Hören Sie das Knistern? Das ist der Bambus. Er war ein Geschenk, in einem ganz kleinen Topf. Der Topf ist auch noch irgendwo.",
+          answers: [{ t: "Wie hoch wird er?", a: "Ich frage ihn lieber nicht. Er wächst immer so, als hätte man gefragt.", p: 1 }, { t: "Bambus ist genehmigungspflichtig.", a: "Das habe ich ihm gesagt. Er hat sich verneigt. Es war Wind, aber höflicher.", p: 0 }] },
       ],
       benefit: { offer: "Ich gebe Ihnen Saatgut. Drei Tütchen, ohne Aufschrift, das hält jung. Dafür hätte ich gern zwei Stück Gemüse. Fertiges. Ich komme bei mir nie bis dahin.", yes: "Zwei Stück Gemüse gegen drei Aussaaten tauschen", done: "So sieht das also aus, wenn man bis zum Ende wartet. Hübsch. Ich stelle es ins Regal.", none: "Zum Tauschen brauche ich zwei Stück Gemüse. Sie haben ja auch nichts dabei. Willkommen im Club." },
       hit: { symmetry: "Symmetrie? Ich habe zwei Hälften. Sie kennen sich nicht. Ich muss sie erst einander vorstellen, für anderes habe ich diese Woche keine Hand frei.", cash: "Höchstens zwanzig Euro! Und mein Gurkenglas voller Münzen? Ich muss es jetzt in viele kleine Gurkengläser umfüllen. Getauscht wird nächste Woche." },
@@ -118,6 +122,10 @@ export const SECOND_YEAR = {
           answers: [{ t: "Bringen Sie sie einmal mit.", a: "Mache ich. Sie lacht noch lauter. Ich gelte bei uns zu Hause als die Stille.", p: 1 }, { t: "Es gibt eine Warteliste.", a: "Ich weiß. Ich stehe selbst noch darauf. Seit 1995. Es ist nie jemandem aufgefallen.", p: 1 }] },
         { says: "Ich sage Ihnen etwas, und ich lache dabei ausnahmsweise nicht. Es ist schön, dass jetzt zwei Leute über diesen Weg gehen und hinsehen. … So. Das war es. Jetzt wieder.",
           answers: [{ t: "Danke.", a: "Bitte nicht so ernst. Ich halte das keine Minute durch. Kuchen?", p: 1 }, { t: "War das ein Kompliment?", a: "Es war eine Gemüseschau mit Begleitprogramm.", p: 1 }] },
+        { says: "Unser Grill heißt jetzt Herbert. Seitdem ist er kein Gerät mehr, sondern ein Gast. Und Gäste dürfen bleiben, bis sie kalt sind.",
+          answers: [{ t: "Und wenn Herbert raucht?", a: "Dann bitten wir ihn vor die Tür. Er hat ja Räder.", p: 1 }, { t: "Ein Grill ist kein Gast.", a: "Das sagt er auch immer. Er ist sehr bescheiden.", p: 0 }] },
+        { says: "Gestern Abend war es hier ganz still. Elf Leute, kein Wort. Wir haben der Amsel zugehört. Die Zwölf hat es trotzdem gemeldet: „Auffällige Ruhe.“",
+          answers: [{ t: "Wie lange haben Sie das ausgehalten?", a: "Neun Minuten. Dann hat jemand „Bravo“ gerufen. Das war ich.", p: 1 }, { t: "Das könnten Sie öfter machen.", a: "Machen wir. Es heißt dann Amselschau. Das Formular habe ich schon.", p: 1 }] },
       ],
       benefit: { offer: "", yes: "", done: "Und falls Sie diese Woche einen Antrag stellen: Schreiben Sie „hilfsweise“ hinein. Irgendwo. Dann <b>kann sie ihn nicht ablehnen</b>. Etwas anderes genehmigen kann sie trotzdem, darin ist sie Künstlerin.", none: "Ihr Antrag für diese Woche ist ja schon durch. Schade. Ich hätte ein wunderschönes Wort für Sie gehabt." },
       hit: { privacy: "Mindestsichtschutz! Jetzt muss ich über die Hecke rufen. Ich bin ganz heiser und habe diese Woche kein einziges Schlupfloch gefunden. Man sieht ja auch nichts.", gifts: "Keine Geschenke an sie? Und mein Kuchen? Er steht jetzt hier und ist enttäuscht. So kann ich nicht über Paragrafen reden." },
@@ -154,6 +162,10 @@ export const SECOND_YEAR = {
           answers: [{ t: "Sie sind milder geworden.", a: "Bitte notieren Sie das nicht. … Oder doch. Mit Bleistift.", p: 1 }, { t: "Was war es denn?", a: "Ich habe eine Blume stehen lassen. Im Rasen. Sie steht genau auf einer Linie. Es sah fast geplant aus.", p: 1 }] },
         { says: "Wenn Sie gehen, sehe ich Ihnen nach, bis Sie am Tor sind. Es sind 212 Schritte. Das ist keine Überwachung. Es ist nur schade, sie nicht zu zählen.",
           answers: [{ t: "Dann gehe ich langsam.", a: "Neulich waren es 214. Ich habe mich über die zwei sehr gefreut.", p: 1 }, { t: "Zählen Sie ruhig weiter.", a: "Ich hätte es getan. Aber mit Genehmigung ist es natürlich etwas ganz anderes.", p: 1 }] },
+        { says: "Ich habe gestern gelacht. Um 16:20 Uhr, vier Sekunden lang. Es war niemand da. Ich teile es Ihnen mit, weil es sonst nicht belegt wäre.",
+          answers: [{ t: "Worüber denn?", a: "Über eine Fußnote. Sie verwies auf sich selbst. Ich habe sie danach noch zweimal aufgesucht.", p: 1 }, { t: "Vier Sekunden sind zulässig.", a: "Ich weiß. Ich hätte noch drei gehabt. Ich spare sie auf.", p: 1 }] },
+        { says: "Bei Ihnen brannte gestern bis 20:40 Uhr Licht. Ich melde das nicht. Ich wollte nur sagen: Es sah von hier sehr bewohnt aus.",
+          answers: [{ t: "Das ist ein schöner Satz.", a: "Er ist sachlich. … Ich habe ihn allerdings dreimal umgeschrieben.", p: 1 }, { t: "Bitte zählen Sie nicht meine Lampen.", a: "Es ist nur eine. Das war schnell geschehen. Ich bitte um Entschuldigung, in einfacher Ausfertigung.", p: 0 }] },
       ],
       benefit: { offer: "Ihre Hecke ist nicht 1,20 m hoch. Ich sage das ungern. Ich könnte sie schneiden, auf den Millimeter. Ich müsste Frau Kowalke allerdings melden, dass Ihnen geholfen wurde. Das kostet Sie dort etwas Ansehen.", yes: "Die Hecke auf genau 1,20 m schneiden lassen", done: "Erledigt. 1,20 m, an jeder Stelle. An einer Stelle habe ich zweimal geschnitten. Es war nicht nötig. Es war nur schön.", none: "Ihre Hecke ist nicht höher als 1,20 m. Hinaufschneiden kann ich nicht. Ich habe es bei mir versucht." },
       hit: { greeting: "Täglich? Mündlich? Ich habe mir Sätze zurechtgelegt, sieben Stück, für jeden Tag einen. Für Ihre Hecke fehlen mir diese Woche die Nerven.", afterHours: "Ab 18 Uhr kein Werkzeug. Mein Rasenkamm liegt seit gestern in der Schublade. Man hört ihn. Ich kann diese Woche nichts schneiden, meine Hände wissen nicht, wie spät es ist." },
@@ -210,9 +222,11 @@ export const SECOND_YEAR = {
     weekChange: {
       2: "Ihr erster Montag im Amt. Frau Kowalke hat Ihnen drei Entwürfe hingelegt und einen Bleistift, der schon gespitzt ist. Sie sagt, sie werde sich an alles halten. Es klang wie eine Drohung an sich selbst.",
       3: "Ihr Nachtrag hing eine Woche im Schaukasten. Er wurde gelesen. Man erkennt es an den Nasenabdrücken, drei verschiedene.",
-      4: "Halbzeit. Auf dem Hauptweg redet man über § 22. Man hört auf, wenn Frau Kowalke kommt. Sie hört dann auch auf, nämlich mit dem Kommen.",
+      4: "Auf dem Hauptweg redet man über § 22. Man hört auf, wenn Frau Kowalke kommt. Sie hört dann auch auf, nämlich mit dem Kommen.",
       5: "In Frau Kowalkes Kalender ist ein Feld in dieser Woche leer. Sie hat es mit dem Lineal eingerahmt, damit niemand es für ein Versehen hält.",
-      6: "Die letzte Woche. Am Sonntag um 18 Uhr ist <b>Große Begehung</b>, diesmal zu zweit. Erst prüft sie Sie. Dann prüfen Sie sie. Sie hat dafür schon geharkt. Zweimal quer.",
+      6: "Frau Kowalke trägt das Klemmbrett jetzt unter dem anderen Arm. Sie sagt, der eine habe Abwechslung gebraucht. Der Arm hat sich dazu nicht geäußert.",
+      7: "Der Bezirksverband hat einen Fragebogen geschickt. Vierzig Fragen, und alle handeln von Ihnen. Frau Kowalke spitzt seit Samstag Bleistifte. Es sind jetzt sehr kurze Bleistifte.",
+      8: "Die letzte Woche. Am Sonntag um 18 Uhr ist <b>Große Begehung</b>, diesmal zu zweit. Erst prüft sie Sie. Dann prüfen Sie sie. Sie hat dafür schon geharkt. Zweimal quer.",
     },
     verdicts: {
       exemplary: [
@@ -221,6 +235,8 @@ export const SECOND_YEAR = {
         "Keine Beanstandung. Das zweite Klemmbrett lag bei der Begehung neben dem ersten. Es hat sich gut benommen.",
         "Keine Beanstandung. Frau Kowalke hat Ihnen den Bleistift hingehalten, damit Sie das Kreuz selbst machen. Dann hat sie es doch lieber nachgezogen.",
         "Keine Beanstandung. Die Vorsitzende hat heute etwas übersprungen: ihren Verdacht.",
+        "Keine Beanstandung. Frau Kowalke war um Punkt 18 Uhr da. Sie erwähnt es eigens. Neuerdings, sagt sie, müsse man damit nicht mehr rechnen.",
+        "Keine Beanstandung. Es ging so schnell, dass Frau Kowalke zum Schluss noch geprüft hat, ob sie geprüft hat.",
         "Keine Beanstandung bei der Großen Begehung. Das Formular hat dafür eine eigene Zeile. Sie war noch nie benutzt und quietscht.",
       ],
       pumpkinGodparent: [
@@ -229,6 +245,8 @@ export const SECOND_YEAR = {
         "Keine Beanstandung. Günther hat Ihre Dienstgänge verfolgt, soweit ein Zaun das zulässt. Er findet Ihren Gang amtlich, aber freundlich.",
         "Keine Beanstandung. Günther sagt zu § 22 nichts. Er sagt es sehr nachdenklich.",
         "Keine Beanstandung. Günther hat Frau Kowalke ohne Klemmbrett gesehen und sie trotzdem erkannt.",
+        "Keine Beanstandung. Günther hat die Begehung verschlafen. Bei ihm heißt das Wachstum.",
+        "Keine Beanstandung. Günther hat als Referenz für Sie unterschrieben. Es ist nur ein Abdruck, aber ein sehr runder.",
         "Keine Beanstandung bei der Großen Begehung. Günther hat für beide Vorsitze die Mütze gezogen. Es war Wind, aber der richtige.",
       ],
       tolerated: [
@@ -248,7 +266,9 @@ export const SECOND_YEAR = {
       2: "P. S.: Der Bezirksverband hat einen Paragrafen gefunden. Ich dachte, ich hätte ihn gut versteckt. Er steht in der Satzung.",
       3: "P. S.: Ich habe diese Woche ein Formular ausgefüllt und weiß nicht, bei wem man es abgibt. Bisher war das immer ich.",
       4: "P. S.: Nächste Woche habe ich frei. Einen Tag. Ich übe schon. Bis jetzt schaffe ich elf Minuten.",
-      5: "P. S.: Nächsten Sonntag ist Große Begehung. Danach ist über § 22 zu entscheiden. Ich habe gut geschlafen. Ich habe nur sehr spät damit angefangen.",
+      5: "P. S.: Ich schlafe neuerdings gut. Ich sage das nur, falls es einmal auffallen sollte.",
+      6: "P. S.: Vom Bezirksverband kommt ein Fragebogen über Sie. Ich weiß fast alle Antworten. Eine weiß ich nicht, und die betrifft mich.",
+      7: "P. S.: Nächsten Sonntag ist Große Begehung. Danach ist über § 22 zu entscheiden. Ich habe gut geschlafen. Ich habe nur sehr spät damit angefangen.",
     },
     monday: {
       newYear: [
@@ -279,6 +299,16 @@ export const SECOND_YEAR = {
             { t: "Was haben Sie mit ihnen gemacht?", a: "Tee. Mit beiden. Man hat dann eine Tasse in der einen und eine in der anderen. Ich habe zu viel gekocht.", p: 8 },
             { t: "Man gewöhnt sich daran.", a: "Das befürchte ich ja.", p: 6 },
             { t: "Und was war mit den Notizen?", a: "Ich habe mir etwas gemerkt. Einfach so. Im Kopf. Es war gar nicht so voll dort.", p: 4 } ] },
+        { says: "Ich bin heute mitten auf dem Hauptweg stehen geblieben. Es gab keinen Grund. Ich habe einen gesucht. Dann habe ich mir die Wolken angesehen, damit es nach etwas aussieht.",
+          answers: [
+            { t: "Was waren es für Wolken?", a: "Drei. Nicht ausgerichtet. Ich habe es ihnen durchgehen lassen.", p: 8 },
+            { t: "Stehenbleiben ist erlaubt.", a: "Ich weiß. Ich habe es nachgeschlagen. Im Stehen.", p: 7 },
+            { t: "Hoffentlich standen Sie nicht im Weg.", a: "Zwei Ameisen mussten ausweichen. Ich habe mich entschuldigt. Bei beiden einzeln.", p: 0 } ] },
+        { says: "Ich habe aufgeschrieben, was ich außer Vorsitzende noch bin. Nachbarin. Zweite Stimme im Chor, ruhend. Günthers … Umfeld. Es kam mehr zusammen, als auf das Blatt passte.",
+          answers: [
+            { t: "„Nachbarin“ steht zu Recht ganz oben.", a: "Das ist alphabetisch. … Nein. Ist es nicht.", p: 9 },
+            { t: "Und wohin mit dem Rest?", a: "Ich habe das Blatt umgedreht. Dort war Platz. Ich drehe Blätter sonst nie um.", p: 8 },
+            { t: "Reicht der Vorsitz denn nicht?", a: "Dem Verein schon.", p: 0 } ] },
         { says: "Diese Woche ist Große Begehung. Ich habe meine Töpfe nachgemessen. Dann habe ich einen verrückt. Und dann wieder gerade. Fast. Ich sage nicht, welchen.",
           answers: [
             { t: "Ich werde genau hinsehen.", a: "Bitte. Es ist so lange her, dass bei mir jemand etwas gesucht hat.", p: 9 },
@@ -391,6 +421,45 @@ export const SECOND_YEAR = {
         ],
       },
       6: {
+        title: "Überzogen",
+        pages: [
+          { image: "private", text: `<p>Es klopft nicht. Es ist kurz vor acht, und es klopft nicht. Nach zehn Minuten gehen Sie hinüber und klopfen selbst. Dreimal, gleiche Abstände.</p>` },
+          { image: "private", when: "!backToWork", text: `<p>Frau Kowalke liegt im Liegestuhl und schläft. Das Klemmbrett dient als Sonnenschutz, obwohl keine Sonne mehr da ist.</p>` },
+          { image: "stern", when: "backToWork", text: `<p>Frau Kowalke liegt im Liegestuhl und schläft. Das Klemmbrett hält sie mit beiden Armen fest, wie andere Leute ein Kissen.</p>` },
+          { image: "caught", text: `<p>Sie fährt hoch.</p><p class="speech">„Wie spät … Acht? Ich habe die Mittagsruhe überzogen. Um fünf Stunden! Das ist ein Verstoß. Und zwar meiner.“</p>` },
+          { image: "caught", text: `<p class="speech">„Und? Was ist passiert, während ich nicht hingesehen habe?“</p><p>Sie überlegen. Die Vier hat gelacht. Die Zwölf hat gekämmt. Es ist nichts passiert.</p><p class="speech">„Nichts“, wiederholt sie. „Es ging also auch so.“ Sie bemerkt eine Wolldecke über ihren Knien. „Die ist nicht von mir.“</p>` },
+        ],
+        answers: [
+          { t: "Das war kein Verstoß. Das war Feierabend.", remember: "restKept", p: 13, a: "Feierabend. Ich kenne das Wort aus Nachträgen. Ich wusste nicht, dass man davon Abdrücke im Gesicht bekommt." },
+          { t: "Ich hatte solange die Aufsicht.", remember: "keptWatch", p: 11, a: "Sie haben aufgepasst? Die ganze Zeit? … Dann war ich gar nicht unbeaufsichtigt. Dann war ich vertreten." },
+          { t: "Das müsste ich eigentlich notieren.", remember: "napNoted", p: -7, a: "Ja. Fünf Stunden, liegend. Schreiben Sie ruhig. Ich diktiere es Ihnen, dann stimmt es wenigstens." },
+        ],
+        after: [
+          { image: "mild", when: "!napNoted", text: `<p>Sie faltet die Decke zusammen, Kante auf Kante, und sieht über die Zäune. In drei Lauben ist noch Licht.</p><p class="speech">„Morgen bringe ich sie zurück. Ich weiß nur nicht, wem. Da muss ich wohl überall fragen.“</p>` },
+          { image: "stern", when: "napNoted", text: `<p>Sie liest Ihren Eintrag durch und setzt ein fehlendes Komma. Dann faltet sie die Decke zusammen. Sie legt sie nicht weg. Sie weiß nicht, unter welchem Buchstaben.</p>` },
+        ],
+      },
+      7: {
+        title: "Frage vierzig",
+        pages: [
+          { image: "stern", text: `<p>Es klopft. Frau Kowalke bringt einen Fragebogen mit, elf Seiten, und einen sehr kurzen Bleistift.</p><p class="speech">„Eignungsgutachten. Über Sie. Vierzig Fragen. Ich habe neununddreißig beantwortet. Es war nicht schwer. Ich hatte die Unterlagen.“</p>` },
+          { image: "stern", when: "applied", text: `<p class="speech">„Ihre eigene Erklärung liegt als Anlage 1 bei. Sie haben sich ja bereits für geeignet befunden. Das hat mir eine Seite erspart.“</p>` },
+          { image: "mild", when: "!napNoted", text: `<p class="speech">„Frage 31. ‚Kann die Person ein Auge zudrücken?‘ Ich habe ‚ja‘ geschrieben. Und in Klammern: ‚Ich hatte dabei beide zu.‘“</p>` },
+          { image: "stern", when: "napNoted", text: `<p class="speech">„Frage 31. ‚Erkennt die Person Verstöße?‘ Ich habe ‚ja‘ geschrieben. Und in Klammern: ‚Auch schlafende.‘“</p>` },
+          { image: "caught", text: `<p>Sie blättert auf die letzte Seite. Dort ist oft radiert worden. Das Papier ist an der Stelle ganz dünn.</p><p class="speech">„Frage 40. ‚Wird die bisherige Vorsitzende danach noch benötigt?‘ Zwei Kästchen. Ich bin befangen. Das müssten Sie ausfüllen.“</p>` },
+        ],
+        answers: [
+          { t: "Ja. Das Kreuz mache ich selbst.", remember: "stillNeeded", p: 14, a: "Sie haben gar nicht überlegt. Ich habe mitgezählt. Es war nicht einmal eine Sekunde. … Drücken Sie bitte nicht so fest auf. Oder doch." },
+          { t: "Dafür ist ein Kästchen zu klein. Da gehört ein Satz hin.", remember: "neededWords", p: 11, a: "Ein Satz? Am Rand? Dort steht ausdrücklich ‚Rand freihalten‘. … Schreiben Sie. Ich halte Ihnen das Blatt fest." },
+          { t: "Das klärt sich am Sonntag. Mit § 22.", remember: "leftOpen", p: -7, a: "Gewiss. Es eilt ja nicht. Ich habe die Frage auch nur sechs Tage lang angesehen." },
+        ],
+        after: [
+          { image: "private", when: "stillNeeded", text: `<p>Sie betrachtet das Kreuz. Es ist schief und geht über den Rand hinaus. Sie radiert es nicht weg. Sie legt den Radiergummi sogar ein Stück zur Seite.</p>` },
+          { image: "private", when: "neededWords", text: `<p>Es werden drei Sätze, einmal um das ganze Blatt herum. Zum Lesen muss sie es drehen. Sie dreht es noch, als sie schon auf dem Weg nach Hause ist.</p>` },
+          { image: "stern", when: "leftOpen", text: `<p>Sie steckt den Bogen in den Umschlag, ohne ihn zuzukleben. Nachts brennt drüben lange Licht. Man hört radieren.</p>` },
+        ],
+      },
+      8: {
         title: "Zwei Unterschriften",
         pages: [
           { image: "stern", text: `<p>Es klopft. Frau Kowalke bringt das Protokoll der Großen Begehung mit. Es ist noch leer. Sie möchte, wie sie sagt, vorher über das Ende sprechen.</p>` },
@@ -411,7 +480,7 @@ export const SECOND_YEAR = {
       },
     },
 
-    /* Große Begehung in Woche 6: Rückblick, Stellungnahmen der Nachbarn, Gegenbegehung, dann der Ausgang */
+    /* Große Begehung in Woche 8: Rückblick, Stellungnahmen der Nachbarn, Gegenbegehung, dann der Ausgang */
     finale: {
       title: "Die Große Begehung, zu zweit",
       opening: "Sonntag, achtzehn Uhr. Ich eröffne die Große Begehung. Zuerst prüfe ich Sie. Danach prüfen Sie mich. Ich weise darauf hin, dass ich bei beidem sehr aufgeregt sein werde. Bei einem davon zeige ich es nicht.",
@@ -495,6 +564,12 @@ export const SECOND_YEAR = {
       again: "Donnerstag. Hauptweg. Steht im Kalender. Dahinter steht kein Grund.",
       yourPath: "Sie haben gesagt, es sei mein Weg. Ich bin ihn seitdem dreimal gegangen. Ohne Besen.",
       backToWork: "Sie wollten, dass ich das Klemmbrett wieder nehme. Es lag sehr brav in der Schublade.",
+      restKept: "Sie haben es Feierabend genannt. Ich habe das nachgeschlagen. Man darf das jeden Tag.",
+      keptWatch: "Sie haben aufgepasst, während ich schlief. Vierzig Jahre lang habe ich geglaubt, dann falle etwas um.",
+      napNoted: "Fünf Stunden, liegend. Ordentlich notiert. Das Komma ist von mir.",
+      stillNeeded: "Frage 40. Ihr Kreuz ging über das Kästchen hinaus. Der Bezirksverband hat es als „ja, sehr“ gewertet.",
+      neededWords: "Frage 40. Drei Sätze am Rand. Ich habe mir eine Abschrift gemacht. Sie liegt nicht bei den Akten.",
+      leftOpen: "Frage 40 blieb offen. Ich habe das Papier dort durchradiert. Man kann jetzt hindurchsehen.",
       signedBeside: "Zwei Unterschriften, nebeneinander. Ich habe das Formular ändern müssen. Es hat sich nicht gewehrt.",
       signedBelow: "Ihr Name, in der zweiten Zeile. Die Zeile war sehr überrascht.",
       unsigned: "In der zweiten Zeile steht ein Strich. Er ist etwas schief. Es war mein letzter.",

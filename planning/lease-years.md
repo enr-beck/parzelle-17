@@ -19,7 +19,7 @@ Die Jahre hängen ursächlich zusammen: Im zweiten Jahr lernt Frau Kowalke, nich
 
 ## Was für alle Jahre gilt
 
-- **Sechs Wochen statt acht.** Eine neue Spielidee trägt vermutlich keine acht Wochen, und es spart ein Viertel der Szenen. Jahr 1 bleibt bei acht.
+- **Länge:** Jahr 1 und 2 haben acht Wochen. Für Jahr 3 und 4 sind unten sechs ausgearbeitet, das ist noch offen.
 - **Eine neue Spielidee je Jahr.** Hecke, Drittel und Mittagsruhe bleiben. Was neu dazukommt, ersetzt etwas anderes, damit es nicht immer schwerer wird.
 - **Jedes Jahr ist für sich spielbar.** Früheres verändert Szenen und Anspielungen, aber nie die Startchancen.
 - **Weitere Figuren erst ab Jahr 2:** Den Anfang machen drei Nachbarn am Hauptweg. Jedes weitere Jahr könnte zwei Gärten dazubringen, die alten bleiben besuchbar, siehe [Rundgang](colony-walk.md#weitere-gärten-in-jahr-3-und-4). Jahr 1 bleibt allein bei Frau Kowalke.
@@ -72,7 +72,7 @@ Die Regeln kennt man aus Jahr 1, neu sind die Wahl und die Gegenleistung. Es gel
 
 **Rundgang:** Einmal am Tag geht man durchs Gartentor auf den Hauptweg und besucht eine von drei Parzellen, privat oder dienstlich. Jeder Nachtrag freut einen Nachbarn und trifft einen anderen. Ausgearbeitet in [colony-walk.md](colony-walk.md).
 
-**Gegenbegehung:** Bei der Großen Begehung in Woche 6 prüft erst sie Sie, danach prüfen Sie ihre Parzelle. Das ist eine Szene mit einem Befund und denselben drei Möglichkeiten wie beim Dienstgang: *notieren*, *husten und umblättern* oder *helfen, bevor es jemand sieht*. Der erste Fehler ist eine Falle („Der dritte Topf steht schief. Ich wollte nur wissen, ob Sie hinsehen.“). Der zweite ist echt.
+**Gegenbegehung:** Bei der Großen Begehung in Woche 8 prüft erst sie Sie, danach prüfen Sie ihre Parzelle. Das ist eine Szene mit einem Befund und denselben drei Möglichkeiten wie beim Dienstgang: *notieren*, *husten und umblättern* oder *helfen, bevor es jemand sieht*. Der erste Fehler ist eine Falle („Der dritte Topf steht schief. Ich wollte nur wissen, ob Sie hinsehen.“). Der zweite ist echt.
 
 ### Geschichte
 
@@ -85,7 +85,9 @@ Der rote Faden: Frau Kowalke hat einmal § 22 geschrieben, „Der Vorsitz endet,
 | 3 | **§ 22** | Der Bezirksverband hat den Paragrafen gefunden und fragt freundlich, ob Sie geeignet seien. |
 | 4 | **Antrag der Vorsitzenden** | Zum ersten Mal beantragt sie selbst etwas, bei Ihnen: einen Tag ohne Klemmbrett. |
 | 5 | **Der freie Tag** | Sie weiß nicht, wohin mit den Händen. Also geht sie mit auf den Rundgang, zum ersten Mal ohne Klemmbrett. Es gefällt ihr, und das erschreckt sie. |
-| 6 | **Große Begehung** | Diesmal zu zweit. Danach ist über § 22 zu entscheiden. |
+| 6 | **Überzogen** | Es klopft nicht. Sie hat die Mittagsruhe um fünf Stunden verschlafen, und es ist nichts passiert. Das ist das Schlimme daran. |
+| 7 | **Frage vierzig** | Der Bezirksverband will ein Gutachten über Sie. Die letzte Frage kann sie nicht beantworten: ob man sie danach noch braucht. |
+| 8 | **Große Begehung** | Diesmal zu zweit. Danach ist über § 22 zu entscheiden. |
 
 ### Ausgänge
 
@@ -236,19 +238,18 @@ Mit Jahr 2 erledigt, für Jahr 3 und 4 genügt ein weiterer Eintrag je Jahr:
 
 ## Reihenfolge
 
-1. Erledigt: Jahr 2 mit allen sechs Wochen, Hauptweg und drei Nachbarn.
+1. Erledigt: Jahr 2 mit acht Wochen, Hauptweg und drei Nachbarn.
 2. Mit Menschen testen, ob beide Jahre zu Ende gespielt werden.
 3. Jahr 3 und danach Jahr 4, jeweils nur, wenn das vorige ankommt.
 
-## In Jahr 2 nach Vorschlag gebaut
+## Für Jahr 2 geklärt
 
-Diese Punkte waren offen, gebaut ist jeweils der Vorschlag. Beides lässt sich noch ändern:
-
-- **Sechs Wochen** statt acht.
-- **Spielbar** nach jeder beendeten ersten Saison, außer nach der dritten Abmahnung.
+- **Acht Wochen,** nicht sechs. So hat Enrico es am 28.12.2026 entschieden.
+- **Spielbar** nach jeder beendeten ersten Saison, außer nach der dritten Abmahnung. Das ist noch Claudes Vorschlag.
 
 ## Zu entscheiden
 
+- **Haben auch Jahr 3 und 4 acht Wochen?** Dann fehlen je zwei Szenen, in Jahr 3 zwei Motive und zwei freie Bilder auf dem Film.
 - **Darf Horst so viel Raum bekommen wie in Jahr 3?** Es ist das ruhigste und traurigste der drei Jahre.
 - **Ist nach Jahr 4 Schluss?** Vorschlag: ja, mit dem Tor.
 - **Gründungsjahr 1962** steht bisher nirgends im Spiel, nur der Vorfall. Es wäre damit festgelegt.

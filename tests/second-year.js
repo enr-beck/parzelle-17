@@ -85,7 +85,7 @@ async function drafts(b) {
   await b.inspect(); await b.option(); await b.option(); s = await b.state(); ok("drei verschiedene Entwürfe", new Set(s.season.drafts).size === 3 && s.phase === "transition"); await image(b.page, "year2_drafts");
   await reload(b.page, "season"); ok("Entwürfe überstehen das Neuladen", (await b.state()).season.drafts?.join() === s.season.drafts.join() && (await b.title()).includes("Drei Entwürfe"));
   offered.push(s.season.drafts); await b.option(); await b.option("beginnen");
-  for (let week = 2; week <= 6; week++) { s = await b.state(); chosen.push(s.season.issued.at(-1)[0]); ok(`Woche ${week}: ${Math.min(2, week - 1)} Nachträge in Kraft (${s.extraRules})`, s.extraRules.length === Math.min(2, week - 1) && s.extraRules.at(-1) === chosen.at(-1)); if (week === 6) break; ok(`Woche ${week} ohne Abmahnung`, await b.inspect() !== "warning"); offered.push(await b.monday()); }
+  for (let week = 2; week <= 8; week++) { s = await b.state(); chosen.push(s.season.issued.at(-1)[0]); ok(`Woche ${week}: ${Math.min(2, week - 1)} Nachträge in Kraft (${s.extraRules})`, s.extraRules.length === Math.min(2, week - 1) && s.extraRules.at(-1) === chosen.at(-1)); if (week === 8) break; ok(`Woche ${week} ohne Abmahnung`, await b.inspect() !== "warning"); offered.push(await b.monday()); }
   ok("Ausgelaufenes ruht eine Woche", offered.every((l, i) => l.length === 3 && !l.includes(chosen[i - 1]) && !l.includes(chosen[i - 2])));
   const r = await b.page.evaluate(() => { // jede Gegenleistung einzeln und jedes Paar
     const s = parzelle17.state, K = Object.keys(BALANCE.YEARS[2].DRAFTS.KINDS), f = []; s.season.week = 2; s.application = null;
@@ -142,26 +142,26 @@ async function talks(b) {
   await b.inspect(false, { sources: s.sources.filter(k => k.startsWith("neighbors.")) }); await b.option("Einspruch"); const right = await b.page.evaluate(() => SECOND_YEAR.citations[parzelle17.state.appeal.choices.find(x => x[1])[0]][0]); await b.option(right); ok("auch erfolgreich", (await b.text()).includes(right) || (await b.state()).appeal.upheld);
 }
 
-/* Ganze sechs Wochen mit allen Szenen, ohne je durchs Tor zu gehen */
+/* Ganze acht Wochen mit allen Szenen, ohne je durchs Tor zu gehen */
 async function season(b) {
-  await b.begin({ ...LAST, ending: "standoff" }); let s = await b.state(); ok("nach dem Stillhalteabkommen ist das Druckmittel schon verbraucht", s.pumpkin === "leverage" && s.season.leverageUsed); const texts = [];
+  await b.begin({ ...LAST, ending: "standoff", decor: ["lantern"] }, "Laterne"); let s = await b.state(); ok("nach dem Stillhalteabkommen ist das Druckmittel schon verbraucht", s.pumpkin === "leverage" && s.season.leverageUsed); const texts = [];
   await b.page.evaluate(() => { parzelle17.state.x = 775; parzelle17.state.y = parzelle17.neighbor.y; }); await b.page.keyboard.press("e"); await dialogShown(b.page); ok("Montagsgespräch zum neuen Amt", (await b.text()).includes("Zweiter Vorsitz")); await b.option(); await b.option(); if ((await b.state()).open) await b.option();
-  const answers = { 1: "Ohne Bedingungen", 2: "Ich mache mit", 3: "Was möchten Sie", 4: "Genehmigt", 5: "wiederholen", 6: "Nebeneinander" };
-  for (let week = 1; week <= 6; week++) {
+  const answers = { 1: "Ohne Bedingungen", 2: "Ich mache mit", 3: "Was möchten Sie", 4: "Genehmigt", 5: "wiederholen", 6: "Feierabend", 7: "Das Kreuz", 8: "Nebeneinander" };
+  for (let week = 1; week <= 8; week++) {
     await b.set({ day: 4 }); const { scene } = await b.sleep(answers[week]); texts.push(...scene); s = await b.state(); ok(`Woche ${week}: Szene mit ${scene.length} Seiten`, scene.length >= 4 && !!s.season.scenes[week]);
     if (week === 1) ok("Versöhnung in Woche 1", s.pumpkin === "friend"); if (week === 4) ok("Szene 4 greift den Wunsch auf", scene.join().includes("ich reiche es nach"));
-    ok(`Woche ${week} ohne Abmahnung`, await b.inspect() !== "warning"); texts.push(await b.text()); await image(b.page, `year2_verdict${week}`); if (week === 6) break;
-    await b.option(); ok(`Woche ${week}: Freischaltung`, await b.title() === await b.page.evaluate(() => SEASON_TEXTS.unlock.title)); await b.option(); texts.push(await b.text()); await b.option(); texts.push(await b.text()); if (week > 2) ok("versäumter Dienstgang ist nur ein Satz", texts.at(-1).includes("Gedenkminute")); await b.option("beginnen");
+    ok(`Woche ${week} ohne Abmahnung`, await b.inspect() !== "warning"); texts.push(await b.text()); await image(b.page, `year2_verdict${week}`); if (week === 8) break;
+    await b.option(); ok(`Woche ${week}: Freischaltung`, await b.title() === await b.page.evaluate(() => SEASON_TEXTS.unlock.title)); await b.option(); ok(`Woche ${week}: nichts doppelt freigeschaltet`, (l => new Set(l).size === l.length && !l.includes(undefined))((await b.state()).season.unlocked)); texts.push(await b.text()); await b.option(); texts.push(await b.text()); if (week > 2) ok("versäumter Dienstgang ist nur ein Satz", texts.at(-1).includes("Gedenkminute")); await b.option("beginnen");
   }
   for (let i = 0; i < 20 && (await b.state()).phase !== "finished"; i++) { await b.option((await b.options()).includes("schief") ? "schief" : (await b.options()).includes("Hineinsetzen") ? "hineinsetzen" : undefined); texts.push(await b.text()); }
   s = await b.state(); ok(`Finale erreicht: ${s.season.ending} bei Beziehung ${s.relationship}, Falle erkannt`, s.phase === "finished" && s.season.counter.trap === true); ok("keine Platzhalter", texts.every(NO_PLACEHOLDERS));
 }
 
-/* Sechs Wochen wirklich gärtnern: Der eine Bot geht nie durchs Tor, der andere nimmt jeden Tag einen Besuch und jede Gefälligkeit mit.
+/* Acht Wochen wirklich gärtnern: Der eine Bot geht nie durchs Tor, der andere nimmt jeden Tag einen Besuch und jede Gefälligkeit mit.
    Beide müssen ohne Abmahnung auskommen, und der Besucher darf es nicht wesentlich leichter haben. */
 async function garden(b, visits) {
   await b.begin(LAST, "Ohne");
-  const report = await b.page.evaluate(async visits => { // läuft ganz im Spiel, die Bilder werden von Hand weitergedreht: So dauern sechs Wochen keine Minute
+  const report = await b.page.evaluate(async visits => { // läuft ganz im Spiel, die Bilder werden von Hand weitergedreht: So dauern acht Wochen keine Minute
     const P = parzelle17, wait = window.setTimeout.bind(window), pause = ms => new Promise(f => wait(f, ms)), lines = []; let picture = null, time = 0;
     window.setTimeout = (f, ms) => wait(f, Math.min(ms, 5)); window.requestAnimationFrame = f => { picture = f; return 1; }; await pause(80); BALANCE.MINUTES_PER_SECOND = 0;
     const tick = n => { for (; n--;) { const f = picture; picture = null; f?.(time += 50); } }, S = () => P.state, days = Object.fromEntries(Object.entries({ ...BALANCE.CROPS, ...BALANCE.SEASON.CROPS }).map(([k, x]) => [k, x.days]));
@@ -171,7 +171,7 @@ async function garden(b, visits) {
     const work = (tool, x, y) => { const { energy } = S(); use(x, y, tool); if (S().energy < energy) S().clock += 6; }, field = (tool, i) => work(tool, 280 + i % 8 * 60, 196 + Math.floor(i / 8) * 60); // 6 Minuten Weg je Handgriff
     const pairs = Array.from({ length: 24 }, (_, n) => [Math.floor(n / 4) * 8 + n % 4, Math.floor(n / 4) * 8 + 7 - n % 4]), F = i => S().fields[i], fresh = i => (F(i).crop || F(i).harvested) && !F(i).old, planted = () => S().fields.filter((_, i) => fresh(i)).length;
     const awake = () => { if (S().clock > 12.6 * 60 && S().clock < 15 * 60) S().clock = 15 * 60; return S().energy > 0 && S().clock < 17.6 * 60; };
-    for (let week = 1; week <= 6; week++) {
+    for (let week = 1; week <= 8; week++) {
       for (let day = 1; day <= 7; day++) {
         use(775, P.neighbor.y); while (P.dialogOpen) choose();
         S().fields.forEach((f, i) => { if (f.crop && f.growth >= days[f.crop] && awake()) field("hoe", i); });
@@ -194,28 +194,28 @@ async function garden(b, visits) {
       }
       const s = JSON.parse(JSON.stringify(S())), n = planted(); use(114, 290); choose("Begehung"); for (let i = 0; i < 14 && S().phase !== "ended"; i++) choose();
       lines.push({ outcome: S().outcome, t: `${week}: ${S().outcome}, ${n} Felder, Hecke ${s.hedge}, ${s.money} €, Beziehung ${Math.round(s.relationship)} (${s.extraRules})` }); if (S().outcome === "warning") break;
-      if (week < 6) { choose(); choose(); choose(); choose("beginnen"); }
+      if (week < 8) { choose(); choose(); choose(); choose("beginnen"); }
     }
     return { lines, trust: Object.values(S().season.trust) };
   }, visits);
-  ok(`${visits ? "Besucher" : "Einsiedler"} sechs Wochen ohne Abmahnung, Vertrauen ${report.trust}\n        ${report.lines.map(x => x.t).join("\n        ")}`, report.lines.length === 6 && report.lines.every(x => x.outcome !== "warning"));
+  ok(`${visits ? "Besucher" : "Einsiedler"} acht Wochen ohne Abmahnung, Vertrauen ${report.trust}\n        ${report.lines.map(x => x.t).join("\n        ")}`, report.lines.length === 8 && report.lines.every(x => x.outcome !== "warning"));
 }
 const recluse = b => garden(b, false), visitor = b => garden(b, true);
 
 /* Alle fünf Ausgänge und der Aktenordner */
 async function endings(b) {
-  const kind = { 1: "boardKept", 2: "joined", 3: "askedWish", 4: "granted", 5: "again", 6: "signedBeside" }, cold = { 1: "boardShrugged", 2: "hard", 3: "applied", 4: "postponed", 5: "backToWork", 6: "unsigned" };
+  const kind = { 1: "boardKept", 2: "joined", 3: "askedWish", 4: "granted", 5: "again", 6: "restKept", 7: "stillNeeded", 8: "signedBeside" }, cold = { 1: "boardShrugged", 2: "hard", 3: "applied", 4: "postponed", 5: "backToWork", 6: "napNoted", 7: "leftOpen", 8: "unsigned" };
   const cases = [
     ["doubleChair", "Doppelspitze", { scenes: kind }, { relationship: 85 }, "hineinsetzen"],
     ["handover", "Übergabe des Vorsitzes", { scenes: cold, trust: { nine: 2, four: 3, twelve: 0 } }, { relationship: 50 }, "Husten"],
     ["unchanged", "Alles bleibt", { scenes: cold }, { relationship: 50 }, "Husten"],
-    ["ironOrder", "Eiserne Ordnung", { scenes: kind, notes: 2 }, { relationship: 90 }, "Notieren"],
+    ["ironOrder", "Eiserne Ordnung", { scenes: kind, notes: 3 }, { relationship: 90 }, "Notieren"],
     ["impeached", "Amtsenthebung", { scenes: kind, warnings: 2 }, { relationship: 90 }, "Husten"],
     ["impeached", "Amtsenthebung", { scenes: kind, warnings: 2 }, { relationship: 30 }, null],
   ];
   for (const [i, [id, title, season, changes, choice]] of cases.entries()) {
     if (!i) await b.begin(); else { await b.option("neue Saison"); await b.option("zweite Pachtjahr"); await b.option("Ohne Andenken"); await b.option("trete"); }
-    await b.jumpTo(choice ? 6 : 3, season, changes); const outcome = await b.inspect(!!choice); if (!choice) { ok("dritte Abmahnung kostet nur das Amt", outcome === "warning" && (await b.options()).includes("Klemmbrett abgeben")); await b.option("Klemmbrett"); await b.option(); }
+    await b.jumpTo(choice ? 8 : 3, season, changes); const outcome = await b.inspect(!!choice); if (!choice) { ok("dritte Abmahnung kostet nur das Amt", outcome === "warning" && (await b.options()).includes("Klemmbrett abgeben")); await b.option("Klemmbrett"); await b.option(); }
     const pages = []; let reloaded = false; for (let k = 0; k < 40 && (await b.title()) !== title; k++) {
       const o = await b.options(), t = choice && o.includes("umblättern") ? { hineinsetzen: "Sich hineinsetzen", Husten: "Husten", Notieren: "Notieren" }[choice] : undefined; await b.option(t); await dialogShown(b.page); pages.push(await b.text());
       if (id === "handover" && !reloaded && (await b.options()).includes("schief")) { reloaded = true; await image(b.page, "year2_counter"); await b.option("in Ordnung"); await reload(b.page, "season"); pages.push(await b.text()); } // Neuladen mitten in der Gegenbegehung
@@ -257,8 +257,8 @@ async function english(b) {
   const found = new Set(), read = async () => { for (const l of (await b.page.evaluate(() => document.body.innerText)).replace(/Deutsch|Günther/g, "").split("\n")) if (/[äöüßÄÖÜ„]|\b(der|das|und|nicht|ist|Sie|Woche|Tag|Uhr|von|mit|noch|Hecke|Laube|undefined|NaN)\b/.test(l)) found.add(l); };
   await start(b.page, "season"); while ((await b.state()).open) { await read(); await b.option(); } await b.gate(); await read(); await image(b.page, "english-path");
   await b.set({}, { week: 3 }); for (let i = 0; i < 3; i++) { await b.set({ visited: false, clock: 540 }); if ((await b.state()).place !== "path") await b.gate(); await b.neighbor(i); while ((await b.state()).open) { await read(); await b.option(); } await read(); }
-  await press(b.page, "r"); await read(); await b.option(); await b.jumpTo(5); await b.inspect(true, {}, "Wait for the inspection"); await b.option().catch(() => {}); for (let i = 0; i < 5 && (await b.state()).phase !== "playing"; i++) { await read(); if (i === 1) await image(b.page, "english-drafts"); await b.option(); }
-  await b.jumpTo(6, { scenes: { 1: "boardKept" } }); await b.set({ day: 7 }); await b.hut(); await b.option("Wait for the inspection"); for (let i = 0; i < 35 && (await b.state()).phase !== "finished"; i++) { await read(); await b.option(); } await read(); await image(b.page, "english-year2-ending");
+  await press(b.page, "r"); await read(); await b.option(); await b.jumpTo(7); await b.inspect(true, {}, "Wait for the inspection"); await b.option().catch(() => {}); for (let i = 0; i < 5 && (await b.state()).phase !== "playing"; i++) { await read(); if (i === 1) await image(b.page, "english-drafts"); await b.option(); }
+  await b.jumpTo(8, { scenes: { 1: "boardKept", 6: "keptWatch", 7: "neededWords" } }); await b.set({ day: 7 }); await b.hut(); await b.option("Wait for the inspection"); for (let i = 0; i < 35 && (await b.state()).phase !== "finished"; i++) { await read(); await b.option(); } await read(); await image(b.page, "english-year2-ending");
   ok("Englisch bis zum Ausgang ohne deutsche Reste " + [...found].join(" | "), (await b.state()).phase === "finished" && !found.size);
 }
 

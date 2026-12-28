@@ -86,7 +86,9 @@ Die Neuerungen kommen einzeln, damit Jahr 2 nicht mit einem Berg Regeln anfängt
 | 3 | Dienstgänge | die Zwölf kommt dazu, sie hat sich selbst angezeigt |
 | 4 | nichts | Die Nachbarn fragen vorsichtig, ob Sie „geeignet“ wären (§ 22) |
 | 5 | Gemeinsamer Rundgang | alle drei, mit Frau Kowalke |
-| 6 | Große Begehung | Alle drei haben schriftlich Stellung genommen. Die Zwölf in dreifacher Ausfertigung. |
+| 6 | nichts | alle drei |
+| 7 | nichts | alle drei |
+| 8 | Große Begehung | Alle drei haben schriftlich Stellung genommen. Die Zwölf in dreifacher Ausfertigung. |
 
 ## Umfang
 
@@ -132,7 +134,7 @@ Technisch ist der Weg darauf vorbereitet: Ein Eintrag bei den Werten, eine Zeich
 | Risiko | Gegenmittel |
 |---|---|
 | Frau Kowalke wird eine von vielen | siehe oben, dazu höchstens drei Nachbarn |
-| Jahr 2 wird zu voll | Die wöchentliche Gegenbegehung bei Frau Kowalke entfällt zugunsten der Dienstgänge. Sie kommt nur noch in Woche 6 vor. |
+| Jahr 2 wird zu voll | Die wöchentliche Gegenbegehung bei Frau Kowalke entfällt zugunsten der Dienstgänge. Sie kommt nur noch in der letzten Woche vor. |
 | Besuche werden Pflichtprogramm | Kein Nutzen ist nötig, um eine Regel zu erfüllen. |
 | Gespräche wiederholen sich | Ist nichts Neues da, gibt es nur einen Gruß und den Nutzen, mit weniger Klicks. |
 

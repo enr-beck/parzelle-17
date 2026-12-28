@@ -190,15 +190,15 @@ export const BALANCE = {
      Je Jahr nur, was von SEASON abweicht. Jahr 1 ist SEASON selbst. */
   YEARS: {
     2: {
-      WEEKS: 6,
+      WEEKS: 8,
       AMENDMENTS_MAX: 2,
       DECOR_FROM_WEEK: 1,
       PRACTICE: { fromWeek: 3, energy: 2, compost: 1 },
       RELATIONSHIP_START: 40,
-      RELATIONSHIP_CAPS: [60, 70, 80, 90, 95, 100],
+      RELATIONSHIP_CAPS: [60, 68, 76, 82, 88, 93, 97, 100],
       PUMPKIN_FUND: Infinity,    // Günther ist versorgt, es gibt nur noch eine Dose: TABLE_FUND gilt hier der Bank am Hauptweg
-      UNLOCKS: [["carrot", "hedgehogHouse"], ["zucchini", "bench"], ["strawberry", "rainBarrel"], ["kohlrabi", "birdBath"], ["cress", "roseArch"]],
-      SPARE_UNLOCK: "lantern",   // statt einer Dekoration, die schon als Erinnerungsstück da ist
+      UNLOCKS: [["carrot", "hedgehogHouse"], ["zucchini", "bench"], ["pea", "gnome"], ["squash", "rainBarrel"], ["strawberry", "birdBath"], ["kohlrabi", "roseArch"], ["cress", "lantern"]],
+      SPARE_UNLOCK: "lantern",   // statt einer Dekoration, die schon als Erinnerungsstück da ist. Ist auch die vergeben, gibt es noch einmal etwas früher Abgelehntes
 
       /* Entwürfe: montags stehen CHOICES zur Wahl, einer wird erlassen. Nach dem Auslaufen ruht er PAUSE Wochen.
          Solange er gilt, gibt es die Gegenleistung. pleases freut sich, hits hat in der ersten Woche keine Zeit für Gefälligkeiten. */
@@ -234,9 +234,9 @@ export const BALANCE = {
       COUNTER: { note: -5, cough: 0, help: 5 },
       ENDINGS: { // Reihenfolge in secondYearEnding() in game.js
         impeached:   { warnings: 2, relationship: 30 },
-        ironOrder:   { notes: 3 },
-        doubleChair: { relationship: 70, kindness: 5 },
-        handover:    { spotless: 5, neighbors: 2, trust: 2 }, // so viele Nachbarn mit so viel Vertrauen
+        ironOrder:   { notes: 4 },
+        doubleChair: { relationship: 70, kindness: 6 },
+        handover:    { spotless: 7, neighbors: 2, trust: 2 }, // so viele Nachbarn mit so viel Vertrauen
       },
     },
   },

@@ -162,7 +162,7 @@ export const UI_EN = {
   /* Zweites Pachtjahr */
   years: {
     title: "Which Year of the Lease?", text: "<p>Either year may be played on its own. There is only one saved game for the season: it is not replaced until you accept the plot.</p>",
-    second: "The second year of the lease", secondHint: "six weeks, with an office of your own", first: "The first year once more", firstHint: "eight weeks, from the beginning", take: "Take up the second year of the lease",
+    second: "The second year of the lease", secondHint: "eight weeks, with an office of your own", first: "The first year once more", firstHint: "eight weeks, from the beginning", take: "Take up the second year of the lease",
     status: t => `Second year, ${t}`,
   },
   drafts: {

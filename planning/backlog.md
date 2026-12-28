@@ -22,7 +22,7 @@ Woran man es merkt: Der Aktenordner (Taste F) zeigt begonnene und abgeschlossene
 - **Bleibt nach Woche 5 zu viel Geld übrig?** Beim Bot war es so. Seitdem kosten Anträge in der Laube Geld, je Woche etwas mehr. Stellt jemand welche, und lohnen sie sich?
 - **Ist das Freundschaftsende zu leicht?** Ein Bot, der täglich freundlich antwortet, liegt jede Woche an der Obergrenze der Beziehung.
 
-- **Ist das zweite Pachtjahr zu leicht?** Ein sorgfältiger Bot schafft alle sechs Wochen ohne Verstoß und liegt jede Woche an der Obergrenze der Beziehung, mit und ohne Besuche. Mit Menschen ist es nicht geprüft.
+- **Ist das zweite Pachtjahr zu leicht?** Ein sorgfältiger Bot schafft alle acht Wochen ohne Verstoß und liegt jede Woche an der Obergrenze der Beziehung, mit und ohne Besuche. Mit Menschen ist es nicht geprüft.
 
 ## Vorschläge
 
@@ -80,7 +80,7 @@ Dreizehn gibt es, Werte unter `EXTRA_RULES` in `src/js/balance.js`. Alle dreizeh
 
 Werte unter `SEASON.YEARS` in `src/js/balance.js`:
 
-- **Sechs Wochen, zwei Nachträge zugleich.** Der älteste läuft aus und ruht dann eine Woche. Jedes Paar lässt sich erfüllen, `node tests/second-year.js drafts` prüft das.
+- **Acht Wochen (Enricos Entscheidung), zwei Nachträge zugleich.** Der älteste läuft aus und ruht dann eine Woche. Jedes Paar lässt sich erfüllen, `node tests/second-year.js drafts` prüft das.
 - **Ein Besuch am Tag,** auf dem Hauptweg steht die Uhr. Kein Nutzen eines Nachbarn ist nötig, um eine Regel zu erfüllen.
 - **Ein versäumter Dienstgang** ist kein Verstoß. Wer Nachbarn besucht, aber nicht mit Frau Kowalke spricht, verliert etwas Wohlwollen.
 - **Die dritte Abmahnung** kostet nur das Amt, nicht die Parzelle.

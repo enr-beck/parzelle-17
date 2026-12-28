@@ -8,7 +8,7 @@ Auf dem Startbildschirm wählst du zwischen zwei Modi. Beide haben einen eigenen
 
 - **Einzelwoche:** sieben Tage, zwei zufällige Nachträge, ein Bescheid.
 - **Saison:** acht Wochen zu je etwa 10 Minuten, jederzeit unterbrechbar. Garten, Geld, Hecke und Beziehung bleiben, jede Woche kommt ein Nachtrag dazu, höchstens drei gelten gleichzeitig, und Frau Kowalke taut langsam auf. Nach jeder Begehung ohne Abmahnung gibt es eine neue Sorte oder Dekoration. Am Ende steht die Große Begehung mit sechs möglichen Ausgängen.
-- **Zweites Pachtjahr:** sechs weitere Wochen als Saison, sobald die erste zu Ende gespielt ist und die Parzelle nicht verloren ging. Du bist jetzt Zweiter Vorsitz: Du erlässt die Nachträge selbst, jeder bringt auch einen Vorteil. Und das Gartentor geht auf. Dahinter liegt der Hauptweg mit drei Nachbarn, die du privat oder dienstlich besuchst. Fünf eigene Ausgänge.
+- **Zweites Pachtjahr:** acht weitere Wochen als Saison, sobald die erste zu Ende gespielt ist und die Parzelle nicht verloren ging. Du bist jetzt Zweiter Vorsitz: Du erlässt die Nachträge selbst, jeder bringt auch einen Vorteil. Und das Gartentor geht auf. Dahinter liegt der Hauptweg mit drei Nachbarn, die du privat oder dienstlich besuchst. Fünf eigene Ausgänge.
 
 In beiden Modi liegt in der Laube ein Formularblock: Einmal je Woche lässt sich gegen Gebühr eine Ausnahme beantragen. Frau Kowalke genehmigt, lehnt ab oder genehmigt etwas anderes.
 
@@ -129,7 +129,7 @@ npm test
 | `node tests/texts.js` | Vier Wochen ohne wiederholte Texte | gut 1 Minute |
 | `node tests/weeks.js` | Ganze Wochen bis zu allen fünf Ausgängen | 4 bis 5 Minuten |
 | `node tests/season.js` | Alle acht Saisonwochen, Übergang, Freischaltungen, Nachträge, Abmahnungen, Einspruch, Fortsetzungsgeschichte, Finale mit allen Ausgängen | etwa 4 bis 5 Minuten |
-| `node tests/second-year.js` | Zweites Pachtjahr: Freischaltung, Entwürfe, Hauptweg, Nachbarn, alle Ausgänge, eine Fassung auf Englisch. Zwei Bots gärtnern alle sechs Wochen, einer ohne und einer mit Besuchen | 1 bis 2 Minuten |
+| `node tests/second-year.js` | Zweites Pachtjahr: Freischaltung, Entwürfe, Hauptweg, Nachbarn, alle Ausgänge, eine Fassung auf Englisch. Zwei Bots gärtnern alle acht Wochen, einer ohne und einer mit Besuchen | 1 bis 2 Minuten |
 | `node tests/incompatible-saves.js` | Hinweis bei Spielständen, die nicht mehr passen | wenige Sekunden |
 | `node tests/transfer.js` | Spielstand mitnehmen: Datei erzeugen, einlesen, falsche Dateien ablehnen | wenige Sekunden |
 | `node tests/language.js` | Übersetzung vollständig, Sprachwahl, eine Woche in beiden Modi und das Finale auf Englisch | gut 1 Minute |
