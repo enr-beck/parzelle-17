@@ -124,6 +124,20 @@ export const UI = {
     ended: week => `Woche ${week}: Der Bescheid liegt vor`, transition: week => `Woche ${week} beginnt`, waiting: week => `Woche ${week} wartet`, finale: "Der Saisonbescheid liegt vor",
     welcome: "Willkommen zurück. Ihre Akte lag noch auf dem Tisch.",
   },
+  /* Spielstand auf ein anderes Gerät mitnehmen */
+  transfer: {
+    button: "Gerät wechseln", title: "Umzug der Akte", locale: "de-DE",
+    text: "<p>Ihr Spielstand liegt nur auf diesem Gerät. Für den Umzug wird daraus eine Datei: hier mitnehmen, auf dem anderen Gerät einlesen. Woche, Saison und Aktenordner sind enthalten.</p><p>Danach führt jedes Gerät seine eigene Akte. Frau Kowalke findet, zwei Akten seien besser als eine.</p>",
+    export: "Spielstand mitnehmen", exportHint: "als Datei", exportEmpty: "noch nichts vorhanden", import: "Spielstand einlesen", importHint: "Datei auswählen",
+    exportedTitle: "Akte ausgehändigt", downloaded: "<p>Die Datei liegt bei Ihren Downloads. Bringen Sie sie auf das andere Gerät, zum Beispiel per E-Mail.</p>", shared: "<p>Die Datei ist unterwegs.</p>",
+    exported: "<p>Öffnen Sie das Spiel auf dem anderen Gerät und wählen Sie dort „Gerät wechseln“ und „Spielstand einlesen“. Hier bleibt alles, wie es ist.</p>", done: "Zur Kenntnis genommen",
+    receiveTitle: "Eine Akte trifft ein", inFile: date => date ? `In der Datei (${date})` : "In der Datei", here: "Bisher auf diesem Gerät", missing: "nicht vorhanden", verdicts: n => n === 1 ? "1 Bescheid" : `${n} Bescheide`,
+    replace: "Was die Datei enthält, ersetzt den bisherigen Stand auf diesem Gerät. Das lässt sich nicht rückgängig machen.", no: "Nein, alles so lassen", yes: "Ja, Spielstand übernehmen",
+    receivedTitle: "Akte übernommen", received: "<p>Vollständig, ungeknickt und ohne Kaffeeflecken. Frau Kowalke hat zweimal nachgesehen.</p>", toGarden: "Zum Garten",
+    failedTitle: "Annahme verweigert", unknownFile: "<p>Diese Datei ist kein Spielstand von Parzelle 17, oder sie ist beschädigt. Es wurde nichts verändert.</p>",
+    otherVersion: "<p>Der Spielstand stammt aus einer anderen Fassung des Spiels. Laden Sie das Spiel auf beiden Geräten neu und nehmen Sie den Stand dann noch einmal mit. Es wurde nichts verändert.</p>",
+    failed: "<p>Der Spielstand ließ sich nicht übernehmen. Auf diesem Gerät gilt weiter der bisherige.</p>",
+  },
   restart: {
     title: "Antrag auf Neubeginn", keepsRecords: "Der Aktenordner bleibt erhalten.", no: "Nein, alles so lassen", yes: "Ja, neu beginnen",
     week: "Woche neu beginnen", weekText: "Der bisherige Garten wird dabei restlos vergessen. Frau Kowalke wird so tun, als wüsste sie von nichts.",
