@@ -31,7 +31,6 @@ Noch nicht entschieden.
 
 4. **Neue Nachträge** (klein je Nachtrag). „Symmetriegebot“: Das Beet ist spiegelbildlich, die Erkennung gibt es schon. „Grußpflicht“: jeden Tag ein Gespräch am Zaun. „Feierabendgebot“: ab 18 Uhr kein Werkzeug mehr in der Hand. Jede Kombination mit den vorhandenen muss erfüllbar bleiben.
 5. **Fundsachen** (klein bis mittel). Beim Hacken taucht ab und zu etwas auf: Frau Kowalkes Knopf, ein linker Handschuh, die untere Hälfte eines Zwergs. Behalten, zurückgeben oder ordnungsgemäß melden? Der Aktenordner bekommt dafür ein Register zum Sammeln.
-6. **Bescheid als Bild teilen** (klein bis mittel). Ein Knopf unter dem Bescheid erzeugt eine Urkunde mit Stempel, Heckenhöhe und einem Zitat von Frau Kowalke. Hilft auch, Testspieler zu finden.
 7. **Einspruch einlegen** (mittel). Nach einer Abmahnung darf man sich einmal auf einen Paragrafen berufen, der irgendwann in einem Aushang oder Gespräch vorkam. Wer aufgepasst hat, kommt mit einer Duldung davon. Alle anderen erhalten eine sehr höfliche Ablehnung.
 8. **Verschärfte Einzelwoche** (klein). Vor Beginn wählbar: „Schonfrist“ ohne Nachtrag, „üblich“ mit zwei, „Satzung von 1962“ mit vier. Ob sich immer vier zugleich erfüllen lassen, muss vorher geprüft werden. Gibt Geübten einen Grund für weitere Wochen.
 

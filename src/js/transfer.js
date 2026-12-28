@@ -23,7 +23,10 @@ export async function handOver(text, share) {
   if (share && navigator.canShare?.({ files: [file] })) {
     try { await navigator.share({ files: [file] }); return "shared"; } catch (e) { if (e.name === "AbortError") return null; } // sonst herunterladen
   }
+  download(file); return "downloaded";
+}
+
+export function download(file) {
   const a = document.createElement("a"), url = URL.createObjectURL(file);
   a.href = url; a.download = file.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
-  return "downloaded";
 }

@@ -81,6 +81,7 @@ async function applications(page) { // Antrag stellen, die drei Entscheidungen, 
   ok("Begehung verweist auf die Ausnahme", await page.evaluate(() => { const t = document.querySelector("#dialog-text").textContent; return t.includes("Erfüllt") && TEXTS.applications.exempt.some(x => t.includes(x)); }));
   for (let i = 0; i < 9 && (await state()).phase !== "ended"; i++) await press(page, "1");
   ok("Bescheid ohne Verstoß, mit Ausnahme", (await state()).outcome === "exemplary" && (await text("text")).includes("mit Ausnahme")); await image(page, "application_verdict");
+  await option("Bild"); ok("Bescheid als Bild nach einer Ausnahme", await page.locator("img.certificate").count() === 1); await page.waitForTimeout(400); await page.locator("img.certificate").screenshot({ path: "tests/screenshots/application_certificate.png" });
 }
 
 async function countersInGame(page) {
