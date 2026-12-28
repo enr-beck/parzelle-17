@@ -66,7 +66,8 @@ async function switching(browser) {
 async function englishGame(browser, mode) {
   const page = await open(browser, { locale: "en-GB" }), found = new Set();
   const read = async () => { for (const t of await page.evaluate(() => [document.body.innerText, ...[...document.querySelectorAll("[title],[aria-label]")].map(e => `${e.title} ${e.getAttribute("aria-label") || ""}`)])) for (const l of t.replace(/Deutsch/, "").replace(NAMES, "").split("\n")) if (GERMAN.test(l)) found.add(l); };
-  await read(); await press(page, mode === "season" ? "2" : "1"); await dialogShown(page); await read();
+  await read(); await page.waitForTimeout(200); await page.getByRole("button", { name: "How to play" }).click(); await dialogShown(page); await read(); await image(page, `english-${mode}-guide`); await press(page, "1");
+  await press(page, mode === "season" ? "2" : "1"); await dialogShown(page); await read();
   while (await page.evaluate(() => parzelle17.dialogOpen)) { await press(page, "1"); await read(); }
   const goTo = (x, y) => page.evaluate(([x, y]) => { parzelle17.state.x = x; parzelle17.state.y = y ?? parzelle17.neighbor.y; }, [x, y]);
   await press(page, "r"); await read(); await image(page, `english-${mode}-rules`); await press(page, "1");

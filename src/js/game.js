@@ -193,10 +193,17 @@ function bylaws() {
     <div style="margin-top:14px">${amendmentHtml(state)}</div>
     ${state.season ? `<p style="margin-top:14px">${T.warnings(state.season.warnings, SEASON.WARNINGS_MAX)}</p>` : ""}
     <p style="margin-top:14px">${T.leniency}${state.season ? T.leniencySeason : ""}</p>
-    <p>${T.compost(compostPortions())}</p>${controls()}${decorKinds().length ? `<p>${T.decor}</p><ul class="situation">${crops.concat(decorKinds()).filter(x => !CONFIG.CROPS[x]).map(x => `<li><b>${(CROP[x] || DECOR[x]).name}:</b> ${(CROP[x] || DECOR[x]).info}.</li>`).join("")}</ul>` : ""}`,
-    options: [{ t: T.resume }, state.season ? newSeasonOption() : newWeekOption(), startOption()] });
+    <p>${T.compost(compostPortions())}</p>${controls()}${TEXTS.growing}${decorKinds().length ? `<p>${T.decor}</p><ul class="situation">${crops.concat(decorKinds()).filter(x => !CONFIG.CROPS[x]).map(x => `<li><b>${(CROP[x] || DECOR[x]).name}:</b> ${(CROP[x] || DECOR[x]).info}.</li>`).join("")}</ul>` : ""}`,
+    options: [{ t: T.resume }, state.season ? newSeasonOption() : newWeekOption(), { t: UI.guide.button, f: () => guide(bylaws) }, startOption()] });
 }
-function tutorial() { dialog({ title: UI.tutorial.title, text: controls() + `<p>${UI.tutorial.text}</p>`, options: [{ t: UI.tutorial.go, f: () => { active = true; } }] }); }
+function guide(back) { // Spielanleitung, vom Startbildschirm und aus der Vereinsordnung
+  const T = TEXTS.guide, hour = m => UI.hour(clockTime(m)), values = { days: CONFIG.DAYS, inspection: hour(CONFIG.INSPECTION_AT), minutes: CONFIG.MINUTES_PER_ACTION, hedge: meters(CONFIG.RULE_HEDGE_MAX), growth: CONFIG.HEDGE_GROWTH, cut: CONFIG.HEDGE_CUT,
+    required: REQUIRED_FIELDS, fields: FIELD_COUNT, from: hour(CONFIG.QUIET_FROM), to: hour(CONFIG.QUIET_TO), weeks: SEASON.WEEKS, warnings: SEASON.WARNINGS_MAX };
+  const section = k => `<h3>${T[k + "Title"]}</h3>${fill(T[k], values)}`;
+  dialog({ title: UI.guide.title, text: `${fill(T.goal, values)}${["growing", "rules", "kowalke", "season"].map(section).join("")}<h3>${T.controlsTitle}</h3>${controls()}`, options: [{ t: UI.guide.close, f: back }] });
+  $("dialog-text").querySelectorAll("[data-tool]").forEach(e => e.replaceWith(icon(c => { if (e.dataset.tool === "basket") { c.scale(.55, .55); return Draw.plant(c, "tomato", 1, 31, 55); } c.translate(14, 19); Draw.tool(c, e.dataset.tool); })));
+}
+function tutorial() { dialog({ title: UI.tutorial.title, text: controls() + TEXTS.growing + `<p>${UI.tutorial.text}</p>`, options: [{ t: UI.tutorial.go, f: () => { active = true; } }] }); }
 function newWeek() {
   hideStart(); const recordsBefore = JSON.stringify(records); active = false; state = newState(); crops = BASE_CROPS; state.extraRules = drawExtraRules(); records.started++; state.texts = drawTexts(records.started === 1);
   const again = records.weeks.length > 0; NPC.y = 300; shout.call = null; render();
@@ -401,8 +408,8 @@ function seasonCard() {
 function showStart() {
   if (active) save(); active = false; let mode; try { mode = localStorage.getItem("parzelle17.mode"); } catch (e) { /* ohne Speicher spielbar */ }
   const season = load(SEASON_KEY); state = mode === "season" && season || load() || season || newState(); updateCrops(); NPC.y = 300; shout.call = null; target = null; keys.clear(); $("toasts").textContent = ""; render();
-  const cards = [weekCard(), seasonCard()], recordsButton = { t: UI.records.button, f: () => recordFolder(showStart) }, languageButton = { t: UI.otherLanguage, f: switchLanguage };
-  open = [...cards.map(k => k.choices[0]), ...cards.map(k => k.choices[1]).filter(Boolean), recordsButton, languageButton]; openSince = performance.now(); // Tasten 1 und 2 wählen den Modus
+  const cards = [weekCard(), seasonCard()], recordsButton = { t: UI.records.button, f: () => recordFolder(showStart) }, languageButton = { t: UI.otherLanguage, f: switchLanguage }, guideButton = { t: UI.guide.button, f: () => guide(showStart) };
+  open = [...cards.map(k => k.choices[0]), ...cards.map(k => k.choices[1]).filter(Boolean), recordsButton, languageButton, guideButton]; openSince = performance.now(); // Tasten 1 und 2 wählen den Modus
   const makeButton = (o, className) => { const b = document.createElement("button"); b.type = "button"; b.className = className; b.textContent = o.t; b.onclick = () => choose(open.indexOf(o)); return b; };
   $("start-choices").replaceChildren(...cards.map(k => {
     const d = document.createElement("article"), c = document.createElement("canvas"), h = document.createElement("h3"), p = document.createElement("p"), n = document.createElement("p"); d.id = "start-" + k.id;
@@ -410,7 +417,7 @@ function showStart() {
     d.append(c, h, p, ...(k.status ? [n] : []), makeButton(k.choices[0], "primary"), ...(k.choices[1] ? [makeButton(k.choices[1], "secondary")] : [])); return d;
   }));
   const toggle = makeButton(languageButton, ""); toggle.id = "language"; toggle.lang = otherLanguage;
-  $("start-footer").replaceChildren(makeButton(recordsButton, ""), toggle, $("app")); // „Installieren“ und „Update laden“ gehören auch hierher
+  $("start-footer").replaceChildren(makeButton(guideButton, ""), makeButton(recordsButton, ""), toggle, $("app")); // „Installieren“ und „Update laden“ gehören auch hierher
   $("dialog").hidden = true; $("start").hidden = false; $("start").scrollTop = 0; $("start").inert = false; startShown = true; document.body.classList.add("start"); resize();
   if (!TOUCH.matches) $("start-" + (mode === "season" ? "season" : "week")).querySelector(".primary").focus({ preventScroll: true });
 }
@@ -679,7 +686,7 @@ addEventListener("keydown", e => {
   const digit = /^(Digit|Numpad)[1-9]$/.test(e.code) ? +e.code.slice(-1) : 0;
   if (open) {
     const k = [...($("dialog").hidden ? $("start") : $("dialog-options")).querySelectorAll("button")].filter(b => !b.disabled && !b.hidden), i = k.indexOf(document.activeElement);
-    if (DIRECTION[e.code]) { e.preventDefault(); const d = DIRECTION[e.code][0] + DIRECTION[e.code][1]; k[(i + d + k.length) % k.length].focus(); }
+    if (DIRECTION[e.code]) { e.preventDefault(); const d = DIRECTION[e.code][0] + DIRECTION[e.code][1]; if (k.length === 1) $("dialog").scrollBy(0, d * 80); else k[(i + d + k.length) % k.length].focus(); }
     else if (digit || ["KeyE", "Enter", "NumpadEnter", "Space"].includes(e.code)) { e.preventDefault(); if (e.repeat || performance.now() - openSince < 180) return; digit ? choose(digit - 1) : i >= 0 && k[i].click(); }
     else if (e.code === "Tab") { e.preventDefault(); k[(i + (e.shiftKey ? -1 : 1) + k.length) % k.length].focus(); }
     return;

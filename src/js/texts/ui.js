@@ -93,6 +93,8 @@ export const UI = {
   },
   tutorial: { title: "Handhabung des Gartens", text: "Frau Kowalke steht rechts am Zaun. Man kann mit ihr reden. Man sollte.", go: "An die Arbeit" },
 
+  guide: { title: "Merkblatt für neue Mitglieder", button: "Spielanleitung", close: "Gelesen und verstanden" },
+
   /* Aktenordner */
   records: {
     title: "Aktenordner Parzelle 17", open: "Aktenordner ansehen", button: "Aktenordner", close: "Ordner schließen",

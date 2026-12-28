@@ -49,14 +49,33 @@ export const TEXTS_EN = {
   controlsTouch: `<div class="keys"><b>Tap</b><span>Walk, use, harvest, talk</span>
 <b>Swipe</b><span>Look towards the shed or the fence</span>
 <b>Rules</b><span>Association rules and pause. The dots show whether everything is currently in order.</span>
-<b>Files</b><span>Folder with all your rulings</span></div>
-<p><b>How to grow vegetables:</b> hoe, sow, water every day, sleep, harvest. Every action with a tool costs 1 energy.</p>`,
+<b>Files</b><span>Folder with all your rulings</span></div>`,
   controls: `<div class="keys"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows</span><span>Walk</span>
 <span><kbd>E</kbd> or click</span><span>Use, harvest, talk</span>
 <span><kbd>1</kbd> to <kbd>4</kbd></span><span>Choose a tool (<kbd>3</kbd> again: other seeds)</span>
 <span><kbd>R</kbd></span><span>Association rules and pause</span>
-<span><kbd>F</kbd></span><span>Folder with all your rulings</span></div>
-<p><b>How to grow vegetables:</b> hoe, sow, water every day, sleep, harvest. Every action with a tool costs 1 energy.</p>`,
+<span><kbd>F</kbd></span><span>Folder with all your rulings</span></div>`,
+  growing: `<p><b>How to grow vegetables:</b> hoe, sow, water every day, sleep, harvest. Every action with a tool costs 1 energy.</p>`,
+
+  guide: {
+    goal: `<p>You have <b>{days} days</b> to make an overgrown plot presentable. On the last day, at {inspection}, Frau Kowalke arrives for the inspection. She will be bringing a clipboard.</p>`,
+    growingTitle: "How to Grow Vegetables",
+    growing: `<ol class="guide-steps"><li><i data-tool="hoe"></i><span><b>Hoe.</b> Weeds require one pass, brambles require two.</span></li>
+<li><i data-tool="seed"></i><span><b>Sow.</b> Seeds cost money. Radishes are quick, tomatoes fetch more.</span></li>
+<li><i data-tool="can"></i><span><b>Water,</b> and do so every day. Dry vegetables do not grow overnight.</span></li>
+<li><i data-tool="basket"></i><span><b>Harvest,</b> free of charge. Vegetables are sold or given away in the shed.</span></li></ol>
+<p>Every action with a tool costs 1 energy and {minutes} minutes. Sleep in the shed and your energy is fully restored by morning. Once a day, the compost gives your seeds a head start at no cost.</p>`,
+    rulesTitle: "What Will Be Inspected",
+    rules: `<ul class="situation"><li><b>Hedge:</b> no more than {hedge} m. It grows {growth}&nbsp;cm every night, the shears take off {cut}&nbsp;cm.</li>
+<li><b>Bed:</b> at least {required} of the {fields} squares are planted or were harvested this week.</li>
+<li><b>Midday Quiet:</b> From {from} to {to}, the hoe and the shears are too loud. One lapse will be tolerated.</li>
+<li><b>Amendments:</b> Additional rules apply, and they change. They are listed under “Rules”, together with your current standing.</li></ul>`,
+    kowalkeTitle: "Frau Kowalke",
+    kowalke: `<p>She stands by the fence on the right. One conversation a day and the occasional vegetable will soften her, noise during the Midday Quiet will not. If she is benevolent, she will overlook one breach at the inspection. She would never admit to it.</p>`,
+    seasonTitle: "One Week or One Season",
+    season: `<p>The single week ends with a ruling. In a season, garden, money and reputation carry over for {weeks} weeks, and new varieties and decorations are added. At formal warning number {warnings}, the plot is gone. Your progress is saved automatically.</p>`,
+    controlsTitle: "Controls",
+  },
 
   alreadyTalked: ["Today’s conversation has already been minuted.", "Everything necessary has been said for today. There will be more tomorrow.", "I have already spoken more today than in the whole of March."],
 
