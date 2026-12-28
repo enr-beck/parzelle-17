@@ -11,6 +11,8 @@ Es gibt zwei Modi:
 
 Online: **https://enr-beck.github.io/parzelle-17/** (wird bei jedem Push auf `main` aktualisiert)
 
+**Als App:** In Chrome und Edge auf „Installieren“ oben im Spiel klicken. Auf iPhone und iPad in Safari „Teilen“ und dann „Zum Home-Bildschirm“ wählen. Nach dem ersten Laden läuft das Spiel auch ohne Netz. Gibt es eine neue Fassung, erscheint oben der Knopf „Neue Fassung“. Sonst wird sie übernommen, sobald das Spiel ganz geschlossen war.
+
 Lokal: `index.html` im Browser öffnen. Es gibt keinen Build-Schritt und keine Abhängigkeiten.
 
 | Taste | Wirkung |
@@ -35,6 +37,9 @@ Spielstand und Aktenordner liegen im localStorage des Browsers. Einzelwoche (`pa
 | `grafik.js` | Vektorgrafik auf Canvas |
 | `spiel.js` | Spiellogik, Bedienung, Dialoge |
 | `stil.css` | Gestaltung der Oberfläche |
+| `manifest.webmanifest`, `icons/` | Name, Farben und Symbole der installierten App |
+| `sw.js` | Service Worker für das Spielen ohne Netz. **Neue Spieldateien in `DATEIEN` eintragen**, sonst fehlen sie offline |
+| `pwa.js` | Knöpfe „Installieren“ und „Neue Fassung“ |
 | `tests/` | Bots, die das Spiel im Browser durchspielen |
 | `IDEEN.md` | Offene Ideen und nächste Schritte |
 
@@ -55,6 +60,7 @@ npm test
 | `node texte.js` | Vier Wochen ohne wiederholte Texte | gut 1 Minute |
 | `node wochen.js` | Ganze Wochen bis zu allen fünf Ausgängen | 4 bis 5 Minuten |
 | `node saison.js` | Drei Saisonwochen, Übergang, Freischaltungen, Nachträge, Abmahnungen | etwa 2 bis 3 Minuten |
+| `node pwa.js` | Veröffentlichte Dateien vollständig, Start ohne Netz, Wechsel auf eine neue Fassung | wenige Sekunden |
 
 Einzelne Wochen gehen schneller, zum Beispiel `node wochen.js faul laut`. Screenshots landen in `tests/bilder/`.
 

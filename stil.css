@@ -4,7 +4,7 @@
 :root{color-scheme:light;--holz:#5b3420;--holz2:#7a4a2c;--licht:#ffe9b8;--gelb:#f6c445;--rot:#c8402c;--gruen:#4d7a2f;--papier:#fff6dd;--tinte:#38220f}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html,body{height:100%}
+html,body{height:100%;overscroll-behavior:none}
 body{margin:0;background:var(--holz);color:var(--licht);font:17px/1.4 "Alegreya Sans","Trebuchet MS",sans-serif;font-variant-numeric:lining-nums;display:flex;flex-direction:column;overflow:hidden}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 #karte{outline:none}
@@ -28,6 +28,7 @@ h1{font:700 32px/1 "Grenze Gotisch",Georgia,serif;margin:0;color:var(--gelb)}
 .vorrat{flex:0 1 auto}
 .knoepfe{margin-left:auto;display:flex;gap:6px}
 .knoepfe button{min-height:36px;padding:2px 10px;border:0;border-radius:6px;background:var(--holz2);font-size:15px;white-space:nowrap}
+#app{background:var(--gelb);color:var(--tinte);font-weight:700}#app:hover{background:#ffd96b}
 .knoepfe button:hover{background:#94603b}
 
 #regeln{display:flex;gap:4px 24px;flex-wrap:wrap;padding:2px 18px 8px;font-size:15px;line-height:1.2}
