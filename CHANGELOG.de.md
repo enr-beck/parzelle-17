@@ -2,11 +2,22 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben) und Zahl der Einträge stimmen mit dem Original überein, nur die Verweise auf Pull Requests fehlen. `tests/changelog.js` vergleicht beide.
 
-## [0.1.22] - 2026-12-28 22:06 UTC - Was ist neu?
+## [0.1.24] - 2026-12-28 22:16 UTC - Was ist neu?
 
 ### Neu
 - „Was ist neu?“ auf dem Startbildschirm zeigt, was sich mit jeder Version geändert hat, auch ohne Netz.
 - Am Knopf steht, wie viele Versionen Sie noch nicht gelesen haben.
+
+## [0.1.23] - 2026-12-28 22:11 UTC - Drei neue Nachträge
+
+### Neu
+- Drei weitere Nachträge sind möglich: Symmetriegebot, Grußpflicht und Feierabendgebot. Zu jedem lässt sich eine Ausnahme beantragen.
+- Gilt das Symmetriegebot, dürfen Sie auch in der einzelnen Woche Gepflanztes umgraben.
+
+## [0.1.22] - 2026-12-28 22:09 UTC - Knöpfe, die man sieht
+
+### Geändert
+- Die Knöpfe unten auf dem Startbildschirm sind heller und heben sich vom Garten ab.
 
 ## [0.1.21] - 2026-12-28 22:04 UTC - Fundsachen im Beet
 

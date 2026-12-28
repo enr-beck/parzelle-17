@@ -55,6 +55,9 @@ export const BALANCE = {
     watering:   { to: 13 * 60, allowed: 1 }, // späteres Gießen: so oft geduldet
     gifts:      {},                          // keine Geschenke an die Vorsitzende
     showBasket: { pieces: 4 },               // so viel Gemüse liegt bei der Begehung im Korb
+    symmetry:   {},                          // linke und rechte Beethälfte spiegelbildlich
+    greeting:   {},                          // jeden Tag ein Gespräch am Zaun, auch am Tag der Begehung
+    afterHours: { from: 18 * 60, allowed: 1 }, // Werkzeug nach Feierabend: so oft geduldet
   },
 
   // Anträge in der Laube: einer je Woche. Eine Ausnahme lockert immer nur, sonst gehen Kombinationen von Regeln nicht mehr auf
@@ -68,6 +71,7 @@ export const BALANCE = {
       hedge: 5, squares: 4, quiet: 1,                                      // cm höher, Felder weniger, Störungen mehr
       even: 1, red: 2, variety: 1, edge: 2, neighbors: 2,                  // even: ungerade Zahl erlaubt
       privacy: 10, cash: 20, watering: 2, gifts: 2, showBasket: 2,
+      symmetry: 2, greeting: 1, afterHours: 2,                             // ungleiche Feldpaare, Tage ohne Gespräch, Handgriffe mehr
     },
   },
 

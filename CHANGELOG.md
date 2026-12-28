@@ -4,11 +4,22 @@ All notable changes to Parzelle 17. The format follows [Keep a Changelog](https:
 
 Only what players notice is listed here, as the game shows it under “What’s new?”. Every pull request with visible changes gets the next patch version, in the order in which they are merged. Headings have a time in UTC and a title. The German version is [CHANGELOG.de.md](CHANGELOG.de.md).
 
-## [0.1.22] - 2026-12-28 22:06 UTC - What’s new?
+## [0.1.24] - 2026-12-28 22:16 UTC - What’s new?
 
 ### Added
 - “What’s new?” on the start screen shows what changed with each version, offline as well. ([#31](https://github.com/enr-beck/parzelle-17/pull/31))
 - The button states how many versions you have not yet read. ([#31](https://github.com/enr-beck/parzelle-17/pull/31))
+
+## [0.1.23] - 2026-12-28 22:11 UTC - Three new amendments
+
+### Added
+- Three further amendments are possible: Symmetry Clause, Compulsory Greeting and Tools-Down Order. One may apply for an exemption from each. ([#27](https://github.com/enr-beck/parzelle-17/pull/27))
+- While the Symmetry Clause applies, one may dig up what one has planted in a single week as well. ([#27](https://github.com/enr-beck/parzelle-17/pull/27))
+
+## [0.1.22] - 2026-12-28 22:09 UTC - Buttons one can see
+
+### Changed
+- The buttons at the foot of the start screen are lighter and stand out from the garden. ([#32](https://github.com/enr-beck/parzelle-17/pull/32))
 
 ## [0.1.21] - 2026-12-28 22:04 UTC - Lost property in the bed
 

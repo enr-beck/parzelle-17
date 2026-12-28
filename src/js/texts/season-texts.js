@@ -236,6 +236,7 @@ export const SEASON_TEXTS = {
       neighbors: ["Radieschen und Salat waren auch diese Woche nicht gemeinsam anwesend. Man geht sich aus dem Weg. Man kennt das.", "Wieder fehlt einer von beiden. Ich stelle inzwischen im Kopf zwei Stühle auf. Weit auseinander."],
       cash: ["{n} € in der Kasse, und der Korb biegt sich. Ich habe ein zweites Mal nachgelesen. Gemüse ist noch immer kein Bargeld.", "{n} € und ein Korb wie ein Tresor. Sollte je eine Inflation der Zucchini eintreten, reden wir noch einmal."],
       gifts: ["Wieder keine Zuwendungen. Und wieder schweigen wir. Darin sind wir inzwischen recht gut.", "Keine Zuwendungen. Das gemeinsame Schweigen habe ich diesmal unter „Vereinsleben“ eingetragen."],
+      symmetry: ["Wieder wächst links nichts und rechts nichts. Die Leere hat inzwischen eine klare Handschrift.", "Beide Hälften sind leer, und zwar gleich leer. Ich habe nachgemessen. Es war schnell erledigt."],
     },
     even: ["Wieder eine gerade Zahl, {n}. Die Tomaten haben sich eingehakt. Es sieht aus wie eine kleine Hochzeit.", "{n} Tomatenbeete. Ich habe gar nicht mehr gezählt. Ich habe nur noch auf einsame Blicke geachtet."],
     red: ["Auch dieser Donnerstag blieb frei von Rot. Er hat sich an die Aufmerksamkeit gewöhnt.", "Donnerstag: kein Rot. Der Freitag hat sich nach den Bedingungen erkundigt."],
@@ -247,6 +248,9 @@ export const SEASON_TEXTS = {
     watering: ["Die Wasserzeiten wurden wieder eingehalten. Die Regentonne schläft jetzt durch.", "Gegossen wurde vormittags. Das Gemüse stellt sich schon um halb acht den Wecker."],
     gifts: ["Wieder keine Zuwendungen. Der Teller steht noch da. Ich gieße ihn mit.", "Keine Zuwendungen. Ich habe nachgesehen, wann dieser Nachtrag ausläuft. Rein beruflich."],
     showBasket: ["{n} Stück im Schaukorb. Die Moral trägt sich langsam selbst.", "{n} Stück im Schaukorb. Ich habe ein Stück von der Seite angesehen. Es hat zurückgesehen. Tadellos."],
+    symmetry: ["Links und rechts erneut gleich. Ein Schmetterling ist geblieben. Er hielt das Beet für einen Verwandten.", "Wieder spiegelbildlich. Ich habe daraufhin zu Hause die Tassen umgestellt. Es sind leider fünf."],
+    greeting: ["Wieder jeden Tag ein Gruß. Ich komme inzwischen fünf Minuten früher an den Zaun. Das hat nichts zu bedeuten.", "Sieben Tage, sieben Grüße. Die Strichliste braucht ein zweites Blatt. Ich habe schönes Papier genommen."],
+    afterHours: ["Auch diese Woche war um {from} Uhr Feierabend. Die Heckenschere hat jetzt ein Hobby. Sie liegt.", "Nach {from} Uhr war es still im Geräteschrank. Ich habe kurz gelauscht. Dienstlich."],
   },
 
   scenes: {

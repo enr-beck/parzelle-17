@@ -49,8 +49,8 @@ class SeasonBot {
   /* Woche ohne Spielen zu Ende bringen: good = alles erfüllt */
   async shortWeek(good, changes = {}) {
     await this.page.evaluate(([good, a]) => {
-      const s = parzelle17.state; s.day = 7; s.hedge = good ? 119 : 140; s.money = Math.min(s.money, 20); s.stock.radish = 4;
-      s.fields.forEach((f, i) => { delete f.crop; f.soil = "tilled"; f.old = false; f.harvested = good; if (good && !f.decor && i < 3) Object.assign(f, { crop: ["radish", "tomato", "lettuce"][i], growth: 0 }); if (good && i === 9) Object.assign(f, { crop: "tomato", growth: 0 }); });
+      const s = parzelle17.state; s.day = 7; s.hedge = good ? 119 : 140; s.money = Math.min(s.money, 20); s.stock.radish = 4; if (good) s.counters = { red: 0, watering: 0, greeting: 7, afterHours: 0 };
+      s.fields.forEach((f, i) => { delete f.crop; f.soil = "tilled"; f.old = false; f.harvested = good; if (good && !f.decor && i < 8 && i % 5 < 3 && i !== 4) Object.assign(f, { crop: ["radish", "tomato", "lettuce"][Math.min(i, 7 - i)], growth: 0 }); }); // spiegelbildlich
       Object.assign(s, a); parzelle17.render();
     }, [good, changes]);
     return this.inspection();
@@ -201,16 +201,16 @@ async function amendments(b) {
   ok("0, 1, 2, 3, 3, 3, 3, 3 Nachträge", history.map(z => z.length).join() === "0,1,2,3,3,3,3,3");
   ok("der älteste läuft aus, einer kommt dazu", history.slice(4).every((z, i) => z.slice(0, 2).join() === history[3 + i].slice(1).join() && !history[3 + i].includes(z[2])));
   ok("sieben verschiedene Nachträge", new Set(history.flat()).size === 7);
-  // Ein Garten, der alle zehn zugleich erfüllt, erfüllt auch jede Auswahl daraus
+  // Ein Garten, der alle dreizehn zugleich erfüllt, erfüllt auch jede Auswahl daraus
   const r = await b.page.evaluate(() => {
     const s = JSON.parse(JSON.stringify(parzelle17.state)), ids = Object.keys(BALANCE.EXTRA_RULES);
-    s.hedge = 119; s.money = 20; s.disturbances = 0; s.counters = { red: 0, watering: 0 }; s.stats.gifts = 0; Object.keys(s.stock).forEach(k => s.stock[k] = k === "radish" ? 4 : 0);
-    s.fields = s.fields.map((_, i) => ({ soil: "tilled", ...(i % 8 === 7 ? { crop: "tomato", growth: 0 } : i < 5 ? { crop: "lettuce", growth: 0 } : i >= 40 && i < 45 ? { crop: "radish", growth: 0 } : {}) }));
+    s.hedge = 119; s.money = 20; s.disturbances = 0; s.day = 7; s.counters = { red: 0, watering: 0, greeting: 7, afterHours: 0 }; s.stats.gifts = 0; Object.keys(s.stock).forEach(k => s.stock[k] = k === "radish" ? 4 : 0);
+    s.fields = s.fields.map((_, i) => ({ soil: "tilled", ...(i % 8 % 7 === 0 ? { crop: "tomato", growth: 0 } : i > 1 && i < 6 ? { crop: "lettuce", growth: 0 } : i > 41 && i < 46 ? { crop: "radish", growth: 0 } : {}) }));
     let wrong = 0, count = 0; const check = z => { count++; if (parzelle17.evaluateGarden({ ...s, extraRules: z }).count) wrong++; };
     ids.forEach((a, i) => { check([a]); ids.slice(i + 1).forEach((c, j) => { check([a, c]); ids.slice(i + j + 2).forEach(d => check([a, c, d])); }); });
     const W = BALANCE; return { wrong, count, hedge: W.SEASON.MONDAY_HEDGE_MIN + (W.DAYS - 1) * W.HEDGE_GROWTH >= W.EXTRA_RULES.privacy.min, seed: W.SEASON.MONDAY_MONEY_MIN >= W.CROPS.radish.seed, max: W.RULE_HEDGE_MAX - W.HEDGE_CUT >= W.EXTRA_RULES.privacy.min };
   });
-  ok(`alle ${r.count} Kombinationen aus einem bis drei Nachträgen erfüllbar`, r.count === 175 && !r.wrong);
+  ok(`alle ${r.count} Kombinationen aus einem bis drei Nachträgen erfüllbar`, r.count === 377 && !r.wrong);
   ok("Mindestsichtschutz auch nach tiefstem Schnitt erreichbar, Fenster trifft jeder Schnitt", r.hedge && r.max); ok("montags reicht das Geld immer für Saatgut", r.seed);
 }
 
