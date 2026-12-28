@@ -17,7 +17,7 @@ Auf dem Startbildschirm wählst du zwischen zwei Modi. Beide haben einen eigenen
 
 Online: **https://enr-beck.github.io/parzelle-17/** (wird bei jedem Push auf `main` aktualisiert)
 
-**Als App:** In Chrome und Edge auf „Installieren“ oben im Spiel klicken. Auf iPhone und iPad in Safari „Teilen“ und dann „Zum Home-Bildschirm“ wählen. Nach dem ersten Laden läuft das Spiel auch ohne Netz. Gibt es eine neue Fassung, erscheint oben der Knopf „Neue Fassung“. Sonst wird sie übernommen, sobald das Spiel ganz geschlossen war.
+**Als App:** In Chrome und Edge auf „Installieren“ oben im Spiel klicken. Auf iPhone und iPad in Safari „Teilen“ und dann „Zum Home-Bildschirm“ wählen. Nach dem ersten Laden läuft das Spiel auch ohne Netz. Gibt es eine neue Version, erscheint der Knopf „Update laden“: Er startet das Spiel neu, der Spielstand bleibt erhalten. Ohne Klick kommt das Update, sobald das Spiel ganz geschlossen war.
 
 Lokal, mit [Node.js](https://nodejs.org/) ab Version 22:
 
@@ -52,7 +52,7 @@ Spielstand und Aktenordner liegen im localStorage des Browsers. Einzelwoche (`pa
 | `src/js/game.js` | Spiellogik, Bedienung, Dialoge |
 | `src/js/graphics.js` | Vektorgrafik auf Canvas |
 | `src/js/legacy-saves.js` | Übernimmt Spielstände aus der Zeit deutscher Namen im Code |
-| `src/js/pwa.js` | Knöpfe „Installieren“ und „Neue Fassung“ |
+| `src/js/pwa.js` | Knöpfe „Installieren“ und „Update laden“ |
 | `src/js/sw.js` | Service Worker für das Spielen ohne Netz |
 | `src/js/texts/conversations.js` | Gespräche und Aushänge (Neues immer ans Ende einer Liste) |
 | `src/js/texts/season-texts.js` | Texte der Saison: Szenen, Bescheide, Wochenwechsel, Dekoration |
@@ -71,7 +71,7 @@ Ordner, Dateien und alle Namen im Code sind englisch. Deutsch sind die Texte im 
 
 - [esbuild](https://esbuild.github.io/) fasst die Skripte zu einer Datei zusammen und verkleinert sie, ebenso das CSS.
 - Neue Skripte brauchen nur ein `import`, neue Dateien in `public/` gar nichts. Die Liste für das Spielen ohne Netz entsteht von selbst.
-- „Neue Fassung“ erscheint nur, wenn sich am Spiel etwas geändert hat, nicht bei Änderungen an Tests oder Notizen.
+- „Update laden“ erscheint nur, wenn sich am Spiel etwas geändert hat, nicht bei Änderungen an Tests oder Notizen.
 - `dist/index.html` läuft auch per Doppelklick, ohne Server.
 
 ### Bilder in diesem README

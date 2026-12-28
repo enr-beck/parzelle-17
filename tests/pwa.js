@@ -49,7 +49,13 @@ const versionId = () => { const { version, target } = buildTo({ target: fs.mkdte
     pages = build("two"); cleanup.push(pages); fs.appendFileSync(path.join(pages, "game.js"), "\nwindow.versionTwo = true;\n");
     await new Promise(f => server.listen(port, "127.0.0.1", f));
     await page.goto(address); await page.locator("#app").waitFor({ timeout: 9000 });
-    ok("Neue Fassung wartet auf den Knopf", await page.locator("#app").textContent() === "Neue Fassung" && !await page.evaluate(() => window.versionTwo));
+    ok("Neue Fassung wartet auf den Knopf", await page.locator("#app").textContent() === "Update laden" && !await page.evaluate(() => window.versionTwo));
+    ok("Startbildschirm erklärt das Update", await page.locator("#update-hint").isVisible());
+    await image(page, "pwa-update-start");
+    await page.setViewportSize({ width: 390, height: 763 }); await image(page, "pwa-update-mobile");
+    await start(page); await press(page, "Digit1"); await image(page, "pwa-update-game-mobile");
+    ok("Knopf bleibt im Spiel sichtbar", await page.locator("#app").isVisible() && !await page.locator("#update-hint").isVisible());
+    await page.setViewportSize({ width: 800, height: 360 }); await image(page, "pwa-update-landscape");
     await page.evaluate(() => { document.getElementById("app").click(); });
     await page.waitForFunction(() => window.versionTwo, null, { timeout: 9000 }); await start(page);
     ok("Knopf übernimmt die neue Fassung", true);
