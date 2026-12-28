@@ -215,7 +215,6 @@ Genügsame Sorten werden wertvoll, vor allem Möhren. Die Regentonne gießt täg
 | **Aushänge mit Wirkung** | wie bisher | wie bisher | Regen füllt zusätzlich fünf Kannen auf, Hitze kommt öfter |
 | **Günther vorlesen** | Fortsetzung des Krimis: „Die Rückkehr nach Morgenruh“ | Er bekommt Entwürfe der Festschrift vorgelesen | Vorlesen kostet nie eine Marke. „So weit kommt es noch.“ |
 | **Anträge** | Es gibt sie in beide Richtungen: Über Ihre entscheidet sie wie bisher, in Woche 4 beantragt sie bei Ihnen. Ein Antrag lockert auch den selbst erlassenen Nachtrag, die Gegenleistung bleibt. | „Ausnahme vom Motiv, aus künstlerischen Gründen“ | Ein Antrag kostet eine Wertmarke statt Geld |
-
 | **Einspruch** | Was Nachbarn sagen, zählt als Quelle für die Bestimmungen | wie bisher | wie bisher |
 | **Fundsachen** | Die untere Zwergenhälfte bringt man der Neun selbst vorbei. Sie hat schon eine. | Eine Fundsache darf mit aufs Foto | wie bisher |
 | **Gang der Uhr** | Ein Besuch kostet pauschal eine Stunde, bei jeder Geschwindigkeit gleich viel | wie bisher | wie bisher |

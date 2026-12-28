@@ -104,7 +104,7 @@ Die Neuerungen kommen einzeln, damit Jahr 2 nicht mit einem Berg Regeln anfängt
 - **Spielstand:** neue Felder nur in `state.season`, mit Ersatzwert. Geladen wird immer im eigenen Garten.
 - **Tests:** Ein Bot, der nie jemanden besucht, muss Jahr 2 ohne Abmahnung schaffen können. Ein zweiter, der jeden Nutzen mitnimmt, darf es nicht wesentlich leichter haben.
 
-**Vorschlag zum Bauen:** zuerst das Tor, der Hauptweg und nur die Neun. Kommen Testspieler freiwillig ein drittes Mal zu ihr, folgen die Vier und die Zwölf.
+**Vorschlag zum Bauen:** zuerst das Tor, den Hauptweg und nur die Neun. Kommen Testspieler freiwillig ein drittes Mal zu ihr, folgen die Vier und die Zwölf.
 
 ## Risiken
 
