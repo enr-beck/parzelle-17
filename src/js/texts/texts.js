@@ -13,48 +13,138 @@ export const TEXTS = {
   // Zusatzregeln. loophole = Kommentar, wenn ein Schlupfloch benutzt wurde
   extraRules: {
     even: { name: "Tomatenparität", rule: "Tomatenbeete sind bei der Begehung nur in gerader Anzahl zulässig, mindestens zwei.",
-      good: "{n} Tomatenbeete. Eine gerade Zahl. Ich habe paarweise gezählt, es blieb keine übrig. Schön für die Tomaten.",
-      bad: "{n} Tomatenbeete. Verlangt ist eine gerade Zahl ab zwei. Irgendwo hier fühlt sich eine Tomate allein. Verstoß." },
+      good: [
+        "{n} Tomatenbeete. Eine gerade Zahl. Ich habe paarweise gezählt, es blieb keine übrig. Schön für die Tomaten.",
+        "Tomatenbeete: {n}. Ich habe durch zwei geteilt, und es ging auf. So etwas rettet mir den Abend.",
+        "{n} Tomatenbeete, lauter Paare. Ich habe sie nicht gestört. Ich habe nur kurz genickt."],
+      bad: [
+        "{n} Tomatenbeete. Verlangt ist eine gerade Zahl ab zwei. Irgendwo hier fühlt sich eine Tomate allein. Verstoß.",
+        "Tomatenbeete: {n}. Zulässig sind zwei, vier, sechs und so fort. Das „und so fort“ habe ich eigens unterstrichen. Verstoß.",
+        "Tomatenbeete: {n}. Ich habe es mit Runden versucht. Die Satzung rundet nicht. Verstoß."] },
     red: { name: "Roter Donnerstag", rule: "Rot ist donnerstags unerwünscht. An Tag 4 dürfen weder Radieschen noch Tomaten geerntet werden.",
-      good: "Am Donnerstag wurde nichts Rotes geerntet. Der Donnerstag dankt es Ihnen. Er sagt es nur nicht.",
-      bad: "Am Donnerstag wurde Rotes geerntet. {n} mal. Vor aller Augen. Also vor meinen. Verstoß." },
+      good: [
+        "Am Donnerstag wurde nichts Rotes geerntet. Der Donnerstag dankt es Ihnen. Er sagt es nur nicht.",
+        "Kein Rot am Donnerstag. Ich selbst trug vorsorglich Grau.",
+        "Der Donnerstag verlief ohne Rot. Nur der Sonnenuntergang hat sich nicht daran gehalten. Er bekommt ein Schreiben."],
+      bad: [
+        "Am Donnerstag wurde Rotes geerntet. {n} mal. Vor aller Augen. Also vor meinen. Verstoß.",
+        "Rote Ernten am Donnerstag: {n}. Der Nachtrag hat zwei Zeilen. Das Wort „Rot“ steht in der ersten. Verstoß.",
+        "Rote Ernten am Donnerstag: {n}. Ich hatte kurz gehofft, farbenblind zu sein. Ich bin es nicht. Verstoß."] },
     variety: { name: "Sortenproporz", rule: "Bei der Begehung müssen Radieschen, Salat und Tomaten gleichzeitig im Beet stehen.",
-      good: "Radieschen, Salat und Tomaten sind anwesend. Damit ist das Gemüse beschlussfähig.",
-      bad: "Es wachsen {n} von drei Sorten. Das Gemüse ist nicht beschlussfähig. Verstoß." },
+      good: [
+        "Radieschen, Salat und Tomaten sind anwesend. Damit ist das Gemüse beschlussfähig.",
+        "Drei Sorten, alle anwesend. Ich habe sie einzeln aufgerufen. Der Salat hat genickt. Es kann Wind gewesen sein.",
+        "Radieschen, Salat, Tomaten. Der Proporz ist gewahrt. Es musste nicht einmal gelost werden."],
+      bad: [
+        "Es wachsen {n} von drei Sorten. Das Gemüse ist nicht beschlussfähig. Verstoß.",
+        "Erschienen sind {n} von drei Sorten. Eine Entschuldigung des fehlenden Gemüses liegt nicht vor. Verstoß.",
+        "{n} von drei Sorten. Das ist kein Proporz. Das ist Klüngel. Verstoß."] },
     edge: { name: "Repräsentationsstreifen", rule: "Die sechs Felder ganz rechts am Zaun müssen vollständig bestellt sein. Dort sieht man sie am besten.",
-      good: "Der Streifen am Zaun ist vollständig. Ich sehe ihn von der Küche aus. Rein zufällig.",
-      bad: "Am Zaun sind nur {n} von sechs Feldern bestellt. Ich schaue da jeden Morgen hin. Jeden Morgen. Verstoß." },
+      good: [
+        "Der Streifen am Zaun ist vollständig. Ich sehe ihn von der Küche aus. Rein zufällig.",
+        "Sechs von sechs Feldern am Zaun. Ich habe heute früh zwei Tassen Tee lang hingesehen. Üblich ist eine.",
+        "Der Streifen am Zaun ist lückenlos. Von meiner Seite aus wirkt der ganze Verein dadurch größer."],
+      bad: [
+        "Am Zaun sind nur {n} von sechs Feldern bestellt. Ich schaue da jeden Morgen hin. Jeden Morgen. Verstoß.",
+        "Streifen am Zaun: {n} von sechs Feldern. Repräsentiert wird damit vor allem Erde. Verstoß.",
+        "Am Zaun bestellt: {n} von sechs Feldern. Ich habe die Gardine zugezogen. Das tue ich sonst nur bei Gewitter. Verstoß."] },
     neighbors: { name: "Abstandsgebot", rule: "Radieschen und Salat dürfen nicht direkt nebeneinander stehen. Es gab 1962 einen Vorfall.",
-      good: "Radieschen und Salat halten Abstand. So kann 1962 endlich ruhen.",
-      loophole: "Radieschen und Salat können sich nicht streiten, wenn sie nicht beide da sind. Das ist … zulässig. Und ein wenig traurig.",
-      bad: "Radieschen direkt neben Salat, an {n} Stellen. Haben wir aus 1962 denn nichts gelernt? Verstoß." },
+      good: [
+        "Radieschen und Salat halten Abstand. So kann 1962 endlich ruhen.",
+        "Zwischen Radieschen und Salat ist überall Abstand. Man grüßt sich von Weitem. Das ist oft die beste Art.",
+        "Radieschen hier, Salat dort. Ich habe den Frieden nachgemessen. Er ist mindestens ein Feld breit."],
+      loophole: [
+        "Radieschen und Salat können sich nicht streiten, wenn sie nicht beide da sind. Das ist … zulässig. Und ein wenig traurig.",
+        "Kein Radieschen neben einem Salat, weil höchstens einer von beiden gekommen ist. So löst man auch Familienfeiern.",
+        "Der Abstand ist eingehalten. Er ist sogar unendlich, da eine Seite nicht erschienen ist. Rechnerisch ist das vorbildlich."],
+      bad: [
+        "Radieschen direkt neben Salat, an {n} Stellen. Haben wir aus 1962 denn nichts gelernt? Verstoß.",
+        "Radieschen neben Salat, Fundstellen: {n}. 1962 fing es genauso an. Mit Nähe. Verstoß.",
+        "Radieschen und Salat Blatt an Blatt, Fundstellen: {n}. Ich habe sie gebeten auseinanderzurücken. Sie sind verwurzelt. Verstoß."] },
     privacy: { name: "Mindestsichtschutz", rule: "Die Hecke muss mindestens {min} m hoch sein. Die Höchsthöhe gilt weiterhin. Der Vorstand sieht darin keinen Widerspruch.",
-      good: "Hoch genug für den Sichtschutz, niedrig genug für die Ordnung. Sie haben das Fenster getroffen. Es ist zehn Zentimeter breit.",
-      bad: "{h} m. Man kann hineinsehen. Ich möchte gar nicht hineinsehen. Ich muss jetzt. Verstoß." },
+      good: [
+        "Hoch genug für den Sichtschutz, niedrig genug für die Ordnung. Sie haben das Fenster getroffen. Es ist zehn Zentimeter breit.",
+        "{h} m. Man sieht nicht hinein. Ich habe es an drei Stellen versucht, damit es amtlich ist.",
+        "{h} m. Der Sichtschutz schützt. Was ich dahinter vermute, bleibt meine Sache."],
+      bad: [
+        "{h} m. Man kann hineinsehen. Ich möchte gar nicht hineinsehen. Ich muss jetzt. Verstoß.",
+        "{h} m. Verlangt sind {min} m. Der Igel hat im Vorbeigehen weggesehen. Aus Takt. Verstoß.",
+        "{h} m. Das ist kein Sichtschutz, das ist eine Einladung. Ich habe sie dienstlich angenommen. Verstoß."] },
     cash: { name: "Gemeinnützigkeit", rule: "Bei der Begehung dürfen höchstens {max} € in der Kasse sein. Wir sind ein Verein, kein Konzern.",
-      good: "{n} € in der Kasse. Bescheiden. So hat der Verein auch angefangen. Und so ist er geblieben.",
-      loophole: "{n} € in der Kasse und ein bemerkenswert voller Korb. Gemüse ist kein Bargeld. Ich habe leider selbst dafür gestimmt.",
-      bad: "{n} € in der Kasse. Ab dieser Summe spricht man von Kapital. Verstoß." },
+      good: [
+        "{n} € in der Kasse. Bescheiden. So hat der Verein auch angefangen. Und so ist er geblieben.",
+        "{n} € in der Kasse. Ich habe zweimal gezählt und einmal geseufzt. Vor Erleichterung.",
+        "{n} €. Das ist kein Vermögen. Das ist Kleingeld mit Haltung."],
+      loophole: [
+        "{n} € in der Kasse und ein bemerkenswert voller Korb. Gemüse ist kein Bargeld. Ich habe leider selbst dafür gestimmt.",
+        "{n} € in der Kasse. Das eigentliche Vermögen liegt im Korb und hat Blätter. Eine Spalte dafür gibt es nicht. Ich habe gesucht.",
+        "{n} € in der Kasse. Den Korb habe ich gesehen. Die Satzung sieht ihn nicht. Einer von uns beiden muss nachgeben."],
+      bad: [
+        "{n} € in der Kasse. Ab dieser Summe spricht man von Kapital. Verstoß.",
+        "{n} € in der Kasse. Erlaubt sind {max} €. Mit dem Rest ließen sich ja Dinge tun. Verstoß.",
+        "{n} €. Der Deckel der Kasse ging nicht mehr geräuschlos zu. So fängt es bei den Konzernen auch an. Verstoß."] },
     watering: { name: "Wasserzeiten", rule: "Gegossen wird nur vor {to} Uhr. Ein Versehen pro Woche wird hingenommen.",
-      good: "Gegossen wurde zu den Wasserzeiten. Die Regentonne lässt ausrichten, sie habe gut geschlafen.",
-      bad: "Nach {to} Uhr wurde {n} mal gegossen. Nachmittagswasser ist für den Notfall. Und für Tee. Verstoß." },
+      good: [
+        "Gegossen wurde zu den Wasserzeiten. Die Regentonne lässt ausrichten, sie habe gut geschlafen.",
+        "Die Wasserzeiten wurden eingehalten. Die Gießkanne hat nachmittags ein Hobby angefangen. Sie steht.",
+        "Der Nachmittag blieb trocken, im zulässigen Rahmen. Das kann ich über wenige Nachmittage schreiben."],
+      bad: [
+        "Nach {to} Uhr wurde {n} mal gegossen. Nachmittagswasser ist für den Notfall. Und für Tee. Verstoß.",
+        "Gießvorgänge nach {to} Uhr: {n}. Einmal ist ein Versehen. Danach nennt man es Gewohnheit. Verstoß.",
+        "Gießvorgänge nach {to} Uhr: {n}. Ich habe es plätschern hören. Es klang schön. Das macht es nicht besser. Verstoß."] },
     gifts: { name: "Unbestechlichkeit", rule: "Zuwendungen an die Vorsitzende sind in dieser Woche untersagt. Auch Gemüse. Auch gut gemeintes.",
-      good: "Keine Zuwendungen. Vorbildlich unbestechlich. Ich hatte allerdings schon einen Teller hingestellt.",
-      loophole: "Keine Zuwendungen. Dass wir beide über gewisse Dinge schweigen, gilt nicht als Zuwendung. Ich habe nachgesehen. Zweimal.",
-      bad: "{n} Zuwendungen an die Vorsitzende. Sie waren sehr gut. Trotzdem. Verstoß." },
+      good: [
+        "Keine Zuwendungen. Vorbildlich unbestechlich. Ich hatte allerdings schon einen Teller hingestellt.",
+        "Es wurde nichts überreicht. Ich habe zweimal in meine leere Schürzentasche gesehen. Dienstlich.",
+        "Keine Zuwendungen. Sie haben mir eine Woche lang nichts geschenkt, und zwar sehr aufmerksam."],
+      loophole: [
+        "Keine Zuwendungen. Dass wir beide über gewisse Dinge schweigen, gilt nicht als Zuwendung. Ich habe nachgesehen. Zweimal.",
+        "Keine Zuwendungen im Sinne des Nachtrags. Über andere Sinne wurde nicht abgestimmt.",
+        "Es wurde nichts überreicht. Was wir beide hinter dem Zaun wissen, ist rund und kein Geschenk."],
+      bad: [
+        "{n} Zuwendungen an die Vorsitzende. Sie waren sehr gut. Trotzdem. Verstoß.",
+        "Zuwendungen an die Vorsitzende: {n}. Ich habe alles aufgegessen, damit es nicht herumliegt. Beweismittel gibt es also keine. Verstoß.",
+        "Zuwendungen an die Vorsitzende: {n}. Ich hätte ablehnen müssen. Ich hatte aber gerade die Hände frei. Verstoß."] },
     showBasket: { name: "Schaukorbpflicht", rule: "Zur Begehung liegen mindestens {pieces} Stück Gemüse im Korb. Der Anblick dient der Moral.",
-      good: "{n} Stück im Schaukorb. Die Moral hat sich messbar gehoben. Um einen Punkt.",
-      bad: "{n} Stück im Schaukorb, verlangt sind {pieces}. Das ist kein Schaukorb. Das ist ein Korb. Verstoß." },
+      good: [
+        "{n} Stück im Schaukorb. Die Moral hat sich messbar gehoben. Um einen Punkt.",
+        "Stück im Schaukorb: {n}. Ich bin einmal um ihn herumgegangen. Das mache ich sonst nur bei Denkmälern.",
+        "Stück im Schaukorb: {n}. Man möchte „ah“ sagen. Ich habe „ordnungsgemäß“ gesagt. Es war so gemeint."],
+      bad: [
+        "{n} Stück im Schaukorb, verlangt sind {pieces}. Das ist kein Schaukorb. Das ist ein Korb. Verstoß.",
+        "Stück im Schaukorb: {n}, verlangt sind {pieces}. Zur Schau gestellt wird vor allem Geflecht. Verstoß.",
+        "Stück im Schaukorb: {n} statt {pieces}. Die Moral hat hineingesehen und sich wieder hingelegt. Verstoß."] },
     symmetry: { name: "Symmetriegebot", rule: "Die linke und die rechte Hälfte des Beets müssen bei der Begehung spiegelbildlich bepflanzt sein. Es zählt die Sorte, nicht die Größe.",
-      good: "Links wie rechts. Ich habe in der Mitte gestanden und mich zum ersten Mal seit Jahren ausgeglichen gefühlt.",
-      loophole: "Links wächst nichts, rechts wächst nichts. Das ist vollkommen symmetrisch. Ich hatte es mir nur grüner vorgestellt.",
-      bad: "Links und rechts stimmen nicht überein. Abweichende Stellen: {n}. Ich musste den Kopf schief halten. Er steht noch so. Verstoß." },
+      good: [
+        "Links wie rechts. Ich habe in der Mitte gestanden und mich zum ersten Mal seit Jahren ausgeglichen gefühlt.",
+        "Links wie rechts. Ich habe das Beet im Geist zusammengeklappt. Es ging auf. Auch der Geist.",
+        "Spiegelbildlich, Feld für Feld. Ein Spiegel hätte es kaum besser gemacht, und der hat ja nur eine Aufgabe."],
+      loophole: [
+        "Links wächst nichts, rechts wächst nichts. Das ist vollkommen symmetrisch. Ich hatte es mir nur grüner vorgestellt.",
+        "Beide Seiten sind gleich leer. So herrscht auch Gerechtigkeit: Es hat niemand etwas.",
+        "Nichts spiegelt sich in nichts. Der Nachtrag ist erfüllt. Ich fühle mich trotzdem ein wenig hereingelegt."],
+      bad: [
+        "Links und rechts stimmen nicht überein. Abweichende Stellen: {n}. Ich musste den Kopf schief halten. Er steht noch so. Verstoß.",
+        "Abweichungen zwischen links und rechts: {n}. Das Beet sieht aus, als hätte es sich im Dunkeln angezogen. Verstoß.",
+        "Abweichungen zwischen links und rechts: {n}. Ich habe es auch von hinten versucht. Dann waren sie andersherum. Verstoß."] },
     greeting: { name: "Grußpflicht", rule: "Mitglieder führen jeden Tag ein Gespräch mit der Vorsitzenden am Zaun, auch am Tag der Begehung. Der Inhalt ist freigestellt.",
-      good: "Sie haben mich jeden Tag gegrüßt. Ich habe eine Strichliste geführt. Sie hängt am Kühlschrank. Aus Gründen der Beweissicherung.",
-      bad: "Tage ohne Gruß: {n}. Ich stand am Zaun. Ich hatte mir sogar schon etwas zum Wetter überlegt. Verstoß." },
+      good: [
+        "Sie haben mich jeden Tag gegrüßt. Ich habe eine Strichliste geführt. Sie hängt am Kühlschrank. Aus Gründen der Beweissicherung.",
+        "Jeden Tag ein Gespräch. Ich musste mir abends neue Bemerkungen überlegen. Das war viel Arbeit. Es war schöne Arbeit.",
+        "Sieben Tage, sieben Gespräche. Mein Mhm ist seitdem merklich lockerer."],
+      bad: [
+        "Tage ohne Gruß: {n}. Ich stand am Zaun. Ich hatte mir sogar schon etwas zum Wetter überlegt. Verstoß.",
+        "Tage ohne Gespräch: {n}. Ich habe dann mit dem Zaunpfahl geredet. Er ist ein guter Zuhörer, aber hölzern. Verstoß.",
+        "Tage ohne Gespräch: {n}. Ich habe an der Uhr gerüttelt. An ihr lag es nicht. Verstoß."] },
     afterHours: { name: "Feierabendgebot", rule: "Ab {from} Uhr ruht das Werkzeug. Ein letzter Handgriff pro Woche wird hingenommen. Ernten ist erlaubt, denn es geschieht mit bloßen Händen.",
-      good: "Ab {from} Uhr ruhte das Werkzeug. Die Hacke wirkt erholt. Man sieht es am Stiel.",
-      bad: "Handgriffe nach {from} Uhr: {n}. Auch eine Gießkanne hat ein Privatleben. Verstoß." },
+      good: [
+        "Ab {from} Uhr ruhte das Werkzeug. Die Hacke wirkt erholt. Man sieht es am Stiel.",
+        "Der Feierabend wurde eingehalten, im zulässigen Rahmen. Die Gießkanne hat zum ersten Mal einen Sonnenuntergang gesehen.",
+        "Feierabend ab {from} Uhr, ordnungsgemäß. Abends war es so ruhig, dass ich selbst fast aufgehört hätte."],
+      bad: [
+        "Handgriffe nach {from} Uhr: {n}. Auch eine Gießkanne hat ein Privatleben. Verstoß.",
+        "Handgriffe nach {from} Uhr: {n}. Die Hacke hat dabei gegähnt. Man hörte es bis hierher. Verstoß.",
+        "Handgriffe nach {from} Uhr: {n}. Einer war geduldet. Fleiß ist kein Rechtfertigungsgrund. Verstoß."] },
   },
 
   controlsTouch: `<div class="keys"><b>Antippen</b><span>Hinlaufen, benutzen, ernten, reden</span>
@@ -252,27 +342,70 @@ export const TEXTS = {
     },
   },
 
-  alreadyTalked: ["Unser heutiges Gespräch ist bereits protokolliert.", "Für heute ist das Nötige gesagt. Morgen gibt es wieder etwas.", "Ich habe heute schon mehr geredet als im gesamten März."],
+  alreadyTalked: ["Unser heutiges Gespräch ist bereits protokolliert.", "Für heute ist das Nötige gesagt. Morgen gibt es wieder etwas.", "Ich habe heute schon mehr geredet als im gesamten März.",
+    "Heute nicht mehr. Ich muss das Gesagte erst abheften.",
+    "Ein Gespräch am Tag. Sonst gewöhnt man sich daran.",
+    "Wir hatten heute schon. Es war nett. Mehr wäre Übermut."],
 
+  // Ab hier: Listen sind Fassungen, noch nicht Gehörtes kommt zuerst. Neue bitte am Ende anfügen, der Aktenordner merkt sich die Position
   gift: {
-    radish: "Radieschen. Klein, rund, regelkonform. Ich nehme sie … zu den Akten.",
-    lettuce: "Ein Salat. Der Kopf sitzt gerade. Das sieht man selten. Bei Salaten und bei Mitgliedern.",
-    tomato: "Tomaten. Aus eigenem Anbau. Ich muss kurz etwas am Auge prüfen. Pollen. Es ist nichts.",
+    radish: [
+      "Radieschen. Klein, rund, regelkonform. Ich nehme sie … zu den Akten.",
+      "Ein Radieschen. Es hat die Farbe eines Verweises und den Charakter eines Lobes. Danke.",
+      "Rund, rot, scharf. Zwei dieser Eigenschaften stehen auch in meinem Zeugnis von 1974.",
+      "Ein Radieschen. Ich beiße erst hinein, wenn Sie fort sind. Es knackt so persönlich."],
+    lettuce: [
+      "Ein Salat. Der Kopf sitzt gerade. Das sieht man selten. Bei Salaten und bei Mitgliedern.",
+      "Ein Salat. Ich zähle die Blätter später. Zu Hause. Bei Musik.",
+      "Ein Salatkopf. Er sieht aus, als hätte er zugehört. Das kann man nicht von jedem Kopf behaupten.",
+      "Salat. Das reicht für zwei Teller. Ich erwähne nur die Menge."],
+    tomato: [
+      "Tomaten. Aus eigenem Anbau. Ich muss kurz etwas am Auge prüfen. Pollen. Es ist nichts.",
+      "Eine Tomate. Sie ist noch warm von der Sonne. Ich halte sie nur kurz. Zu Prüfzwecken.",
+      "Eine Tomate. Die sind ja fast zu schade zum Abheften.",
+      "So rot. Und mir hat niemand etwas gesagt. … Ich meine die Tomate. Sie hätte sich anmelden können."],
   },
-  giftLimit: "Mehr als zwei Zuwendungen am Tag müsste ich dem Kassenwart melden. Und der Kassenwart bin auch ich.",
+  giftLimit: [
+    "Mehr als zwei Zuwendungen am Tag müsste ich dem Kassenwart melden. Und der Kassenwart bin auch ich.",
+    "Zwei am Tag. Die dritte Zuwendung wäre bereits eine Beziehung. Dafür fehlt das Formular.",
+    "Für heute bin ich ausreichend beschenkt. Ich weiß gar nicht, wohin mit dem Gesicht."],
 
-  noise: ["RUHE! Es ist Mittag!", "Das habe ich gehört. Und notiert.", "§ 7! PARAGRAF SIEBEN!", "Ich schlafe! Seit Jahren nicht mehr, aber es geht ums Prinzip!"],
+  noise: ["RUHE! Es ist Mittag!", "Das habe ich gehört. Und notiert.", "§ 7! PARAGRAF SIEBEN!", "Ich schlafe! Seit Jahren nicht mehr, aber es geht ums Prinzip!",
+    "Notiert. Mit Uhrzeit. Und Ausrufezeichen.",
+    "Das war kein Specht!",
+    "Der Liegestuhl hat gezittert!",
+    "MIT-TAGS-RU-HE! Vier Silben!"],
 
   fence: ["Ein Zaun, 90 cm, Fichte, senkrecht. Man spürt, dass hier jemand nachgemessen hat.",
          "Jede Latte trägt auf der Rückseite eine Nummer. Es fehlt keine.",
-         "Weiter unten ist eine Latte locker. In dieser Kolonie grenzt das an Anarchie."],
-  gapAwake: `<p>Eine lose Latte. Dahinter schimmert etwas Großes, Orangefarbenes unter einer Plane.</p><p>Frau Kowalke steht auf einmal davor. Man hat sie nicht kommen hören.</p><p>„Da gibt es nichts zu sehen. <b>In der Mittagsruhe übrigens auch nicht</b>, da halte ich nämlich die Augen geschlossen.“</p>`,
-  gapQuiet: `<p>Frau Kowalke ruht. Sie schieben die lose Latte beiseite und sehen genau hin.</p><p>Unter der Plane liegt <b>ein Kürbis von der Größe eines Kleinwagens</b>. Zulässig wären 5 kg. Er trägt eine selbst gestrickte Mütze und ein Schildchen: „Günther“.</p><p>Darüber ließe sich mit ihr reden. So oder so.</p>`,
-  gapKnown: "Günther ist seit gestern gewachsen. Die Mütze sitzt jetzt knapp.",
+         "Weiter unten ist eine Latte locker. In dieser Kolonie grenzt das an Anarchie.",
+    "Zwischen den Latten passt genau ein Bleistift hindurch. Es steckt einer darin.",
+    "Der Zaun wurde vor Kurzem abgestaubt.",
+    "Auf Augenhöhe ist das Holz ein wenig blanker als sonst. Auf 1,58 m."],
+  gapAwake: [
+    `<p>Eine lose Latte. Dahinter schimmert etwas Großes, Orangefarbenes unter einer Plane.</p><p>Frau Kowalke steht auf einmal davor. Man hat sie nicht kommen hören.</p><p>„Da gibt es nichts zu sehen. <b>In der Mittagsruhe übrigens auch nicht</b>, da halte ich nämlich die Augen geschlossen.“</p>`,
+    "<p>Sie bücken sich nach der losen Latte. Etwas Orangefarbenes ist zu sehen, dann etwas Geblümtes. Das Geblümte ist eine Schürze.</p><p>„Hier wird gerade nicht hineingesehen“, sagt Frau Kowalke. „<b>Zwischen 13 und 15 Uhr könnte ich das allerdings nicht verhindern.</b> Da ruhe ich.“</p>",
+    "<p>Die Latte lässt sich genau zwei Finger breit bewegen. Dahinter: eine Plane, eine Rundung, ein Räuspern.</p><p>„Das ist Vereinsgeheimnis“, sagt Frau Kowalke. „Es wird rund um die Uhr bewacht. <b>Außer in der Mittagsruhe.</b> Das hätte ich jetzt nicht sagen sollen.“</p>"],
+  gapQuiet: [
+    `<p>Frau Kowalke ruht. Sie schieben die lose Latte beiseite und sehen genau hin.</p><p>Unter der Plane liegt <b>ein Kürbis von der Größe eines Kleinwagens</b>. Zulässig wären 5 kg. Er trägt eine selbst gestrickte Mütze und ein Schildchen: „Günther“.</p><p>Darüber ließe sich mit ihr reden. So oder so.</p>`,
+    "<p>Aus dem Liegestuhl kommt gleichmäßiges Atmen. Sie schieben die lose Latte zur Seite, die Plane hängt ein wenig schief.</p><p>Darunter ruht, ebenfalls gleichmäßig, <b>ein Kürbis, groß wie ein Kleinwagen</b>. Erlaubt sind 5 kg. Seine Mütze ist handgestrickt, auf dem Schildchen steht „Günther“.</p><p>Darauf könnte man Frau Kowalke ansprechen. Freundlich oder anders.</p>"],
+  gapKnown: [
+    "Günther ist seit gestern gewachsen. Die Mütze sitzt jetzt knapp.",
+    "Günther liegt da wie gestern, nur mehr.",
+    "Jemand hat Günthers Schildchen poliert. Er tut, als wäre nichts."],
 
-  pumpkinQuestion: "Sie haben WAS gesehen? … Das ist kein Kürbis. Das ist ein … Sichtschutz. Ein runder.",
-  pumpkinFriend: "Er heißt Günther. Ich wollte ihn nach vier Kilo ernten, vorschriftsmäßig. Dann hat er so … geschaut. Sie sind der erste Mensch, dem ich das sage. Wenn Sie möchten, dürfen Sie ihm dienstags etwas vorlesen.",
-  pumpkinLeverage: "Ich verstehe. So eine 17 sind Sie also. … Ich werde bei der Begehung an der passenden Stelle husten und umblättern. Einmal. Und kein Wort zu Günther, er ist empfindlich.",
+  pumpkinQuestion: [
+    "Sie haben WAS gesehen? … Das ist kein Kürbis. Das ist ein … Sichtschutz. Ein runder.",
+    "Durch die Latte. Aha. … Dann haben Sie einen Ball gesehen. Einen sehr ruhigen Ball. Mit Stiel.",
+    "Ein Kürbis? Hier? Davon müsste ich ja wissen. … Ich weiß davon. Sprechen Sie bitte leiser."],
+  pumpkinFriend: [
+    "Er heißt Günther. Ich wollte ihn nach vier Kilo ernten, vorschriftsmäßig. Dann hat er so … geschaut. Sie sind der erste Mensch, dem ich das sage. Wenn Sie möchten, dürfen Sie ihm dienstags etwas vorlesen.",
+    "Niemand? Auch nicht der Bezirksverband? … Er heißt Günther. Bei vier Kilo sollte er in den Topf. Ich hatte den Deckel schon in der Hand. Dienstags lese ich ihm vor. Sie dürften das auch. Er mag Stimmen.",
+    "Das haben Sie schön gesagt. Ich habe es nur nicht notiert, weil es niemand lesen darf. Er heißt Günther. Bei vier Kilo hätte ich ihn ernten müssen. Da habe ich die Waage verlegt. Wenn Sie ihm dienstags vorlesen möchten: Er hat Zeit."],
+  pumpkinLeverage: [
+    "Ich verstehe. So eine 17 sind Sie also. … Ich werde bei der Begehung an der passenden Stelle husten und umblättern. Einmal. Und kein Wort zu Günther, er ist empfindlich.",
+    "Sie zitieren mir meinen eigenen Paragrafen. Sauber zitiert, leider. … Gut. Bei der Begehung werde ich an einer Stelle Husten bekommen. An einer. Danach ist umgeblättert. Und Günther haben Sie nie gesehen.",
+    "Ach so. Ich hatte den Tee schon aufgesetzt. Ich trinke ihn dann allein. … Bei der Begehung werde ich husten und eine Seite überschlagen. Genau eine. Und Günther erfährt nicht, dass er ein Preis war."],
 
   /* Günther vorlesen. Je Buch der Reihe nach ein Kapitel, danach von vorn.
      Neue Kapitel bitte AM ENDE anfügen: Das Spiel merkt sich, wie weit gelesen wurde.
@@ -376,13 +509,35 @@ export const TEXTS = {
   },
 
   calls: {
-    general: ["Weitermachen.", "Ich schaue nur. Dienstlich.", "Ihr Hut sitzt schief. Zulässig, aber schief.", "Mhm.", "Das Beet ist rechtwinklig. Im Großen und Ganzen.", "Ich bin gar nicht da."],
-    hedge: ["{h} m. Ich sage nichts. Ich schreibe nur.", "Die Hecke hat jetzt eine Meinung.", "Über der Schnur beginnt die Willkür."],
-    beforeQuiet: ["Gleich ist Mittagsruhe. Ich erwähne es nur."],
-    nice: ["Schön machen Sie … also, vorschriftsmäßig.", "Falls Sie Durst haben: Ich habe zu viel Tee gekocht. Mit Absicht."],
+    general: ["Weitermachen.", "Ich schaue nur. Dienstlich.", "Ihr Hut sitzt schief. Zulässig, aber schief.", "Mhm.", "Das Beet ist rechtwinklig. Im Großen und Ganzen.", "Ich bin gar nicht da.",
+      "Ich zähle nur die Wolken. Ihre auch.",
+      "Sie dürfen auch einmal gerade stehen.",
+      "Da war ein Schmetterling. Er hatte es eilig.",
+      "Bleistift gespitzt. Nur zur Information.",
+      "Ich harke hier nur den Weg. Zum dritten Mal.",
+      "Tun Sie so, als wäre ich ein Strauch.",
+      "Das habe ich gesehen. Es war nichts. Ich habe es gesehen.",
+      "Interessant. Mehr sage ich dazu nicht."],
+    hedge: ["{h} m. Ich sage nichts. Ich schreibe nur.", "Die Hecke hat jetzt eine Meinung.", "Über der Schnur beginnt die Willkür.",
+      "{h} m. Die Schnur weint.",
+      "Ich sehe von Ihnen nur noch den Hut.",
+      "{h} m. Das ist kein Wuchs, das ist Ehrgeiz.",
+      "Die Hecke hat mich eben überragt. Vorsätzlich."],
+    beforeQuiet: ["Gleich ist Mittagsruhe. Ich erwähne es nur.",
+      "Ich klappe jetzt langsam den Liegestuhl auf.",
+      "Noch ein paar Minuten Lärm. Nutzen Sie sie weise.",
+      "Die Hacke möchte sich gleich hinlegen. Ich auch."],
+    nice: ["Schön machen Sie … also, vorschriftsmäßig.", "Falls Sie Durst haben: Ich habe zu viel Tee gekocht. Mit Absicht.",
+      "Ich hätte noch ein Stück Kuchen. Rein rechnerisch.",
+      "Sie sind heute vier Minuten früher da als sonst. Schön.",
+      "Lassen Sie sich nicht stören. Ich stehe hier gern.",
+      "Heute sieht der Garten aus wie Sie. Das war ein Lob.",
+      "Wenn Sie summen, summe ich nicht mit. Nur innerlich."],
   },
 
-  hedgeMin: "Tiefer geht es nicht. Unter 80 cm ist es keine Hecke mehr, sondern eine Andeutung.",
+  hedgeMin: [
+    "Tiefer geht es nicht. Unter 80 cm ist es keine Hecke mehr, sondern eine Andeutung.",
+    "80 cm. Darunter beginnt der Rasen. Rechtlich gesehen."],
 
   /* Kommentare bei der Begehung: je Situation mehrere Fassungen, noch nicht Gehörtes kommt zuerst.
      Neue Fassungen bitte AM ENDE einer Liste anfügen: Das Spiel merkt sich die Position der bereits gehörten.
@@ -570,15 +725,35 @@ export const TEXTS = {
 
   outcomes: {
     exemplary: { stamp: "Vorbildlich", title: "Belobigung", mood: "mild",
-      text: "Der Vorstand stellt fest, dass es nichts festzustellen gibt. Die Parzelle 17 wird als Musterparzelle geführt. Frau Kowalke hat beim Unterschreiben kurz gelächelt. Zeugen sind nicht bekannt." },
+      text: [
+        "Der Vorstand stellt fest, dass es nichts festzustellen gibt. Die Parzelle 17 wird als Musterparzelle geführt. Frau Kowalke hat beim Unterschreiben kurz gelächelt. Zeugen sind nicht bekannt.",
+        "Es liegt nichts vor. Der Vorstand hat das Nichts geprüft, für echt befunden und in dreifacher Ausfertigung abgelegt. Eine davon hängt jetzt in Frau Kowalkes Küche.",
+        "Die Parzelle 17 entspricht der Ordnung. Die Ordnung war davon überrascht. Frau Kowalke hat ihr gut zugeredet, danach ging es.",
+        "Keine Beanstandungen. Die Vorsitzende hat den Rotstift ungeöffnet wieder mitgenommen. Unterwegs hat sie ihn verschenkt."] },
     pumpkinGodparent: { stamp: "Vorbildlich", title: "Belobigung mit Kürbispatenschaft", mood: "mild",
-      text: "Keine Beanstandungen. Darüber hinaus wird Ihnen, außerhalb des Protokolls, die Patenschaft für einen gewissen Günther übertragen. Vorlesezeit ist dienstags, 16 Uhr. Es gibt Marmorkuchen." },
+      text: [
+        "Keine Beanstandungen. Darüber hinaus wird Ihnen, außerhalb des Protokolls, die Patenschaft für einen gewissen Günther übertragen. Vorlesezeit ist dienstags, 16 Uhr. Es gibt Marmorkuchen.",
+        "Keine Beanstandungen. Zusätzlich erhalten Sie eine Patenschaft, die es nicht gibt, für einen Kürbis, den es nicht gibt. Er heißt Günther und freut sich auf Dienstag, 16 Uhr.",
+        "Der Garten ist in Ordnung. Hinter dem Zaun wurde das mit Erleichterung aufgenommen. Die Patenurkunde ist gestrickt und passt auf jeden mittelgroßen Kopf.",
+        "Nichts zu beanstanden. Der Vorstand überträgt Ihnen die Patenschaft für Günther. Die Pflichten: vorlesen, schweigen, gelegentlich die Mütze richten."] },
     tolerated: { stamp: "Geduldet", title: "Duldungsbescheid", mood: "mild",
-      text: "Es liegt ein Verstoß vor. Die Vorsitzende hatte an der betreffenden Stelle etwas im Auge. Links. Sie bittet darum, das nicht als Zuneigung zu werten, es sei aber auch nicht verboten." },
+      text: [
+        "Es liegt ein Verstoß vor. Die Vorsitzende hatte an der betreffenden Stelle etwas im Auge. Links. Sie bittet darum, das nicht als Zuneigung zu werten, es sei aber auch nicht verboten.",
+        "Es liegt ein Verstoß vor. Er wurde zur Kenntnis genommen und dann, nach kurzer Überlegung, wieder zurückgegeben. Frau Kowalke möchte dazu nicht befragt werden.",
+        "Es liegt ein Verstoß vor. An der betreffenden Zeile war der Bleistift stumpf. Der Vorstand hat drei Spitzer. Es war keiner auffindbar.",
+        "Es liegt ein Verstoß vor. Die Vorsitzende hat genau in diesem Moment einen Vogel bestimmt. Es war eine Amsel. Es ist hier immer eine Amsel."] },
     standoff: { stamp: "Geduldet", title: "Duldungsbescheid gemäß Kürbis", mood: "caught",
-      text: "Die Beanstandungen wurden aus Gründen, die 312 kg wiegen, nicht weiter verfolgt. Beide Seiten vereinbaren Stillschweigen. Der Kürbis war bei den Verhandlungen anwesend." },
+      text: [
+        "Die Beanstandungen wurden aus Gründen, die 312 kg wiegen, nicht weiter verfolgt. Beide Seiten vereinbaren Stillschweigen. Der Kürbis war bei den Verhandlungen anwesend.",
+        "Die Prüfung wurde aus Gründen beendet, die eine Mütze tragen. Frau Kowalke hat gehustet, umgeblättert und noch einmal gehustet. Das zweite Mal war echt.",
+        "Von einer Abmahnung wird abgesehen. Von Weiterem wird ebenfalls abgesehen, insbesondere vom Blick hinter den Zaun. Dieser Bescheid vernichtet sich nicht selbst. Bitte helfen Sie ihm.",
+        "Beide Seiten haben etwas gesehen. Beide Seiten haben nichts gesehen. Der Vorstand nennt das Gleichgewicht. Es wiegt 312 kg und ist orange."] },
     warning: { stamp: "Abmahnung", title: "Abmahnung", mood: "outraged",
-      text: "Ihnen wird hiermit die erste Abmahnung erteilt. Sie ist gut sichtbar in der Laube aufzuhängen, gerade, auf Augenhöhe der Vorsitzenden (1,58 m). Eine Wiederholung der Woche wird dringend nahegelegt." },
+      text: [
+        "Ihnen wird hiermit die erste Abmahnung erteilt. Sie ist gut sichtbar in der Laube aufzuhängen, gerade, auf Augenhöhe der Vorsitzenden (1,58 m). Eine Wiederholung der Woche wird dringend nahegelegt.",
+        "Ihnen wird hiermit eine Abmahnung erteilt. Das Papier hat Wasserzeichen und Rand, denn auch schlechte Nachrichten haben ein Recht auf Rand. Eine neue Woche wird angeraten. Frau Kowalke hat sie schon angelegt.",
+        "Hiermit ergeht eine Abmahnung. Frau Kowalke hat sie dreimal abgeschrieben, bis die Handschrift streng genug aussah. Sie ist gerade aufzuhängen. Die Laube ist es nicht, aber das ist ein anderer Vorgang.",
+        "Die Parzelle 17 wird abgemahnt. Der Vorstand bedauert das und hat sein Bedauern beigelegt. Es ist kariert. Sie dürfen es in der nächsten Woche gern noch einmal versuchen."] },
   },
 
   /* Zitate auf dem Bescheid als Bild. Es sehen auch Leute, die das Spiel nicht kennen: Wendungen der Geschichte nicht verraten */
