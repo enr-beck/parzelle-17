@@ -99,6 +99,39 @@ export const TEXTS_EN = {
   pumpkinFriend: "His name is Günther. I meant to harvest him at four kilos, as per regulations. Then he gave me such a … look. You are the first person I have ever told. If you like, you may read to him on Tuesdays.",
   pumpkinLeverage: "I see. So that is the kind of Seventeen you are. … At the inspection, I shall cough at the appropriate point and turn the page. Once. And not a word to Günther, he is sensitive.",
 
+  reading: {
+    morning: "<b>Today is Tuesday.</b> From {from}, Günther will be waiting at the loose slat. He has not said anything, but one can tell.",
+    call: "It is Tuesday, past four. I am merely stating it. Loudly.",
+    otherDay: "Günther has grown since yesterday. Reading takes place on Tuesdays from {from}, which is to say on day {day}.",
+    early: "Günther is already waiting. Reading begins at {from}. He cannot tell the time, but he is practising.",
+    late: "Günther is already asleep. He waited until six. Next Tuesday again, from {from}.",
+    done: "Günther is still thinking about the chapter. One should not interrupt him.",
+    intro: `<p>You slide the loose slat aside. On an upturned bucket lie three books, arranged by size. Günther’s hat is sitting particularly straight today.</p><p>Three paces away, Frau Kowalke is raking a spot where there is nothing to rake.</p><p class="speech">“Do not let me disturb you. I am not listening. A little louder, please.”</p>`,
+    books: {
+      novel: { name: "The Trail in the Spinach", chapters: [
+        `<p>A detective novel. On the night before the prize-giving, a pumpkin named Adalbert vanishes from the Morning Rest colony: forty kilos, unmarried, universally liked. Inspector Thistle finds an empty bed and a door that has been raked from the inside.</p><p>Günther stops growing. He is now only listening.</p><p class="speech">“Forty kilos”, says Frau Kowalke. “He considers that slim.”</p>`,
+        `<p>Page 40. Somebody has stepped into the spinach in outdoor shoes, size nine. Inspector Thistle questions the gardener. He wears wellingtons and has an alibi: he was watering. The lettuce confirms this.</p><p>Behind the fence, the raking has stopped.</p><p class="speech">“I know who did it. I shall say nothing. Mind the shoelaces. Now I have said something after all.”</p>`,
+        `<p>The treasurer confesses. Unfortunately to something else: in 1962, he planted radishes next to lettuce. Inspector Thistle thanks him for his candour and discovers a pot in his shed. Eighty litres. Freshly scrubbed.</p><p>A hand comes through the slat and turns two pages at once.</p><p class="speech">“There is nothing there. Merely a recipe.”</p><p>Günther’s hat has slipped down over his eyes. He leaves it there.</p>`,
+        `<p>A witness saw a wheelbarrow in the night, and in it a very round passenger under a blanket. It was being pushed by the Chair of the colony. In outdoor shoes. Inspector Thistle knocks at her door, three times, at equal intervals. The Chair opens and says: “Adalbert was never …”</p><p>Here the chapter ends.</p><p class="speech">“You cannot possibly leave it like that”, says Frau Kowalke. Then she looks at her watch. “You can. The hour is up. But it is most impolite of the chapter.”</p>`,
+        `<p>“… never safe”, says the Chair. After the prize-giving, he was to go into the pot. She did not steal him. She took him along. Inspector Thistle looks at the blanket, the hat, the cushion. Then she closes her notebook.</p><p>The last page is not printed. It has been pasted in, perfectly flush, and written in pencil: “Adalbert was given a place in the morning sun. Nobody filed an objection. The End.”</p><p>It is quiet for a while. Then the raking resumes, very thoroughly.</p><p class="speech">“The original was weaker. It ended with parsley.”</p>` ] },
+      bylaws: { name: "The Statutes of 1974", chapters: [
+        `<p>§ 1: “The association is an association.” § 2 governs the exceptions. You read in a calm voice and pause after every paragraph, so that it may settle.</p><p>Günther listens like somebody who hopes not to be mentioned.</p><p class="speech">“§ 1 is the most personal one”, says Frau Kowalke.</p>`,
+        `<p>§ 3, the one with the chorus. The first time, you read it alone. The second time, somebody behind the fence hums along. The third time there are four voices, and all of them belong to Frau Kowalke.</p><p>Günther does not clap. But a leaf has dropped off, and it sounded appreciative.</p>`,
+        `<p>§ 7, Midday Quiet. One reads such things in a whisper. Frau Kowalke whispers the second paragraph along with you, without looking. At “lawnmower”, she pulls Günther’s hat down over his ears. Over the place where she presumes ears.</p><p>After that he is asleep. One can tell because nothing changes.</p>`,
+        `<p>§ 14 a is followed by § 14 c. In between, two paper clips are holding three pages together. A note is attached: “Stuck.”</p><p class="speech">“That is due to age”, says Frau Kowalke. “Simply read on. § 14 c is very beautiful. It concerns runner beans.”</p><p>You read about runner beans. Günther looks like somebody who is, for once, not being accused of anything.</p>` ] },
+      catalog: { name: "Seed Catalogue, Spring", chapters: [
+        `<p>Pages 1 to 20, radishes. “Round, tender, early.” – “Round, crisp, steadfast.” – “Round.” With every entry, Günther sits up a little straighter.</p><p class="speech">“He feels addressed”, says Frau Kowalke. “Read the part with ‘round’ again.”</p>`,
+        `<p>The pumpkins, with pictures. “Handy, one and a half kilos, suits every household.” You hold the page up to the slat so that Günther can see.</p><p class="speech">“Not so close”, says Frau Kowalke. “The one on page 34 is his cousin. On his mother’s side. They lost touch when he left the windowsill.”</p>`,
+        `<p>Roses. You read: “Number 114. Repeat-flowering, fragrant, also suited to partial shade.” The raking stops.</p><p class="speech">“Number 114 once more, please. Günther did not quite catch it.”</p><p>You read number 114 three more times. Günther catches it a little better each time.</p>`,
+        `<p>Finally, the order form: name, address, quantity. The three of you fill it in together. The order is for one packet of meadow flowers, mixed.</p><p class="speech">“Mixed”, says Frau Kowalke. “Then one has no idea what will come up.” She considers this. “Make it two packets.”</p><p>Günther does not sign. He is, however, in favour.</p>` ] },
+    },
+    memory: {
+      once: "You read to Günther once. He still speaks of it. In his own way.",
+      several: "You read to Günther {n} times. Each time, I raked the same spot. It is now very tidy.",
+      finished: "You read The Trail in the Spinach to the end. Including the last page. You said nothing about the handwriting. Thank you.",
+    },
+  },
+
   calls: {
     general: ["Carry on.", "I am only looking. Officially.", "Your hat is crooked. Permissible, but crooked.", "Mhm.", "The bed is at right angles. By and large.", "I am not even here."],
     hedge: ["{h} m. I am saying nothing. I am only writing.", "The hedge now has opinions.", "Above the string, lawlessness begins."],

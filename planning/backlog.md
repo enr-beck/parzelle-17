@@ -25,16 +25,13 @@ Woran man es merkt: Der Aktenordner (Taste F) zeigt begonnene und abgeschlossene
 
 ## Vorschläge
 
-Noch nicht entschieden. Die ersten drei passen am besten zur Frage des Prototyps und nutzen, was schon da ist.
+Noch nicht entschieden. Die unter „Empfohlen“ passen am besten zur Frage des Prototyps und nutzen, was schon da ist.
 
 ### Empfohlen
 
 1. **Anträge stellen** (mittel). In der Laube liegt ein Formularblock. Gegen Gebühr lässt sich je Woche ein Antrag stellen, zum Beispiel „Ausnahme vom Abstandsgebot für ein Beet“ oder „Hecke, vorübergehend 5 cm mehr Meinungsfreiheit“. Frau Kowalke genehmigt, lehnt ab oder genehmigt etwas anderes als beantragt.
    *Warum:* Regeln umgehen wird zur eigenen Spielhandlung, und übriges Geld bekommt ab Woche 5 einen Zweck.
    *Achtung:* Ein Antrag darf Regeln nur lockern, sonst gehen Kombinationen nicht mehr auf.
-2. **Dienstags, 16 Uhr: Günther vorlesen** (mittel). Wer sich mit Günther angefreundet hat, darf dienstags (Tag 2) an der losen Latte vorlesen und wählt das Buch: Satzung, Samenkatalog oder Frau Kowalkes Kriminalroman. In der Saison geht die Geschichte jede Woche weiter.
-   *Warum:* Das Spiel verspricht die Vorlesestunde mehrmals, spielen kann man sie nicht. Eine Fortsetzungsgeschichte ist außerdem ein Grund für die nächste Woche.
-   *Achtung:* Darf nicht noch mehr Beziehungspunkte bringen, siehe „Zu klären“.
 3. **Aushänge mit Wirkung** (mittel). An ein bis zwei Tagen je Woche gilt der Aushang wirklich: „Regen, genehmigt“ gießt alle Beete und lässt die Hecke schneller wachsen, „Tag der offenen Pforte“ bringt bessere Preise, „Probe des Vereinschors“ übertönt eine Stunde lang jeden Lärm.
    *Warum:* Die Aushänge sind lustig, ändern aber nichts. So verläuft jede Woche anders, und Lesen lohnt sich.
 
@@ -65,6 +62,7 @@ Alle Werte stehen unter `SEASON` in `src/js/balance.js`:
 - **Ein Drittel bepflanzt:** Bestellt ist nur, was in der laufenden Woche gesät wurde. Pflanzen aus der Vorwoche bringen Ernte, zählen aber nicht. Leere Felder verwildern beim Wochenwechsel zur Hälfte.
 - **Geld:** Dekoration, dazu ein Tischfonds mit Bezug zur Geschichte. Die Spendendose nimmt jeden Betrag, damit ist auch der Nachtrag „Gemeinnützigkeit“ immer erfüllbar.
 - **Beziehung:** langsamerer Zuwachs, Obergrenze je Woche, Abkühlung beim Wochenwechsel. Ein übersehener Verstoß kostet Wohlwollen.
+- **Günther vorlesen:** bringt Marmorkuchen (2 Energie) und eine Fortsetzung, aber keine Beziehungspunkte. Der Kriminalroman hat fünf Kapitel: Wer sich erst in Woche 3 anfreundet, schafft ihn genau bis Woche 8. Die Werte stehen unter `READING`, weil es das Vorlesen auch in der Einzelwoche gibt.
 - **Kürbis als Druckmittel:** wirkt genau einmal je Saison.
 - **Schwierigkeit ab Woche 4:** Der dritte Nachtrag kommt dazu, dafür gibt es täglich 2 Energie und eine Portion Kompost mehr (`PRACTICE`). Die Wochen 1 bis 3 galten im ersten Test als „relativ schwer, aber ok“.
 - **Zweites Sammelziel:** Ab Woche 5 braucht Günther 100 € (`PUMPKIN_FUND`).
