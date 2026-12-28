@@ -13,6 +13,8 @@ Auf dem Startbildschirm wählst du zwischen zwei Modi. Beide haben einen eigenen
 |:---:|:---:|:---:|
 | <img src="https://enr-beck.github.io/parzelle-17/screenshots/start.png" width="340" alt="Startbildschirm mit der Wahl zwischen einer Woche und einer Saison"> | <img src="https://enr-beck.github.io/parzelle-17/screenshots/talk.png" width="340" alt="Gespräch mit Frau Kowalke und mehreren Antworten"> | <img src="https://enr-beck.github.io/parzelle-17/screenshots/mobile.png" width="150" alt="Handyansicht hochkant mit Laube und Beet"> |
 
+An ein bis zwei Tagen je Woche gilt Frau Kowalkes Aushang wirklich: Genehmigter Regen gießt zum Beispiel alle Beete, lässt aber auch die Hecke schneller wachsen.
+
 ## Spielen
 
 Das Spiel gibt es auf Deutsch und Englisch. Beim ersten Aufruf richtet es sich nach der bevorzugten Sprache des Browsers, danach gilt die Wahl auf dem Startbildschirm. Der Spielstand bleibt beim Umschalten erhalten.
@@ -96,7 +98,7 @@ npm test
 
 | Skript | Prüft | Dauer |
 |---|---|---|
-| `node tests/rules.js` | Zusatzregeln, Aktenordner, Spielanleitung, Vorlesestunde, unvollständige Spielstände | etwa 25 Sekunden |
+| `node tests/rules.js` | Zusatzregeln, Aushänge mit Wirkung, Aktenordner, Spielanleitung, Vorlesestunde, unvollständige Spielstände | etwa 25 Sekunden |
 | `node tests/texts.js` | Vier Wochen ohne wiederholte Texte | gut 1 Minute |
 | `node tests/weeks.js` | Ganze Wochen bis zu allen fünf Ausgängen | 4 bis 5 Minuten |
 | `node tests/season.js` | Alle acht Saisonwochen, Übergang, Freischaltungen, Nachträge, Abmahnungen, Fortsetzungsgeschichte, Finale mit allen Ausgängen | etwa 4 bis 5 Minuten |

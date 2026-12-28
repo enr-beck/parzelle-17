@@ -25,15 +25,13 @@ Woran man es merkt: Der Aktenordner (Taste F) zeigt begonnene und abgeschlossene
 
 ## Vorschläge
 
-Noch nicht entschieden. Die unter „Empfohlen“ passen am besten zur Frage des Prototyps und nutzen, was schon da ist.
+Noch nicht entschieden. Der empfohlene passt am besten zur Frage des Prototyps und nutzt, was schon da ist.
 
 ### Empfohlen
 
 1. **Anträge stellen** (mittel). In der Laube liegt ein Formularblock. Gegen Gebühr lässt sich je Woche ein Antrag stellen, zum Beispiel „Ausnahme vom Abstandsgebot für ein Beet“ oder „Hecke, vorübergehend 5 cm mehr Meinungsfreiheit“. Frau Kowalke genehmigt, lehnt ab oder genehmigt etwas anderes als beantragt.
    *Warum:* Regeln umgehen wird zur eigenen Spielhandlung, und übriges Geld bekommt ab Woche 5 einen Zweck.
    *Achtung:* Ein Antrag darf Regeln nur lockern, sonst gehen Kombinationen nicht mehr auf.
-3. **Aushänge mit Wirkung** (mittel). An ein bis zwei Tagen je Woche gilt der Aushang wirklich: „Regen, genehmigt“ gießt alle Beete und lässt die Hecke schneller wachsen, „Tag der offenen Pforte“ bringt bessere Preise, „Probe des Vereinschors“ übertönt eine Stunde lang jeden Lärm.
-   *Warum:* Die Aushänge sind lustig, ändern aber nichts. So verläuft jede Woche anders, und Lesen lohnt sich.
 
 ### Kleinere Ergänzungen
 
@@ -67,6 +65,14 @@ Alle Werte stehen unter `SEASON` in `src/js/balance.js`:
 - **Schwierigkeit ab Woche 4:** Der dritte Nachtrag kommt dazu, dafür gibt es täglich 2 Energie und eine Portion Kompost mehr (`PRACTICE`). Die Wochen 1 bis 3 galten im ersten Test als „relativ schwer, aber ok“.
 - **Zweites Sammelziel:** Ab Woche 5 braucht Günther 100 € (`PUMPKIN_FUND`).
 - **Ausgänge:** Bedingungen unter `ENDINGS`, die Reihenfolge in `ending()` in `game.js`.
+
+### Aushänge mit Wirkung
+
+An ein bis zwei Tagen je Woche gilt der Aushang wirklich, in beiden Modi. Werte unter `NOTICE_EFFECTS` in `src/js/balance.js`:
+
+- **Fünf Wirkungen:** Regen, offene Pforte, Chorprobe, mehr Kompost, Hitze. Regen und Hitze haben auch einen Nachteil.
+- **Klartext dazu:** Unter dem Aushang und unter „Ordnung“ steht, was gilt. Der Witz allein genügt nicht.
+- **Alles bleibt schaffbar:** Auch mit Regen reichen zwei Heckenschnitte, und Regen zählt nicht als Gießen außerhalb der Wasserzeiten.
 
 ### Bewusst nicht im Prototyp
 

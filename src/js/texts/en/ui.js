@@ -46,7 +46,7 @@ export const UI_EN = {
 
   day: (day, n) => `Day ${day} of ${n}`,
   weekDay: (week, day, n) => `Week ${week}, Day ${day} of ${n}`,
-  quietNow: "Midday Quiet",
+  quietNow: "Midday Quiet", choirNow: "Choir practice",
   basket: "Basket: ", basketEmpty: "Basket empty",
   warningsShort: (n, max) => `Formal warnings: ${n} (${max} and you are out)`,
   harvests: n => n === 1 ? "1 harvest" : `${n} harvests`,
@@ -170,6 +170,14 @@ export const UI_EN = {
     grown: n => `${n} ${beds(n)} grew overnight.`,
     thirsty: n => `<b>${n} ${beds(n)} ${n === 1 ? "was" : "were"} not watered</b> and ${n === 1 ? "has" : "have"} suspended growth.`,
     ripe: n => `<b>${n} ${beds(n)} ${n === 1 ? "is" : "are"} ready to harvest.</b>`,
+  },
+  noticeEffects: {
+    label: "In force today:",
+    rain: w => `All hoed squares have been watered. The hedge grew ${w.growth} cm overnight instead of ${w.usual}.`,
+    openDay: w => `Vegetables sell for about ${w.percent}% more.`,
+    choir: w => `From ${w.from} to ${w.to}, no noise will disturb the Midday Quiet.`,
+    compost: w => `The compost yields ${w.portions} more portions than usual.`,
+    heat: w => `The Midday Quiet begins as early as ${w.from}. In return, the hedge did not grow overnight.`,
   },
   bedtime: time => `${time}. Lights out. That includes you.`,
 
