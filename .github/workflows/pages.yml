@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  veroeffentlichen:
+  deploy:
     runs-on: ubuntu-latest
     environment:
       name: github-pages

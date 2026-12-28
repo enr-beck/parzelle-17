@@ -2,29 +2,29 @@
    Der Service Worker läuft nur über https. Lokal bleibt er aus, damit Änderungen sofort sichtbar sind;
    zum Ausprobieren „npm start“ und http://localhost:8017/?pwa öffnen. */
 (() => {
-  const knopf = document.getElementById("app");
-  const zeige = (text, f) => { knopf.textContent = text; knopf.onclick = f; knopf.hidden = false; };
-  let neu = false;
+  const button = document.getElementById("app");
+  const show = (text, f) => { button.textContent = text; button.onclick = f; button.hidden = false; };
+  let updateReady = false;
 
   // Chrome, Edge und Android melden, wenn sich das Spiel installieren lässt
   addEventListener("beforeinstallprompt", e => {
-    e.preventDefault(); if (neu) return;
-    zeige("Installieren", () => { knopf.hidden = true; e.prompt(); });
+    e.preventDefault(); if (updateReady) return;
+    show("Installieren", () => { button.hidden = true; e.prompt(); });
   });
-  addEventListener("appinstalled", () => { if (!neu) knopf.hidden = true; });
+  addEventListener("appinstalled", () => { if (!updateReady) button.hidden = true; });
 
   if (!("serviceWorker" in navigator) || !(location.protocol === "https:" || new URLSearchParams(location.search).has("pwa"))) return;
   const sw = navigator.serviceWorker;
-  const melde = arbeiter => {
-    neu = true;
-    zeige("Neue Fassung", () => { // der Spielstand wird beim Verlassen der Seite gespeichert
-      knopf.disabled = true; sw.addEventListener("controllerchange", () => location.reload(), { once: true }); arbeiter.postMessage("uebernehmen");
+  const announce = worker => {
+    updateReady = true;
+    show("Neue Fassung", () => { // der Spielstand wird beim Verlassen der Seite gespeichert
+      button.disabled = true; sw.addEventListener("controllerchange", () => location.reload(), { once: true }); worker.postMessage("activate");
     });
   };
   sw.register("sw.js").then(r => {
-    if (r.waiting && sw.controller) melde(r.waiting);
+    if (r.waiting && sw.controller) announce(r.waiting);
     r.addEventListener("updatefound", () => {
-      const a = r.installing; a.addEventListener("statechange", () => { if (a.state === "installed" && sw.controller) melde(a); });
+      const a = r.installing; a.addEventListener("statechange", () => { if (a.state === "installed" && sw.controller) announce(a); });
     });
     // installierte Apps bleiben oft tagelang offen: beim Zurückkommen nachsehen
     document.addEventListener("visibilitychange", () => { if (!document.hidden) r.update().catch(() => { /* ohne Netz später */ }); });
