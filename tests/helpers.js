@@ -23,20 +23,21 @@ function finish() {
   process.exitCode = errors ? 1 : 0;
 }
 
-/* Auf dem Startbildschirm Woche (1) oder Saison (2) wählen */
-async function start(page, mode = "week") {
+/* Auf dem Startbildschirm Woche (1) oder Saison (2) wählen. Aushänge mit Wirkung kommen zufällig und sind deshalb abgeschaltet, außer mit effects */
+async function start(page, mode = "week", effects = false) {
   await page.waitForFunction(() => parzelle17.startScreen, null, { timeout: 9000 });
+  if (!effects) await page.evaluate(() => { BALANCE.NOTICE_EFFECTS_PER_WEEK = [0, 0]; });
   await press(page, mode === "season" ? "2" : "1");
 }
 async function reload(page, mode) { await page.reload(); await start(page, mode); }
 
 /* Neue Seite; ohne mode bleibt sie auf dem Startbildschirm stehen */
-async function newPage(browser, name = "", mode = "week") {
+async function newPage(browser, name = "", mode = "week", effects = false) {
   const context = await browser.newContext({ locale: "de-DE", viewport: { width: 1280, height: 800 } });
   const page = await context.newPage();
   page.on("pageerror", e => ok(`${name} Skriptfehler: ${e.stack}`, false));
   await page.goto(PAGE_URL);
-  if (mode) await start(page, mode);
+  if (mode) await start(page, mode, effects);
   return page;
 }
 const image = (page, name) => page.screenshot({ path: path.join(SCREENSHOTS, name + ".png") });

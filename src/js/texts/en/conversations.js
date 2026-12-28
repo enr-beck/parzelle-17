@@ -335,4 +335,26 @@ export const TEXT_POOL_EN = {
     `<p>Re: <b>Today, 18:00.</b> The inspection will take place. That is not a threat, that is a date with regulations.</p>`,
     ],
   },
+  noticeEffects: {
+    rain: [
+    `<p>Re: <b>Rain, approved.</b> The application submitted by the sky yesterday evening has been granted. The hedge has got wind of it and is taking advantage.</p>`,
+    `<p>Re: <b>Precipitation.</b> It has rained, and on all plots equally. The committee has seldom seen so fair a distribution. The hedge took seconds.</p>`,
+    ],
+    openDay: [
+    `<p>Re: <b>Open Gate Day.</b> The gate is open today. Outsiders may be recognised by their enthusiasm and will pay accordingly.</p>`,
+    `<p>Re: <b>Visitors.</b> A skittles club is touring the grounds today. It takes every radish for a rarity. Members are requested not to correct it.</p>`,
+    ],
+    choir: [
+    `<p>Re: <b>Association choir practice.</b> The choir is rehearsing in the clubhouse today, exceptionally at midday. All four verses are to be expected. Beside that, nothing else will signify.</p>`,
+    `<p>Re: <b>Singing during the Midday Quiet.</b> The choir applied for an exemption and sang the application to the committee. The committee consented after the first verse in order to avoid the second. In vain.</p>`,
+    ],
+    compost: [
+    `<p>Re: <b>Compost, special allocation.</b> The stocktaking has revealed a surplus. It is steaming. Prompt collection is requested.</p>`,
+    `<p>Re: <b>Overtime worked by the compost.</b> The compost worked through the night. It was offered time off in lieu. It fermented.</p>`,
+    ],
+    heat: [
+    `<p>Re: <b>Heat leave.</b> Owing to the warmth, the following have the day off: the hedge. Everybody else will rest somewhat earlier. Shade is to be shared fairly.</p>`,
+    `<p>Re: <b>Temperature.</b> The clubhouse thermometer has exceeded the permitted maximum and has been cautioned. The hedge has suspended growth as a precaution, and the committee will be lying down early.</p>`,
+    ],
+  },
 };

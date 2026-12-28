@@ -336,4 +336,27 @@ export const TEXT_POOL = {
     `<p>Betr.: <b>Heute, 18 Uhr.</b> Die Begehung findet statt. Das ist keine Drohung, das ist eine Verabredung mit Paragrafen.</p>`,
     ],
   },
+  /* Aushänge mit Wirkung, Kennungen wie in balance.js. Was genau gilt, ergänzt UI.noticeEffects */
+  noticeEffects: {
+    rain: [
+    `<p>Betr.: <b>Regen, genehmigt.</b> Dem Antrag des Himmels vom Vorabend wurde stattgegeben. Die Hecke hat davon erfahren und macht es sich zunutze.</p>`,
+    `<p>Betr.: <b>Niederschlag.</b> Es hat geregnet, und zwar auf alle Parzellen gleich. Der Vorstand hat selten eine so gerechte Verteilung gesehen. Die Hecke nahm doppelt.</p>`,
+    ],
+    openDay: [
+    `<p>Betr.: <b>Tag der offenen Pforte.</b> Die Pforte steht heute offen. Auswärtige sind an ihrer Begeisterung zu erkennen und zahlen entsprechend.</p>`,
+    `<p>Betr.: <b>Besucher.</b> Heute besichtigt ein Kegelverein die Anlage. Er hält jedes Radieschen für eine Rarität. Es wird gebeten, ihn nicht zu berichtigen.</p>`,
+    ],
+    choir: [
+    `<p>Betr.: <b>Probe des Vereinschors.</b> Der Chor probt heute im Vereinsheim, ausnahmsweise mittags. Es wird mit allen vier Strophen gerechnet. Daneben fällt nichts mehr ins Gewicht.</p>`,
+    `<p>Betr.: <b>Singen in der Mittagsruhe.</b> Der Chor hat eine Ausnahme beantragt und sie dem Vorstand vorgesungen. Der Vorstand hat nach der ersten Strophe zugestimmt, um die zweite zu vermeiden. Vergeblich.</p>`,
+    ],
+    compost: [
+    `<p>Betr.: <b>Kompost, Sonderzuteilung.</b> Bei der Inventur wurde ein Überschuss festgestellt. Er dampft. Um zügige Abnahme wird gebeten.</p>`,
+    `<p>Betr.: <b>Überstunden des Komposts.</b> Der Kompost hat über Nacht durchgearbeitet. Ein Freizeitausgleich wurde ihm angeboten. Er hat gegoren.</p>`,
+    ],
+    heat: [
+    `<p>Betr.: <b>Hitzefrei.</b> Wegen Wärme haben heute frei: die Hecke. Alle Übrigen ruhen etwas früher. Der Schatten ist gerecht zu teilen.</p>`,
+    `<p>Betr.: <b>Temperatur.</b> Das Thermometer am Vereinsheim hat die zulässige Höchstzahl überschritten und wurde verwarnt. Die Hecke hat das Wachstum vorsorglich eingestellt, der Vorstand legt sich eher hin.</p>`,
+    ],
+  },
 };
