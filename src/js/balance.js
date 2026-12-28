@@ -9,6 +9,7 @@ export const BALANCE = {
   DAY_END: 20 * 60,              // dann geht es automatisch ins Bett
   INSPECTION_AT: 18 * 60,        // nur am letzten Tag
   MINUTES_PER_SECOND: 6,         // Tempo der Uhr (Spielminuten je echte Sekunde)
+  PACES: { leisurely: .5, usual: 1, brisk: 2 }, // wählbarer Gang der Uhr: Faktor auf MINUTES_PER_SECOND. usual muss es geben
   MINUTES_PER_ACTION: 10,        // so viel Zeit kostet eine Werkzeugaktion zusätzlich
   COFFEE_MINUTES: 60,            // Kaffeepause in der Laube
 

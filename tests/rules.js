@@ -238,6 +238,26 @@ async function reading(page) {
   ok("Im Buch steht kein Platzhalter und kein leeres Kapitel", await page.evaluate(() => Object.values(TEXTS.reading.books).every(b => b.name && b.chapters.length > 1 && b.chapters.every(t => t.length > 100 && !/[{}]|undefined/.test(t)))));
 }
 
+/* Gang der Uhr: wirkt sofort, bleibt nach dem Neuladen und fällt bei unbekanntem Wert auf „üblich“ zurück */
+async function clockPace(page) {
+  await press(page, "1"); await press(page, "1");
+  const speed = () => page.evaluate(() => new Promise(done => { // Spielminuten je echter Sekunde, ohne Aussetzer: das Spiel rechnet höchstens 50 ms je Bild
+    const s = parzelle17.state; s.clock = 9 * 60; let last, real = 0; const first = s.clock;
+    requestAnimationFrame(function f(ms) { if (last !== undefined) real += Math.min(.05, (ms - last) / 1000); last = ms; real < 1.5 ? requestAnimationFrame(f) : done((s.clock - first) / real); }); }));
+  const near = (x, y) => Math.abs(x / y - 1) < .1, choose = async text => { await page.waitForTimeout(200); await page.locator("#dialog-options button", { hasText: text }).click(); };
+  ok("Ohne Wahl geht die Uhr üblich", near(await speed(), 6));
+  for (const [name, expected] of [["Gemächlich", 3], ["Verschärft", 12]]) {
+    await press(page, "r"); await choose("Uhr:"); if (expected === 3) await image(page, "pace"); await choose(name);
+    ok(`${name}: zurück zur Vereinsordnung, Knopf nennt den Gang`, (await page.textContent("#dialog-options")).includes(`Uhr: ${name.toLowerCase()}`)); await press(page, "1");
+    const v = await speed(); ok(`${name}: ${v.toFixed(1)} Spielminuten je Sekunde`, near(v, expected));
+  }
+  await page.reload(); await page.waitForFunction(() => parzelle17.startScreen); await page.waitForTimeout(200);
+  await page.getByRole("button", { name: "Uhr: verschärft" }).click(); await choose("Üblich");
+  ok("Wahl übersteht das Neuladen und lässt sich am Startbildschirm ändern", await page.evaluate(() => parzelle17.startScreen && !document.getElementById("start").inert) && await page.getByRole("button", { name: "Uhr: üblich" }).isVisible());
+  await page.evaluate(() => localStorage.setItem("parzelle17.pace", "toString")); await page.reload(); await page.waitForFunction(() => parzelle17.startScreen);
+  ok("Unbekannter Gang gilt als üblich", await page.getByRole("button", { name: "Uhr: üblich" }).isVisible());
+}
+
 async function oldState(page) { // Spielstand von vor den Zusatzregeln
   await page.evaluate(() => {
     const s = JSON.parse(JSON.stringify(parzelle17.state)); delete s.extraRules; delete s.counters; delete s.texts; delete s.noticeEffects; delete s.sources; s.day = 3;
@@ -251,8 +271,8 @@ async function oldState(page) { // Spielstand von vor den Zusatzregeln
 (async () => {
   const browser = await chromium.launch();
   try {
-    // zwei Gruppen, sonst reißen bei so vielen Seiten zugleich die Zeitlimits
-    for (const group of [[scoreRules, countersInGame, newCountersInGame, noticeEffects, guide, oldState], [exemptions, applications, recordFolder, reading], [appeal]]) await Promise.all(group.map(async t => t(await newPage(browser, t.name))));
+    // Gruppen, sonst reißen bei so vielen Seiten zugleich die Zeitlimits
+    for (const group of [[scoreRules, countersInGame, newCountersInGame, noticeEffects, guide, oldState], [exemptions, applications, recordFolder, reading], [appeal, clockPace]]) await Promise.all(group.map(async t => t(await newPage(browser, t.name))));
   } catch (e) { ok(e.message, false); }
   await browser.close(); finish();
 })();

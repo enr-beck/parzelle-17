@@ -30,11 +30,7 @@ Noch nicht entschieden.
 ### Kleinere Ergänzungen
 
 5. **Fundsachen** (klein bis mittel). Beim Hacken taucht ab und zu etwas auf: Frau Kowalkes Knopf, ein linker Handschuh, die untere Hälfte eines Zwergs. Behalten, zurückgeben oder ordnungsgemäß melden? Der Aktenordner bekommt dafür ein Register zum Sammeln.
-8. **Verschärfte Einzelwoche** (klein). Vor Beginn wählbar: „Schonfrist“ ohne Nachtrag, „üblich“ mit zwei, „Satzung von 1962“ mit vier. Ob sich immer vier zugleich erfüllen lassen, muss vorher geprüft werden. Gibt Geübten einen Grund für weitere Wochen.
-
-### Komfort
-
-9. **Gemächliche Uhr** (klein). Eine Einstellung, mit der die Uhr halb so schnell läuft oder beim Stehen anhält. Für alle, die lieber lesen und gestalten als sich beeilen.
+8. **Einzelwoche mit mehr oder weniger Nachträgen** (klein). Die verschärfte Uhr gibt es schon. Zusätzlich vor Beginn wählbar: „Schonfrist“ ohne Nachtrag, „üblich“ mit zwei, „Satzung von 1962“ mit vier. Ob sich immer vier zugleich erfüllen lassen, muss vorher geprüft werden. Gibt Geübten einen Grund für weitere Wochen.
 
 ### Später, falls die Saison ankommt
 
@@ -78,6 +74,10 @@ Dreizehn gibt es, Werte unter `EXTRA_RULES` in `src/js/balance.js`. Alle dreizeh
 - **Symmetriegebot:** Links und rechts zählt die Sorte, nicht die Größe. Damit eine falsche Aussaat keine Sackgasse ist, lässt sich dann auch in der Einzelwoche umgraben.
 - **Grußpflicht:** ein beantwortetes Gespräch an allen sieben Tagen. Die Laube erinnert vor dem Schlafen daran.
 - **Feierabendgebot:** Ab 18 Uhr zählt jeder Handgriff mit Werkzeug, einer wird hingenommen. Ernten und Dekorieren bleiben erlaubt.
+
+### Gang der Uhr
+
+Gemächlich, üblich oder verschärft, Faktoren unter `PACES` in `src/js/balance.js`. Die Wahl gilt für das Gerät, in beiden Modi, und ist jederzeit änderbar. Eine Werkzeugaktion kostet immer gleich viele Spielminuten.
 
 ### Einspruch gegen Abmahnungen
 
