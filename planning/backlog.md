@@ -20,18 +20,12 @@ Woran man es merkt: Der Aktenordner (Taste F) zeigt begonnene und abgeschlossene
 
 - **Wollen Spieler in der Saison wissen, wie es weitergeht?** Der Aktenordner zeigt begonnene Saisons, abgeschlossene Saisonwochen und erreichte Ausgänge.
 - **Gestalten oder nur erfüllen?** In der Saison bringen Dekoration, Reihen und Symmetrie Wohlwollen, in der Einzelwoche nur einen Kommentar. Legen Spieler dort trotzdem Muster an, lohnt sich mehr Tiefe.
-- **Bleibt nach Woche 5 zu viel Geld übrig?** Beim Bot war es so.
+- **Bleibt nach Woche 5 zu viel Geld übrig?** Beim Bot war es so. Seitdem kosten Anträge in der Laube Geld, je Woche etwas mehr. Stellt jemand welche, und lohnen sie sich?
 - **Ist das Freundschaftsende zu leicht?** Ein Bot, der täglich freundlich antwortet, liegt jede Woche an der Obergrenze der Beziehung.
 
 ## Vorschläge
 
-Noch nicht entschieden. Der empfohlene passt am besten zur Frage des Prototyps und nutzt, was schon da ist.
-
-### Empfohlen
-
-1. **Anträge stellen** (mittel). In der Laube liegt ein Formularblock. Gegen Gebühr lässt sich je Woche ein Antrag stellen, zum Beispiel „Ausnahme vom Abstandsgebot für ein Beet“ oder „Hecke, vorübergehend 5 cm mehr Meinungsfreiheit“. Frau Kowalke genehmigt, lehnt ab oder genehmigt etwas anderes als beantragt.
-   *Warum:* Regeln umgehen wird zur eigenen Spielhandlung, und übriges Geld bekommt ab Woche 5 einen Zweck.
-   *Achtung:* Ein Antrag darf Regeln nur lockern, sonst gehen Kombinationen nicht mehr auf.
+Noch nicht entschieden.
 
 ### Kleinere Ergänzungen
 
@@ -62,6 +56,14 @@ Alle Werte stehen unter `SEASON` in `src/js/balance.js`:
 - **Schwierigkeit ab Woche 4:** Der dritte Nachtrag kommt dazu, dafür gibt es täglich 2 Energie und eine Portion Kompost mehr (`PRACTICE`). Die Wochen 1 bis 3 galten im ersten Test als „relativ schwer, aber ok“.
 - **Zweites Sammelziel:** Ab Woche 5 braucht Günther 100 € (`PUMPKIN_FUND`).
 - **Ausgänge:** Bedingungen unter `ENDINGS`, die Reihenfolge in `ending()` in `game.js`.
+
+### Anträge
+
+Alle Werte stehen unter `APPLICATIONS` in `src/js/balance.js`:
+
+- **Nur lockern:** Eine Ausnahme verschärft nie eine Regel, sonst gehen Kombinationen von Nachträgen nicht mehr auf.
+- **Ein Antrag je Woche,** in beiden Modi. Die Entscheidung fällt sofort, die Gebühr ist in jedem Fall weg.
+- **Beziehung zählt:** Je besser sie ist, desto eher genehmigt Frau Kowalke genau das Beantragte. „Etwas anderes“ ist immer eine Ausnahme von einer Regel, die diese Woche gilt.
 
 ### Aushänge mit Wirkung
 
