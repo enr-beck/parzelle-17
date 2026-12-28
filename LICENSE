@@ -1,0 +1,44 @@
+Parzelle 17
+Copyright (c) 2026 enr-beck
+
+Der Programmcode steht unter der MIT-Lizenz (unten). Ausgenommen sind:
+
+1. Texte und Figuren. Alle Rechte vorbehalten. Dazu gehören sämtliche Texte
+   des Spiels in jeder Sprache, gleich in welcher Datei sie stehen, sowie die
+   Figuren wie Frau Kowalke mit Namen, Charakter und Aussehen, auch
+   auf Symbolen und Bildern und soweit der Programmcode sie zeichnet. Das Spiel
+   zu spielen und es dafür unverändert lokal zu starten, ist erlaubt.
+2. Die Schriften in public/fonts/. Für sie gilt die SIL Open Font License 1.1,
+   siehe public/fonts/LICENSE.txt.
+
+In English: The source code is licensed under the MIT License below. This does
+not cover (1) the game's texts, in any language and in whichever file they
+appear, and its characters, such as Frau Kowalke, including their
+names, personalities and appearance, also in icons and images and as drawn by
+the source code: all rights reserved, except that you may play the game and run
+it locally, unmodified, to do so; and (2) the fonts in public/fonts/, which are
+under the SIL Open Font License 1.1, see public/fonts/LICENSE.txt.
+
+-------------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2026 enr-beck
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
