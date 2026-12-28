@@ -13,7 +13,6 @@ Woran man es merkt: Der Aktenordner (Taste F) zeigt begonnene und abgeschlossene
 ## Geplant
 
 - **Mit Menschen testen** (kein Code). Drei bis fünf Leute ohne Erklärung spielen lassen. Kommt der Humor an? Wird die Bedienung verstanden? Wie lange dauert eine Woche wirklich?
-- **Übrige Texte abwechseln** (klein). Feste Sätze haben noch die Reaktionen auf Geschenke, das Kürbisgespräch und in der Einzelwoche der Bescheid sowie die Kommentare zu den Nachträgen. In der Saison wechseln Bescheide und Nachtragskommentare schon. Bei den Zurufen vom Zaun gibt es nur wenige Fassungen.
 - **Hecke schwieriger machen** (klein). In der Einzelwoche genügen zwei Schnitte. Vorschlag: `HEDGE_GROWTH` in `src/js/balance.js` von 4 auf 6 erhöhen. Dann braucht es drei Schnitte (1,51 m ohne Schnitt, 1,21 m mit drei), und der Mindestsichtschutz bleibt erreichbar. Der Wert gilt auch in der Saison. Die Wochen 1 bis 3 galten dort schon als „relativ schwer“, deshalb vielleicht nur für die Einzelwoche.
 
 ## Zu klären
