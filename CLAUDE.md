@@ -30,6 +30,7 @@ npm start                          # http://localhost:8017/, baut bei jedem Lade
 npm run build                      # nach dist/ (nicht einchecken)
 node tests/rules.js                # ein Testskript
 node tests/weeks.js lazy loud      # einzelne Läufe, geht auch bei season.js
+npm run screenshots                # Bilder für das README, nach dist/screenshots/
 npm test                           # alles nacheinander, 8 bis 10 Minuten
 ```
 
@@ -53,5 +54,6 @@ Branches bekommen sprechende Namen, die den Inhalt der Änderung nennen, zum Bei
 - **`src/js/legacy-saves.js` enthält absichtlich deutsche Wörter.** Das sind Daten alter Spielstände. Nicht übersetzen und nicht um neue Felder ergänzen.
 - **Textlisten nur am Ende ergänzen,** nie umsortieren oder kürzen: Der Spielstand merkt sich Positionen in `conversations.js` und in `TEXTS.inspection`.
 - **`sw.js` muss unter derselben Adresse bleiben** und die Nachricht `"uebernehmen"` weiter verstehen. Sonst bekommen installierte Apps keine neue Fassung.
+- **README-Bilder nie einchecken.** `scripts/screenshots.js` nimmt sie bei jeder Veröffentlichung neu auf. Es setzt den Spielstand direkt: Wer Felder in `state`, Kennungen oder den Startbildschirm umbaut, führt `npm run screenshots` aus und sieht sich die Bilder an. Schlägt es fehl, wird nichts veröffentlicht. Zeigt das Spiel etwas Neues, das ins README gehört, dort eine Aufnahme ergänzen.
 - Neue Skripte nur per `import` einbinden. Die Dateiliste für das Spielen ohne Netz entsteht beim Build von selbst.
 - Die Handygrenzen (560 px breit, 500 px hoch) stehen in `style.css` und als `COMPACT` in `game.js`. Beide gemeinsam ändern.
