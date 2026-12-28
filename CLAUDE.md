@@ -25,6 +25,7 @@ Feste Begriffe, damit nicht zwei Namen für dasselbe entstehen:
 | Vereinsordnung | `bylaws` | Tischfonds | `fund` |
 | Aushang mit Wirkung | `noticeEffects` | Bescheid als Bild | `certificate` |
 | Vorlesestunde | `reading` | Lesezeichen | `books` |
+| Geräuschkulisse | `ambience` | | |
 
 ## Befehle
 

@@ -43,7 +43,6 @@ Noch nicht entschieden. Der empfohlene passt am besten zur Frage des Prototyps u
 ### Komfort
 
 9. **Gemächliche Uhr** (klein). Eine Einstellung, mit der die Uhr halb so schnell läuft oder beim Stehen anhält. Für alle, die lieber lesen und gestalten als sich beeilen.
-11. **Geräuschkulisse** (klein bis mittel). Leise Amsel, Wind und Grillen am Abend, im Browser erzeugt und ohne Tondateien. In der Mittagsruhe wird es hörbar still.
 
 ### Später, falls die Saison ankommt
 

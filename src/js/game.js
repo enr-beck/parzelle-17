@@ -2,6 +2,7 @@
 import { BALANCE } from "./balance.js";
 import { LANGUAGE, TEXTS, TEXT_POOL, SEASON_TEXTS, UI, otherLanguage, switchLanguage } from "./language.js";
 import { MAP, Draw } from "./graphics.js";
+import { createAmbience, soundscape, playCan, playShears } from "./sound.js";
 import { drawCertificate, toFile, canShare, share } from "./certificate.js";
 import { pack, unpack, handOver, download } from "./transfer.js";
 
@@ -157,14 +158,27 @@ function recordFolder(back) {
 }
 
 /* ---------- Ton ---------- */
-let ac, sound = true; try { sound = localStorage.getItem("parzelle17.sound") !== "off"; } catch (e) { }
+const SOUND_MODES = ["on", "effects", "off"]; // alles, ohne Geräuschkulisse, stumm
+let ac, ambience, sound = "on"; try { const s = localStorage.getItem("parzelle17.sound"); if (SOUND_MODES.includes(s)) sound = s; } catch (e) { /* ohne Speicher spielbar */ }
+function wakeAudio() { // Browser erlauben Ton erst nach einer Eingabe
+  if (sound === "off" || document.hidden) return;
+  try { ac = ac || new AudioContext(); if (ac.state !== "running") ac.resume().catch(() => { }); } catch (e) { /* Ton ist Zugabe */ }
+}
+["click", "pointerup", "keydown"].forEach(e => addEventListener(e, wakeAudio));
+document.addEventListener("visibilitychange", () => { if (document.hidden) ac?.suspend(); else if (ac) wakeAudio(); }); // im Hintergrund ist Ruhe
+const ambienceVolume = () => sound !== "on" || startShown ? 0 : CONFIG.AMBIENCE.volume * (open || locked ? CONFIG.AMBIENCE.dialogShare : 1);
+const soundLevels = () => soundscape({ clock: state.clock, quiet: isQuiet(), choir: choirSings() });
+function ambienceTick() {
+  if (ac?.state !== "running") return;
+  try { ambience = ambience || createAmbience(ac); ambience.update(soundLevels(), ambienceVolume()); } catch (e) { /* Ton ist Zugabe */ }
+}
 function playSound(kind) {
-  if (!sound) return;
+  if (sound === "off") return;
   try {
-    ac = ac || new AudioContext(); if (ac.state === "suspended") ac.resume();
+    wakeAudio(); if (!ac) return;
     const p = (f, g, d, type = "sine", v = .08, w = 0) => { const o = ac.createOscillator(), l = ac.createGain(), t = ac.currentTime + w; o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(g, t + d); l.gain.setValueAtTime(v, t); l.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(l).connect(ac.destination); o.start(t); o.stop(t + d); };
-    ({ hoe: () => p(150, 55, .13, "triangle", .3), can: () => [0, .05, .1, .15].forEach(w => p(700 + Math.random() * 600, 420, .07, "sine", .05, w)), seed: () => [0, .06, .12].forEach(w => p(420, 300, .05, "triangle", .1, w)),
-      shears: () => [0, .09].forEach(w => p(2100, 900, .05, "square", .035, w)), harvest: () => [523, 659, 784].forEach((f, i) => p(f, f, .14, "triangle", .1, i * .06)), money: () => [988, 1319].forEach((f, i) => p(f, f, .16, "sine", .08, i * .07)),
+    ({ hoe: () => p(150, 55, .13, "triangle", .3), can: () => playCan(ac), seed: () => [0, .06, .12].forEach(w => p(420, 300, .05, "triangle", .1, w)),
+      shears: () => playShears(ac), harvest: () => [523, 659, 784].forEach((f, i) => p(f, f, .14, "triangle", .1, i * .06)), money: () => [988, 1319].forEach((f, i) => p(f, f, .16, "sine", .08, i * .07)),
       anger: () => [0, .14].forEach(w => p(310, 190, .13, "sawtooth", .07, w)), talk: () => [0, .08, .15].forEach(w => p(260 + Math.random() * 90, 230, .06, "triangle", .08, w)), reject: () => p(170, 130, .1, "triangle", .1),
       stamp: () => p(110, 40, .2, "triangle", .4), night: () => [392, 330, 262].forEach((f, i) => p(f, f, .35, "sine", .08, i * .2)) })[kind]();
   } catch (e) { /* Ton ist Zugabe */ }
@@ -882,8 +896,8 @@ map.addEventListener("pointermove", e => {
 map.addEventListener("pointerleave", () => mouse = null);
 $("bylaws").onclick = bylaws;
 $("records").onclick = () => { if (active && !open && !locked) recordFolder(); };
-const soundButton = () => $("sound").textContent = sound ? UI.sound.on : UI.sound.off; soundButton();
-$("sound").onclick = () => { sound = !sound; soundButton(); try { localStorage.setItem("parzelle17.sound", sound ? "on" : "off"); } catch (e) { } playSound("money"); };
+const soundButton = () => $("sound").textContent = UI.sound[sound]; soundButton();
+$("sound").onclick = () => { sound = SOUND_MODES[(SOUND_MODES.indexOf(sound) + 1) % SOUND_MODES.length]; soundButton(); try { localStorage.setItem("parzelle17.sound", sound); } catch (e) { /* ohne Speicher spielbar */ } if (sound === "off") ac?.suspend(); else playSound("money"); };
 
 /* ---------- Anzeige ---------- */
 function icon(drawIcon) { const c = document.createElement("canvas"); c.width = c.height = 102; const x = c.getContext("2d"); x.scale(3, 3); drawIcon(x); return c; }
@@ -1006,7 +1020,7 @@ function frame(ms) {
   if (active && !open && !locked) { step(dt); if (state.walking && !REDUCED_MOTION.matches && (dustIn -= dt) < 0) { dustIn = .16; spawnParticle(state.x - state.facing * 6, state.y, "#e3d3a4", 16, "dust"); } }
   wobble.l = Math.max(0, wobble.l - dt * 2);
   particles = particles.filter(p => { p.x += p.vx * dt; p.y += p.vy * dt; if (p.kind !== "dust") p.vy += (p.kind === "leaf" ? 120 : 260) * dt; return (p.l -= dt) > 0; }); floatingTexts = floatingTexts.filter(p => { p.y -= 28 * dt; return (p.l -= dt) > 0; });
-  cameraTick(dt); draw(t); tick();
+  cameraTick(dt); draw(t); tick(); ambienceTick();
 }
 
 /* ---------- Start ---------- */
@@ -1028,5 +1042,6 @@ setInterval(save, 5000); requestAnimationFrame(frame);
 
 // Für Tests und Ausbalancieren in der Browserkonsole
 Object.assign(window, { BALANCE, TEXTS, TEXT_POOL, SEASON_TEXTS });
-window.parzelle17 = { get state() { return state; }, get dialogOpen() { return !!open; }, get startScreen() { return startShown; }, camera, neighbor: NPC, evaluateGarden, render, get records() { return records; } };
+window.parzelle17 = { get state() { return state; }, get dialogOpen() { return !!open; }, get startScreen() { return startShown; }, camera, neighbor: NPC, evaluateGarden, render, get records() { return records; },
+  get sound() { return { mode: sound, state: ac?.state, levels: soundLevels(), volume: ambienceVolume() }; } };
 })();
