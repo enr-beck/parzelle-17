@@ -2,6 +2,7 @@
 import { BALANCE } from "./balance.js";
 import { LANGUAGE, TEXTS, TEXT_POOL, SEASON_TEXTS, UI, otherLanguage, switchLanguage } from "./language.js";
 import { MAP, Draw } from "./graphics.js";
+import { pack, unpack, handOver } from "./transfer.js";
 
 (() => {
 const CONFIG = BALANCE, M = MAP, WEEK_KEY = "parzelle17.week.v2", SEASON_KEY = "parzelle17.season.v2", FIELD_COUNT = M.COLS * M.ROWS;
@@ -28,8 +29,9 @@ function newState() {
     tool: "hoe", selectedCrop: "radish", x: 220, y: 330, steps: {}, extraRules: [], noticeEffects: {}, counters: { red: 0, watering: 0 }, stats: { harvest: 0, gifts: 0, income: 0 } };
 }
 function save(always) { if (state && (active || always === true)) try { localStorage.setItem(state.season ? SEASON_KEY : WEEK_KEY, JSON.stringify(state)); } catch (e) { /* ohne Speicher spielbar */ } }
-function load(key = WEEK_KEY) {
-  try { const s = JSON.parse(localStorage.getItem(key)); if (!s || s.v !== 2 || s.fields.length !== FIELD_COUNT || (key === SEASON_KEY) !== !!s.season) return null; s.extraRules = (s.extraRules || []).filter(id => EXTRA_RULES[id] && CONFIG.EXTRA_RULES[id]); s.counters = s.counters || { red: 0, watering: 0 }; s.texts = s.texts || FIRST_TEXTS();
+function load(key = WEEK_KEY, text) { // text: Stand aus einer Datei statt aus dem Speicher
+  try { const s = JSON.parse(text ?? localStorage.getItem(key)); if (!s || s.v !== 2 || s.fields.length !== FIELD_COUNT || (key === SEASON_KEY) !== !!s.season) return null; s.extraRules = (s.extraRules || []).filter(id => EXTRA_RULES[id] && CONFIG.EXTRA_RULES[id]); s.counters = s.counters || { red: 0, watering: 0 }; s.texts = s.texts || FIRST_TEXTS();
+    const granted = s.application?.granted; if (granted && (!CONFIG.APPLICATIONS.EASING[granted] || (EXTRA_RULES[granted] && !s.extraRules.includes(granted)))) s.application.granted = null; // Regel gibt es nicht mehr
     s.noticeEffects = Object.fromEntries(Object.entries(s.noticeEffects || {}).filter(([, [id]]) => CONFIG.NOTICE_EFFECTS[id])); return s; } catch (e) { return null; }
 }
 /* Es liegt ein Stand da, der sich nicht laden lässt: beschädigt, aus einer anderen Fassung oder noch unter dem alten Schlüssel „…v1“ */
@@ -285,10 +287,28 @@ function pumpkinTalk() {
     { t: UI.pumpkin.nothing }] });
 }
 function gap() {
+  if (isReadingTime()) return readingHour();
+  if (state.pumpkin === "friend") return toast(fill(state.day !== CONFIG.READING.day ? TEXTS.reading.otherDay : state.read ? TEXTS.reading.done : state.clock < CONFIG.READING.from ? TEXTS.reading.early : TEXTS.reading.late, readingValues()));
   if (state.pumpkin !== "unknown") return toast(TEXTS.gapKnown);
   if (!isQuiet()) return dialog({ title: UI.pumpkin.gapTitle, image: "caught", text: TEXTS.gapAwake, options: [{ t: UI.pumpkin.gapNothing }] });
   state.pumpkin = "discovered"; playSound("harvest");
   dialog({ title: UI.pumpkin.foundTitle, image: "pumpkin", text: TEXTS.gapQuiet, options: [{ t: UI.pumpkin.foundDone }] });
+}
+/* Günther vorlesen: dienstags an der losen Latte. Die Lesezeichen (Buch -> gelesene Kapitel) liegen in der Saison im Spielstand,
+   bei Einzelwochen im Aktenordner, damit die Geschichte in der nächsten Woche weitergeht. */
+const isReadingTime = () => state.pumpkin === "friend" && !state.read && state.day === CONFIG.READING.day && state.clock >= CONFIG.READING.from && state.clock < CONFIG.READING.to;
+const readingValues = () => ({ from: UI.hour(clockTime(CONFIG.READING.from)), day: CONFIG.READING.day });
+const bookmarks = () => { const o = state.season || records; return o.books = o.books || {}; };
+function readingHour() {
+  const T = UI.reading, B = TEXTS.reading.books, read = bookmarks();
+  const hint = id => { const n = read[id] || 0, all = B[id].chapters.length; return n && n % all === 0 ? T.again : T.chapter(n % all + 1, all); };
+  dialog({ title: T.title, image: "pumpkin", text: TEXTS.reading.intro, options: [...Object.keys(B).map(id => ({ t: B[id].name, h: hint(id), f: () => readChapter(id) })), { t: T.nothing }] });
+}
+function readChapter(id) {
+  const T = UI.reading, R = CONFIG.READING, book = TEXTS.reading.books[id], read = bookmarks(), all = book.chapters.length, i = (read[id] || 0) % all, before = state.energy;
+  read[id] = (read[id] || 0) + 1; state.read = true; saveRecords(); playSound("talk");
+  state.clock = Math.min(state.clock + R.minutes, dayEnd()); state.energy = Math.min(Math.max(before, maxEnergy()), before + R.energy);
+  dialog({ title: T.heading(book.name, i + 1), image: "pumpkin", text: `${book.chapters[i]}<p>${T.cake(state.energy - before)}</p>`, options: [{ t: i === all - 1 ? T.close : T.bookmark }] });
 }
 function compost() {
   if (state.compost) return toast(UI.compost.resting);
@@ -348,6 +368,7 @@ function sleep() {
     if (grown) z.unshift(T.grown(grown));
     if (thirsty) z.push(T.thirsty(thirsty));
     if (ripe) z.push(T.ripe(ripe));
+    if (state.pumpkin === "friend" && state.day === CONFIG.READING.day) z.push(fill(TEXTS.reading.morning, readingValues()));
     dialog({ title: T.title(state.day, CONFIG.DAYS), text: dayText("notices") + effectHtml() + `<p>${z.join(" ")}</p>`, options: [{ t: T.noted }] });
   }, 750);
 }
@@ -411,6 +432,7 @@ function verdict() {
 /* state.season gibt es nur in der Saison. phase dort: playing, ended (Bescheid), transition (Wochenwechsel), finale (Rückblick), finished, lost.
    paused steht nur noch in Ständen aus der Zeit, als die Saison nach Woche 3 ruhte: Sie gehen mit der nächsten Woche weiter. */
 const rememberMode = m => { try { localStorage.setItem("parzelle17.mode", m); } catch (e) { /* ohne Speicher spielbar */ } };
+const rememberedMode = () => { try { return localStorage.getItem("parzelle17.mode"); } catch (e) { return null; /* ohne Speicher spielbar */ } };
 const relationshipCap = () => SEASON.RELATIONSHIP_CAPS[state.season.week - 1];
 function updateCrops() { crops = BASE_CROPS.concat(state.season ? state.season.unlocked.filter(x => CROP[x]) : []); crops.forEach(s => state.stock[s] = state.stock[s] || 0); }
 function newSeason() {
@@ -448,24 +470,28 @@ const newSeasonOption = back => restartOption(UI.restart.season, UI.restart.seas
 /* Liegt über dem eigenen Garten. Woche und Saison haben getrennte Spielstände, jede Karte zeigt ihren. */
 let startShown = false;
 const startOption = () => ({ t: UI.start.screen, h: UI.start.screenHint, f: showStart });
+const weekStatus = s => s.phase === "ended" ? UI.start.last(TEXTS.outcomes[s.outcome].title) : UI.start.status(s.day, CONFIG.DAYS, clockTime(s.clock));
+function seasonStatus(s) {
+  const w = s.season.week; if (s.phase === "finished") return UI.start.last(SEASON_TEXTS.endings[s.season.ending].title);
+  return { playing: UI.start.seasonStatus(w, s.day, CONFIG.DAYS, clockTime(s.clock)), ended: UI.start.ended(w), transition: UI.start.transition(w), paused: UI.start.waiting(w + 1), finale: UI.start.finale, lost: UI.start.seasonLost }[s.phase];
+}
 function weekCard() {
   const s = load(), k = { id: "week", title: UI.start.week, text: UI.start.weekText(CONFIG.DAYS), image: c => ["radish", "lettuce", "tomato"].forEach((a, i) => Draw.plant(c, a, 1, 34 + i * 52, 72)) };
   if (!s) return { ...k, status: isIncompatible(WEEK_KEY) && TEXTS.incompatibleSave, choices: [{ t: UI.start.weekBegin, f: newWeek }] };
-  if (s.phase === "ended") return { ...k, status: UI.start.last(TEXTS.outcomes[s.outcome].title), choices: [{ t: UI.start.weekNew, f: newWeek }, { t: UI.start.lastVerdict, f: () => openWeek(s) }] };
-  return { ...k, status: UI.start.status(s.day, CONFIG.DAYS, clockTime(s.clock)), choices: [{ t: UI.start.resume, f: () => openWeek(s) }, newWeekOption(showStart)] };
+  if (s.phase === "ended") return { ...k, status: weekStatus(s), choices: [{ t: UI.start.weekNew, f: newWeek }, { t: UI.start.lastVerdict, f: () => openWeek(s) }] };
+  return { ...k, status: weekStatus(s), choices: [{ t: UI.start.resume, f: () => openWeek(s) }, newWeekOption(showStart)] };
 }
 function seasonCard() {
   const s = load(SEASON_KEY), k = { id: "season", title: UI.start.season, text: UI.start.seasonText(SEASON.WEEKS), image: c => { Draw.decor(c, "bench", 58, 70); Draw.decor(c, "pot", 116, 70); } };
-  if (!s || s.phase === "lost") return { ...k, status: s ? UI.start.seasonLost : isIncompatible(SEASON_KEY) && TEXTS.incompatibleSave, choices: [{ t: UI.start.seasonBegin, f: newSeason }] };
-  if (s.phase === "finished") return { ...k, status: UI.start.last(SEASON_TEXTS.endings[s.season.ending].title), choices: [{ t: UI.start.seasonNew, f: newSeason }, { t: UI.start.lastSeason, f: () => openSeason(s) }] };
-  const w = s.season.week, status = { playing: UI.start.seasonStatus(w, s.day, CONFIG.DAYS, clockTime(s.clock)), ended: UI.start.ended(w), transition: UI.start.transition(w), paused: UI.start.waiting(w + 1), finale: UI.start.finale }[s.phase];
-  return { ...k, status, choices: [{ t: UI.start.seasonResume, f: () => openSeason(s) }, newSeasonOption(showStart)] };
+  if (!s || s.phase === "lost") return { ...k, status: s ? seasonStatus(s) : isIncompatible(SEASON_KEY) && TEXTS.incompatibleSave, choices: [{ t: UI.start.seasonBegin, f: newSeason }] };
+  if (s.phase === "finished") return { ...k, status: seasonStatus(s), choices: [{ t: UI.start.seasonNew, f: newSeason }, { t: UI.start.lastSeason, f: () => openSeason(s) }] };
+  return { ...k, status: seasonStatus(s), choices: [{ t: UI.start.seasonResume, f: () => openSeason(s) }, newSeasonOption(showStart)] };
 }
 function showStart() {
-  if (active) save(); active = false; let mode; try { mode = localStorage.getItem("parzelle17.mode"); } catch (e) { /* ohne Speicher spielbar */ }
+  if (active) save(); active = false; const mode = rememberedMode();
   const season = load(SEASON_KEY); state = mode === "season" && season || load() || season || newState(); updateCrops(); NPC.y = 300; shout.call = null; target = null; keys.clear(); $("toasts").textContent = ""; render();
-  const cards = [weekCard(), seasonCard()], recordsButton = { t: UI.records.button, f: () => recordFolder(showStart) }, languageButton = { t: UI.otherLanguage, f: switchLanguage }, guideButton = { t: UI.guide.button, f: () => guide(showStart) };
-  open = [...cards.map(k => k.choices[0]), ...cards.map(k => k.choices[1]).filter(Boolean), recordsButton, languageButton, guideButton]; openSince = performance.now(); // Tasten 1 und 2 wählen den Modus
+  const cards = [weekCard(), seasonCard()], recordsButton = { t: UI.records.button, f: () => recordFolder(showStart) }, languageButton = { t: UI.otherLanguage, f: switchLanguage }, guideButton = { t: UI.guide.button, f: () => guide(showStart) }, transferButton = { t: UI.transfer.button, f: transfer };
+  open = [...cards.map(k => k.choices[0]), ...cards.map(k => k.choices[1]).filter(Boolean), recordsButton, languageButton, guideButton, transferButton]; openSince = performance.now(); // Tasten 1 und 2 wählen den Modus
   const makeButton = (o, className) => { const b = document.createElement("button"); b.type = "button"; b.className = className; b.textContent = o.t; b.onclick = () => choose(open.indexOf(o)); return b; };
   $("start-choices").replaceChildren(...cards.map(k => {
     const d = document.createElement("article"), c = document.createElement("canvas"), h = document.createElement("h3"), p = document.createElement("p"), n = document.createElement("p"); d.id = "start-" + k.id;
@@ -473,12 +499,54 @@ function showStart() {
     d.append(c, h, p, ...(k.status ? [n] : []), makeButton(k.choices[0], "primary"), ...(k.choices[1] ? [makeButton(k.choices[1], "secondary")] : [])); return d;
   }));
   const toggle = makeButton(languageButton, ""); toggle.id = "language"; toggle.lang = otherLanguage;
-  $("start-footer").replaceChildren(makeButton(guideButton, ""), makeButton(recordsButton, ""), toggle, $("app")); // „Installieren“ und „Update laden“ gehören auch hierher
+  $("start-footer").replaceChildren(makeButton(guideButton, ""), makeButton(recordsButton, ""), makeButton(transferButton, ""), toggle, $("app")); // „Installieren“ und „Update laden“ gehören auch hierher
   $("dialog").hidden = true; $("start").hidden = false; $("start").scrollTop = 0; $("start").inert = false; startShown = true; document.body.classList.add("start"); resize();
   if (!TOUCH.matches) $("start-" + (mode === "season" ? "season" : "week")).querySelector(".primary").focus({ preventScroll: true });
 }
 function hideStart() {
   if (!startShown) return; startShown = false; $("start").hidden = true; document.body.classList.remove("start"); document.querySelector(".buttons").prepend($("app")); resize();
+}
+
+/* ---------- Spielstand mitnehmen ---------- */
+/* Vom Startbildschirm aus: Beide Spielstände und der Aktenordner gehen als Datei auf ein anderes Gerät (transfer.js) */
+function transfer() {
+  const T = UI.transfer, content = { mode: rememberedMode(), week: load(), season: load(SEASON_KEY), records }, empty = !content.week && !content.season && !records.started && !records.season.started;
+  const options = [
+    { t: T.export, h: empty ? T.exportEmpty : T.exportHint, disabled: empty, f: () => {
+      const shown = transfer(); handOver(pack(content), TOUCH.matches).then(way => { if (way && open === shown) dialog({ title: T.exportedTitle, text: T[way] + T.exported, options: [{ t: T.done, f: showStart }] }); }); } },
+    { t: T.import, h: T.importHint, f: () => { transfer(); $("save-file").value = ""; $("save-file").click(); } },
+    { t: UI.back, f: showStart }];
+  dialog({ title: T.title, text: T.text, options }); return options;
+}
+$("save-file").onchange = async () => { const file = $("save-file").files[0], d = file && await unpack(file); if (file && startShown) receive(d); };
+const transferFailed = text => dialog({ title: UI.transfer.failedTitle, text, options: [{ t: UI.back, f: transfer }] });
+function readRecords(a) { return a && Array.isArray(a.weeks) ? { ...emptyRecords(), ...a } : null; }
+const fitsRecords = r => [...r.weeks, ...r.season.weeks].every(x => TEXTS.outcomes[x.outcome] && Array.isArray(x.rules));
+const contentList = c => `<ul class="situation">${[[UI.start.week, c.week && weekStatus(c.week)], [UI.start.season, c.season && seasonStatus(c.season)], [UI.records.button, c.records && UI.transfer.verdicts(c.records.weeks.length + c.records.season.weeks.length)]]
+  .map(([name, t]) => `<li><b>${name}:</b> ${t || UI.transfer.missing}</li>`).join("")}</ul>`;
+function receive(d) { // erst prüfen und zeigen, was ersetzt wird, dann übernehmen
+  const T = UI.transfer; if (!d) return transferFailed(T.unknownFile);
+  const part = (key, x) => x ? load(key, JSON.stringify(x)) : null, here = { week: load(), season: load(SEASON_KEY), records };
+  let file, inFile; try {
+    file = { mode: d.mode, week: part(WEEK_KEY, d.week), season: part(SEASON_KEY, d.season), records: readRecords(d.records) };
+    if ((d.week && !file.week) || (d.season && !file.season) || !file.records || !fitsRecords(file.records)) return transferFailed(T.otherVersion);
+    inFile = contentList(file);
+  } catch (e) { return transferFailed(T.otherVersion); }
+  const saved = new Date(d.saved), empty = !here.week && !here.season && !records.weeks.length && !records.season.weeks.length;
+  const no = { t: T.no, f: transfer }, yes = { t: T.yes, f: () => takeOver(file) };
+  dialog({ title: T.receiveTitle, text: `<h3>${T.inFile(isNaN(saved) ? "" : saved.toLocaleString(T.locale, { dateStyle: "medium", timeStyle: "short" }))}</h3>${inFile}${empty ? "" : `<h3>${T.here}</h3>${contentList(here)}<p>${T.replace}</p>`}`, options: empty ? [yes, no] : [no, yes] });
+}
+function takeOver(file) { // was die Datei nicht enthält, bleibt auf diesem Gerät, wie es ist
+  const T = UI.transfer, entries = [[WEEK_KEY, file.week], [SEASON_KEY, file.season], [RECORDS_KEY, file.records]].filter(([, x]) => x), recordsBefore = records; let before = [];
+  try {
+    before = entries.map(([key]) => [key, localStorage.getItem(key)]);
+    entries.forEach(([key, x]) => localStorage.setItem(key, JSON.stringify(x))); records = file.records; if (file.mode === "week" || file.mode === "season") rememberMode(file.mode);
+    showStart(); // zeichnet den neuen Garten: Scheitert das, kommt der alte Stand zurück
+  } catch (e) {
+    records = recordsBefore; try { before.forEach(([key, x]) => x === null ? localStorage.removeItem(key) : localStorage.setItem(key, x)); } catch (e) { /* ohne Speicher spielbar */ }
+    showStart(); return transferFailed(T.failed);
+  }
+  dialog({ title: T.receivedTitle, text: T.received, options: [{ t: T.toGarden, f: showStart }] });
 }
 
 /* ---------- Saison: Nachträge und Texte der Woche ---------- */
@@ -544,7 +612,7 @@ function nextWeek() {
   state.hedge = Math.max(state.hedge + CONFIG.HEDGE_GROWTH, SEASON.MONDAY_HEDGE_MIN); state.relationship = Math.max(0, state.relationship + SEASON.RELATIONSHIP_WEEK_CHANGE);
   const subsidy = state.money < SEASON.MONDAY_MONEY_MIN; if (subsidy) state.money = SEASON.MONDAY_MONEY_MIN;
   Object.assign(state, { phase: "transition", day: 1, clock: CONFIG.DAY_START, energy: maxEnergy(), disturbances: 0, talked: false, gifts: 0, compost: false, counters: { red: 0, watering: 0 }, stats: { harvest: 0, gifts: 0, income: 0 }, filed: false, x: M.HUT.tx, y: M.HUT.ty + 8 });
-  delete state.outcome; delete state.application; q.satToday = false; NPC.y = 300; NPC.resting = false; shout.call = null; warnedDay = 0;
+  delete state.outcome; delete state.application; delete state.read; q.satToday = false; NPC.y = 300; NPC.resting = false; shout.call = null; warnedDay = 0;
   const expired = drawAmendment(); state.texts = drawSeasonTexts(); state.noticeEffects = drawNoticeEffects(); state.monday = drawMonday();
   q.transition = { grown, overgrown, protectedCount, carriedOver: state.fields.filter(f => f.old).length, subsidy, expired }; saveRecords(); save(true);
 }
@@ -585,10 +653,14 @@ function turnPages(pages, { title, options, end }, i = 0) {
   if (i >= pages.length) return end();
   dialog({ title: pages[i].title || title, image: pages[i].image, text: fill(pages[i].text, { target: SEASON.TABLE_FUND, pumpkinTarget: SEASON.PUMPKIN_FUND }), options: i === pages.length - 1 && options || [{ t: UI.next, f: () => turnPages(pages, { title, options, end }, i + 1) }] });
 }
+function readingMemory() { // Zeile im Rückblick, falls Günther vorgelesen wurde
+  const read = bookmarks(), n = Object.values(read).reduce((a, x) => a + x, 0), M = TEXTS.reading.memory; if (!n) return "";
+  return `<li><b>${UI.reading.tuesdays}:</b> ${UI.quote(fill((read.novel || 0) >= TEXTS.reading.books.novel.chapters.length ? M.finished : n > 1 ? M.several : M.once, { n }))}</li>`;
+}
 function seasonFinale() {
   active = false; render(); const q = state.season, F = SEASON_TEXTS.finale, R = UI.review, l = situation(), c = q.chronicle, sum = k => c.reduce((a, x) => a + x[k], 0), decor = placedDecor().length;
   const facts = [[UI.verdict.harvests, sum("harvest")], [R.spotless, UI.verdict.warningsOf(c.filter(x => !x.violations).length, c.length)], [UI.verdict.warnings, q.warnings], [R.decor, decor], [R.donated, money(q.fund + (q.pumpkinFund || 0))]];
-  const memories = Object.entries(q.scenes).filter(([, x]) => SEASON_TEXTS.memories[x]).map(([week, x]) => `<li><b>${UI.records.week(week)}:</b> ${UI.quote(SEASON_TEXTS.memories[x])}</li>`).join("");
+  const memories = Object.entries(q.scenes).filter(([, x]) => SEASON_TEXTS.memories[x]).map(([week, x]) => `<li><b>${UI.records.week(week)}:</b> ${UI.quote(SEASON_TEXTS.memories[x])}</li>`).join("") + readingMemory();
   turnPages([
     { title: F.recordTitle, image: "stern", text: F.record + lookBack() + `<div class="checks">${facts.map(([name, n]) => `<span>${name}</span><span>${n}</span>`).join("")}</div>` },
     ...(memories ? [{ title: F.memoriesTitle, image: "mild", text: F.memories + `<ul class="situation">${memories}</ul>` }] : []),
@@ -699,7 +771,7 @@ function actionAt(z) {
   if (z.type === "hut") return { ok: true, free: true, t: T.hut, f: hut };
   if (z.type === "compost") return { ok: !state.compost, free: true, t: state.compost ? T.compostUsed : T.compost, f: compost };
   if (z.type === "kowalke") return { ok: true, free: true, t: isQuiet() ? UI.kowalke.resting : T.talk, f: talk };
-  if (z.type === "gap") return { ok: true, free: true, t: T.gap, f: gap };
+  if (z.type === "gap") return { ok: true, free: true, t: isReadingTime() ? T.readAloud : T.gap, f: gap };
   if (z.type === "fence") return { ok: true, free: true, t: T.fence, f: () => toast(TEXTS.fence[state.fenceView = ((state.fenceView ?? -1) + 1) % 3]) };
   if (z.type === "hedge") { if (w !== "shears") return { ok: false, t: T.needShears }; if (state.hedge - CONFIG.HEDGE_CUT < CONFIG.HEDGE_MINIMUM) return { ok: false, t: TEXTS.hedgeMin }; return { ok: true, loud: true, t: T.trim(CONFIG.HEDGE_CUT), f: () => { state.hedge -= CONFIG.HEDGE_CUT; for (let k = 0; k < 16; k++) spawnParticle(state.x + Math.random() * 60 - 30, 70 + Math.random() * 30, pick(["#6b9f43", "#88bd56", "#4d7d32"]), 90, "leaf"); } }; }
   if (z.type === "lawn") return decorAction(z);
@@ -865,7 +937,7 @@ function tick() { // häufig wechselnde Anzeige
 
 /* ---------- Bewegung, Frau Kowalke, Effekte ---------- */
 const NPC = { x: 840, y: 300, target: 300, wait: 1, resting: false, anger: 0, walking: false }, shout = { call: null, callTime: 0, next: 14 };
-let particles = [], floatingTexts = [], warnedDay = 0;
+let particles = [], floatingTexts = [], warnedDay = 0, invited = false;
 const spawnParticle = (x, y, f, v, kind) => particles.push({ x, y, f, kind, turn: Math.random() * 6, vx: (Math.random() - .5) * v, vy: -Math.random() * v, l: .6 }); // Arten: siehe Draw.particle
 const floatText = (t, x, y) => floatingTexts.push({ t, x, y, l: 1.2 });
 const showHearts = () => { for (let i = 0; i < 5; i++) floatingTexts.push({ t: "♥", x: NPC.x - 20 + i * 10, y: NPC.y - 60 - Math.random() * 16, l: 1 + Math.random() * .6, f: "#c8402c" }); };
@@ -894,6 +966,7 @@ function kowalkeTick(dt) {
   } else { NPC.y = M.LOUNGER_Y; if (shout.call && !shout.call.loud) shout.call = null; }
   shout.callTime -= dt; if (shout.callTime < 0) shout.call = null;
   if (state.clock >= quietFrom() - 40 && state.clock < quietFrom() && warnedDay !== state.day) { warnedDay = state.day; callOut(TEXTS.calls.beforeQuiet[0]); }
+  if (!isReadingTime()) invited = false; else if (!invited) { invited = true; callOut(TEXTS.reading.call); shout.callTime = 7; }
   shout.next -= dt; if (shout.next < 0 && !NPC.resting && !shout.call) { shout.next = 18 + Math.random() * 12; const R = TEXTS.calls; callOut(state.hedge > hedgeMax() && Math.random() < .7 ? fill(pick(R.hedge), { h: meters(state.hedge) }) : pick(state.relationship >= CONFIG.RELATIONSHIP_LENIENT ? R.nice.concat(R.general.slice(1, 3)) : R.general)); }
 }
 function step(dt) {

@@ -25,13 +25,7 @@ Woran man es merkt: Der Aktenordner (Taste F) zeigt begonnene und abgeschlossene
 
 ## Vorschläge
 
-Noch nicht entschieden. Die empfohlenen passen am besten zur Frage des Prototyps und nutzen, was schon da ist.
-
-### Empfohlen
-
-2. **Dienstags, 16 Uhr: Günther vorlesen** (mittel). Wer sich mit Günther angefreundet hat, darf dienstags (Tag 2) an der losen Latte vorlesen und wählt das Buch: Satzung, Samenkatalog oder Frau Kowalkes Kriminalroman. In der Saison geht die Geschichte jede Woche weiter.
-   *Warum:* Das Spiel verspricht die Vorlesestunde mehrmals, spielen kann man sie nicht. Eine Fortsetzungsgeschichte ist außerdem ein Grund für die nächste Woche.
-   *Achtung:* Darf nicht noch mehr Beziehungspunkte bringen, siehe „Zu klären“.
+Noch nicht entschieden.
 
 ### Kleinere Ergänzungen
 
@@ -44,12 +38,11 @@ Noch nicht entschieden. Die empfohlenen passen am besten zur Frage des Prototyps
 ### Komfort
 
 9. **Gemächliche Uhr** (klein). Eine Einstellung, mit der die Uhr halb so schnell läuft oder beim Stehen anhält. Für alle, die lieber lesen und gestalten als sich beeilen.
-10. **Spielstand mitnehmen** (klein bis mittel). Stand als Datei speichern und auf einem anderen Gerät laden. Die installierte App auf dem iPhone beginnt sonst ohne den Stand aus Safari.
 11. **Geräuschkulisse** (klein bis mittel). Leise Amsel, Wind und Grillen am Abend, im Browser erzeugt und ohne Tondateien. In der Mittagsruhe wird es hörbar still.
 
 ### Später, falls die Saison ankommt
 
-12. **Zweites Pachtjahr** (groß). Eine weitere Saison, die sich an den Ausgang der ersten erinnert: per Du mit Ingrid, im Zweiten Vorsitz mit eigenem Klemmbrett oder auf Probe. Erst sinnvoll, wenn Testspieler die acht Wochen freiwillig zu Ende spielen.
+12. **Weitere Pachtjahre** (groß je Jahr). Drei Saisons, die sich an den Ausgang der ersten erinnern: Der Zweite Vorsitz, Das nachgeholte Jubiläum und Das Sparjahr. Ausgearbeitet in [lease-years.md](lease-years.md). Erst sinnvoll, wenn Testspieler die acht Wochen freiwillig zu Ende spielen.
 
 ## Entschieden
 
@@ -60,6 +53,7 @@ Alle Werte stehen unter `SEASON` in `src/js/balance.js`:
 - **Ein Drittel bepflanzt:** Bestellt ist nur, was in der laufenden Woche gesät wurde. Pflanzen aus der Vorwoche bringen Ernte, zählen aber nicht. Leere Felder verwildern beim Wochenwechsel zur Hälfte.
 - **Geld:** Dekoration, dazu ein Tischfonds mit Bezug zur Geschichte. Die Spendendose nimmt jeden Betrag, damit ist auch der Nachtrag „Gemeinnützigkeit“ immer erfüllbar.
 - **Beziehung:** langsamerer Zuwachs, Obergrenze je Woche, Abkühlung beim Wochenwechsel. Ein übersehener Verstoß kostet Wohlwollen.
+- **Günther vorlesen:** bringt Marmorkuchen (2 Energie) und eine Fortsetzung, aber keine Beziehungspunkte. Der Kriminalroman hat fünf Kapitel: Wer sich erst in Woche 3 anfreundet, schafft ihn genau bis Woche 8. Die Werte stehen unter `READING`, weil es das Vorlesen auch in der Einzelwoche gibt.
 - **Kürbis als Druckmittel:** wirkt genau einmal je Saison.
 - **Schwierigkeit ab Woche 4:** Der dritte Nachtrag kommt dazu, dafür gibt es täglich 2 Energie und eine Portion Kompost mehr (`PRACTICE`). Die Wochen 1 bis 3 galten im ersten Test als „relativ schwer, aber ok“.
 - **Zweites Sammelziel:** Ab Woche 5 braucht Günther 100 € (`PUMPKIN_FUND`).
@@ -80,6 +74,10 @@ An ein bis zwei Tagen je Woche gilt der Aushang wirklich, in beiden Modi. Werte 
 - **Fünf Wirkungen:** Regen, offene Pforte, Chorprobe, mehr Kompost, Hitze. Regen und Hitze haben auch einen Nachteil.
 - **Klartext dazu:** Unter dem Aushang und unter „Ordnung“ steht, was gilt. Der Witz allein genügt nicht.
 - **Alles bleibt schaffbar:** Auch mit Regen reichen zwei Heckenschnitte, und Regen zählt nicht als Gießen außerhalb der Wasserzeiten.
+
+### Spielstand mitnehmen
+
+Der Stand wandert als Datei, weil es keinen Server gibt. Beim Einlesen ersetzt er den Stand auf dem Gerät, zusammengeführt wird nichts. Was die Datei nicht enthält, bleibt stehen.
 
 ### Bewusst nicht im Prototyp
 

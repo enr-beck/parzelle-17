@@ -87,6 +87,7 @@ export const BALANCE = {
   GIFTS_PER_DAY: 2,
   PUMPKIN_FRIENDSHIP: 25,
   PUMPKIN_LEVERAGE: -20,         // dafür deckt der Kürbis sicher einen Verstoß
+  READING: { day: 2, from: 16 * 60, to: 18 * 60, minutes: 60, energy: 2 }, // Günther vorlesen: Beginn zwischen from und to, dauert minutes. Bringt Kuchen (Energie), bewusst keine Beziehungspunkte
 
   /* ---------- Saisonmodus ----------
      Alles hier gilt nur in der Saison. Die Werte oben gelten in beiden Modi. */

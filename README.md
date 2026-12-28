@@ -25,6 +25,8 @@ Online: **https://enr-beck.github.io/parzelle-17/** (wird bei jedem Push auf `ma
 
 **Als App:** In Chrome und Edge auf „Installieren“ oben im Spiel klicken. Auf iPhone und iPad in Safari „Teilen“ und dann „Zum Home-Bildschirm“ wählen. Nach dem ersten Laden läuft das Spiel auch ohne Netz. Gibt es eine neue Version, erscheint der Knopf „Update laden“: Er startet das Spiel neu, der Spielstand bleibt erhalten. Ohne Klick kommt das Update, sobald das Spiel ganz geschlossen war.
 
+**Auf ein anderes Gerät:** „Gerät wechseln“ auf dem Startbildschirm macht aus Woche, Saison und Aktenordner eine Datei. Auf dem anderen Gerät liest derselbe Knopf sie wieder ein und zeigt vorher, was ersetzt wird. Das hilft auch auf dem iPhone, wo die installierte App ohne den Stand aus Safari beginnt: in Safari „Spielstand mitnehmen“ und „In Dateien sichern“, dann in der App einlesen. Von selbst gleichen sich Geräte nicht ab.
+
 Lokal, mit [Node.js](https://nodejs.org/) ab Version 22:
 
 ```bash
@@ -60,6 +62,7 @@ Spielstand und Aktenordner liegen im localStorage des Browsers. Einzelwoche (`pa
 | `src/js/game.js` | Spiellogik, Bedienung, Dialoge |
 | `src/js/language.js` | Wählt die Sprache und stellt die Texte bereit |
 | `src/js/graphics.js` | Vektorgrafik auf Canvas |
+| `src/js/transfer.js` | Spielstand als Datei verpacken, teilen und wieder auspacken |
 | `src/js/pwa.js` | Knöpfe „Installieren“ und „Update laden“ |
 | `src/js/sw.js` | Service Worker für das Spielen ohne Netz |
 | `src/js/texts/conversations.js` | Gespräche und Aushänge (Neues immer ans Ende einer Liste) |
@@ -72,6 +75,7 @@ Spielstand und Aktenordner liegen im localStorage des Browsers. Einzelwoche (`pa
 | `tests/` | Bots, die das Spiel im Browser durchspielen |
 | `CLAUDE.md` | Regeln und Stolperfallen für die Arbeit mit Claude Code, auch ein Wörterbuch der Namen |
 | `planning/backlog.md` | Backlog: geplante Aufgaben, offene Fragen und Vorschläge |
+| `planning/lease-years.md` | Konzepte für weitere Pachtjahre, noch nicht beschlossen |
 
 Ordner, Dateien und alle Namen im Code sind englisch. Deutsch sind die Kommentare und diese Dokumentation. Die Texte im Spiel gibt es in beiden Sprachen.
 
@@ -100,11 +104,12 @@ npm test
 
 | Skript | Prüft | Dauer |
 |---|---|---|
-| `node tests/rules.js` | Zusatzregeln, Anträge, Aushänge mit Wirkung, Aktenordner, Spielanleitung, unvollständige Spielstände | etwa 25 Sekunden |
+| `node tests/rules.js` | Zusatzregeln, Anträge, Aushänge mit Wirkung, Aktenordner, Spielanleitung, Vorlesestunde, unvollständige Spielstände | etwa 25 Sekunden |
 | `node tests/texts.js` | Vier Wochen ohne wiederholte Texte | gut 1 Minute |
 | `node tests/weeks.js` | Ganze Wochen bis zu allen fünf Ausgängen | 4 bis 5 Minuten |
-| `node tests/season.js` | Alle acht Saisonwochen, Übergang, Freischaltungen, Nachträge, Abmahnungen, Finale mit allen Ausgängen | etwa 4 bis 5 Minuten |
+| `node tests/season.js` | Alle acht Saisonwochen, Übergang, Freischaltungen, Nachträge, Abmahnungen, Fortsetzungsgeschichte, Finale mit allen Ausgängen | etwa 4 bis 5 Minuten |
 | `node tests/incompatible-saves.js` | Hinweis bei Spielständen, die nicht mehr passen | wenige Sekunden |
+| `node tests/transfer.js` | Spielstand mitnehmen: Datei erzeugen, einlesen, falsche Dateien ablehnen | wenige Sekunden |
 | `node tests/language.js` | Übersetzung vollständig, Sprachwahl, eine Woche in beiden Modi und das Finale auf Englisch | gut 1 Minute |
 | `node tests/mobile.js` | Handyansicht hochkant und quer, nur mit Tippen und Wischen | etwa 20 Sekunden |
 | `node tests/pwa.js` | Veröffentlichte Dateien vollständig, Start ohne Netz, Wechsel auf eine neue Fassung | wenige Sekunden |

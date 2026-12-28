@@ -122,6 +122,19 @@ export const UI_EN = {
     ended: week => `Week ${week}: the ruling is in`, transition: week => `Week ${week} begins`, waiting: week => `Week ${week} awaits`, finale: "The season’s ruling is in",
     welcome: "Welcome back. Your file was still on the table.",
   },
+  transfer: {
+    button: "Switch device", title: "Transfer of the File", locale: "en-GB",
+    text: "<p>Your progress is held on this device only. For the transfer it is turned into a document: take it with you here, read it in on the other device. Week, season and folder are included.</p><p>Thereafter each device keeps its own file. Frau Kowalke considers two files superior to one.</p>",
+    export: "Take progress with you", exportHint: "as a document", exportEmpty: "nothing on record yet", import: "Read in progress", importHint: "choose the document",
+    exportedTitle: "File Released", downloaded: "<p>The document is among your downloads. Kindly convey it to the other device, by e-mail for instance.</p>", shared: "<p>The document is on its way.</p>",
+    exported: "<p>Open the game on the other device and choose “Switch device”, then “Read in progress”. Everything here stays as it is.</p>", done: "Duly noted",
+    receiveTitle: "A File Arrives", inFile: date => date ? `In the document (${date})` : "In the document", here: "On this device so far", missing: "not on record", verdicts: n => n === 1 ? "1 ruling" : `${n} rulings`,
+    replace: "Whatever the document contains replaces the progress on this device. This cannot be undone.", no: "No, leave everything as it is", yes: "Yes, adopt this progress",
+    receivedTitle: "File Accepted", received: "<p>Complete, uncreased and free of coffee stains. Frau Kowalke has checked twice.</p>", toGarden: "To the garden",
+    failedTitle: "Acceptance Refused", unknownFile: "<p>This document is not saved progress from Parzelle 17, or it is damaged. Nothing has been changed.</p>",
+    otherVersion: "<p>This progress stems from a different version of the game. Reload the game on both devices, then take your progress with you once more. Nothing has been changed.</p>",
+    failed: "<p>The progress could not be adopted. The previous one remains in force on this device.</p>",
+  },
   restart: {
     title: "Application to Start Afresh", keepsRecords: "The folder will be retained.", no: "No, leave everything as it is", yes: "Yes, start afresh",
     week: "Restart the week", weekText: "Your present garden will be forgotten entirely. Frau Kowalke will act as if she knew nothing about it.",
@@ -167,6 +180,12 @@ export const UI_EN = {
     leverageSeason: "At one single inspection this season, a breach will be overlooked. Until then, she will no longer accept gifts from you.",
     nothing: "A lovely privacy screen. I said nothing.",
     gapTitle: "A Loose Slat", gapNothing: "Of course. Saw nothing.", foundTitle: "Breach of § 14 b", foundDone: "Quietly slide the slat back",
+  },
+
+  reading: {
+    title: "Reading Hour", chapter: (n, all) => `chapter ${n} of ${all}`, again: "once more from the beginning", heading: (book, n) => `${book}, Chapter ${n}`, nothing: "Not today",
+    cake: n => n ? `Afterwards, a slice of marble cake is standing on the fence post. By accident. <b>${n} energy restored.</b>` : "Afterwards, a slice of marble cake is standing on the fence post. By accident.",
+    bookmark: "Insert the bookmark", close: "Close the book", tuesdays: "Tuesdays",
   },
 
   compost: { resting: "The compost is resting. It works to a rota, back tomorrow.", done: n => `${n} portions of compost. The next seeds you sow will grow one day faster.` },
@@ -218,7 +237,7 @@ export const UI_EN = {
   },
 
   action: {
-    hut: "Enter the shed (sell, sleep)", compost: "Fetch compost (free)", compostUsed: "Compost is used up for today", talk: "Talk to Frau Kowalke", gap: "Look through the loose slat", fence: "Look at the fence",
+    hut: "Enter the shed (sell, sleep)", compost: "Fetch compost (free)", compostUsed: "Compost is used up for today", talk: "Talk to Frau Kowalke", gap: "Look through the loose slat", readAloud: "Read to Günther (takes an hour)", fence: "Look at the fence",
     needShears: "The hedge calls for the shears (key 4)", trim: cm => `Trim the hedge by ${cm} cm`, onlyHedge: "Those are hedge shears. They are for the hedge. It is in the name.",
     harvest: x => `Harvest ${x.plural} (free)`, noRed: "Careful, nothing red today!", redPicked: "Red vegetables on a Thursday. That is a breach.",
     weedFirst: "Hoe the weeds first (key 1)", brambles: "Clear the brambles (takes two goes)", hoe: "Hoe the square", hoed: "Already hoed. Now sow (key 3)", sowFirst: "Nothing is growing here yet. Sow first (key 3)",
