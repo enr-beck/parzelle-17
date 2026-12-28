@@ -581,6 +581,7 @@ addEventListener("keydown", e => {
 addEventListener("keyup", e => { tasten.delete(e.code); if (["KeyE", "Enter", "Space"].includes(e.code)) benutzeGehalten = false; });
 addEventListener("blur", () => { tasten.clear(); benutzeGehalten = false; });
 addEventListener("pagehide", speichern);
+document.addEventListener("visibilitychange", () => { if (document.hidden) speichern(); }); // Apps werden auf dem Handy oft ohne pagehide beendet
 
 const karte = $("karte"), ctx = karte.getContext("2d"); let mass = 1, dpr = 1, maus = null;
 const punkt = e => { const r = karte.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * K.B, (e.clientY - r.top) / r.height * K.H]; };
