@@ -22,7 +22,7 @@ Spielstand und Aktenordner liegen im localStorage des Browsers.
 |---|---|
 | `spielwerte.js` | Alle Werte zum Ausbalancieren, auch die Zusatzregeln |
 | `gespraeche.js` | Gespräche und Aushänge (Neues immer ans Ende einer Liste) |
-| `texte.js` | Übrige längere Texte |
+| `texte.js` | Übrige längere Texte, auch die Kommentare der Begehung |
 | `grafik.js` | Vektorgrafik auf Canvas |
 | `spiel.js` | Spiellogik, Bedienung, Dialoge |
 | `stil.css` | Gestaltung der Oberfläche |

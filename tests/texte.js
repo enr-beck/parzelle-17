@@ -1,9 +1,9 @@
 "use strict";
-/* Vier Wochen am Stück: Gespräche und Aushänge dürfen sich nicht wiederholen. Dauer: etwa 70 Sekunden. */
+/* Vier Wochen am Stück: Gespräche, Aushänge und Kommentare der Begehung dürfen sich nicht wiederholen. Dauer: etwa 70 Sekunden. */
 const { chromium, ok, fertig, neueSeite, dialogDa, taste } = require("./hilfe");
 
 async function vierWochen(seite, mitAltemStand) {
-  const gespraeche = [], aushaenge = [], offen = () => seite.evaluate(() => parzelle17.dialogOffen);
+  const gespraeche = [], aushaenge = [], begehung = [], offen = () => seite.evaluate(() => parzelle17.dialogOffen);
   if (mitAltemStand) { // Stand und Ordner aus der Zeit, als es nur eine Textwoche gab
     await seite.evaluate(() => {
       const s = JSON.parse(JSON.stringify(parzelle17.stand)); delete s.texte; s.tag = 2;
@@ -24,10 +24,13 @@ async function vierWochen(seite, mitAltemStand) {
       await taste(seite, "e"); await dialogDa(seite); await taste(seite, "3"); // schlafen oder Begehung
       if (tag < 7) { await seite.waitForTimeout(800); await dialogDa(seite); aushaenge.push(await seite.textContent("#dtext p")); await taste(seite, "1"); }
     }
-    for (let i = 0; i < 14 && await seite.evaluate(() => parzelle17.stand.phase) !== "ende"; i++) await taste(seite, "1");
+    for (let i = 0; i < 14 && await seite.evaluate(() => parzelle17.stand.phase) !== "ende"; i++) {
+      if (!(await seite.textContent("#dtitel")).startsWith("Nachtrag")) begehung.push(await seite.textContent("#dtext .rede"));
+      await taste(seite, "1");
+    }
     if (woche < 4) await taste(seite, "1");
   }
-  return { gespraeche, aushaenge };
+  return { gespraeche, aushaenge, begehung };
 }
 
 (async () => {
@@ -38,8 +41,14 @@ async function vierWochen(seite, mitAltemStand) {
     const [neu, alt] = await Promise.all([vierWochen(seite, false), vierWochen(altSeite, true)]);
     ok("28 verschiedene Gespräche", new Set(neu.gespraeche).size === 28);
     ok("24 verschiedene Aushänge", new Set(neu.aushaenge).size === 24);
+    ok("20 verschiedene Kommentare in vier Begehungen", neu.begehung.length === 20 && new Set(neu.begehung).size === 20);
+    ok("Kommentare: mehrere Fassungen, nur bekannte Platzhalter", await seite.evaluate(() => {
+      const erlaubt = { hecke: ["h", "luft"], beet: ["n", "soll"], ruhe: ["n"], eindruck: ["sorte"] };
+      const pruefe = (o, erlaubte) => Array.isArray(o) ? o.length >= 3 && new Set(o).size === o.length && o.every(t => [...t.matchAll(/\{(\w*)\}/g)].every(m => erlaubte.includes(m[1]))) : Object.values(o).every(x => pruefe(x, erlaubte));
+      return Object.entries(TEXTE.begehung).every(([k, o]) => pruefe(o, erlaubt[k] || []));
+    }));
     ok("erste Woche beginnt mit der Vorstellung", neu.gespraeche[0].includes("Sie sind also die neue 17"));
-    ok("keine Platzhalter im Text", ![...neu.gespraeche, ...neu.aushaenge].some(t => /undefined|\{/.test(t)));
+    ok("keine Platzhalter im Text", ![...neu.gespraeche, ...neu.aushaenge, ...neu.begehung].some(t => /undefined|\{/.test(t)));
     const drei = alt.gespraeche.slice(0, 21);
     ok("mit altem Stand drei Wochen nur Neues", new Set(drei).size === 21 && !drei.some(t => bekannt.some(b => t.includes(b))));
   } catch (e) { ok(e.message, false); }
