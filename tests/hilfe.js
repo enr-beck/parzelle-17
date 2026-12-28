@@ -1,10 +1,15 @@
 "use strict";
 /* Gemeinsames für alle Tests: Browser, Seite, Prüfliste, Karten-Klicks. */
-const path = require("path"), fs = require("fs");
+const path = require("path"), fs = require("fs"), os = require("os");
 const { pathToFileURL } = require("url");
 const { chromium } = require("playwright");
+const { baue } = require("../werkzeuge/bauen");
 
-const SEITE = pathToFileURL(path.join(__dirname, "..", "index.html")).href;
+/* Geprüft wird das fertige Spiel, frisch gebaut. Jedes Skript hat seinen eigenen Ordner, damit mehrere gleichzeitig laufen können. */
+const ORDNER = fs.mkdtempSync(path.join(os.tmpdir(), "parzelle17-"));
+baue({ ziel: ORDNER });
+process.on("exit", () => fs.rmSync(ORDNER, { recursive: true, force: true }));
+const SEITE = pathToFileURL(path.join(ORDNER, "index.html")).href;
 const BILDER = path.join(__dirname, "bilder");
 fs.mkdirSync(BILDER, { recursive: true });
 

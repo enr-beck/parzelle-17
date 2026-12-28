@@ -1,28 +1,18 @@
 "use strict";
-/* App-Fassung: baut das Spiel wie pages.yml, liefert es unter /parzelle-17/ aus und prüft
+/* App-Fassung: baut das Spiel wie bei der Veröffentlichung, liefert es unter /parzelle-17/ aus und prüft
    Installierbarkeit, Start ohne Netz und den Wechsel auf eine neue Fassung. */
-const fs = require("fs"), os = require("os"), path = require("path"), http = require("http");
-const { execFileSync } = require("child_process");
+const fs = require("fs"), os = require("os"), path = require("path");
 const { chromium, ok, fertig, bild, dialogDa, taste } = require("./hilfe");
+const { baue: baueNach } = require("../werkzeuge/bauen"), { server: liefere } = require("../werkzeuge/starten");
 
-const WURZEL = path.join(__dirname, ".."), ORT = "/parzelle-17/";
-const ARTEN = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json" };
-
-function baue(fassung) { // führt den Kopierschritt aus pages.yml in einem Wegwerfordner aus
-  const ordner = fs.mkdtempSync(path.join(os.tmpdir(), "parzelle17-"));
-  for (const d of execFileSync("git", ["ls-files", "-co", "--exclude-standard"], { cwd: WURZEL, encoding: "utf8" }).trim().split("\n")) fs.cpSync(path.join(WURZEL, d), path.join(ordner, d));
-  const schritt = fs.readFileSync(path.join(WURZEL, ".github/workflows/pages.yml"), "utf8").match(/run: \|\n((?: {10}.*\n)+)/)[1];
-  execFileSync("bash", ["-ec", schritt], { cwd: ordner, env: { ...process.env, GITHUB_SHA: fassung } });
-  return path.join(ordner, "_site");
-}
+const ORT = "/parzelle-17/";
+const baue = fassung => baueNach({ fassung, ziel: fs.mkdtempSync(path.join(os.tmpdir(), "parzelle17-")) }).ziel;
+const kennung = () => { const { fassung, ziel } = baueNach({ ziel: fs.mkdtempSync(path.join(os.tmpdir(), "parzelle17-")) }); fs.rmSync(ziel, { recursive: true }); return fassung; };
 
 (async () => {
-  let seiten = baue("eins"); const abbau = [path.dirname(seiten)];
-  const server = http.createServer((q, a) => {
-    const p = decodeURIComponent(q.url.split("?")[0]), datei = path.join(seiten, p.slice(ORT.length) || "index.html");
-    if (!p.startsWith(ORT) || !fs.existsSync(datei)) { a.writeHead(404); return a.end(); }
-    a.writeHead(200, { "content-type": ARTEN[path.extname(datei)] || "text/plain", "cache-control": "max-age=600" }); a.end(fs.readFileSync(datei));
-  });
+  ok("Gleicher Inhalt, gleiche Fassung", kennung() === kennung());
+  let seiten = baue("eins"); const abbau = [seiten];
+  const server = liefere(() => seiten, { ort: ORT, cache: "max-age=600" });
   await new Promise(f => server.listen(0, "127.0.0.1", f));
   const adresse = `http://localhost:${server.address().port}${ORT}?pwa`;
   const browser = await chromium.launch();
@@ -41,7 +31,7 @@ function baue(fassung) { // führt den Kopierschritt aus pages.yml in einem Wegw
     let v = await vorrat();
     ok("Vorrat trägt die Fassung", v.n.join() === "parzelle17-eins");
     const fehlt = [...geladen].filter(d => d !== "sw.js" && !v.d.includes(ORT + d));
-    ok("Alle geladenen Dateien im Vorrat " + fehlt.join(", "), geladen.size > 10 && !fehlt.length);
+    ok("Alle geladenen Dateien im Vorrat " + fehlt.join(", "), geladen.size >= 6 && !fehlt.length);
 
     await seite.evaluate(() => caches.open("fremde-seite"));
     await taste(seite, "Digit1"); await taste(seite, "Digit1"); // Bescheid und Anleitung
@@ -56,7 +46,7 @@ function baue(fassung) { // führt den Kopierschritt aus pages.yml in einem Wegw
     await seite.goto(adresse.replace("?", "index.html?")); await dialogDa(seite); ok("Auch index.html ohne Netz", true);
     await bild(seite, "pwa-offline");
 
-    seiten = baue("zwei"); abbau.push(path.dirname(seiten)); fs.appendFileSync(path.join(seiten, "texte.js"), "\nwindow.fassungZwei = true;\n");
+    seiten = baue("zwei"); abbau.push(seiten); fs.appendFileSync(path.join(seiten, "spiel.js"), "\nwindow.fassungZwei = true;\n");
     await new Promise(f => server.listen(port, "127.0.0.1", f));
     await seite.goto(adresse); await seite.locator("#app").waitFor({ timeout: 9000 });
     ok("Neue Fassung wartet auf den Knopf", await seite.locator("#app").textContent() === "Neue Fassung" && !await seite.evaluate(() => window.fassungZwei));

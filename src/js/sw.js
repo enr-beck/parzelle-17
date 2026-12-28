@@ -1,14 +1,9 @@
 "use strict";
 /* Service Worker: legt das ganze Spiel im Gerät ab, damit es ohne Netz startet.
-   __FASSUNG__ ersetzt pages.yml beim Veröffentlichen durch den Commit. So bekommt jede Fassung
+   __FASSUNG__ und __DATEIEN__ setzt werkzeuge/bauen.js ein. So bekommt jede Fassung
    ihren eigenen Vorrat, und alte und neue Dateien mischen sich nie. */
-const PRAEFIX = "parzelle17-", VORRAT = PRAEFIX + "__FASSUNG__";
-const DATEIEN = [
-  "./", "stil.css", "manifest.webmanifest",
-  "spielwerte.js", "texte.js", "gespraeche.js", "saisontexte.js", "grafik.js", "spiel.js", "pwa.js",
-  "fonts/grenze-gotisch-latin-700-normal.woff2", "fonts/alegreya-sans-latin-400-normal.woff2", "fonts/alegreya-sans-latin-700-normal.woff2",
-  "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskierbar-512.png", "icons/apple-touch-icon.png",
-];
+const PRAEFIX = "parzelle17-", VORRAT = PRAEFIX + __FASSUNG__;
+const DATEIEN = __DATEIEN__;
 
 self.addEventListener("install", e => {
   // am Zwischenspeicher des Browsers vorbei, sonst landen alte Dateien in der neuen Fassung

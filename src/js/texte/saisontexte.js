@@ -1,4 +1,3 @@
-"use strict";
 /* Alle längeren Texte der Saison: Bescheide, Wochenwechsel, Szenen, Dekoration.
    wenn = Bedingung aus Stichworten, mit Leerzeichen getrennt; ! verneint. Alle müssen zutreffen. Mögliche Stichworte:
    warm, kalt                              Beziehung am Abend der Szene
@@ -7,7 +6,7 @@
    abgemahnt                               mindestens eine Abmahnung
    topf, zwerg, igelhaus, bank             diese Dekoration steht im Garten
    und jedes merke einer früheren Antwort */
-const SAISONTEXTE = {
+export const SAISONTEXTE = {
   start: `<p>Sehr geehrtes Neumitglied,</p>
 <p>hiermit wird Ihnen die Parzelle 17 für <b>eine Saison von acht Wochen</b> übergeben. Was Sie anlegen, bleibt stehen. Die Hecke auch. Der Eindruck ebenfalls.</p>
 <p>Jede Woche endet am <b>Abend von Tag 7</b> mit einer Begehung durch die Vorsitzende, Frau Kowalke. Geprüft wird:</p>

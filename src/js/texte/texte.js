@@ -1,6 +1,5 @@
-"use strict";
 /* Alle längeren Texte des Spiels. */
-const TEXTE = {
+export const TEXTE = {
   start: `<p>Sehr geehrtes Neumitglied,</p>
 <p>hiermit wird Ihnen die Parzelle 17 übergeben. Der Zustand gilt als <b>verwildert im Sinne der Gartenordnung</b>. Ihr Vorgänger nannte ihn „naturnah“. Er ist nicht mehr bei uns. Er wohnt jetzt in Bielefeld.</p>
 <p>Am <b>Abend von Tag 7</b> erfolgt die Begehung durch die Vorsitzende, Frau Kowalke. Geprüft wird:</p>

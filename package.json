@@ -1,0 +1,16 @@
+{
+  "name": "parzelle-17",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node werkzeuge/starten.js",
+    "build": "node werkzeuge/bauen.js",
+    "test": "node tests/regeln.js && node tests/texte.js && node tests/wochen.js && node tests/saison.js && node tests/pwa.js && node tests/handy.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.63.0"
+  }
+}

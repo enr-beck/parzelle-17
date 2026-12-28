@@ -1,7 +1,6 @@
-"use strict";
 /* Als App installieren, ohne Netz spielen, neue Fassungen übernehmen.
    Der Service Worker läuft nur über https. Lokal bleibt er aus, damit Änderungen sofort sichtbar sind;
-   zum Ausprobieren http://localhost:…/?pwa öffnen. */
+   zum Ausprobieren „npm start“ und http://localhost:8017/?pwa öffnen. */
 (() => {
   const knopf = document.getElementById("app");
   const zeige = (text, f) => { knopf.textContent = text; knopf.onclick = f; knopf.hidden = false; };

@@ -1,7 +1,7 @@
 "use strict";
 /* Saisonmodus: drei Wochen am Stück mit Neuladen, Freischaltungen, Dekoration, Nachträge, Abmahnungen, Szenen.
-   Alle: node saison.js   (läuft parallel, etwa 1 bis 2 Minuten)
-   Einzeln: node saison.js dreiWochen spielstaende
+   Alle: node tests/saison.js   (läuft parallel, etwa 1 bis 2 Minuten)
+   Einzeln: node tests/saison.js dreiWochen spielstaende
    Die Spieluhr läuft dabei dreimal so schnell. Die Bots versetzen den Spieler direkt an sein Ziel, Werkzeuge und Dialoge bedienen sie mit echten Eingaben. */
 const { chromium, ok, fertig, neueSeite, bild, dialogDa, klick, feldMitte } = require("./hilfe");
 
