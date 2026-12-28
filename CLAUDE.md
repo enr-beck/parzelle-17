@@ -24,6 +24,7 @@ Feste Begriffe, damit nicht zwei Namen für dasselbe entstehen:
 | Gespräch | `talks` | Beziehung | `relationship` |
 | Vereinsordnung | `bylaws` | Tischfonds | `fund` |
 | Antrag | `application` | Ausnahme | `exemption` |
+| Aushang mit Wirkung | `noticeEffects` | | |
 
 ## Befehle
 

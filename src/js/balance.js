@@ -70,6 +70,16 @@ export const BALANCE = {
     },
   },
 
+  // Aushänge mit Wirkung: je Woche so viele (von, bis), jeder an einem eigenen Tag. days = frühester und spätester Tag
+  NOTICE_EFFECTS_PER_WEEK: [1, 2],
+  NOTICE_EFFECTS: {
+    rain:    { days: [2, 6], hedgeGrowth: 7 },        // gießt alle gehackten Felder, die Hecke wächst so viel statt HEDGE_GROWTH (cm)
+    openDay: { days: [4, 6], priceFactor: 1.25 },     // Verkaufspreise, je Stück aufgerundet
+    choir:   { days: [2, 6], from: 14 * 60 },         // ab dann bis zum Ende der Mittagsruhe zählt kein Lärm
+    compost: { days: [2, 5], portions: 3 },           // so viele Portionen zusätzlich
+    heat:    { days: [2, 6], hedgeGrowth: 0, quietFrom: 12 * 60 }, // Hecke pausiert, Mittagsruhe beginnt früher
+  },
+
   // Frau Kowalke (Beziehung 0 bis 100)
   RELATIONSHIP_START: 30,
   RELATIONSHIP_LENIENT: 60,      // ab hier duldet sie einen Verstoß

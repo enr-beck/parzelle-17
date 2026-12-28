@@ -50,7 +50,7 @@ export const UI = {
   /* Anzeige */
   day: (day, days) => `Tag ${day} von ${days}`,
   weekDay: (week, day, days) => `Woche ${week}, Tag ${day} von ${days}`,
-  quietNow: "Mittagsruhe",
+  quietNow: "Mittagsruhe", choirNow: "Chorprobe",
   basket: "Korb: ", basketEmpty: "Korb leer",
   warningsShort: (n, max) => `Abmahnungen: ${n} (bei ${max} ist Schluss)`,
   harvests: n => n === 1 ? "1 Ernte" : `${n} Ernten`,
@@ -187,6 +187,14 @@ export const UI = {
     grown: n => `${n} ${beds(n)} ${n === 1 ? "ist" : "sind"} über Nacht gewachsen.`,
     thirsty: n => `<b>${n} ${beds(n)} ${n === 1 ? "war" : "waren"} nicht gegossen</b> und ${n === 1 ? "hat" : "haben"} das Wachstum eingestellt.`,
     ripe: n => `<b>${n} ${beds(n)} ${n === 1 ? "ist" : "sind"} erntereif.</b>`,
+  },
+  noticeEffects: { // erscheint unter dem Aushang und in der Vereinsordnung
+    label: "Gilt heute:",
+    rain: w => `Alle gehackten Beete sind gegossen. Die Hecke ist über Nacht ${w.growth} statt ${w.usual} cm gewachsen.`,
+    openDay: w => `Gemüse bringt beim Verkauf rund ${w.percent} % mehr.`,
+    choir: w => `Von ${w.from} bis ${w.to} Uhr stört kein Lärm die Mittagsruhe.`,
+    compost: w => `Der Kompost gibt ${w.portions} Portionen mehr als sonst.`,
+    heat: w => `Die Mittagsruhe beginnt schon um ${w.from} Uhr. Dafür ist die Hecke über Nacht nicht gewachsen.`,
   },
   bedtime: time => `${time} Uhr. Nachtruhe. Auch für Sie.`,
 

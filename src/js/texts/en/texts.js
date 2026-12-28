@@ -70,7 +70,8 @@ export const TEXTS_EN = {
 <li><b>Bed:</b> at least {required} of the {fields} squares are planted or were harvested this week.</li>
 <li><b>Midday Quiet:</b> From {from} to {to}, the hoe and the shears are too loud. One lapse will be tolerated.</li>
 <li><b>Amendments:</b> Additional rules apply, and they change. They are listed under “Rules”, together with your current standing.</li>
-<li><b>Applications:</b> Once a week, for a fee, you may apply for an exemption in the shed. Frau Kowalke approves, rejects or approves something else.</li></ul>`,
+<li><b>Applications:</b> Once a week, for a fee, you may apply for an exemption in the shed. Frau Kowalke approves, rejects or approves something else.</li></ul>
+<p><b>The notice</b> goes up every morning and usually changes nothing. On some days, however, it is actually in force, for instance when rain has been approved. That, too, is then listed under “Rules”.</p>`,
     kowalkeTitle: "Frau Kowalke",
     kowalke: `<p>She stands by the fence on the right. One conversation a day and the occasional vegetable will soften her, noise during the Midday Quiet will not. If she is benevolent, she will overlook one breach at the inspection. She would never admit to it.</p>`,
     seasonTitle: "One Week or One Season",
