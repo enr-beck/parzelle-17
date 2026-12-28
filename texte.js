@@ -85,37 +85,141 @@ const TEXTE = {
 
   hecke_min: "Tiefer geht es nicht. Unter 80 cm ist es keine Hecke mehr, sondern eine Andeutung.",
 
-  // Begehung
+  /* Kommentare bei der Begehung: je Situation mehrere Fassungen, noch nicht Gehörtes kommt zuerst.
+     Neue Fassungen bitte AM ENDE einer Liste anfügen: Das Spiel merkt sich die Position der bereits gehörten.
+     Platzhalter: {h} Heckenhöhe, {luft} cm bis zur Schnur, {n} Anzahl, {soll} verlangte Felder, {sorte} Gemüse */
   begehung: {
-    auftakt: "18 Uhr. Ich eröffne hiermit die Begehung der Parzelle 17. Anwesend: ich. Und Sie. Wir gehen das der Reihe nach durch.",
+    auftakt: [
+      "18 Uhr. Ich eröffne hiermit die Begehung der Parzelle 17. Anwesend: ich. Und Sie. Wir gehen das der Reihe nach durch.",
+      "Es ist 18 Uhr. Ich stelle die Beschlussfähigkeit fest. Ich bin beschlussfähig. Bitte gehen Sie links von mir und atmen Sie normal.",
+      "Guten Abend. Dies ist kein Besuch. Wenn es einer wäre, hätte ich Kuchen dabei. … Der Kuchen in meiner Tasche ist Zufall. Wir beginnen.",
+      "18 Uhr und null Minuten. Ich stand schon seit zehn vor am Tor, aber das zählt nicht. Klemmbrett. Bleistift. Haltung. Bitte.",
+    ],
     hecke: {
-      knapp: "{h} m. {luft} Zentimeter Luft bis zur Schnur. Sie leben gern gefährlich. Aber Sie leben.",
-      gut: "{h} m. Ordnungsgemäß. Ich habe zweimal gemessen, weil ich es nicht glauben wollte.",
-      kahl: "{h} m. Zulässig. Obwohl man jetzt sehr viel voneinander sieht.",
-      schlecht: "{h} m. Das ist keine Hecke, das ist ein Hochhaus mit Blättern. Verstoß.",
+      knapp: [
+        "{h} m. {luft} Zentimeter Luft bis zur Schnur. Sie leben gern gefährlich. Aber Sie leben.",
+        "{h} m. {luft} Zentimeter unter der Grenze. Ich habe den Zollstock zweimal umgedreht. Er bleibt dabei.",
+        "{h} m. Das ist zulässig. Es ist die Sorte zulässig, bei der ich nachts noch einmal aufstehe und nachsehe.",
+        "{h} m. Noch {luft} Zentimeter. Die Hecke weiß, wo die Schnur hängt. Man sieht es ihr an.",
+      ],
+      gut: [
+        "{h} m. Ordnungsgemäß. Ich habe zweimal gemessen, weil ich es nicht glauben wollte.",
+        "{h} m. Eine Hecke mit Manieren. Ich habe ihr zugenickt. Halten Sie das bitte aus dem Protokoll heraus.",
+        "{h} m. Oben gerade, unten grün. Mehr verlangt die Satzung nicht, und mehr verlange ich auch vom Leben nicht.",
+        "{h} m. Ich hatte mir für diesen Punkt eine Viertelstunde freigehalten. Jetzt stehen wir hier. Schöne Hecke.",
+      ],
+      kahl: [
+        "{h} m. Zulässig. Obwohl man jetzt sehr viel voneinander sieht.",
+        "{h} m. Eine Mindesthöhe kennt die Grundordnung nicht. Bisher musste sie auch noch niemand vermissen.",
+        "{h} m. Das ist weniger eine Hecke als ein Hinweis auf eine Hecke. Aber der Hinweis ist regelkonform.",
+        "{h} m. Der Igel kann jetzt darüber hinwegsehen. Er wirkt ein wenig überfordert von der Aussicht.",
+      ],
+      schlecht: [
+        "{h} m. Das ist keine Hecke, das ist ein Hochhaus mit Blättern. Verstoß.",
+        "{h} m. Ich habe hinaufgesehen. Hinauf! Zu einer Hecke! Verstoß.",
+        "{h} m. Die Schnur hängt nicht zur Zierde dort. Sie hat auch Gefühle. Verstoß.",
+        "{h} m. Ab dieser Höhe müsste ich eigentlich den Luftraum benachrichtigen. Verstoß.",
+      ],
     },
     beet: {
-      gut: "{n} von 48 Feldern. Es wächst, wo es wachsen soll. Beinahe überall.",
-      viel: "{n} von 48 Feldern! Das ist kein Garten mehr, das ist Pflichterfüllung.",
-      frisch: "{n} von 48 Feldern. Das meiste wurde auffällig heute gesät. Die Satzung sagt „bepflanzt“. Sie sagt leider nicht, seit wann.",
-      schlecht: "{n} von 48 Feldern. Verlangt sind {soll}. Der Rest ist, ich zitiere mein Klemmbrett, „Gegend“. Verstoß.",
+      gut: [
+        "{n} von 48 Feldern. Es wächst, wo es wachsen soll. Beinahe überall.",
+        "{n} von 48 Feldern. Das Drittel ist erreicht. Ich habe die Felder einzeln begrüßt, dabei zählt es sich leichter.",
+        "{n} von 48 Feldern. Hier hat jemand gearbeitet. Ich sehe es am Boden. Und an Ihren Knien.",
+        "{n} von 48 Feldern. Die Vorgabe ist erfüllt. Die übrigen Felder dürfen sich davon gern etwas abschauen.",
+      ],
+      viel: [
+        "{n} von 48 Feldern! Das ist kein Garten mehr, das ist Pflichterfüllung.",
+        "{n} von 48 Feldern. Ich musste beim Zählen umblättern. Das ist mir hier noch nie passiert.",
+        "{n} von 48 Feldern. Verlangt waren {soll}. Haben Sie zwischendurch eigentlich geschlafen? Rein statistisch gefragt.",
+        "{n} von 48 Feldern. Wenn das Schule macht, müssen wir die Satzung nach oben öffnen. Ich nehme schon einmal Anlauf.",
+      ],
+      frisch: [
+        "{n} von 48 Feldern. Das meiste wurde auffällig heute gesät. Die Satzung sagt „bepflanzt“. Sie sagt leider nicht, seit wann.",
+        "{n} von 48 Feldern. Die Erde ist noch ganz aufgeregt. Manche dieser Samen wissen selbst noch nicht, dass sie gesät sind.",
+        "{n} von 48 Feldern, überwiegend von heute. Ich nenne das nicht Trick. Ich nenne es „fristgerecht“, und ich betone es dabei sehr deutlich.",
+        "{n} von 48 Feldern. Man sieht noch nichts, aber es ist vorhanden. So ähnlich wie meine gute Laune.",
+      ],
+      schlecht: [
+        "{n} von 48 Feldern. Verlangt sind {soll}. Der Rest ist, ich zitiere mein Klemmbrett, „Gegend“. Verstoß.",
+        "{n} von 48 Feldern. Es sollten {soll} sein. Ich habe auch unter den Brombeeren nachgesehen. Dort waren Brombeeren. Verstoß.",
+        "{n} von 48 Feldern. Das Wort „naturnah“ steht mir auf der Zunge. Ich schlucke es hinunter. Es schmeckt nach Löwenzahn. Verstoß.",
+        "{n} statt {soll} Felder. Ihr Vorgänger hatte in Bielefeld übrigens auch keinen Erfolg. Er hat jetzt eine Zimmerpflanze. Verstoß.",
+      ],
     },
     ruhe: {
-      gut: "Keine einzige Störung der Mittagsruhe. Ich habe so gut geruht, dass ich mir Sorgen gemacht habe.",
-      einmal: "Eine Störung. Eine ist zulässig. Ich hatte gerade vom Vereinsheim geträumt. Es war frisch gestrichen.",
-      schlecht: "{n} Störungen der Mittagsruhe. Ich habe jede einzeln abgeheftet. Mit Uhrzeit. Verstoß.",
+      gut: [
+        "Keine einzige Störung der Mittagsruhe. Ich habe so gut geruht, dass ich mir Sorgen gemacht habe.",
+        "Mittagsruhe: ohne Vorkommnisse. Mittwoch habe ich eine Feder fallen hören. Sie wurde ermahnt. Sie nicht. Also die Feder schon.",
+        "Kein Lärm zwischen 13 und 15 Uhr. Es war so still, dass ich mich denken hören konnte. Es ging um Sie. Nichts Schlimmes.",
+        "Null Störungen. Ich habe die Null zweimal nachgezogen, damit sie schön rund wird.",
+      ],
+      einmal: [
+        "Eine Störung. Eine ist zulässig. Ich hatte gerade vom Vereinsheim geträumt. Es war frisch gestrichen.",
+        "Eine Störung. Die erlaubt die Ordnung, weil 1974 jemand niesen musste. Sie haben Ihr Niesen hiermit verbraucht.",
+        "Eine Störung der Mittagsruhe. Ich bin nicht erschrocken. Mein Tee ist erschrocken. Zulässig.",
+        "Einmal war es laut. Einmal darf es das. Ich habe es trotzdem notiert, aber in Schönschrift.",
+      ],
+      schlecht: [
+        "{n} Störungen der Mittagsruhe. Ich habe jede einzeln abgeheftet. Mit Uhrzeit. Verstoß.",
+        "{n} Störungen. Bei der zweiten habe ich noch gehofft, es sei ein Specht. Es war kein Specht. Verstoß.",
+        "{n} Störungen der Mittagsruhe. Der Liegestuhl und ich haben darüber gesprochen. Wir sind beide enttäuscht. Verstoß.",
+        "{n} mal Lärm in der Mittagsruhe. Ich könnte Ihnen den Rhythmus vorklopfen. Ich tue es nicht. Aber ich könnte. Verstoß.",
+      ],
     },
     eindruck: {
-      leer: "Zum Gesamteindruck: Es ist sehr … übersichtlich.",
-      reihen: "Zum Gesamteindruck: sortenreine Reihen. Ich muss mich einen Moment setzen. Vor Ordnung.",
-      spiegel: "Zum Gesamteindruck: spiegelbildlich angelegt. Mein Mann hätte die Wasserwaage gezückt. Aus Freude.",
-      bunt: "Zum Gesamteindruck: Radieschen, Salat und Tomaten nebeneinander. Bunt. Ich meine das als Feststellung. Nicht nur.",
-      mono: "Zum Gesamteindruck: ausschließlich {sorte}. Konsequent. Man könnte auch sagen: stur. Ich schätze beides.",
-      normal: "Zum Gesamteindruck: Man erkennt eine Absicht. Das ist mehr als bei Parzelle 9.",
+      leer: [
+        "Zum Gesamteindruck: Es ist sehr … übersichtlich.",
+        "Zum Gesamteindruck: viel Platz. Man könnte hier hervorragend etwas anbauen.",
+        "Zum Gesamteindruck: Der Garten hält sich alle Möglichkeiten offen. Ausnahmslos alle.",
+        "Zum Gesamteindruck: Er ist schnell gewonnen. Das ist aber auch das Einzige, was ich dazu notiert habe.",
+      ],
+      reihen: [
+        "Zum Gesamteindruck: sortenreine Reihen. Ich muss mich einen Moment setzen. Vor Ordnung.",
+        "Zum Gesamteindruck: jede Reihe eine Sorte. Man könnte ein Lineal anlegen. Ich habe ein Lineal angelegt. Danke.",
+        "Zum Gesamteindruck: Reihen. Echte Reihen. Ich habe heute früh schon einmal heimlich herübergesehen und bin gleich noch einmal zurückgegangen.",
+        "Zum Gesamteindruck: Hier weiß jedes Gemüse, wo es hingehört. Das können nicht viele von sich behaupten.",
+      ],
+      spiegel: [
+        "Zum Gesamteindruck: spiegelbildlich angelegt. Mein Mann hätte die Wasserwaage gezückt. Aus Freude.",
+        "Zum Gesamteindruck: links wie rechts. Ich habe es mit einem Handspiegel überprüft. Danach saß auch meine Frisur.",
+        "Zum Gesamteindruck: symmetrisch. Das macht man nicht aus Versehen. Das macht man für jemanden, der es bemerkt. … Ich habe es bemerkt.",
+        "Zum Gesamteindruck: Man könnte diesen Garten in der Mitte falten, und es ginge auf. Bitte falten Sie ihn nicht.",
+      ],
+      bunt: [
+        "Zum Gesamteindruck: Radieschen, Salat und Tomaten nebeneinander. Bunt. Ich meine das als Feststellung. Nicht nur.",
+        "Zum Gesamteindruck: alle drei Sorten. Es sieht aus wie ein Salat, der noch nichts davon weiß.",
+        "Zum Gesamteindruck: Rot, Grün, noch ein Rot. Eine Farbe mehr, und ich hätte einen Festausschuss einberufen müssen.",
+        "Zum Gesamteindruck: vielfältig. Ich hatte für dieses Wort bisher kein Kästchen. Ich habe eines dazugemalt.",
+      ],
+      mono: [
+        "Zum Gesamteindruck: ausschließlich {sorte}. Konsequent. Man könnte auch sagen: stur. Ich schätze beides.",
+        "Zum Gesamteindruck: {sorte}. Und daneben: {sorte}. Ich habe das Protokoll mit Unterführungszeichen ausgefüllt.",
+        "Zum Gesamteindruck: nur {sorte}. Sie haben sich entschieden. Die meisten Menschen schaffen das nicht einmal beim Kuchen.",
+        "Zum Gesamteindruck: {sorte}, so weit das Auge reicht. Es reicht bis zum Zaun. Dahinter bin ich.",
+      ],
+      normal: [
+        "Zum Gesamteindruck: Man erkennt eine Absicht. Das ist mehr als bei Parzelle 9.",
+        "Zum Gesamteindruck: Es ist ein Garten. Ich weiß, das klingt nach wenig. Sie haben die anderen nicht gesehen.",
+        "Zum Gesamteindruck: ordentlich genug, um nichts zu sagen. Unordentlich genug, um hinzusehen. Ich habe hingesehen.",
+        "Zum Gesamteindruck: Hier wurde etwas versucht. Ich achte das. Im Rahmen der Möglichkeiten. Ihrer.",
+      ],
     },
-    kuerbisFrage: "Das Ergebnis ist bedauerlich. Möchten Sie zu Protokoll geben, warum ich keine Abmahnung ausstellen sollte?",
-    kuerbisSpaet: "Günther. … Sie wissen von Günther. Nun. Mir fällt gerade auf, dass eine dieser Seiten ohnehin unleserlich war.",
-    schweigen: "Kein Einwand. Das ist immerhin korrekt.",
+    kuerbisFrage: [
+      "Das Ergebnis ist bedauerlich. Möchten Sie zu Protokoll geben, warum ich keine Abmahnung ausstellen sollte?",
+      "Nach diesem Stand läuft es auf eine Abmahnung hinaus. Sie haben das letzte Wort. Es darf auch ein Satz sein.",
+      "Ich hole jetzt gleich das rote Formular heraus. Es klemmt etwas in der Tasche. Möchten Sie solange noch etwas vorbringen?",
+    ],
+    kuerbisSpaet: [
+      "Günther. … Sie wissen von Günther. Nun. Mir fällt gerade auf, dass eine dieser Seiten ohnehin unleserlich war.",
+      "Woher kennen Sie seinen … Das Wetter ist schön heute. Eine Windböe hat soeben ein Blatt vom Klemmbrett gerissen. Sie haben sie auch gespürt.",
+      "Leiser. Er kann Sie hören. … Eine Beanstandung könnte sich als Rechenfehler herausstellen. Ich bin plötzlich sehr schlecht im Rechnen.",
+    ],
+    schweigen: [
+      "Kein Einwand. Das ist immerhin korrekt.",
+      "Keine Ausreden. Das hatte ich in vierzig Jahren erst zweimal. Es ändert nichts. Aber ich habe es bemerkt.",
+      "Sie stehen dazu. Aufrecht sogar. Das trage ich unter „Sonstiges“ ein. Es ist die schönste Rubrik.",
+    ],
   },
 
   enden: {

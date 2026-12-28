@@ -8,7 +8,7 @@ Woran man es merkt: Der Aktenordner (Taste F) zeigt begonnene und abgeschlossene
 
 ## Als Nächstes
 
-- **Kommentare bei der Begehung abwechseln.** Die Sätze zu den drei Grundregeln sind jede Woche gleich. Das gilt auch für Geschenke, Zwischenrufe und das Kürbisgespräch.
+- **Übrige Texte abwechseln.** Geschenke, Zwischenrufe, das Kürbisgespräch, die Kommentare zu den Nachträgen und der Bescheid am Ende haben noch feste Sätze.
 - **Hecke schwieriger machen.** Zwei Schnitte pro Woche genügen. Vorschlag: `HECKE_WUCHS` in `spielwerte.js` von 4 auf 6 erhöhen. Dann braucht es drei Schnitte statt zwei (1,51 m ohne Schnitt, 1,21 m mit drei). Der Mindestsichtschutz bleibt damit erreichbar.
 - **Mit Menschen testen.** Drei bis fünf Leute ohne Erklärung spielen lassen. Kommt der Humor an? Wird die Bedienung verstanden? Wie lange dauert eine Woche wirklich?
 

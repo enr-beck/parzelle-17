@@ -79,8 +79,15 @@ function tagestext(art) {
   const teil = S.tag >= W.TAGE ? "letzte" : S.tag === 1 && VORRAT[art].erste ? "erste" : "mitte", l = S.texte[art][teil];
   return VORRAT[art][teil][l[Math.max(0, S.tag - 2) % l.length]] ?? VORRAT[art][teil][0];
 }
+/* Kommentar der Begehung, z. B. kommentar("hecke.gut"): seltenster zuerst. Erst beim Abheften gilt er als gehört. */
+const gehoert = new Set();
+function kommentar(pfad) {
+  const liste = pfad.split(".").reduce((o, k) => o[k], TEXTE.begehung), mal = i => akte.texte[`begehung.${pfad}.${i}`] || 0;
+  const i = liste.map((_, i) => [i, mal(i) + Math.random() * .9]).sort((a, b) => a[1] - b[1])[0][0];
+  gehoert.add(`begehung.${pfad}.${i}`); return liste[i];
+}
 function abheften() {
-  if (S.abgeheftet) return; const r = bewerten(); S.abgeheftet = true;
+  if (S.abgeheftet) return; gehoert.forEach(k => akte.texte[k] = (akte.texte[k] || 0) + 1); gehoert.clear(); const r = bewerten(); S.abgeheftet = true;
   akte.wochen.push({ ende: S.ende, regeln: S.zusatz.map((id, i) => [id, !r.v[3 + i]]), verstoesse: r.anzahl, ernte: S.statistik.ernte, geld: S.geld });
   akte.begonnen = Math.max(akte.begonnen, akte.wochen.length); akteSpeichern(); speichern(true);
 }
@@ -241,34 +248,34 @@ function bewerten(s = S) {
   return { v, n, anzahl, ende };
 }
 function eindruck() {
-  const a = S.felder.map(f => f.art), n = a.filter(Boolean).length, arten = [...new Set(a.filter(Boolean))], E = TEXTE.begehung.eindruck;
-  if (n < 6) return E.leer;
+  const a = S.felder.map(f => f.art), n = a.filter(Boolean).length, arten = [...new Set(a.filter(Boolean))], E = k => kommentar("eindruck." + k);
+  if (n < 6) return E("leer");
   const zeilen = Array.from({ length: K.ZE }, (_, z) => a.slice(z * K.SP, z * K.SP + K.SP));
   const spalten = Array.from({ length: K.SP }, (_, x) => zeilen.map(z => z[x]));
   const sortenrein = l => { const b = l.filter(r => r.some(Boolean)); return b.length > 1 && b.every(r => r.filter(Boolean).length >= 4 && new Set(r.filter(Boolean)).size === 1); };
-  if (arten.length > 1 && (sortenrein(zeilen) || sortenrein(spalten))) return E.reihen;
-  if (n >= 8 && zeilen.every(z => z.every((x, i) => x === z[K.SP - 1 - i]))) return E.spiegel;
-  if (arten.length === 1) return fuelle(E.mono, { sorte: W.SORTEN[arten[0]].mehrzahl });
-  return arten.length === 3 ? E.bunt : E.normal;
+  if (arten.length > 1 && (sortenrein(zeilen) || sortenrein(spalten))) return E("reihen");
+  if (n >= 8 && zeilen.every(z => z.every((x, i) => x === z[K.SP - 1 - i]))) return E("spiegel");
+  if (arten.length === 1) return fuelle(E("mono"), { sorte: W.SORTEN[arten[0]].mehrzahl });
+  return arten.length === 3 ? E("bunt") : E("normal");
 }
 function begehung() {
-  S.uhr = Math.max(S.uhr, W.BEGEHUNG_UM); ziel = null; NPC.ruht = false; speichern();
-  const B = TEXTE.begehung, r = bewerten(), h = { h: meter(S.hecke), luft: W.REGEL_HECKE_MAX - S.hecke }, f = { n: r.n, soll: SOLL }, heute = S.felder.filter(q => q.saatTag === W.TAGE && q.art).length;
+  S.uhr = Math.max(S.uhr, W.BEGEHUNG_UM); ziel = null; NPC.ruht = false; speichern(); gehoert.clear();
+  const r = bewerten(), h = { h: meter(S.hecke), luft: W.REGEL_HECKE_MAX - S.hecke }, f = { n: r.n, soll: SOLL }, heute = S.felder.filter(q => q.saatTag === W.TAGE && q.art).length;
   const texte = [
-    fuelle(r.v[0] ? B.hecke.schlecht : S.hecke <= 95 ? B.hecke.kahl : S.hecke >= W.REGEL_HECKE_MAX - 6 ? B.hecke.knapp : B.hecke.gut, h),
-    fuelle(r.v[1] ? B.beet.schlecht : heute > r.n / 2 ? B.beet.frisch : r.n >= SOLL * 1.5 ? B.beet.viel : B.beet.gut, f),
-    fuelle(r.v[2] ? B.ruhe.schlecht : S.stoerungen ? B.ruhe.einmal : B.ruhe.gut, { n: S.stoerungen }),
+    fuelle(kommentar("hecke." + (r.v[0] ? "schlecht" : S.hecke <= 95 ? "kahl" : S.hecke >= W.REGEL_HECKE_MAX - 6 ? "knapp" : "gut")), h),
+    fuelle(kommentar("beet." + (r.v[1] ? "schlecht" : heute > r.n / 2 ? "frisch" : r.n >= SOLL * 1.5 ? "viel" : "gut")), f),
+    fuelle(kommentar("ruhe." + (r.v[2] ? "schlecht" : S.stoerungen ? "einmal" : "gut")), { n: S.stoerungen }),
     ...S.zusatz.map(id => { const p = pruefe(id), z = TEXTE.zusatz[id]; return fuelle(!p.ok ? z.schlecht : p.list && z.list ? z.list : z.gut, { ...werte(id), n: p.n, h: meter(S.hecke) }); })];
   const namen = ["Regel 1: Höhe der Hecke", "Regel 2: Bepflanzung", "Regel 3: Mittagsruhe", ...S.zusatz.map(id => "Nachtrag: " + TEXTE.zusatz[id].name)];
   const schritt = i => {
     if (i < namen.length) { klang(r.v[i] ? "wut" : "stempel"); return dialog({ titel: namen[i], bild: r.v[i] ? "empoert" : "milde", text: `<div class="stempel ${r.v[i] ? "Abmahnung" : ""}">${r.v[i] ? "Verstoß" : "Erfüllt"}</div>` + rede(texte[i]), optionen: [{ t: "Weiter", f: () => schritt(i + 1) }] }); }
     if (i === namen.length) return dialog({ titel: "Gesamteindruck", bild: "streng", text: rede(eindruck()), optionen: [{ t: "Weiter", f: () => schritt(i + 1) }] });
-    if (bewerten().ende === "abmahnung" && S.kuerbis === "entdeckt") return dialog({ titel: "Anhörung", bild: "streng", text: rede(B.kuerbisFrage), optionen: [
-      { t: "Da wäre noch die Sache mit dem Riesenkürbis.", f: () => { S.kuerbis = "druck"; dialog({ titel: "Anhörung", bild: "ertappt", text: rede(B.kuerbisSpaet), optionen: [{ t: "Zum Bescheid", f: beenden }] }); } },
-      { t: "Nein. Ich stehe zu meinem Garten.", f: () => dialog({ titel: "Anhörung", bild: "streng", text: rede(B.schweigen), optionen: [{ t: "Zum Bescheid", f: beenden }] }) }] });
+    if (bewerten().ende === "abmahnung" && S.kuerbis === "entdeckt") return dialog({ titel: "Anhörung", bild: "streng", text: rede(kommentar("kuerbisFrage")), optionen: [
+      { t: "Da wäre noch die Sache mit dem Riesenkürbis.", f: () => { S.kuerbis = "druck"; dialog({ titel: "Anhörung", bild: "ertappt", text: rede(kommentar("kuerbisSpaet")), optionen: [{ t: "Zum Bescheid", f: beenden }] }); } },
+      { t: "Nein. Ich stehe zu meinem Garten.", f: () => dialog({ titel: "Anhörung", bild: "streng", text: rede(kommentar("schweigen")), optionen: [{ t: "Zum Bescheid", f: beenden }] }) }] });
     beenden();
   };
-  dialog({ titel: "Die Begehung", bild: "streng", text: rede(B.auftakt), optionen: [{ t: "Bitte sehr", f: () => schritt(0) }] });
+  dialog({ titel: "Die Begehung", bild: "streng", text: rede(kommentar("auftakt")), optionen: [{ t: "Bitte sehr", f: () => schritt(0) }] });
 }
 function beenden() { S.ende = bewerten().ende; S.phase = "ende"; abheften(); bescheid(); klang("stempel"); }
 function bescheid() {
@@ -489,6 +496,9 @@ function bild(ms) {
 
 /* ---------- Start ---------- */
 const alterStand = laden(); if (akteOhneTexte || (alterStand && !akte.begonnen)) { merkeTexte(ERSTE_TEXTE()); akteSpeichern(); }
+if (akte.wochen.length && !Object.keys(akte.texte).some(k => k.startsWith("begehung."))) { // Ordner von vor den Kommentar-Fassungen: jeweils die erste ist bekannt
+  const merke = (o, pfad) => Array.isArray(o) ? akte.texte[pfad + ".0"] = 1 : Object.entries(o).forEach(([k, x]) => merke(x, `${pfad}.${k}`)); merke(TEXTE.begehung, "begehung"); akteSpeichern();
+}
 new ResizeObserver(groesse).observe($("buehne")); groesse();
 if (alterStand) {
   S = alterStand; if (S.phase === "ende") abheften(); else if (!akte.begonnen) { akte.begonnen = 1; akteSpeichern(); } anzeige();
