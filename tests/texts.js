@@ -36,7 +36,7 @@ async function fourWeeks(page, withOldState) {
 (async () => {
   const browser = await chromium.launch();
   try {
-    const page = await newPage(browser), oldPage = await newPage(browser);
+    const page = await newPage(browser, "", "week", true), oldPage = await newPage(browser, "", "week", true);
     const known = await page.evaluate(() => TEXT_POOL.talks.middle.slice(0, 5).map(g => g.says));
     const [freshRun, old] = await Promise.all([fourWeeks(page, false), fourWeeks(oldPage, true)]);
     ok("28 verschiedene Gespräche", new Set(freshRun.talks).size === 28);

@@ -1,6 +1,6 @@
 "use strict";
-/* Zusatzregeln, Aktenordner und unvollständige Spielstände. Dauer: etwa 25 Sekunden. */
-const { chromium, ok, finish, newPage, reload, image, press, click, fieldCenter } = require("./helpers");
+/* Zusatzregeln, Aushänge mit Wirkung, Aktenordner und unvollständige Spielstände. Dauer: etwa 25 Sekunden. */
+const { chromium, ok, finish, newPage, start, reload, image, dialogShown, press, click, fieldCenter } = require("./helpers");
 
 async function scoreRules(page) {
   const result = await page.evaluate(() => {
@@ -45,6 +45,40 @@ async function countersInGame(page) {
   ok("Roter Donnerstag und Wasserzeiten zählen mit", z.red === 1 && z.watering === 2);
 }
 
+async function noticeEffects(page) {
+  await press(page, "1"); await press(page, "1");
+  const state = () => page.evaluate(() => parzelle17.state), text = () => page.textContent("#dialog-text");
+  const hut = async () => { await page.evaluate(() => { const s = parzelle17.state; s.x = 114; s.y = 290; }); await press(page, "e"); await dialogShown(page); };
+  /* Schlafen gehen und an Tag 4 mit diesem Aushang aufwachen; liefert dessen Text */
+  const wake = async id => {
+    await page.evaluate(id => { const s = parzelle17.state; Object.assign(s, { day: 3, clock: 600, hedge: 100, disturbances: 0, energy: 20, noticeEffects: { 4: [id, 0] } }); s.fields.forEach(f => { f.soil = "tilled"; f.wet = false; }); s.fields[5].soil = "wild"; Object.keys(s.stock).forEach(k => s.stock[k] = 0); }, id);
+    await hut(); await page.locator("#dialog-options button", { hasText: "Schlafen" }).click(); await page.waitForTimeout(800); await dialogShown(page); const t = await text(); await image(page, "notice_" + id); await press(page, "1"); return t;
+  };
+  const hoe = async time => { await page.evaluate(m => { const s = parzelle17.state; s.clock = m; s.fields[30].soil = "wild"; s.x = 640; s.y = 380; }, time); await press(page, "1"); await press(page, "e"); await page.waitForTimeout(300); return (await state()).disturbances; };
+
+  let t = await wake("rain"), s = await state();
+  ok("Regen gießt alle gehackten Felder, die Hecke wächst schneller", t.includes("Regen, genehmigt") && t.includes("7 statt 4 cm") && s.hedge === 107 && s.fields.every((f, i) => !!f.wet === (i !== 5)));
+  await press(page, "r"); ok("Der geltende Aushang steht unter „Ordnung“", (await text()).includes("Gilt heute: Alle gehackten Beete")); await press(page, "1");
+  await page.reload(); await start(page); s = await state(); ok("und übersteht das Neuladen", s.day === 4 && s.noticeEffects[4][0] === "rain");
+
+  t = await wake("openDay"); await page.evaluate(() => Object.assign(parzelle17.state, { money: 0, stock: { radish: 1, lettuce: 1, tomato: 1 } }));
+  await hut(); await press(page, "1"); await press(page, "1"); ok("Offene Pforte: bessere Preise", t.includes("25 %") && (await state()).money === 4 + 8 + 14); await page.locator("#dialog-options button").last().click();
+
+  t = await wake("choir"); ok("Chorprobe: Lärm zählt vor 14 Uhr, danach nicht", t.includes("Von 14 bis 15 Uhr") && await hoe(13.5 * 60) === 1 && await hoe(14.1 * 60) === 1);
+  t = await wake("compost"); await page.evaluate(() => { const s = parzelle17.state; s.portions = 0; s.x = 110; s.y = 430; }); await press(page, "e"); ok("Sonderzuteilung: mehr Kompost", t.includes("3 Portionen mehr") && (await state()).portions === 6);
+  t = await wake("heat"); s = await state(); ok("Hitze: Hecke pausiert, Mittagsruhe ab 12 Uhr", t.includes("schon um 12 Uhr") && s.hedge === 100 && await hoe(12.1 * 60) === 1);
+  await page.evaluate(() => { const s = parzelle17.state; s.day = 5; s.disturbances = 0; }); ok("Am nächsten Tag gilt wieder das Übliche", await hoe(12.1 * 60) === 0);
+
+  const drawn = await page.evaluate(() => { // viele Wochen ziehen, ohne sie zu spielen
+    BALANCE.NOTICE_EFFECTS_PER_WEEK = [1, 2]; const weeks = [], buttons = () => [...document.querySelectorAll("#dialog-options button")];
+    const again = () => { document.querySelector("#start-week .secondary").click(); buttons()[1].click(); weeks.push(parzelle17.state.noticeEffects); buttons()[0].click(); while (parzelle17.dialogOpen) buttons()[0].click(); document.getElementById("bylaws").click(); buttons()[3].click(); };
+    document.getElementById("bylaws").click(); buttons()[3].click(); for (let i = 0; i < 40; i++) again(); return weeks;
+  });
+  const days = await page.evaluate(() => Object.fromEntries(Object.entries(BALANCE.NOTICE_EFFECTS).map(([id, w]) => [id, w.days])));
+  const all = drawn.flatMap(w => Object.entries(w).map(([day, [id]]) => [+day, id]));
+  ok("ein bis zwei geltende Aushänge je Woche, jede Wirkung kommt vor, nur an erlaubten Tagen", drawn.length === 40 && drawn.every(w => [1, 2].includes(Object.keys(w).length)) && new Set(all.map(x => x[1])).size === 5 && all.every(([d, id]) => d >= days[id][0] && d <= days[id][1]));
+}
+
 async function recordFolder(page) {
   const drawn = [];
   for (let week = 1; week <= 5; week++) {
@@ -79,7 +113,7 @@ async function guide(page) { // Spielanleitung aus dem laufenden Spiel, nur mit 
 
 async function oldState(page) { // Spielstand von vor den Zusatzregeln
   await page.evaluate(() => {
-    const s = JSON.parse(JSON.stringify(parzelle17.state)); delete s.extraRules; delete s.counters; delete s.texts; s.day = 3;
+    const s = JSON.parse(JSON.stringify(parzelle17.state)); delete s.extraRules; delete s.counters; delete s.texts; delete s.noticeEffects; s.day = 3;
     addEventListener("pagehide", () => { localStorage.clear(); localStorage.setItem("parzelle17.week.v2", JSON.stringify(s)); });
   });
   await reload(page);
@@ -90,7 +124,7 @@ async function oldState(page) { // Spielstand von vor den Zusatzregeln
 (async () => {
   const browser = await chromium.launch();
   try {
-    await Promise.all([scoreRules, countersInGame, recordFolder, guide, oldState].map(async t => t(await newPage(browser, t.name))));
+    await Promise.all([scoreRules, countersInGame, noticeEffects, recordFolder, guide, oldState].map(async t => t(await newPage(browser, t.name))));
   } catch (e) { ok(e.message, false); }
   await browser.close(); finish();
 })();
