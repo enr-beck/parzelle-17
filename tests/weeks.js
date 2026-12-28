@@ -152,6 +152,23 @@ async function pumpkin(b, kind, hedge, extraRules) {
   }
   return b.untilVerdict(kind === "late" ? "Riesenkürbis" : undefined);
 }
+/* Symmetriegebot, Grußpflicht und Feierabendgebot zugleich: acht spiegelbildliche Feldpaare mit Radieschen, jeden Tag ein Gespräch, abends ruht das Werkzeug */
+async function newAmendments(b) {
+  await b.begin(["symmetry", "greeting", "afterHours"]); const s0 = await b.state(), hits = i => s0.fields[i].soil === "thorns" ? 2 : 1, twin = i => i + 7 - 2 * (i % 8);
+  const pairs = s0.fields.map((_, i) => i).filter(i => i % 8 < 4).sort((x, y) => hits(x) + hits(twin(x)) - hits(y) - hits(twin(y))).slice(0, 8), plan = pairs.flatMap(i => [i, twin(i)]), watered = plan.slice(0, 4);
+  for (let day = 1; day <= 7; day++) {
+    let s; await b.speech(); if (day === 4 || day === 6) await b.cutHedge();
+    if (day <= 2) for (const i of watered) if ((await b.state()).fields[i].crop) { await b.toField(i); await b.press("2"); await b.press("e"); } // die vier ersten bringen das Geld für den Rest
+    if (day === 3) { for (const i of watered) { await b.toField(i); await b.press("e"); } await b.enterHut(); await b.option("verkaufen"); await b.option("verkaufen"); await b.wait(150); await b.option("hinaus"); }
+    for (const i of plan) {
+      for (let k = 0; k < 3; k++) { s = await b.state(); if (s.energy < 1 || s.fields[i].soil === "tilled" || nearQuiet(s) || s.clock > 1060) break; await b.toField(i); await b.press("1"); await b.press("e"); }
+      s = await b.state(); if (s.fields[i].soil !== "tilled" || s.fields[i].crop || s.fields[i].harvested || s.energy < 1 || s.money < 1 || s.clock > 1060) continue;
+      await b.toField(i); if (s.tool !== "seed") await b.press("3"); await b.press("e"); if (day === 1 && watered.includes(i)) { await b.press("2"); await b.press("e"); }
+    }
+    if (day < 7) await b.sleep();
+  }
+  return b.inspection();
+}
 /* Mehrfach Lärm, danach kommt Frau Kowalke um 18 Uhr von selbst */
 async function loud(b) {
   await b.begin(); await b.page.evaluate(() => { parzelle17.state.day = 7; parzelle17.state.clock = 13 * 60 + 1; });
@@ -184,6 +201,7 @@ const RUNS = {
   pumpkinLeverage: [b => pumpkin(b, "leverage", false), "standoff"],
   pumpkinLate: [b => pumpkin(b, "late", false), "standoff"],
   withAmendments: [b => pumpkin(b, "friend", true, ["cash", "privacy"]), "pumpkinGodparent"],
+  newAmendments: [newAmendments, "exemplary"],
   gifts: [gifts, "zwei, dann gesperrt"],
   clock: [clock, "spielt an Tag 2 weiter"],
 };

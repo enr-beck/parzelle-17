@@ -59,9 +59,9 @@ Ab Woche 2 liegen montags drei Entwürfe auf dem Tisch. Sie wählen einen. Jeder
 
 | Entwurf | Regel | Gegenleistung |
 |---|---|---|
-| Symmetriegebot (neu) | Das Beet ist spiegelbildlich bepflanzt. | Gestaltungspunkte zählen doppelt. |
-| Grußpflicht (neu) | Jeden Tag ein Gespräch am Zaun. | Eine Portion Kompost mehr am Tag. |
-| Feierabendgebot (neu) | Ab 18 Uhr kein Werkzeug mehr. | 2 Energie mehr am Tag. |
+| Symmetriegebot | Das Beet ist spiegelbildlich bepflanzt. | Gestaltungspunkte zählen doppelt. |
+| Grußpflicht | Jeden Tag ein Gespräch am Zaun. | Eine Portion Kompost mehr am Tag. |
+| Feierabendgebot | Ab 18 Uhr kein Werkzeug mehr. | 2 Energie mehr am Tag. |
 | Mindestsichtschutz | Die Hecke ist mindestens 1,15 m hoch. | Erlaubt sind 1,30 m statt 1,25 m. |
 | Unbestechlichkeit | Keine Geschenke an die Vorsitzende. | Gemüse bringt ein Viertel mehr. |
 | Gemeinnützigkeit | Höchstens 20 € in der Kasse. | Saatgut kostet 1 € weniger, mindestens 1 €. |
@@ -96,7 +96,7 @@ Der rote Faden: Frau Kowalke hat einmal § 22 geschrieben, „Der Vorsitz endet,
 ### Aufwand und Risiko
 
 - **Nutzt:** Nachträge, Bescheid, Szenen und Beziehung. `drawAmendment()` zieht heute zufällig, daraus wird eine Auswahl.
-- **Neu:** Auswahl am Montag, Gegenleistungen, Gegenbegehung, drei Nachträge.
+- **Neu:** Auswahl am Montag, Gegenleistungen, Gegenbegehung.
 - **Risiko:** Es gibt eine beste Wahl, die alle nehmen. Gegenmittel: Ein Entwurf kommt erst nach zwei Wochen wieder, und die Bots spielen jedes Paar durch. Unerfüllbare Paare werden nie zusammen vorgelegt.
 
 ## Jahr 3: Das nachgeholte Jubiläum
@@ -229,7 +229,7 @@ Vor dem ersten neuen Jahr, einmalig und ohne Wirkung im Spiel (mittel):
 ## Reihenfolge
 
 1. Mit Menschen testen, ob die erste Saison zu Ende gespielt wird.
-2. Die drei neuen Nachträge aus Jahr 2 schon jetzt in Jahr 1 und die Einzelwoche einbauen (klein je Nachtrag). Sie stehen ohnehin im Backlog.
+2. Erledigt: Symmetriegebot, Grußpflicht und Feierabendgebot gibt es schon in Jahr 1 und in der Einzelwoche.
 3. Technische Vorarbeit.
 4. Jahr 2, zuerst Woche 1 bis 3 wie damals bei der ersten Saison, dann der Rest.
 5. Jahr 3 und danach Jahr 4, jeweils nur, wenn das vorige ankommt.

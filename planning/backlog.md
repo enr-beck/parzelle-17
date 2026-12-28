@@ -29,7 +29,6 @@ Noch nicht entschieden.
 
 ### Kleinere Ergänzungen
 
-4. **Neue Nachträge** (klein je Nachtrag). „Symmetriegebot“: Das Beet ist spiegelbildlich, die Erkennung gibt es schon. „Grußpflicht“: jeden Tag ein Gespräch am Zaun. „Feierabendgebot“: ab 18 Uhr kein Werkzeug mehr in der Hand. Jede Kombination mit den vorhandenen muss erfüllbar bleiben.
 5. **Fundsachen** (klein bis mittel). Beim Hacken taucht ab und zu etwas auf: Frau Kowalkes Knopf, ein linker Handschuh, die untere Hälfte eines Zwergs. Behalten, zurückgeben oder ordnungsgemäß melden? Der Aktenordner bekommt dafür ein Register zum Sammeln.
 7. **Einspruch einlegen** (mittel). Nach einer Abmahnung darf man sich einmal auf einen Paragrafen berufen, der irgendwann in einem Aushang oder Gespräch vorkam. Wer aufgepasst hat, kommt mit einer Duldung davon. Alle anderen erhalten eine sehr höfliche Ablehnung.
 8. **Verschärfte Einzelwoche** (klein). Vor Beginn wählbar: „Schonfrist“ ohne Nachtrag, „üblich“ mit zwei, „Satzung von 1962“ mit vier. Ob sich immer vier zugleich erfüllen lassen, muss vorher geprüft werden. Gibt Geübten einen Grund für weitere Wochen.
@@ -72,6 +71,14 @@ An ein bis zwei Tagen je Woche gilt der Aushang wirklich, in beiden Modi. Werte 
 - **Fünf Wirkungen:** Regen, offene Pforte, Chorprobe, mehr Kompost, Hitze. Regen und Hitze haben auch einen Nachteil.
 - **Klartext dazu:** Unter dem Aushang und unter „Ordnung“ steht, was gilt. Der Witz allein genügt nicht.
 - **Alles bleibt schaffbar:** Auch mit Regen reichen zwei Heckenschnitte, und Regen zählt nicht als Gießen außerhalb der Wasserzeiten.
+
+### Nachträge
+
+Dreizehn gibt es, Werte unter `EXTRA_RULES` in `src/js/balance.js`. Alle dreizehn lassen sich zugleich erfüllen, `node tests/season.js amendments` prüft das.
+
+- **Symmetriegebot:** Links und rechts zählt die Sorte, nicht die Größe. Damit eine falsche Aussaat keine Sackgasse ist, lässt sich dann auch in der Einzelwoche umgraben.
+- **Grußpflicht:** ein beantwortetes Gespräch an allen sieben Tagen. Die Laube erinnert vor dem Schlafen daran.
+- **Feierabendgebot:** Ab 18 Uhr zählt jeder Handgriff mit Werkzeug, einer wird hingenommen. Ernten und Dekorieren bleiben erlaubt.
 
 ### Spielstand mitnehmen
 
