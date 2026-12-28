@@ -15,7 +15,7 @@ self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(all => Promise.all(all.filter(n => n.startsWith(PREFIX) && n !== CACHE).map(n => caches.delete(n)))));
 });
 
-// Eine neue Fassung wartet, bis das Spiel geschlossen ist oder der Knopf „Neue Fassung“ sie ruft (pwa.js).
+// Eine neue Fassung wartet, bis das Spiel geschlossen ist oder der Knopf „Update laden“ sie ruft (pwa.js).
 // Der alte deutsche Name muss bleiben: Die Seite, die eine neue Fassung ruft, ist immer noch die vorherige.
 self.addEventListener("message", e => { if (e.data === "activate" || e.data === "uebernehmen") self.skipWaiting(); });
 

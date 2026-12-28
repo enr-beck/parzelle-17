@@ -393,7 +393,7 @@ function showStart() {
     c.width = 340; c.height = 170; c.setAttribute("aria-hidden", "true"); const x = c.getContext("2d"); x.scale(2, 2); k.image(x); h.textContent = k.title; p.textContent = k.text; n.className = "status"; n.textContent = k.status || "";
     d.append(c, h, p, ...(k.status ? [n] : []), makeButton(k.choices[0], "primary"), ...(k.choices[1] ? [makeButton(k.choices[1], "secondary")] : [])); return d;
   }));
-  $("start-footer").replaceChildren(makeButton(recordsButton, ""), $("app")); // „Installieren“ und „Neue Fassung“ gehören auch hierher
+  $("start-footer").replaceChildren(makeButton(recordsButton, ""), $("app")); // „Installieren“ und „Update laden“ gehören auch hierher
   $("dialog").hidden = true; $("start").hidden = false; $("start").scrollTop = 0; $("start").inert = false; startShown = true; document.body.classList.add("start"); resize();
   if (!TOUCH.matches) $("start-" + (mode === "season" ? "season" : "week")).querySelector(".primary").focus({ preventScroll: true });
 }

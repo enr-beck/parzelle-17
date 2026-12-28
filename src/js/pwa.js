@@ -2,7 +2,7 @@
    Der Service Worker läuft nur über https. Lokal bleibt er aus, damit Änderungen sofort sichtbar sind;
    zum Ausprobieren „npm start“ und http://localhost:8017/?pwa öffnen. */
 (() => {
-  const button = document.getElementById("app");
+  const button = document.getElementById("app"), hint = document.getElementById("update-hint");
   const show = (text, f) => { button.textContent = text; button.onclick = f; button.hidden = false; };
   let updateReady = false;
 
@@ -17,8 +17,9 @@
   const sw = navigator.serviceWorker;
   const announce = worker => {
     updateReady = true;
-    show("Neue Fassung", () => { // der Spielstand wird beim Verlassen der Seite gespeichert
-      button.disabled = true; sw.addEventListener("controllerchange", () => location.reload(), { once: true }); worker.postMessage("activate");
+    hint.hidden = false; button.title = hint.textContent; // im Spiel ist nur der Knopf zu sehen
+    show("Update laden", () => { // der Spielstand wird beim Verlassen der Seite gespeichert
+      button.disabled = true; button.textContent = "Lädt …"; sw.addEventListener("controllerchange", () => location.reload(), { once: true }); worker.postMessage("activate");
     });
   };
   sw.register("sw.js").then(r => {

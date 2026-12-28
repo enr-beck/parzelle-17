@@ -150,6 +150,7 @@ body.start{display:flex}body.start #header,body.start #rules,body.start footer{d
 #start-choices .secondary{background:none;text-decoration:underline;text-underline-offset:3px}#start-choices .secondary:hover{background:#ffe9a6}
 #start button:focus-visible{outline-color:#b88428}
 #start-footer{display:flex;gap:10px}#start-footer button{min-height:44px;padding:4px 18px;border:0;border-radius:6px;background:var(--wood2);box-shadow:0 3px 0 #0004}#start-footer button:hover{background:#94603b}#start-footer #app{background:var(--yellow)}
+#update-hint{margin:0;padding:6px 14px;max-width:680px;text-align:center;line-height:1.3;color:var(--ink);background:var(--paper);border-radius:6px}
 @media(max-width:560px){
  #start{gap:10px;padding:10px 14px}#sign{padding:6px 26px 9px}#sign h2{font-size:42px}
  #start-choices{grid-template-columns:minmax(0,420px);gap:12px}
