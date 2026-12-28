@@ -47,6 +47,11 @@ const TEXTE = {
       schlecht: "{n} Stück im Schaukorb, verlangt sind {stueck}. Das ist kein Schaukorb. Das ist ein Korb. Verstoß." },
   },
 
+  steuerungTouch: `<div class="tasten"><b>Antippen</b><span>Hinlaufen, benutzen, ernten, reden</span>
+<b>Wischen</b><span>Zur Laube oder zum Zaun schauen</span>
+<b>Ordnung</b><span>Vereinsordnung und Pause. Die Punkte zeigen, ob gerade alles erfüllt ist.</span>
+<b>Akten</b><span>Aktenordner mit allen Bescheiden</span></div>
+<p><b>So wächst Gemüse:</b> hacken, säen, jeden Tag gießen, schlafen, ernten. Jede Aktion mit einem Werkzeug kostet 1 Energie.</p>`,
   steuerung: `<div class="tasten"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> oder Pfeile</span><span>Laufen</span>
 <span><kbd>E</kbd> oder Klick</span><span>Benutzen, ernten, reden</span>
 <span><kbd>1</kbd> bis <kbd>4</kbd></span><span>Werkzeug wählen (<kbd>3</kbd> nochmals: andere Saat)</span>

@@ -2,7 +2,7 @@
   "name": "parzelle-17-tests",
   "private": true,
   "scripts": {
-    "test": "node regeln.js && node texte.js && node wochen.js && node saison.js && node pwa.js"
+    "test": "node regeln.js && node texte.js && node wochen.js && node saison.js && node pwa.js && node handy.js"
   },
   "devDependencies": {
     "playwright": "1.63.0"

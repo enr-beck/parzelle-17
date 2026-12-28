@@ -21,11 +21,12 @@
   <div class="wert"><span>Energie <b id="energie">20</b></span><div class="balken"><i id="energiebalken"></i></div></div>
   <div class="wert"><span>Fr. Kowalke: <b id="bezwort"></b></span><div class="balken rot"><i id="bezbalken"></i><u id="bezmarke"></u></div></div>
   <div class="wert vorrat"><span>Kasse <b id="geld"></b></span><span id="ernte"></span></div>
-  <div class="knoepfe"><button id="app" type="button" hidden></button><button id="ton" type="button">Ton an</button><button id="akten" type="button">Akten <kbd>F</kbd></button><button id="ordnung" type="button">Ordnung <kbd>R</kbd></button></div>
+  <div class="knoepfe"><button id="app" type="button" hidden></button><button id="ton" type="button">Ton an</button><button id="akten" type="button">Akten <kbd>F</kbd></button><button id="ordnung" type="button">Ordnung <kbd>R</kbd><span id="ampel" aria-hidden="true"></span></button></div>
 </header>
 <div id="regeln" aria-label="Stand der drei Regeln"></div>
 <main id="buehne">
   <canvas id="karte" tabindex="0" aria-label="Gartenkarte der Parzelle 17"></canvas>
+  <button id="nachlinks" class="blick" type="button" hidden></button><button id="nachrechts" class="blick" type="button" hidden></button>
   <div id="zettel" hidden></div>
   <div id="toasts" aria-live="polite"></div>
   <div id="nacht"></div>

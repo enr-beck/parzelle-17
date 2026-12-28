@@ -133,8 +133,14 @@ function klang(art) {
   } catch (e) { /* Ton ist Zugabe */ }
 }
 
+/* ---------- Touch statt Tastatur ---------- */
+const TOUCH = matchMedia("(hover: none) and (pointer: coarse)");
+const ohneTasten = t => TOUCH.matches ? t.replace(/ \((Taste \d|\d(, dann E)?|E)\)/g, "") : t; // Tastenhinweise in Klammern weglassen
+const KOMPAKT = matchMedia("(max-width: 560px), (max-height: 500px)"); // wie in stil.css
+const steuerung = () => TOUCH.matches ? TEXTE.steuerungTouch : TEXTE.steuerung;
+
 /* ---------- Meldungen und Dialoge ---------- */
-function toast(t, warn) { const d = document.createElement("div"); d.textContent = t; if (warn) d.className = "warn"; $("toasts").append(d); while ($("toasts").children.length > 2) $("toasts").firstChild.remove(); setTimeout(() => d.remove(), 3400); }
+function toast(t, warn) { const d = document.createElement("div"); d.textContent = ohneTasten(t); if (warn) d.className = "warn"; $("toasts").append(d); while ($("toasts").children.length > 2) $("toasts").firstChild.remove(); setTimeout(() => d.remove(), 3400); }
 let offen = null, offenSeit = 0;
 const portraitCtx = $("portrait").getContext("2d");
 /* optionen: [{t: Text, h: Zusatz, aus: gesperrt, f: Funktion}] */
@@ -143,7 +149,7 @@ function dialog({ titel, text, bild, optionen }) {
   const b = $("blatt"), c = $("portrait"), weit = bild === "kuerbis", r = 2;
   b.className = weit ? "weit" : bild ? "" : "ohne";
   if (bild) { c.width = (weit ? 560 : 200) * r; c.height = 260 * r; portraitCtx.setTransform(r, 0, 0, r, 0, 0); weit ? Zeichne.kuerbisbild(portraitCtx) : Zeichne.portrait(portraitCtx, bild); }
-  $("dtitel").textContent = titel; $("dtext").innerHTML = text; $("dopt").textContent = "";
+  $("dtitel").textContent = titel; $("dtext").innerHTML = ohneTasten(text); $("dopt").textContent = "";
   optionen.forEach((o, i) => {
     const k = document.createElement("button"); k.type = "button"; k.disabled = !!o.aus;
     const z = document.createElement("kbd"); z.textContent = i + 1; const s = document.createElement("span"); s.textContent = o.t; k.append(z, s);
@@ -175,10 +181,10 @@ function ordnung() {
     <div style="margin-top:14px">${nachtrag(S)}</div>
     ${S.saison ? `<p style="margin-top:14px"><b>Abmahnungen:</b> ${S.saison.abmahnungen}. Bei der ${A.ABMAHNUNGEN_MAX}. ist die Parzelle weg.</p>` : ""}
     <p style="margin-top:14px"><b>Ermessen der Vorsitzenden:</b> Ist Frau Kowalke wohlwollend (weiße Marke im Balken), sieht sie über einen Verstoß hinweg. Gespräche und Gemüse helfen, Lärm schadet.${S.saison ? " In der Saison kostet das Wegsehen viel Wohlwollen." : ""}</p>
-    <p><b>Kompost:</b> einmal täglich ${W.KOMPOST_PORTIONEN} Portionen, kostenlos. Damit wächst die nächste Aussaat einen Tag schneller.</p>${TEXTE.steuerung}${dekoArten().length ? `<p><b>Dekoration</b> (Taste 5): auf freie Erde oder Rasen, wieder einpacken geht jederzeit.</p><ul class="lage">${sorten.concat(dekoArten()).filter(x => !W.SORTEN[x]).map(x => `<li><b>${(SORTE[x] || DEKO[x]).name}:</b> ${(SORTE[x] || DEKO[x]).info}.</li>`).join("")}</ul>` : ""}`,
+    <p><b>Kompost:</b> einmal täglich ${W.KOMPOST_PORTIONEN} Portionen, kostenlos. Damit wächst die nächste Aussaat einen Tag schneller.</p>${steuerung()}${dekoArten().length ? `<p><b>Dekoration</b> (Taste 5): auf freie Erde oder Rasen, wieder einpacken geht jederzeit.</p><ul class="lage">${sorten.concat(dekoArten()).filter(x => !W.SORTEN[x]).map(x => `<li><b>${(SORTE[x] || DEKO[x]).name}:</b> ${(SORTE[x] || DEKO[x]).info}.</li>`).join("")}</ul>` : ""}`,
     optionen: S.saison ? saisonMenue() : [{ t: "Weitergärtnern" }, { t: "Partie neu beginnen", f: () => dialog({ titel: "Antrag auf Neubeginn", text: "<p>Der bisherige Garten wird dabei restlos vergessen. Frau Kowalke wird so tun, als wüsste sie von nichts. Der Aktenordner bleibt erhalten.</p>", optionen: [{ t: "Nein, weiterspielen" }, { t: "Ja, neu beginnen", f: neuePartie }] }) }, zurSaisonOption()] });
 }
-function anleitung() { dialog({ titel: "Handhabung des Gartens", text: TEXTE.steuerung + "<p>Frau Kowalke steht rechts am Zaun. Man kann mit ihr reden. Man sollte.</p>", optionen: [{ t: "An die Arbeit", f: () => { aktiv = true; } }] }); }
+function anleitung() { dialog({ titel: "Handhabung des Gartens", text: steuerung() + "<p>Frau Kowalke steht rechts am Zaun. Man kann mit ihr reden. Man sollte.</p>", optionen: [{ t: "An die Arbeit", f: () => { aktiv = true; } }] }); }
 function neuePartie() { const akteVorher = JSON.stringify(akte); merkeModus("woche"); S = neuerStand(); sorten = GRUNDSORTEN; baueSaaten(); S.zusatz = zieheZusatz(); akte.begonnen++; S.texte = zieheTexte(akte.begonnen === 1); akteSpeichern(); const wieder = akte.wochen.length > 0; aktiv = true; NPC.y = 300; kam.ruf = null; aktiv = false; anzeige(); dialog({ titel: "Übergabebescheid", text: (wieder ? fuelle(TEXTE.startWieder, { nr: akte.begonnen }) : TEXTE.start) + nachtrag(S), bild: "streng", optionen: [{ t: "Ich nehme die Parzelle an", f: () => { aktiv = true; speichern(); if (!wieder) { aktiv = false; anleitung(); } } }, zurSaisonOption(() => { akte = JSON.parse(akteVorher); akteSpeichern(); })] }); } // nicht angenommene Woche zählt nicht
 
 function laube() {
@@ -584,7 +590,25 @@ addEventListener("pagehide", speichern);
 document.addEventListener("visibilitychange", () => { if (document.hidden) speichern(); }); // Apps werden auf dem Handy oft ohne pagehide beendet
 
 const karte = $("karte"), ctx = karte.getContext("2d"); let mass = 1, dpr = 1, maus = null;
-const punkt = e => { const r = karte.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * K.B, (e.clientY - r.top) / r.height * K.H]; };
+const punkt = e => { const r = karte.getBoundingClientRect(); return [kamera.x + (e.clientX - r.left) / r.width * kamera.b, (e.clientY - r.top) / r.height * K.H]; };
+/* Ausschnitt: Auf schmalen Bildschirmen ist nur ein Teil der Karte zu sehen (b < K.B). Er zeigt Laube, Beet oder Zaun,
+   je nachdem, wo die Figur steht oder hinläuft. Wischen und die Knöpfe am Rand verschieben ihn, bis sie wieder läuft. */
+const kamera = { x: 0, b: K.B, hand: null };
+const blicke = () => { const ende = K.B - kamera.b; return [["Laube", 0], ["Beet", klemme(K.GX + K.SP * K.T / 2 - kamera.b / 2, 0, ende)], ["Zaun", ende]]; };
+function kameraSoll() {
+  if (kamera.b >= K.B) return 0; if (S.laeuft) kamera.hand = null; if (kamera.hand !== null) return kamera.hand;
+  const x = ziel ? ziel.x : S.x; return blicke()[x < K.GX + 12 ? 0 : x > 752 ? 2 : 1][1];
+}
+function naechsterBlick(d) { // Nachbar des Ausschnitts, falls dort noch nennenswert etwas verborgen ist
+  const jetzt = kamera.hand ?? kameraSoll(), rest = d < 0 ? jetzt : K.B - kamera.b - jetzt; if (rest < 90) return null;
+  const b = blicke(); return d < 0 ? b.filter(q => q[1] < jetzt - 45).pop() : b.find(q => q[1] > jetzt + 45);
+}
+function kameraTakt(dt) {
+  const soll = kameraSoll(), d = soll - kamera.x; kamera.x = wisch?.zieht || Math.abs(d) < .5 || RUHIG.matches ? soll : kamera.x + d * (1 - Math.exp(-dt * 9));
+  [["nachlinks", -1], ["nachrechts", 1]].forEach(([id, r]) => { const n = kamera.b < K.B && naechsterBlick(r), k = $(id); if (k.hidden === !!n) k.hidden = !n; if (n) setze(id, r < 0 ? "‹ " + n[0] : n[0] + " ›"); });
+}
+const RUHIG = matchMedia("(prefers-reduced-motion: reduce)");
+[["nachlinks", -1], ["nachrechts", 1]].forEach(([id, r]) => $(id).onclick = () => { const n = naechsterBlick(r); if (n && aktiv && !offen) kamera.hand = n[1]; });
 function zielBei(x, y) {
   const i = feldBei(x, y); if (i >= 0) return { typ: "feld", i };
   const r = rasenBei(x, y); if (r >= 0) return { typ: "rasen", i: r };
@@ -605,13 +629,22 @@ function standort(z) {
     default: return [776, klemme(z.y ?? S.y, 130, 580)];
   }
 }
+let wisch = null; // Finger auf der Karte: erst beim Loslassen steht fest, ob es Tippen oder Wischen war
 karte.addEventListener("pointerdown", e => {
   if (!aktiv || offen || sperre) return; karte.focus({ preventScroll: true });
-  const [x, y] = punkt(e), z = zielBei(x, y); tasten.clear();
+  if (e.pointerType === "mouse" || kamera.b >= K.B) return tippe(punkt(e));
+  if (!wisch) { wisch = { id: e.pointerId, x: e.clientX, von: kamera.x, ort: punkt(e), zieht: false }; karte.setPointerCapture(e.pointerId); }
+});
+karte.addEventListener("pointerup", e => { if (wisch?.id !== e.pointerId) return; const w = wisch; wisch = null; if (!w.zieht && aktiv && !offen && !sperre) tippe(w.ort); });
+karte.addEventListener("pointercancel", e => { if (wisch?.id === e.pointerId) wisch = null; });
+function tippe([x, y]) {
+  const z = zielBei(x, y); tasten.clear();
   if (z?.typ === "feld" || z?.typ === "rasen") { const [a, b] = z.typ === "feld" ? mitte(z.i) : K.RASEN[z.i]; if (Math.hypot(S.x - a, S.y - b) < 92) { ziel = null; S.blick = a < S.x - 4 ? -1 : 1; benutze(z); return; } }
   const [a, b] = z ? standort(z) : [klemme(x, 22, 784), klemme(y, 124, 588)]; ziel = { x: a, y: b, z, fest: 0 };
-});
-karte.addEventListener("pointermove", e => { maus = e.pointerType === "mouse" ? punkt(e) : null; });
+}
+karte.addEventListener("pointermove", e => {
+  if (wisch?.id === e.pointerId) { const d = e.clientX - wisch.x; if (Math.abs(d) > 12) wisch.zieht = true; if (wisch.zieht) kamera.hand = klemme(wisch.von - d / karte.getBoundingClientRect().width * kamera.b, 0, K.B - kamera.b); }
+  maus = e.pointerType === "mouse" ? punkt(e) : null; });
 karte.addEventListener("pointerleave", () => maus = null);
 $("ordnung").onclick = ordnung;
 $("akten").onclick = () => { if (aktiv && !offen && !sperre) aktenordner(); };
@@ -637,24 +670,25 @@ function anzeige() {
   setze("tag", S.saison ? `Woche ${S.saison.woche}, Tag ${S.tag} von ${W.TAGE}` : `Tag ${S.tag} von ${W.TAGE}`); baueSaaten(); setze("energie", `${S.energie} / ${W.ENERGIE_PRO_TAG}`); $("energiebalken").style.width = S.energie / W.ENERGIE_PRO_TAG * 100 + "%";
   setze("bezwort", bezWort(S.bez)); $("bezbalken").style.width = S.bez + "%"; $("bezmarke").style.left = W.BEZIEHUNG_AUGE_ZU + "%";
   setze("geld", S.geld + " €"); const v = sorten.filter(s => S.lager[s]); setze("ernte", v.length ? "Korb: " + v.map(s => menge(s, S.lager[s])).join(", ") : "Korb leer");
-  $("regeln").innerHTML = regelStand().map(r => `<span class="${r.ok ? "ok" : ""}">${r.t}</span>`).join("") + (S.saison?.abmahnungen ? `<span>Abmahnungen: ${S.saison.abmahnungen} (bei ${A.ABMAHNUNGEN_MAX} ist Schluss)</span>` : "");
+  const regeln = regelStand(); $("ampel").innerHTML = regeln.map(r => `<i class="${r.ok ? "ok" : ""}"></i>`).join("");
+  $("regeln").innerHTML = regeln.map(r => `<span class="${r.ok ? "ok" : ""}">${r.t}</span>`).join("") + (S.saison?.abmahnungen ? `<span>Abmahnungen: ${S.saison.abmahnungen} (bei ${A.ABMAHNUNGEN_MAX} ist Schluss)</span>` : "");
   WERKZEUGE.forEach(([id]) => knopf[id].setAttribute("aria-pressed", S.werkzeug === id)); sorten.forEach(s => { knopf["s_" + s].setAttribute("aria-pressed", S.werkzeug === "saat" && S.sorte === s); });
   const erste = [["hacke", "Hacke nehmen (1), ein Feld hacken (E)"], ["saat", "Dort etwas säen (3, dann E)"], ["kanne", "Gießen, sonst wächst nichts (2, dann E)"], ["reden", "Frau Kowalke am Zaun grüßen"], ["schlafen", "Weitergärtnern, dann in der Laube schlafen"]];
   const i = erste.findIndex(([k]) => !S.schritte[k]);
   const spaeter = S.saison?.woche > 1, verkaufTipp = v.length > 0 && !S.statistik.einnahmen && !spaeter, schrittTipp = S.tag === 1 && i >= 0 && !spaeter, dekoTipp = S.saison?.woche === A.DEKO_AB_WOCHE && S.tag === 1 && !dekoStehend().length; // Verkaufstipp bis zum ersten Verkauf
   $("zettel").hidden = !aktiv || !(verkaufTipp || schrittTipp || dekoTipp);
   if (verkaufTipp) $("zettel").innerHTML = "<b>Ernte im Korb:</b> an der Laube verkaufen oder verschenken";
-  else if (dekoTipp) $("zettel").innerHTML = "<b>Neu:</b> Dekoration nehmen (5), auf Erde oder Rasen stellen (E)";
-  else if (schrittTipp) $("zettel").innerHTML = `<b>Schritt ${i + 1} von ${erste.length}:</b> ${erste[i][1]}`;
+  else if (dekoTipp) $("zettel").innerHTML = ohneTasten("<b>Neu:</b> Dekoration nehmen (5), auf Erde oder Rasen stellen (E)");
+  else if (schrittTipp) $("zettel").innerHTML = ohneTasten(`<b>Schritt ${i + 1} von ${erste.length}:</b> ${erste[i][1]}`);
 }
 const zeigt = () => { const z = maus && zielBei(...maus); return z?.typ === "feld" || z?.typ === "rasen" ? z : zielHier(); }; // Mauszeiger geht vor
 let letzterHinweis = "";
 function takt() { // häufig wechselnde Anzeige
-  setze("uhr", uhrzeit(S.uhr) + (istRuhe() ? " Mittagsruhe" : "")); $("uhr").classList.toggle("still", istRuhe());
+  setze("uhr", uhrzeit(S.uhr) + (istRuhe() && !KOMPAKT.matches ? " Mittagsruhe" : "")); $("uhr").classList.toggle("still", istRuhe());
   const l = W.TAG_ENDE - W.TAG_BEGINN, p = m => (m - W.TAG_BEGINN) / l * 100 + "%"; $("zeiger").style.left = p(Math.min(S.uhr, W.TAG_ENDE)); $("ruhe").style.left = p(W.RUHE_VON); $("ruhe").style.width = (W.RUHE_BIS - W.RUHE_VON) / l * 100 + "%";
   const v = aktiv && !offen && !sperre ? vorhaben(zeigt()) : null;
-  const h = !v ? "Laufen mit WASD, Pfeiltasten oder Klick" : !v.ok ? `<span class="nein">${v.t}</span>` : `<kbd>E</kbd> ${v.t}${v.frei ? "" : `, 1 Energie${v.laut && istRuhe() ? ' <span class="nein">Achtung, das ist laut!</span>' : ""}`}${v.warn ? ` <span class="nein">${v.warn}</span>` : ""}`;
-  if (h !== letzterHinweis) $("hinweis").innerHTML = letzterHinweis = h;
+  const h = !v ? (TOUCH.matches ? "Antippen, um hinzulaufen" : "Laufen mit WASD, Pfeiltasten oder Klick") : !v.ok ? `<span class="nein">${v.t}</span>` : `<kbd>E</kbd> ${v.t}${v.frei ? "" : `, 1 Energie${v.laut && istRuhe() ? ' <span class="nein">Achtung, das ist laut!</span>' : ""}`}${v.warn ? ` <span class="nein">${v.warn}</span>` : ""}`;
+  if (h !== letzterHinweis) { $("hinweis").innerHTML = ohneTasten(letzterHinweis = h); $("hinweis").classList.toggle("leer", !v); }
 }
 
 /* ---------- Bewegung, Frau Kowalke, Effekte ---------- */
@@ -700,13 +734,15 @@ function schritt(dt) {
 
 /* ---------- Bild ---------- */
 let hintergrund;
+const BEET_BREIT = K.SP * K.T + 30; // so viel Kartenbreite muss immer sichtbar sein: das ganze Beet
 function groesse() {
-  const r = $("buehne").getBoundingClientRect(), s = Math.min(r.width / K.B, r.height / K.H); dpr = Math.min(devicePixelRatio || 1, 2); mass = s * dpr;
-  karte.style.width = K.B * s + "px"; karte.style.height = K.H * s + "px"; karte.width = Math.max(1, K.B * mass | 0); karte.height = Math.max(1, K.H * mass | 0);
-  hintergrund = document.createElement("canvas"); hintergrund.width = karte.width; hintergrund.height = karte.height; const c = hintergrund.getContext("2d"); c.scale(mass, mass); Zeichne.boden(c);
+  const r = $("buehne").getBoundingClientRect(), ganz = Math.min(r.width / K.B, r.height / K.H), s = Math.max(ganz, Math.min(r.width / BEET_BREIT, r.height / K.H, .8)); dpr = Math.min(devicePixelRatio || 1, 2); mass = s * dpr;
+  kamera.b = Math.min(K.B, r.width / s); if (kamera.hand !== null) kamera.hand = klemme(kamera.hand, 0, K.B - kamera.b); kamera.x = klemme(kamera.x, 0, K.B - kamera.b);
+  karte.style.width = kamera.b * s + "px"; karte.style.height = K.H * s + "px"; karte.width = Math.max(1, kamera.b * mass | 0); karte.height = Math.max(1, K.H * mass | 0);
+  hintergrund = document.createElement("canvas"); hintergrund.width = Math.max(1, K.B * mass | 0); hintergrund.height = karte.height; const c = hintergrund.getContext("2d"); c.scale(mass, mass); Zeichne.boden(c);
 }
 function male(t) {
-  const c = ctx, Z = Zeichne; c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(hintergrund, 0, 0); c.setTransform(mass, 0, 0, mass, 0, 0);
+  const c = ctx, Z = Zeichne; const links = Math.round(kamera.x * mass); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(hintergrund, -links, 0); c.setTransform(mass, 0, 0, mass, -links, 0);
   S.felder.forEach((f, i) => Z.feld(c, f, i));
   const zeig = !offen && aktiv ? zeigt() : null;
   if (zeig?.typ === "feld") { const [a, b] = mitte(zeig.i), v = vorhaben(zeig); c.strokeStyle = v.ok ? "#fff6c4" : "#ffffff88"; c.lineWidth = 3.5; c.beginPath(); c.roundRect(a - 28, b - 28, 56, 56, 7); c.stroke(); }
@@ -722,14 +758,14 @@ function male(t) {
   // Tageslicht
   const m = S.uhr / 60, a = m > 16 ? Math.min(.34, (m - 16) * .085) : m < 9.5 ? (9.5 - m) * .07 : 0; if (a) { c.fillStyle = m > 16 ? `rgba(214,92,40,${a})` : `rgba(255,205,120,${a})`; c.fillRect(0, 0, K.B, K.H); }
   texteFlug.forEach(p => { c.globalAlpha = Math.min(1, p.l * 2); c.font = "700 20px 'Alegreya Sans',sans-serif"; c.textAlign = "center"; c.lineWidth = 4; c.strokeStyle = "#fff6dd"; c.strokeText(p.t, p.x, p.y); c.fillStyle = p.f || "#38220f"; c.fillText(p.t, p.x, p.y); }); c.globalAlpha = 1;
-  if (kam.ruf) Z.blase(c, kam.ruf.t, NPC.ruht ? 912 : NPC.x + 4, NPC.ruht ? K.LIEGE_Y - 36 : NPC.y - 62, kam.ruf.laut);
+  if (kam.ruf) Z.blase(c, kam.ruf.t, NPC.ruht ? 912 : NPC.x + 4, NPC.ruht ? K.LIEGE_Y - 36 : NPC.y - 62, kam.ruf.laut, kamera.x, kamera.x + kamera.b);
 }
 let alt = 0;
 function bild(ms) {
   requestAnimationFrame(bild); const dt = Math.min(.05, (ms - alt) / 1000 || 0), t = ms / 1000; alt = ms;
   if (aktiv && !offen && !sperre) schritt(dt);
   teile = teile.filter(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt; return (p.l -= dt) > 0; }); texteFlug = texteFlug.filter(p => { p.y -= 28 * dt; return (p.l -= dt) > 0; });
-  male(t); takt();
+  kameraTakt(dt); male(t); takt();
 }
 
 /* ---------- Start ---------- */
@@ -737,6 +773,10 @@ const alterStand = laden(); if (akteOhneTexte || (alterStand && !akte.begonnen))
 if (akte.wochen.length && !Object.keys(akte.texte).some(k => k.startsWith("begehung."))) { // Ordner von vor den Kommentar-Fassungen: jeweils die erste ist bekannt
   const merke = (o, pfad) => Array.isArray(o) ? akte.texte[pfad + ".0"] = 1 : Object.entries(o).forEach(([k, x]) => merke(x, `${pfad}.${k}`)); merke(TEXTE.begehung, "begehung"); akteSpeichern();
 }
+// Auf kleinen Bildschirmen klebt der Merkzettel nicht auf der Karte, sondern steht bei den Leisten
+const zettelOrt = () => KOMPAKT.matches ? $("leisten").before($("zettel")) : $("toasts").before($("zettel"));
+KOMPAKT.addEventListener("change", zettelOrt); zettelOrt();
+const touchKlasse = () => document.body.classList.toggle("touch", TOUCH.matches); TOUCH.addEventListener("change", touchKlasse); touchKlasse();
 new ResizeObserver(groesse).observe($("buehne")); groesse();
 if (alterStand && alterStand.phase !== "ende" && !akte.begonnen) { akte.begonnen = 1; akteSpeichern(); }
 let modus = "woche"; try { modus = localStorage.getItem("parzelle17.modus") || modus; } catch (e) { /* ohne Speicher spielbar */ }
@@ -745,5 +785,5 @@ if (saisonStand) oeffneSaison(saisonStand); else if (alterStand) oeffneWoche(alt
 setInterval(speichern, 5000); requestAnimationFrame(bild);
 
 // Für Tests und Ausbalancieren in der Browserkonsole
-window.parzelle17 = { get stand() { return S; }, get dialogOffen() { return !!offen; }, nachbarin: NPC, bewerten, anzeige, get akte() { return akte; } };
+window.parzelle17 = { get stand() { return S; }, get dialogOffen() { return !!offen; }, kamera, nachbarin: NPC, bewerten, anzeige, get akte() { return akte; } };
 })();

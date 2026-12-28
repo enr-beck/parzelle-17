@@ -15,7 +15,6 @@ Woran man es merkt: Der Aktenordner (Taste F) zeigt begonnene und abgeschlossene
 ## Zu klären
 
 - **Gestalten oder nur erfüllen?** Frau Kowalke kommentiert Reihen, Symmetrie und Vielfalt, belohnt sie aber nicht. Legen Spieler trotzdem Muster an, lohnt sich mehr Tiefe, zum Beispiel Dekoration.
-- **Handy:** Die Karte ist auf schmalen Bildschirmen klein.
 
 ## Saison
 
