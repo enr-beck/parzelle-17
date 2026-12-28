@@ -9,7 +9,9 @@ Es gibt zwei Modi:
 
 ## Spielen
 
-`index.html` im Browser öffnen. Es gibt keinen Build-Schritt und keine Abhängigkeiten.
+Online: **https://enr-beck.github.io/parzelle-17/** (wird bei jedem Push auf `main` aktualisiert)
+
+Lokal: `index.html` im Browser öffnen. Es gibt keinen Build-Schritt und keine Abhängigkeiten.
 
 | Taste | Wirkung |
 |---|---|
