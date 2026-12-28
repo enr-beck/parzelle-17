@@ -173,8 +173,8 @@ async function reading(page) {
   const refused = async a => { await set(a); await press(page, "e"); const open = await opened(); if (open) await press(page, "1"); return !open; };
   await set({ day: 2, clock: 16 * 60 + 5, pumpkin: "leverage", hedge: 115 }); ok("Mit Druckmittel wird nicht vorgelesen", await refused({}));
   ok("Vor 16 Uhr, nach 18 Uhr und an anderen Tagen auch nicht", await refused({ pumpkin: "friend", clock: 15 * 60 + 30 }) && await refused({ clock: 18 * 60 + 5 }) && await refused({ day: 3, clock: 16 * 60 + 5 }));
-  await set({ day: 2, clock: 16 * 60 + 5, energy: 7 }); const before = await page.evaluate(() => parzelle17.state.relationship);
-  await page.waitForTimeout(400); /* nach jeder Handlung sperrt das Spiel E kurz */ await press(page, "e"); ok("Dienstags ab 16 Uhr beginnt die Vorlesestunde", await title() === "Vorlesestunde" && await page.locator("#dialog-options button").count() === 4); await image(page, "reading_choice");
+  await set({ day: 2, clock: 16 * 60 + 5, energy: 7 }); await page.waitForTimeout(500); /* sonst verfällt die Taste E in der kurzen Sperre nach dem letzten Versuch */ const before = await page.evaluate(() => parzelle17.state.relationship);
+  await press(page, "e"); ok("Dienstags ab 16 Uhr beginnt die Vorlesestunde", await title() === "Vorlesestunde" && await page.locator("#dialog-options button").count() === 4); await image(page, "reading_choice");
   await press(page, "1"); ok("Der Kriminalroman beginnt mit Kapitel 1", (await title()).endsWith("Kapitel 1")); await image(page, "reading_chapter"); await press(page, "1");
   const s = await page.evaluate(() => parzelle17.state); ok("Vorlesen kostet eine Stunde, bringt 2 Energie und keine Beziehungspunkte", s.clock >= 17 * 60 + 5 && s.clock < 17 * 60 + 30 && s.energy === 9 && s.relationship === before);
   ok("Einmal am Dienstag genügt", await refused({}));
