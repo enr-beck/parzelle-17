@@ -22,6 +22,8 @@ Gegen eine Abmahnung ist ein Einspruch möglich: Wer noch weiß, was in der Woch
 
 An ein bis zwei Tagen je Woche gilt Frau Kowalkes Aushang wirklich: Genehmigter Regen gießt zum Beispiel alle Beete, lässt aber auch die Hecke schneller wachsen.
 
+Zwei kleine Mini-Games lockern die Arbeit auf: Beim Heckenschneiden hältst du die Kante nach Augenmaß gerade, bis Frau Kowalke die Wasserwaage anlegt. Beim Antrag kreuzt du das Formular richtig an und setzt den Stempel ins Kästchen. Gutes Spielen gibt einen kleinen Bonus, Überspringen kostet nichts.
+
 Beim Hacken taucht ab und zu etwas auf, zum Beispiel ein Knopf von Frau Kowalke oder die untere Hälfte eines Zwergs. Behalten, zurückgeben oder ordnungsgemäß melden? Das Register im Aktenordner sammelt alle zwölf Fundsachen.
 
 Jeder Bescheid lässt sich als Bild teilen oder speichern, mit Stempel, Heckenhöhe und einem Zitat von Frau Kowalke.
@@ -79,6 +81,7 @@ Spielstand und Aktenordner liegen im localStorage des Browsers. Einzelwoche (`pa
 | `src/js/language.js` | Wählt die Sprache und stellt die Texte bereit |
 | `src/js/graphics.js` | Vektorgrafik auf Canvas |
 | `src/js/path.js` | Hauptweg: Karte, Gärten und Bilder der Nachbarn. Weitere Gärten lassen sich anhängen |
+| `src/js/minigames.js` | Mini-Games: gemeinsame Bühne, Heckenschnitt und Stempel. Auslöser und Auswertung stehen in `game.js` |
 | `src/js/sound.js` | Geräuschkulisse, Gießkanne und Heckenschere, im Browser erzeugt, ohne Tondateien |
 | `src/js/certificate.js` | Bescheid als Bild: zeichnen, teilen, speichern |
 | `src/js/transfer.js` | Spielstand als Datei verpacken, teilen und wieder auspacken |
@@ -130,6 +133,7 @@ npm test
 |---|---|---|
 | `node tests/splash.js` | Intro: erscheint vor dem Spiel, endet von selbst, kommt nach dem Neuladen nicht wieder, und was es überspringt, erreicht das Spiel nicht | etwa 15 Sekunden |
 | `node tests/rules.js` | Zusatzregeln, Anträge, Einspruch, Aushänge mit Wirkung, Fundsachen, Gang der Uhr, Aktenordner, Spielanleitung, Vorlesestunde, unvollständige Spielstände | etwa 25 Sekunden |
+| `node tests/minigames.js` | Mini-Games: Auslöser, Überspringen, Bonus, Bedienung mit Tastatur, Maus und Finger | etwa 25 Sekunden |
 | `node tests/texts.js` | Vier Wochen ohne wiederholte Texte | gut 1 Minute |
 | `node tests/weeks.js` | Ganze Wochen bis zu allen fünf Ausgängen | 4 bis 5 Minuten |
 | `node tests/season.js` | Alle acht Saisonwochen, Übergang, Freischaltungen, Nachträge, Abmahnungen, Einspruch, Fortsetzungsgeschichte, Finale mit allen Ausgängen | etwa 4 bis 5 Minuten |

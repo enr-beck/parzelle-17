@@ -225,6 +225,24 @@ export const UI_EN = {
     bookmark: "Insert the bookmark", close: "Close the book", tuesdays: "Tuesdays",
   },
 
+  games: {
+    skip: "Skip",
+    hedge: {
+      title: "Hedge by Eye", label: "Hedge edge with shears between two posts", result: "Frau Kowalke applies the spirit level", skipHint: "it has been trimmed regardless",
+      how: "Draw the shears to the right and keep the edge level with the string. The string covers only the beginning. The association had to economise.", keys: "Keyboard: <kbd>→</kbd> to cut, <kbd>↑</kbd> <kbd>↓</kbd> to correct",
+      noHarm: "She nods all the same. Trimmed is trimmed.",
+    },
+    form: {
+      title: "Form 17b", how: "Kindly tick with care. A tidy form improves one’s prospects.", toStamp: "Proceed to the stamp", skip: "Let Frau Kowalke fill it in", skipHint: "customary prospects",
+      fields: { purpose: "Exemption requested", parcel: "Plot number", day: "Today is Day", quietEnd: "The Midday Quiet ends at", chair: ["The Chair is held by", "Frau Kowalke", "the hedge", "whoever is about"], reason: ["Reason (kindly leave blank)", "urgent", "most urgent", "personal inclination"] },
+      result: "Your form:", right: (n, all) => `${n} of ${all} boxes correct`,
+    },
+    stamp: {
+      title: "The Stamp", label: "Form with a box for the stamp, a stamp hovering above it", form: "Form 17b", here: "Stamp here only", imprint: "Received", press: "Stamp",
+      how: "The stamp is old and has a will of its own. Press when it hovers exactly above the box.", keys: "Keyboard: <kbd>E</kbd> to stamp",
+      grades: { neat: "stamp in place", fair: "stamp slightly adrift", sloppy: "stamp gone rambling" },
+    },
+  },
   finds: {
     title: t => `Lost property: ${t}`, keep: "Keep it", keepHint: n => `a small joy, ${n} energy back`, report: "Report it in due form", reportHint: n => `paperwork, takes ${n} minutes`,
     register: "Register of Lost Property:", registered: (n, all) => `${n} of ${all} entered. It is kept in the folder.`, done: "Carry on hoeing",

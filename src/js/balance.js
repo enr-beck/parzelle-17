@@ -101,6 +101,12 @@ export const BALANCE = {
     },
   },
 
+  // Mini-Games. Überspringen und Misslingen kosten nie etwas, gutes Spielen gibt einen kleinen Bonus. NEAT und FAIR: größte Abweichung für „gut“ und „brauchbar“
+  MINIGAMES: {
+    HEDGE: { PER_WEEK: 2, NEAT: 5, FAIR: 12, POINTS: { neat: 3, fair: 1, crooked: 0 } }, // nach dem ersten Schnitt eines Tages, höchstens so oft je Woche. POINTS = Beziehungspunkte
+    FORM: { QUESTIONS: 4, NEAT: 18, FAIR: 42, BONUS: { neat: .15, fair: .07, sloppy: 0 } }, // Felder je Antrag, 0 = ohne Mini-Game. BONUS kommt zur Aussicht auf Genehmigung dazu
+  },
+
   // Geräuschkulisse: Lautstärke von 0 bis 1. dialogShare = so viel davon bleibt, solange ein Dialog offen ist
   AMBIENCE: { volume: .7, dialogShare: .45 },
 

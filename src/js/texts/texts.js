@@ -184,6 +184,48 @@ export const TEXTS = {
     controlsTitle: "Bedienung",
   },
 
+  /* Mini-Games: Frau Kowalke misst die Heckenkante, {n} = Abweichung. form = Bemerkung zum ausgefüllten Formular.
+     Neue Fassungen bitte nur AM ENDE ergänzen. */
+  minigames: {
+    hedge: {
+      neat: [
+        "{n} Millimeter. Ich sage nichts. Ich notiere nur.",
+        "{n} Millimeter. Die Wasserwaage hat kurz genickt. Das tut sie sonst nur bei mir.",
+        "{n} Millimeter. Ich habe zweimal gemessen. Beim zweiten Mal zum Vergnügen.",
+        "{n} Millimeter. An dieser Kante könnte man ein Lineal ausrichten. Ich habe eines geholt. Es stimmt jetzt.",
+      ],
+      fair: [
+        "{n} Millimeter. Das liegt innerhalb der Toleranz. Die Toleranz liegt bei mir.",
+        "{n} Millimeter. Von meinem Küchenfenster aus wirkt es gerade. Ich werde öfter von dort schauen.",
+        "{n} Millimeter. Die Hecke hat sich bemüht. Sie offenbar auch.",
+        "{n} Millimeter. Die Blase der Wasserwaage sucht noch. Sie ist aber guter Dinge.",
+      ],
+      crooked: [
+        "{n} Millimeter. Ich habe die Wasserwaage wieder eingepackt. Sie hat genug gesehen.",
+        "{n} Millimeter. Das ist keine Kante, das ist ein Höhenprofil. Ich hänge es zu den Wanderkarten.",
+        "{n} Millimeter. Irgendwo stimmt die Höhe. Ich habe die Stelle markiert.",
+        "{n} Millimeter. Eine Amsel hat sich daraufgesetzt und ist heruntergerutscht. Ich habe es als Unfall aufgenommen.",
+      ],
+    },
+    form: {
+      neat: [
+        "Frau Kowalke hält es gegen das Licht und findet auch dort nichts.",
+        "Sie hat eine Kopie für sich gemacht. Privat.",
+        "Es soll künftig als Muster aushängen. Hinter Glas.",
+      ],
+      fair: [
+        "Sie hat mit Bleistift nachgeholfen. Sehr dünn, damit es niemand merkt.",
+        "Ein Feld hat ihr leidgetan. Es wurde nachsichtig gelesen.",
+        "Das Kohlepapier hat das meiste davon verstanden.",
+      ],
+      sloppy: [
+        "Es wurde trotzdem angenommen. Der Ordner war gerade offen.",
+        "Sie hat es glatt gestrichen. Dreimal. Es lag nicht am Papier.",
+        "Die Bearbeitung erfolgt wie üblich. Das Seufzen war gebührenfrei.",
+      ],
+    },
+  },
+
   /* Anträge in der Laube. name = Titel mit {n} aus EASING in balance.js, effect = was dann gilt, {n} ist der neue Grenzwert.
      rejected, changed und exempt bitte nur AM ENDE ergänzen: Das Spiel merkt sich die Position der bereits gehörten. */
   applications: {

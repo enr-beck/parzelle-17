@@ -8,6 +8,7 @@ import { drawCertificate, toFile, canShare, share } from "./certificate.js";
 import { pack, unpack, handOver, download } from "./transfer.js";
 import { unread, markRead } from "./changelog.js";
 import { newsPages, newsHtml } from "./news.js";
+import { createStage, hedgeGame, stampGame, gradeOf } from "./minigames.js";
 
 (() => {
 const CONFIG = BALANCE, M = MAP, WEEK_KEY = "parzelle17.week.v2", SEASON_KEY = "parzelle17.season.v2", FIELD_COUNT = M.COLS * M.ROWS;
@@ -249,11 +250,11 @@ const controls = () => TOUCH.matches ? TEXTS.controlsTouch : TEXTS.controls;
 
 /* ---------- Meldungen und Dialoge ---------- */
 function toast(t, warn) { const d = document.createElement("div"); d.textContent = withoutKeys(t); if (warn) d.className = "warn"; $("toasts").append(d); while ($("toasts").children.length > 2) $("toasts").firstChild.remove(); setTimeout(() => d.remove(), 3400); }
-let open = null, openSince = 0;
+let open = null, openSince = 0, game = null; // game: Mini-Game im offenen Dialog
 const portraitCtx = $("portrait").getContext("2d");
-/* options: [{t: Text, h: Zusatz, disabled: gesperrt, f: Funktion}] */
+/* options: [{t: Text, h: Zusatz, disabled: gesperrt, f: Funktion, stay: Dialog bleibt offen}] */
 function dialog({ title, text, image, options }) {
-  open = options; openSince = performance.now(); keys.clear(); target = null; interactHeld = false; cooldown = 0;
+  game = null;   open = options; openSince = performance.now(); keys.clear(); target = null; interactHeld = false; cooldown = 0;
   const b = $("sheet"), c = $("portrait"), wide = image === "pumpkin", r = 2;
   b.className = wide ? "wide" : image ? "" : "plain";
   $("dialog-image").style.background = DrawPath.backdrop[image] || "";
@@ -270,7 +271,8 @@ function dialog({ title, text, image, options }) {
 }
 function choose(i) {
   if (!open || !open[i] || open[i].disabled) return;
-  const f = open[i].f; open = null; $("dialog").hidden = true; $("map").focus({ preventScroll: true });
+  if (open[i].stay) return open[i].f();
+  const f = open[i].f; open = null; game = null; $("dialog").hidden = true; $("map").focus({ preventScroll: true });
   if (f) f(); render(); save();
 }
 const speech = t => `<p class="speech">${UI.quote(t)}</p>`;
@@ -437,16 +439,65 @@ const exemptionHtml = () => state.application?.granted ? `<p><b>${UI.application
 function applicationForm() {
   const A = CONFIG.APPLICATIONS, T = UI.application, chance = applicationChance(A.GRANTED);
   dialog({ title: T.title, text: fill(TEXTS.applications.form, { fee: money(applicationFee()) }) + (state.day >= CONFIG.DAYS ? `<p>${TEXTS.applications.urgent}</p>` : "") + (state.loophole ? `<p>${UI.path.loophole}</p>` : "") + `<p>${T.odds(T.chances[chance < .5 ? 0 : chance < .65 ? 1 : 2])}</p>`,
-    options: [...applicationKinds().map(id => ({ t: applicationName(id), h: exemptionEffect(id), f: () => apply(id) })), { t: UI.back, f: hut }] });
+    options: [...applicationKinds().map(id => ({ t: applicationName(id), h: exemptionEffect(id), f: () => fillForm(id) })), { t: UI.back, f: hut }] });
 }
-function apply(requested) {
+function apply(requested, form = null) { // form = ausgefülltes Formular { right, all, stamp, grade }, null = übersprungen
   const A = CONFIG.APPLICATIONS, T = UI.application, luck = Math.random(), chance = applicationChance(A.GRANTED), others = applicationKinds().filter(id => id !== requested);
-  const decision = luck < chance ? "granted" : !state.loophole && luck < chance + applicationChance(A.REJECTED) ? "rejected" : "changed", granted = { granted: requested, rejected: null, changed: pick(others) }[decision];
+  const bonus = form ? CONFIG.MINIGAMES.FORM.BONUS[form.grade] : 0; // geht erst zulasten der Ablehnung, macht das Ergebnis also nie schlechter
+  const decision = luck < chance + bonus ? "granted" : !state.loophole && luck < chance + applicationChance(A.REJECTED) ? "rejected" : "changed", granted = { granted: requested, rejected: null, changed: pick(others) }[decision];
   state.money -= applicationFee(); state.application = { requested, granted }; playSound("stamp"); // choose() speichert gleich danach
   const quote = decision === "granted" ? TEXTS.applications.kinds[requested].granted : comment(decision, "applications"); rememberHeard(); saveRecords();
   dialog({ title: T.decision, image: { granted: "mild", rejected: "outraged", changed: "stern" }[decision], text: `<div class="stamp ${{ granted: "", rejected: "warning", changed: "tolerated" }[decision]}">${T.stamps[decision]}</div>${speech(quote)}
-    <p><b>${T.requested}</b> ${applicationName(requested)}</p>${granted ? `<p><b>${T.granted}</b> <span class="good">${applicationName(granted)}</span></p>` : ""}${exemptionHtml()}`, options: [{ t: T.done[decision], f: hut }] });
+    <p><b>${T.requested}</b> ${applicationName(requested)}</p>${granted ? `<p><b>${T.granted}</b> <span class="good">${applicationName(granted)}</span></p>` : ""}${exemptionHtml()}${form ? formResult(form) : ""}`, options: [{ t: T.done[decision], f: hut }] });
 }
+
+/* ---------- Mini-Games ---------- */
+/* steered: Richtungstasten steuern das Spiel statt der Auswahl. done(Abweichung) öffnet immer einen neuen Dialog */
+function playGame({ title, text, label, model, options, steered, done }) {
+  dialog({ title, text, options });
+  game = createStage(model, { label, onResult: done, onEnd: () => { open.forEach(o => o.disabled = true); [...$("dialog-options").children].forEach(k => k.disabled = true); if (!steered) playSound("stamp"); } });
+  game.steered = steered; $("dialog-text").append(game.canvas); if (steered) game.canvas.focus({ preventScroll: true });
+}
+const gameText = T => `<p>${T.how}</p>${TOUCH.matches ? "" : `<p class="game-keys">${T.keys}</p>`}`;
+/* Hecke: state.games = { hedge: wie oft in dieser Woche, day: zuletzt an diesem Tag }, fehlt bis zum ersten Mal. Der Schnitt selbst ist da schon erledigt */
+const isHedgeGameDue = () => (state.games?.hedge || 0) < CONFIG.MINIGAMES.HEDGE.PER_WEEK && state.games?.day !== state.day && !isQuiet();
+function trimByEye() {
+  const T = UI.games.hedge, H = CONFIG.MINIGAMES.HEDGE; state.games = { hedge: (state.games?.hedge || 0) + 1, day: state.day }; save();
+  playGame({ title: T.title, text: gameText(T), label: T.label, model: hedgeGame(), steered: true, options: [{ t: UI.games.skip, h: T.skipHint }], done: deviation => {
+    const grade = gradeOf(deviation, H, ["neat", "fair", "crooked"]), points = H.POINTS[grade], picture = game.canvas; changeRelationship(points); if (points > 0) showHearts(); playSound(points > 0 ? "harvest" : "talk");
+    dialog({ title: T.result, image: points > 0 ? "mild" : "stern", text: speech(fill(say(`minigames.hedge.${grade}`), { n: Math.max(1, Math.round(deviation)) })) + `<p>${points > 0 ? UI.kowalke.pleased : T.noHarm}</p>`, options: [{ t: UI.next }] });
+    $("dialog-text").prepend(picture); picture.tabIndex = -1; render(); save();
+  } });
+}
+/* Formular: Felder ankreuzen, dann stempeln. Erst danach gilt der Antrag als gestellt */
+const shuffled = l => l.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+function formFields(requested) { // [{ label, options, right }], right = richtige Antwort, null = Feld bleibt leer
+  const F = UI.games.form.fields, hour = d => clockTime(CONFIG.QUIET_TO + d * 60), names = [requested, ...shuffled(applicationKinds().filter(id => id !== requested)).slice(0, 2)].map(applicationName);
+  const days = shuffled(Array.from({ length: CONFIG.DAYS }, (_, i) => i + 1).filter(d => d !== state.day)).slice(0, 2).concat(state.day).sort((a, b) => a - b);
+  const others = [
+    { label: F.parcel, options: ["16", "17", "71"], right: "17" }, { label: F.day, options: days.map(String), right: String(state.day) }, { label: F.quietEnd, options: [-1, 0, 1].map(hour), right: hour(0) },
+    { label: F.chair[0], options: shuffled(F.chair.slice(1)), right: F.chair[1] }, { label: F.reason[0], options: F.reason.slice(1), right: null }];
+  return shuffled([{ label: F.purpose, options: shuffled(names), right: names[0] }, ...shuffled(others).slice(0, CONFIG.MINIGAMES.FORM.QUESTIONS - 1)]);
+}
+function fillForm(requested) {
+  if (!CONFIG.MINIGAMES.FORM.QUESTIONS) return apply(requested);
+  const T = UI.games.form, fields = formFields(requested), answers = fields.map(() => null), skip = { t: T.skip, h: T.skipHint, f: () => apply(requested) };
+  dialog({ title: T.title, text: `<p>${T.how}</p><div class="form"></div>`, options: [{ t: T.toStamp, f: () => stampForm(requested, { right: fields.filter((q, i) => answers[i] === q.right).length, all: fields.length }, skip) }, skip] });
+  fields.forEach((q, i) => {
+    const group = document.createElement("div"), name = document.createElement("b"), buttons = q.options.map(o => { const b = document.createElement("button"); b.type = "button"; b.textContent = o; b.setAttribute("aria-pressed", false); return b; });
+    group.setAttribute("role", "group"); name.id = `form-field-${i}`; name.textContent = `${i + 1}. ${q.label}`; group.setAttribute("aria-labelledby", name.id); group.append(name, ...buttons); $("dialog-text").querySelector(".form").append(group);
+    buttons.forEach((b, k) => b.onclick = () => { answers[i] = answers[i] === q.options[k] ? null : q.options[k]; buttons.forEach((x, j) => x.setAttribute("aria-pressed", answers[i] === q.options[j])); playSound("seed"); }); // noch einmal antippen macht das Feld wieder frei
+  });
+  $("dialog-text").querySelector(".form button").focus({ preventScroll: true });
+}
+function stampForm(requested, form, skip) {
+  const T = UI.games.stamp, F = CONFIG.MINIGAMES.FORM;
+  playGame({ title: T.title, text: gameText(T), label: T.label, model: stampGame(), options: [{ t: T.press, stay: true, f: () => game.press() }, skip], done: deviation => {
+    const wrong = form.all - form.right, stamp = gradeOf(deviation, F, ["neat", "fair", "sloppy"]);
+    apply(requested, { ...form, stamp, grade: stamp === "sloppy" || wrong > 1 ? "sloppy" : wrong || stamp === "fair" ? "fair" : "neat" }); render(); save();
+  } });
+}
+const formResult = ({ right, all, stamp, grade }) => `<p><b>${UI.games.form.result}</b> ${UI.games.form.right(right, all)}, ${UI.games.stamp.grades[stamp]}. ${say(`minigames.form.${grade}`)}</p>`;
 
 /* ---------- Nacht und Morgen ---------- */
 function growOvernight() {
@@ -816,7 +867,7 @@ function nextWeek() {
   state.hedge = Math.max(state.hedge + CONFIG.HEDGE_GROWTH, SEASON.MONDAY_HEDGE_MIN); state.relationship = Math.max(0, state.relationship + SEASON.RELATIONSHIP_WEEK_CHANGE);
   const subsidy = state.money < SEASON.MONDAY_MONEY_MIN; if (subsidy) state.money = SEASON.MONDAY_MONEY_MIN;
   Object.assign(state, { finds: drawFinds(), phase: "transition", day: 1, clock: CONFIG.DAY_START, energy: maxEnergy(), disturbances: 0, talked: false, gifts: 0, compost: false, counters: newCounters(), stats: { harvest: 0, gifts: 0, income: 0 }, filed: false, x: M.HUT.tx, y: M.HUT.ty + 8 });
-  delete state.outcome; delete state.application; delete state.appeal; state.sources = []; delete state.read; q.satToday = false; if (SEASON.PATH) Object.assign(state, { visited: false, reacted: [], benefits: [], loophole: false }); NPC.y = 300; NPC.resting = false; shout.call = null; warnedDay = 0;
+  delete state.outcome; delete state.games; delete state.application; delete state.appeal; state.sources = []; delete state.read; q.satToday = false; if (SEASON.PATH) Object.assign(state, { visited: false, reacted: [], benefits: [], loophole: false }); NPC.y = 300; NPC.resting = false; shout.call = null; warnedDay = 0;
   const expired = SEASON.DRAFTS ? drawDrafts() : drawAmendment(), dutyMissed = q.week > SEASON.PATH?.DUTY.from && q.dutyWeek !== q.week - 1; state.energy = maxEnergy(); state.texts = drawSeasonTexts(); state.noticeEffects = drawNoticeEffects(); state.monday = drawMonday();
   q.transition = { grown, overgrown, protectedCount, carriedOver: state.fields.filter(f => f.old).length, subsidy, expired, dutyMissed }; saveRecords(); save(true);
 }
@@ -1123,7 +1174,7 @@ function interact(z) {
   if (noise) { state.disturbances++; changeRelationship(-CONFIG.NOISE_PENALTY); NPC.anger = 2.6; playSound("anger"); callOut(TEXTS.noise[(state.disturbances - 1) % TEXTS.noise.length], true); toast(state.disturbances <= CONFIG.RULE_DISTURBANCES_MAX ? UI.action.noiseOnce : state.disturbances <= disturbancesMax() ? UI.action.exempt : UI.action.noiseAgain(state.disturbances), true); }
   if (late) { const n = ++state.counters.afterHours; toast(n <= CONFIG.EXTRA_RULES.afterHours.allowed ? UI.action.afterHoursOnce : check("afterHours").ok ? UI.action.exempt : UI.action.afterHoursAgain, true); }
   if (state.energy === 0) toast(UI.action.energyGone);
-  render(); save();
+  render(); save(); if (z.type === "hedge" && !noise && !late && isHedgeGameDue()) trimByEye();
 }
 function selectTool(w) { if (w === "decor") { const l = decorKinds(); if (!l.length) return; if (state.tool === "decor" || !l.includes(state.decorKind)) state.decorKind = l[(l.indexOf(state.decorKind) + 1) % l.length]; }
   if (w === "seed" && state.tool === "seed") state.selectedCrop = crops[(crops.indexOf(state.selectedCrop) + 1) % crops.length]; state.tool = w; render(); }
@@ -1136,7 +1187,8 @@ addEventListener("keydown", e => {
   const digit = /^(Digit|Numpad)[1-9]$/.test(e.code) ? +e.code.slice(-1) : 0;
   if (open) {
     const k = [...($("dialog").hidden ? $("start") : $("dialog-content")).querySelectorAll("button, summary")].filter(b => !b.disabled && !b.hidden), i = k.indexOf(document.activeElement);
-    if (DIRECTION[e.code]) { e.preventDefault(); const d = DIRECTION[e.code][0] + DIRECTION[e.code][1]; if (k.length === 1) $("dialog").scrollBy(0, d * 80); else k[(i + d + k.length) % k.length].focus(); }
+    if (DIRECTION[e.code] && game?.steered) { e.preventDefault(); keys.add(e.code); }
+    else if (DIRECTION[e.code]) { e.preventDefault(); const d = DIRECTION[e.code][0] + DIRECTION[e.code][1]; if (k.length === 1) $("dialog").scrollBy(0, d * 80); else k[(i + d + k.length) % k.length].focus(); }
     else if (digit || ["KeyE", "Enter", "NumpadEnter", "Space"].includes(e.code)) { e.preventDefault(); if (e.repeat || performance.now() - openSince < 180) return; digit ? choose(digit - 1) : i >= 0 && k[i].click(); }
     else if (e.code === "Tab") { e.preventDefault(); k[(i + (e.shiftKey ? -1 : 1) + k.length) % k.length].focus(); }
     return;
@@ -1359,6 +1411,7 @@ function frame(ms) {
   if (active && !open && !locked) { step(dt); if (state.walking && !REDUCED_MOTION.matches && (dustIn -= dt) < 0) { dustIn = .16; spawnParticle(state.x - state.facing * 6, state.y, "#e3d3a4", 16, "dust"); } }
   wobble.l = Math.max(0, wobble.l - dt * 2);
   particles = particles.filter(p => { p.x += p.vx * dt; p.y += p.vy * dt; if (p.kind !== "dust") p.vy += (p.kind === "leaf" ? 120 : 260) * dt; return (p.l -= dt) > 0; }); floatingTexts = floatingTexts.filter(p => { p.y -= 28 * dt; return (p.l -= dt) > 0; });
+  if (game) { const d = [...keys].map(k => DIRECTION[k]); game.tick(dt, ...[0, 1].map(a => clamp(d.reduce((s, r) => s + r[a], 0), -1, 1))); }
   cameraTick(dt); draw(t); tick(); ambienceTick();
 }
 
@@ -1381,6 +1434,6 @@ setInterval(save, 5000); requestAnimationFrame(frame);
 
 // Für Tests und Ausbalancieren in der Browserkonsole
 Object.assign(window, { BALANCE, TEXTS, TEXT_POOL, SEASON_TEXTS: FIRST_YEAR_TEXTS, SECOND_YEAR });
-window.parzelle17 = { get state() { return state; }, get dialogOpen() { return !!open; }, get startScreen() { return startShown; }, camera, neighbor: NPC, evaluateGarden, render, get records() { return records; },
+window.parzelle17 = { get state() { return state; }, get dialogOpen() { return !!open; }, get game() { return game?.model; }, get startScreen() { return startShown; }, camera, neighbor: NPC, evaluateGarden, render, get records() { return records; },
   get sound() { return { mode: sound, state: ac?.state, levels: soundLevels(), volume: ambienceVolume() }; } };
 })();
