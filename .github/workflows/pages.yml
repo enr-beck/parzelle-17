@@ -1,4 +1,4 @@
-name: Veröffentlichen
+name: Publish
 
 # Einrichtung und Bedeutung der Einstellungen: README.md, Abschnitt „Veröffentlichen“. Ohne GAME_HOST nur GitHub Pages.
 #   Variable GAME_HOST         Adresse des Servers

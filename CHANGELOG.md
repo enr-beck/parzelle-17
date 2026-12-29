@@ -4,13 +4,18 @@ All notable changes to Parzelle 17. The format follows [Keep a Changelog](https:
 
 Only what players notice is listed here, as the game shows it under “What’s new?”. Every pull request with visible changes gets the next patch version, in the order in which they are merged. Headings have a time in UTC and a title. The German version is [CHANGELOG.de.md](CHANGELOG.de.md).
 
-## [0.1.32] - 2026-12-29 16:09 UTC - Statutes of 1962
+## [0.1.33] - 2026-12-29 16:34 UTC - Statutes of 1962
 
 ### Added
 - Before a single week, you now choose the extent of the amendments: a period of grace without any, the customary two, or the Statutes of 1962 with four. ([#43](https://github.com/enr-beck/parzelle-17/pull/43))
 
 ### Changed
 - In a single week, the hedge grows more briskly and requires about three cuts instead of two. In a season, it keeps to its former pace. ([#43](https://github.com/enr-beck/parzelle-17/pull/43))
+
+## [0.1.32] - 2026-12-29 16:29 UTC - Notices belong outside
+
+### Fixed
+- The imprint and the privacy notice now open in the browser. The garden stays where it is. ([#46](https://github.com/enr-beck/parzelle-17/pull/46))
 
 ## [0.1.31] - 2026-12-29 16:03 UTC - Notice of Relocation
 
