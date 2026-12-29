@@ -107,6 +107,8 @@ export const BALANCE = {
   MINIGAMES: {
     HEDGE: { PER_WEEK: 2, NEAT: 5, FAIR: 12, POINTS: { neat: 3, fair: 1, crooked: 0 } }, // nach dem ersten Schnitt eines Tages, höchstens so oft je Woche. POINTS = Beziehungspunkte
     FORM: { QUESTIONS: 4, NEAT: 18, FAIR: 42, BONUS: { neat: .15, fair: .07, sloppy: 0 } }, // Felder je Antrag, 0 = ohne Mini-Game. BONUS kommt zur Aussicht auf Genehmigung dazu
+    ROOT: { AFTER_FIELDS: [2, 10], NEAT: 0, FAIR: 50, BONUS: { neat: { portions: 1, energy: 1 }, fair: { portions: 0, energy: 1 }, torn: { portions: 0, energy: 0 } } }, // ein Eintrag je Löwenzahn und Woche: frühestens beim so vielten fertig gehackten Feld, höchstens einer am Tag. Abweichung = Prozent der Wurzel, die im Boden bleiben
+    SCALE: { PER_WEEK: 1, FROM_DAY: 4, MOVES: 9, WEIGHTS: { bylaws: 16, fullCan: 11, gnome: 8, emptyCan: 5, meekGnome: 3, amendments: 2 }, NEAT: 0, FAIR: 2, POINTS: { neat: 3, fair: 1, off: 0 } }, // Günther wiegen: ab diesem Tag, MOVES = so oft darf man ein Gewicht auflegen oder abnehmen. Abweichung in denselben Einheiten wie WEIGHTS
   },
 
   // Geräuschkulisse: Lautstärke von 0 bis 1. dialogShare = so viel davon bleibt, solange ein Dialog offen ist

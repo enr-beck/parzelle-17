@@ -42,9 +42,7 @@ Kurze Einlagen von etwa 10 bis 30 Sekunden. Damit sie nicht nerven, gilt für al
 
 Die Ideen:
 
-14. **Wurzel ziehen** (mittel). Beim Hacken sitzt ab und zu ein Löwenzahn fest. Man zieht mit Gefühl: Bei zu viel Kraft reißt er ab und steht am nächsten Tag wieder da, mit Verstärkung.
 15. **Leise sein** (mittel). In der Mittagsruhe schleicht man zu Günthers Versteck und meidet knarrende Bretter und Kies.
-16. **Kürbis wiegen** (mittel). Günther wird auf der Vereinswaage ausbalanciert, mit Gießkannen, Gartenzwergen und der Satzung als Gewichten.
 17. **Haltung bewahren** (mittel). Bei der Begehung geht Frau Kowalke langsam durch den Garten. Man räumt im richtigen Moment auf, solange sie gerade wegschaut.
 
 ### Später, falls die Saison ankommt
@@ -90,6 +88,14 @@ Dreizehn gibt es, Werte unter `EXTRA_RULES` in `src/js/balance.ts`. Alle dreizeh
 - **Symmetriegebot:** Links und rechts zählt die Sorte, nicht die Größe. Damit eine falsche Aussaat keine Sackgasse ist, lässt sich dann auch in der Einzelwoche umgraben.
 - **Grußpflicht:** ein beantwortetes Gespräch an allen sieben Tagen. Die Laube erinnert vor dem Schlafen daran.
 - **Feierabendgebot:** Ab 18 Uhr zählt jeder Handgriff mit Werkzeug, einer wird hingenommen. Ernten und Dekorieren bleiben erlaubt.
+
+### Mini-Games
+
+Alle Werte stehen unter `MINIGAMES` in `src/js/balance.ts`:
+
+- **Wurzel ziehen:** höchstens zweimal je Woche und einmal am Tag, frühestens beim zweiten und zehnten gehackten Feld. Die ganze Wurzel bringt eine Portion Kompost und 1 Energie, der größte Teil 1 Energie.
+- **Die Verstärkung ist nur Zierde:** Abgerissener Löwenzahn steht ab dem nächsten Tag zu dritt am Feldrand. Das Feld bleibt gehackt, Aussaat und Regeln betrifft es nicht. Sonst wäre Spielen riskanter als Überspringen.
+- **Günther wiegen:** ab Tag 4 einmal je Woche an der losen Latte, nur wenn er Freund ist und noch hinter dem Zaun wohnt. Neun Handgriffe, Günther wiegt immer genau so viel wie drei oder vier der sechs Gewichte. Bringt 3 oder 1 Beziehungspunkte.
 
 ### Zweites Pachtjahr
 

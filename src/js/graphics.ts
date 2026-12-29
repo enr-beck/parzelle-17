@@ -270,6 +270,11 @@ export const Draw = (() => {
     ([[-.8, "#d56a18"], [.8, "#c95f14"], [-.45, "#ec8423"], [.45, "#de7419"], [0, "#f5972f"]] as const).forEach(([d, f]) => circle(c, x + d * r, y, r * .5, f, r * .8));
     circle(c, x - r * .5, y - r * .35, r * .12, "#ffd08a", r * .26, .3);
   }
+  function dandelion(c: Ctx, x: number, y: number, s: number) { // x, y = wo der Stiel aus dem Boden kommt
+    c.save(); c.translate(x, y); c.scale(s, s);
+    [-1.25, -.8, -.35, .35, .8, 1.25].forEach((a, i) => { c.save(); c.rotate(a); polygon(c, i % 2 ? "#5c9a34" : "#4d7d32", [[-2, 0], [-5, -9], [-3, -11], [-5, -17], [0, -25], [5, -17], [3, -11], [5, -9], [2, 0]]); c.restore(); });
+    line(c, [[0, 0], [1, -30]], "#8fb85a", 3); for (let i = 0; i < 12; i++) { const a = i * .5236; line(c, [[1, -33], [1 + Math.cos(a) * 9, -33 + Math.sin(a) * 9]], "#f2b91d", 3.4); } circle(c, 1, -33, 5.5, "#ffd84a"); c.restore();
+  }
   /* look (ab dem zweiten Pachtjahr): was aus Günther wurde. building = Nebengebäude, straw = nur sein Strohkissen, trolley = zu Besuch, small = wächst nach, dann mit size */
   function neighbor(c: Ctx, discovered: boolean, look: PumpkinLook = {}) {
     // Liegestuhl
@@ -494,5 +499,5 @@ export const Draw = (() => {
     c.save(); c.translate(400, 212); c.rotate(-.07); roundRect(c, -52, -22, 104, 42, 3, "#fffdf4"); c.fillStyle = "#7d2f1d"; c.font = "700 30px 'Grenze Gotisch',serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("Günther", 0, 0); c.restore();
     polygon(c, "#dba866", [[0, 0], [62, 0], [40, 260], [0, 260]]); polygon(c, "#b57a3c", [[62, 0], [74, 0], [52, 260], [40, 260]]); polygon(c, "#eabf80", [[560, 0], [506, 0], [506, 260], [560, 260]]); polygon(c, "#b57a3c", [[498, 0], [506, 0], [506, 260], [498, 260]]);
   }
-  return { sky, ground, field, bedShade, light, lightColor, cloudShadows, butterflies, particle, foliage, plant, drop, pennant, lawnSpot, decor, hedge, hedgeTop, fence, neighbor, hut, compost, tool, player, kowalke, bubble, portrait, find, pumpkinImage, circle, rnd, roundRect, line, polygon, leaf, blades, daisy };
+  return { sky, ground, field, bedShade, light, lightColor, cloudShadows, butterflies, particle, foliage, plant, drop, pennant, lawnSpot, decor, hedge, hedgeTop, fence, neighbor, hut, compost, tool, player, kowalke, bubble, portrait, find, pumpkin, cap, dandelion, pumpkinImage, circle, rnd, roundRect, line, polygon, leaf, blades, daisy };
 })();

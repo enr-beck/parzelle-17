@@ -34,6 +34,7 @@ Feste Begriffe, damit nicht zwei Namen für dasselbe entstehen:
 | Entwurf | `draft` | Gegenleistung, Gefälligkeit | `benefit` |
 | Dienstgang | `duty` | Gegenbegehung | `counter` |
 | Erinnerungsstück | `memento` | Mini-Game | `game`, `minigames` |
+| Löwenzahn, Wurzel | `dandelion`, `root` | Vereinswaage | `scale` |
 
 ## Befehle
 
