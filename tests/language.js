@@ -122,7 +122,9 @@ async function englishFinale(page, read, found) {
 }
 
 (async () => {
-  for (const [file, de, en] of loadTexts()) { const d = differences(de, en, file); ok(`${file}: Übersetzung vollständig ${d.join(", ")}`, !d.length);
+  const texts = loadTexts(), [, uiDe, uiEn] = texts.find(([file]) => file === "ui");
+  ok("Zitat im Zitat bekommt halbe Anführungszeichen", uiDe.quote("„Wir.“ Das „Wir“.") === "„‚Wir.‘ Das ‚Wir‘.“" && uiEn.quote("“We.” It’s “we”.") === "“‘We.’ It’s ‘we’.”");
+  for (const [file, de, en] of texts) { const d = differences(de, en, file); ok(`${file}: Übersetzung vollständig ${d.join(", ")}`, !d.length);
     const left = strings(en).filter(t => GERMAN.test(t.replace(NAMES, "").replace("Deutsch", ""))); ok(`${file}: keine deutschen Reste ${left.join(" | ")}`, !left.length); }
   const browser = await chromium.launch();
   try { await Promise.all([detection(browser), switching(browser), englishGame(browser, "week"), englishGame(browser, "season")]); } catch (e) { ok(e.stack, false); }

@@ -247,7 +247,7 @@ function recordFolder(back?: () => void) {
   const row = (x: FiledWeek, title: string) => `<li><b>${title}: ${E[x.outcome].title}</b><br>${x.rules.map(([id, ok]) => `${z[id]?.name || id} <span class="${ok ? "good" : "bad"}">${ok ? T.ruleKept : T.ruleBroken}</span>`).concat(UI.harvests(x.harvest), money(x.money)).join(", ")}</li>`;
   const weeks = w.map((x, i) => row(x, T.week(i + 1))).slice(-6).reverse().join(""), seasonWeeks = sw.map(x => row(x, T.seasonWeek(x.number, x.week))).slice(-CONFIG.SEASON.WEEKS).reverse().join("");
   const shred = () => dialog({ title: T.shredTitle, text: `<p>${T.shredText}</p>`, options: [{ t: T.shredNo, f: () => recordFolder(back) }, { t: T.shredYes, f: () => { records = emptyRecords(); state.season ? records.season.started = state.season.number = 1 : records.started = state.phase === "ended" ? 0 : 1; saveRecords(); recordFolder(back); } }] });
-  dialog({ title: T.title, text: `<p>${T.summary(records.started, w.length)}${w.length ? "" : T.empty}</p>
+  dialog({ title: T.title, text: `<p>${T.summary(records.started, w.length)}${all.length ? "" : T.empty}</p>
     <h3>${T.verdicts(outcomes.filter(times).length, outcomes.length)}</h3><div class="badges">${verdicts}</div>
     <h3>${T.amendments(extraRuleIds.filter(kept).length, extraRuleIds.length)}</h3><div class="badges">${rules}</div>
     <h3>${T.finds(findIds.filter(id => records.finds[id]).length, findIds.length)}</h3><div class="badges">${findIds.map(id => records.finds[id] ? badge(1, TEXTS.finds[id].name, T.findChoice[records.finds[id].choice]) : badge(0, T.notFound, T.underground)).join("")}</div>
@@ -329,6 +329,10 @@ function choose(i: number) {
   const f = open[i].f; open = null; game = null; $("dialog").hidden = true; $("map").focus({ preventScroll: true });
   if (f) f(); render(); save();
 }
+/* Auf dem Handy öffnet schon das Loslassen auf der Karte einen Dialog. Der Klick, den der Browser gleich danach meldet, träfe dessen Knöpfe.
+   Er zählt nicht, wenn der Finger vor dem Öffnen aufgesetzt wurde. Klicks ohne Zeiger (Tastatur, Vorleseprogramm) gehen immer durch */
+let pressedAt = 0, releasedAt = 0; addEventListener("pointerdown", () => { pressedAt = releasedAt = performance.now(); }, true); addEventListener("pointerup", () => { releasedAt = performance.now(); }, true);
+$("dialog").addEventListener("click", e => { if (e.detail && pressedAt <= openSince && performance.now() - releasedAt < 600) { e.preventDefault(); e.stopPropagation(); } }, true);
 const speech = (t: string) => `<p class="speech">${UI.quote(t)}</p>`;
 
 /* ---------- Dialoge im Spiel ---------- */
@@ -1456,6 +1460,7 @@ function resize() {
   map.style.width = camera.w * s + "px"; map.style.height = M.H * s + "px"; map.width = Math.max(1, camera.w * scale | 0); map.height = Math.max(1, M.H * scale | 0);
   background = document.createElement("canvas"); background.width = Math.max(1, M.W * scale | 0); background.height = map.height; const c = background.getContext("2d")!; c.scale(scale, scale); Draw.ground(c);
   layer = document.createElement("canvas"); layer.width = background.width; layer.height = background.height; layerKey = ""; pathLayer = null;
+  if (state) draw(lastFrame / 1000); // Die neue Größe leert die Karte. Ohne dieses Bild wäre sie kurz weg, zum Beispiel wenn der Hinweis darunter zweizeilig wird
 }
 function updateLayer() { // Boden, Felder, Hecke und Nachbargrundstück ändern sich selten und werden nur dann neu gezeichnet. Was ihr Aussehen bestimmt, gehört in key
   const discovered = state.pumpkin !== "unknown", look = pumpkinLook(), key = [state.hedge, hedgeMax(), discovered, look.kind, look.size, ...state.fields.map(f => f.soil + !!f.wet + !!f.fertilized)].join(); if (key === layerKey) return; layerKey = key;
