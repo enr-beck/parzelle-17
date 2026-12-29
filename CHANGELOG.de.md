@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben) und Zahl der Einträge stimmen mit dem Original überein, nur die Verweise auf Pull Requests fehlen. `tests/changelog.js` vergleicht beide.
 
+## [0.1.28] - 2026-12-29 00:29 UTC - Die Mütze wurde ersetzt
+
+### Geändert
+- Die Mütze, die vor dem Startbildschirm gezogen wird, ist neu. Sie trägt jetzt ein Steuerkreuz und vier farbige Knöpfe. Ein Antrag war nicht erforderlich.
+
 ## [0.1.27] - 2026-12-29 00:02 UTC - Man zieht die Mütze
 
 ### Neu

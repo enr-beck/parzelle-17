@@ -4,6 +4,11 @@ All notable changes to Parzelle 17. The format follows [Keep a Changelog](https:
 
 Only what players notice is listed here, as the game shows it under “What’s new?”. Every pull request with visible changes gets the next patch version, in the order in which they are merged. Headings have a time in UTC and a title. The German version is [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## [0.1.28] - 2026-12-29 00:29 UTC - The cap has been replaced
+
+### Changed
+- The cap raised before the start screen is a new one. It now bears a directional pad and four coloured buttons. No application was required. ([#37](https://github.com/enr-beck/parzelle-17/pull/37))
+
 ## [0.1.27] - 2026-12-29 00:02 UTC - A hat is raised
 
 ### Added
