@@ -282,6 +282,16 @@ async function clockPace(page) {
   ok("Unbekannter Gang gilt als üblich", await page.getByRole("button", { name: "Uhr: üblich" }).isVisible());
 }
 
+async function dust(page) { // im neuen Garten zuerst nur senkrecht laufen: Der Staub gehört trotzdem an die Füße
+  while (await page.evaluate(() => parzelle17.dialogOpen)) await press(page, "1");
+  await page.evaluate(() => {
+    const ellipse = CanvasRenderingContext2D.prototype.ellipse; window.clouds = [];
+    CanvasRenderingContext2D.prototype.ellipse = function (x, y, ...rest) { if (this.fillStyle === "#e3d3a4") clouds.push(Math.abs(x - parzelle17.state.x) < 30); return ellipse.call(this, x, y, ...rest); };
+  });
+  await page.keyboard.down("ArrowDown"); await page.waitForTimeout(600); await page.keyboard.up("ArrowDown");
+  ok("Staub an den Füßen vor dem ersten Schritt zur Seite", await page.evaluate(() => parzelle17.state.facing === undefined && clouds.length > 0 && clouds.every(Boolean)));
+}
+
 async function oldState(page) { // Spielstand von vor den Zusatzregeln
   await page.evaluate(() => {
     const s = JSON.parse(JSON.stringify(parzelle17.state)); delete s.extraRules; delete s.counters; delete s.texts; delete s.noticeEffects; delete s.sources; delete s.finds; s.day = 3;
@@ -296,7 +306,7 @@ async function oldState(page) { // Spielstand von vor den Zusatzregeln
   const browser = await chromium.launch();
   try {
     // Gruppen, sonst reißen bei so vielen Seiten zugleich die Zeitlimits
-    for (const group of [[scoreRules, countersInGame, newCountersInGame, noticeEffects, guide, oldState], [exemptions, applications, recordFolder, reading], [appeal, clockPace, finds]]) await Promise.all(group.map(async t => t(await newPage(browser, t.name))));
+    for (const group of [[scoreRules, countersInGame, newCountersInGame, noticeEffects, guide, dust, oldState], [exemptions, applications, recordFolder, reading], [appeal, clockPace, finds]]) await Promise.all(group.map(async t => t(await newPage(browser, t.name))));
   } catch (e) { ok(e.message, false); }
   await browser.close(); finish();
 })();

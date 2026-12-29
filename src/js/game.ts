@@ -1462,7 +1462,7 @@ function draw(t: number) {
 let lastFrame = 0, dustIn = 0, lastSurround = "";
 function frame(ms: number) {
   requestAnimationFrame(frame); const dt = Math.min(.05, (ms - lastFrame) / 1000 || 0), t = ms / 1000; lastFrame = ms;
-  if (active && !open && !locked) { step(dt); if (state.walking && !REDUCED_MOTION.matches && (dustIn -= dt) < 0) { dustIn = .16; spawnParticle(state.x - Number(state.facing) * 6, state.y, "#e3d3a4", 16, "dust"); } }
+  if (active && !open && !locked) { step(dt); if (state.walking && !REDUCED_MOTION.matches && (dustIn -= dt) < 0) { dustIn = .16; spawnParticle(state.x - (state.facing ?? 1) * 6, state.y, "#e3d3a4", 16, "dust"); } }
   wobble.l = Math.max(0, wobble.l - dt * 2);
   particles = particles.filter(p => { p.x += p.vx * dt; p.y += p.vy * dt; if (p.kind !== "dust") p.vy += (p.kind === "leaf" ? 120 : 260) * dt; return (p.l -= dt) > 0; }); floatingTexts = floatingTexts.filter(p => { p.y -= 28 * dt; return (p.l -= dt) > 0; });
   if (game) { const d = [...keys].map(k => DIRECTION[k]); game.tick(dt, ...([0, 1] as const).map(a => clamp(d.reduce((s, r) => s + r![a], 0), -1, 1)) as [number, number]); }
