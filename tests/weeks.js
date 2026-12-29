@@ -41,7 +41,13 @@ class Bot {
   async toField(i) { const [x, y] = fieldCenter(i); await this.walk(x, y + 10); }
   async enterHut() { await this.walk(218, 320); await this.walk(114, 290); await this.press("e"); }
   async sleep() { await this.enterHut(); await this.option("Schlafen"); await this.wait(900); await this.option(); }
-  async cutHedge(n = 1) { await this.walk(500, 138); await this.press("4"); for (let i = 0; i < n; i++) await this.press("e"); }
+  async cutHedge(n = 1) { await this.walk(500, 138); await this.press("4"); for (let i = 0; i < n; i++) await this.cut(); }
+  /* Ein Schnitt. Unter Last kommt ein Tastendruck manchmal zu früh, dann noch einmal */
+  async cut() {
+    const { hedge } = await this.state();
+    for (let i = 0; i < 3; i++) { await this.press("e"); if (await this.page.waitForFunction(h => parzelle17.state.hedge < h, hedge, { timeout: 1500 }).then(() => true, () => false)) return; }
+    throw Error(`Hecke lässt sich nicht schneiden, ${hedge} cm`);
+  }
   /* Tagesgespräch mit der jeweils freundlichsten Antwort */
   async speech() {
     await this.walk(775, Math.max(200, Math.min(430, (await this.state()).kowalkeY)));

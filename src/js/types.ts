@@ -21,6 +21,7 @@ export type NoticeEffectId = keyof Balance["NOTICE_EFFECTS"];
 export type FindId = keyof Balance["FINDS"]["KINDS"];
 export type NeighborId = keyof SecondYear["PATH"]["NEIGHBORS"];
 export type PaceId = keyof Balance["PACES"];
+export type WeightId = keyof Balance["MINIGAMES"]["SCALE"]["WEIGHTS"];
 export type FindChoice = "keep" | "return" | "report";
 export type DutyChoice = "note" | "cough" | "help";
 export type ToolId = "hoe" | "can" | "seed" | "shears" | "decor";
@@ -70,6 +71,8 @@ export interface Field {
   old?: boolean; decor?: DecorId; // nur in der Saison
 }
 export type FindsOfWeek = { hoed: number; at: number[]; open?: FindId };
+/* Mini-Games dieser Woche: hedge, root und scale = wie oft, day und rootDay = zuletzt an diesem Tag, dandelions = abgerissen auf Feld i an Tag day */
+export interface GamesOfWeek { hedge?: number; day?: number; root?: number; rootDay?: number; dandelions?: [i: number, day: number][]; scale?: number }
 /* Positionen in TEXT_POOL */
 export interface WeekTexts { talks: { first: number[]; middle: number[]; last: number[] }; notices: { middle: number[]; last: number[] } }
 export type NoticeEffects = Record<number, [id: NoticeEffectId, version: number]>; // je Tag
@@ -90,7 +93,7 @@ export interface GameState {
   extraRules: RuleId[]; noticeEffects: NoticeEffects; sources: string[]; counters: Counters; stats: { harvest: number; gifts: number; income: number };
   finds: FindsOfWeek; texts?: WeekTexts; // texts wird gleich nach newState() gezogen
   outcome?: Outcome; wording?: number; filed?: boolean; application?: Application | null; appeal?: Appeal;
-  games?: { hedge: number; day: number }; read?: boolean; fenceView?: number;
+  games?: GamesOfWeek; read?: boolean; fenceView?: number;
   season?: Season; monday?: [kind: MondayKind | "newYear", version: number];
   place?: "garden" | "path"; visited?: boolean; reacted?: NeighborId[]; benefits?: NeighborId[]; loophole?: boolean; freeSeeds?: number; // zweites Pachtjahr
 }

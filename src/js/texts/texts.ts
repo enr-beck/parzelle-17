@@ -187,6 +187,7 @@ export const TEXTS = {
   },
 
   /* Mini-Games: Frau Kowalke misst die Heckenkante, {n} = Abweichung. form = Bemerkung zum ausgefüllten Formular.
+     root = gezogener Löwenzahn, back = am Morgen nach dem Abreißen. scale = Frau Kowalke beim Wiegen, morning steht im Aushang.
      Neue Fassungen bitte nur AM ENDE ergänzen. */
   minigames: {
     hedge: {
@@ -224,6 +225,48 @@ export const TEXTS = {
         "Es wurde trotzdem angenommen. Der Ordner war gerade offen.",
         "Sie hat es glatt gestrichen. Dreimal. Es lag nicht am Papier.",
         "Die Bearbeitung erfolgt wie üblich. Das Seufzen war gebührenfrei.",
+      ],
+    },
+    root: {
+      neat: [
+        "Die Wurzel ist länger als der Löwenzahn hoch war. Er hat das nie erwähnt.",
+        "Sie halten ihn in der Hand, vollständig. Es fühlt sich an wie eine erledigte Akte.",
+        "Er kommt heraus, mit allem, was er hatte. Der Kompost hat schon Platz gemacht.",
+        "Unten hängt noch ein wenig Nachbargrundstück daran. Sie klopfen es ab und sagen nichts.",
+      ],
+      fair: [
+        "Ein kurzes Knacken. Der Rest bleibt unten und sieht es ein.",
+        "Das meiste ist draußen. Über den Rest wird nicht gesprochen.",
+        "Die Spitze fehlt. Sie war vermutlich ohnehin nur beratend tätig.",
+      ],
+      torn: [
+        "Ein Knacken. Oben halten Sie den Löwenzahn, unten bleibt der Löwenzahn.",
+        "Er hat losgelassen. Allerdings nur oben. Von unten hört man nichts, und das klingt nach Planung.",
+        "Die Blüte ist beschlagnahmt. Die Leitung sitzt weiterhin unter der Erde.",
+      ],
+      back: [
+        "Der Löwenzahn ist wieder da, mit Verstärkung. Sie stehen am Feldrand und sehen zu. Im Weg sind sie nicht.",
+        "Am Feldrand steht der Löwenzahn von gestern. Er hat Zeugen mitgebracht. Sie stören niemanden.",
+        "Der abgerissene Löwenzahn ist zurück, zu dritt. Frau Kowalke führt sie als Besucher.",
+      ],
+    },
+    scale: {
+      morning: "Die Vereinswaage hat sich wiedergefunden, hinter der losen Latte. Günther trägt heute die leichte Mütze.",
+      neat: [
+        "Ausgeglichen. Bitte atmen Sie noch nicht. … Jetzt. Er hat sein Gewicht gehalten. Ich bin sehr stolz auf ihn. Das steht nicht im Protokoll.",
+        "Der Zeiger steht genau in der Mitte. So ruhig hat er zuletzt 1974 gestanden. Da war die Waage kaputt.",
+        "Auf den Punkt. Günther hat das natürlich auch gemerkt. Sehen Sie, wie er schaut. Bescheiden.",
+        "Das stimmt genau. In Kilogramm darf ich es nicht ausrechnen. Ich habe den Rechner vorsorglich verliehen.",
+      ],
+      fair: [
+        "Beinahe. Die Differenz ist die Mütze. Ich ziehe immer die Mütze ab.",
+        "Fast. Er hat gerade eingeatmet, das muss man berücksichtigen.",
+        "Der Zeiger zittert knapp daneben. Er ist es nicht gewohnt, dass man ihn ansieht.",
+      ],
+      off: [
+        "Das kann nicht stimmen. Ich schreibe „stattlich“ und unterstreiche es.",
+        "Demnach wäre er eine Zwiebel. Sagen Sie das bitte nicht in seiner Gegenwart.",
+        "Die Waage ist anderer Meinung als Sie. Ich bin anderer Meinung als die Waage. Günther enthält sich.",
       ],
     },
   },

@@ -274,6 +274,19 @@ export const UI = {
       how: "Der Stempel ist alt und hat seinen eigenen Willen. Drücken Sie zu, wenn er genau über dem Kästchen schwebt.", keys: "Tastatur: <kbd>E</kbd> stempeln",
       grades: { neat: "Stempel sitzt", fair: "Stempel leicht versetzt", sloppy: "Stempel auf Wanderschaft" },
     },
+    root: {
+      title: "Ein Löwenzahn sitzt fest", label: "Löwenzahn mit langer Wurzel im Boden, daneben ein Kraftmesser", skipHint: "das Feld ist trotzdem gehackt",
+      how: "Ziehen Sie langsam nach oben. Wo die Wurzel sich festhält, wird der grüne Bereich kleiner: Dann bitte nachlassen, sonst reißt sie.", keys: "Tastatur: <kbd>↑</kbd> ziehen, loslassen oder <kbd>↓</kbd> nachgeben",
+      results: { neat: "Mit der ganzen Wurzel", fair: "Mit dem größten Teil der Wurzel", torn: "Abgerissen" }, done: "Weiterhacken",
+      bonus: (portions: number, energy: number) => [portions ? `${portions} Portion Kompost: Die nächste Aussaat wächst einen Tag schneller.` : "", energy ? `${energy} Energie zurück.` : ""].filter(Boolean).join(" ") || "Es war ein guter Griff.",
+      noHarm: "Das Feld ist trotzdem gehackt.",
+    },
+    scale: {
+      title: "Günther wird gewogen", label: "Balkenwaage: links Günther mit Mütze, rechts die Gewichte, in der Mitte ein Zeiger", result: "Frau Kowalke liest ab", group: "Gewichte", read: "Ablesen lassen", skipHint: "sie schätzt ihn wohlwollend",
+      how: "Legen Sie Gewichte auf, bis der Zeiger in der Mitte steht. Kilogramm sind unerwünscht.", moves: (n: number) => n === 0 ? "Günther möchte jetzt nicht mehr. Bitte ablesen lassen." : `Günther hält noch ${n} ${n === 1 ? "Handgriff" : "Handgriffe"} lang still.`,
+      weights: { bylaws: "Satzung", fullCan: "Gießkanne, voll", gnome: "Zwerg, beschlagnahmt", emptyCan: "Gießkanne, leer", meekGnome: "Zwerg, geständig", amendments: "Nachträge, lose" },
+      entry: "Eingetragenes Gewicht:", nothing: "keines", noHarm: "Sie trägt es trotzdem ein. Mit Bleistift.",
+    },
   },
   finds: { // beim Hacken aufgetaucht
     title: (t: string) => `Fundsache: ${t}`, keep: "Behalten", keepHint: (n: number) => `macht Freude, ${n} Energie zurück`, report: "Ordnungsgemäß melden", reportHint: (n: number) => `Formular, dauert ${n} Minuten`,
@@ -345,7 +358,7 @@ export const UI = {
 
   /* Was E an dieser Stelle täte */
   action: {
-    hut: "Laube betreten (verkaufen, schlafen)", compost: "Kompost holen (kostenlos)", compostUsed: "Kompost ist für heute verbraucht", talk: "Mit Frau Kowalke reden", gap: "Durch die lose Latte sehen", readAloud: "Günther vorlesen (dauert eine Stunde)", fence: "Zaun betrachten",
+    hut: "Laube betreten (verkaufen, schlafen)", compost: "Kompost holen (kostenlos)", compostUsed: "Kompost ist für heute verbraucht", talk: "Mit Frau Kowalke reden", gap: "Durch die lose Latte sehen", weigh: "Günther wiegen", readAloud: "Günther vorlesen (dauert eine Stunde)", fence: "Zaun betrachten",
     needShears: "Für die Hecke braucht es die Heckenschere (Taste 4)", trim: (cm: number) => `Hecke um ${cm} cm schneiden`, onlyHedge: "Die Heckenschere ist für die Hecke. Es steht im Namen.",
     harvest: (x: Crop) => `${x.plural} ernten (kostenlos)`, noRed: "Achtung, heute nichts Rotes!", redPicked: "Rotes Gemüse am Donnerstag. Das ist ein Verstoß.",
     weedFirst: "Erst das Unkraut hacken (Taste 1)", brambles: "Brombeeren roden (braucht zwei Durchgänge)", hoe: "Feld hacken", hoed: "Schon gehackt. Jetzt säen (Taste 3)", sowFirst: "Hier wächst noch nichts. Erst säen (Taste 3)",

@@ -2,13 +2,21 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben) und Zahl der Einträge stimmen mit dem Original überein, nur die Verweise auf Pull Requests fehlen. `tests/changelog.js` vergleicht beide.
 
-## [0.1.34] - 2026-12-29 17:31 UTC - Satzung von 1962
+## [0.1.35] - 2026-12-29 17:56 UTC - Satzung von 1962
 
 ### Neu
 - Vor einer einzelnen Woche wählen Sie jetzt den Umfang der Nachträge: Schonfrist ohne Nachtrag, die üblichen zwei oder die Satzung von 1962 mit vier.
 
 ### Geändert
 - In der Einzelwoche wächst die Hecke zügiger und verlangt etwa drei Schnitte statt zwei. In der Saison bleibt sie bei ihrem alten Tempo.
+
+## [0.1.34] - 2026-12-29 17:31 UTC - Wurzeln und Gewichte
+
+### Neu
+- Beim Hacken sitzt ab und zu ein Löwenzahn fest. Wer mit Gefühl zieht, bekommt die ganze Wurzel heraus, und der Kompost hat etwas davon. Höchstens zweimal je Woche.
+- Reißt er ab, steht er am nächsten Tag mit Verstärkung wieder da. Sie sieht nur zu.
+- Die Vereinswaage hat sich wiedergefunden. Wer genug Vertrauen genießt, darf sie ab Tag 4 einmal je Woche benutzen. Was gewogen wird, ist vertraulich.
+- Alles davon lässt sich überspringen, und nichts davon kann schaden.
 
 ## [0.1.33] - 2026-12-29 17:13 UTC - Knöpfe in Ordnung
 
