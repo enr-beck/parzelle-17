@@ -1,5 +1,7 @@
-/* Englische Fassung von ../texts.js. Listen müssen gleich lang sein und dieselben Platzhalter enthalten. */
-export const TEXTS_EN = {
+/* Englische Fassung von ../texts.ts. Listen müssen gleich lang sein und dieselben Platzhalter enthalten. */
+import type { TEXTS } from "../texts.ts";
+import type { Translation } from "../../types.ts";
+export const TEXTS_EN: Translation<typeof TEXTS> = {
   start: `<p>Dear New Member,</p>
 <p>You are hereby assigned Plot 17. Its condition is deemed <b>overgrown within the meaning of the garden regulations</b>. Your predecessor called it “close to nature”. He is no longer with us. He lives in Bielefeld now.</p>
 <p>On the <b>evening of Day 7</b>, an inspection will be carried out by the Chair, Frau Kowalke. It will be verified that:</p>

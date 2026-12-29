@@ -27,6 +27,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run typecheck
       # Baut das Spiel und nimmt daraus die Bilder für das README auf
       - run: npx playwright install --with-deps --only-shell chromium
       - run: npm run screenshots

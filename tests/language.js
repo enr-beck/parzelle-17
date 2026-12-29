@@ -11,7 +11,7 @@ const SHARED = { image: 1, when: 1, remember: 1, pumpkin: 1, mood: 1, style: 1, 
 function loadTexts() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "parzelle17-texts-")), src = path.join(__dirname, "../src/js/texts");
   const read = (file, i) => { const outfile = path.join(dir, `${i}.js`); esbuild.buildSync({ entryPoints: [path.join(src, file)], outfile, bundle: true, format: "cjs", logLevel: "silent" }); return require(outfile); };
-  try { return TEXT_FILES.map(([file, name], i) => [file, read(`${file}.js`, `de${i}`)[name], read(`en/${file}.js`, `en${i}`)[`${name}_EN`]]); } finally { fs.rmSync(dir, { recursive: true }); }
+  try { return TEXT_FILES.map(([file, name], i) => [file, read(`${file}.ts`, `de${i}`)[name], read(`en/${file}.ts`, `en${i}`)[`${name}_EN`]]); } finally { fs.rmSync(dir, { recursive: true }); }
 }
 const placeholders = t => [...new Set([...t.matchAll(/\{(\w+)\}/g)].map(m => m[1]))].sort().join();
 const numbersOnly = x => typeof x === "number" || (!!x && typeof x === "object" && Object.values(x).every(numbersOnly)); // Punkte und Positionen

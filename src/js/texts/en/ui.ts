@@ -1,9 +1,12 @@
-/* Englische Fassung von ../ui.js. Mehrzahl und Einzahl stehen klein, weil sie meist mitten im Satz vorkommen. */
-const meters = cm => (cm / 100).toFixed(2), money = n => `€${n}`;
-const beds = n => n === 1 ? "bed" : "beds", days = n => `${n} ${n === 1 ? "day" : "days"}`, times = n => n === 1 ? "once" : `${n} times`;
-const capital = t => t[0].toUpperCase() + t.slice(1);
+/* Englische Fassung von ../ui.ts. Mehrzahl und Einzahl stehen klein, weil sie meist mitten im Satz vorkommen. */
+import type { UI } from "../ui.ts";
+import type { Translation } from "../../types.ts";
 
-export const UI_EN = {
+const meters = (cm: number) => (cm / 100).toFixed(2), money = (n: number) => `€${n}`;
+const beds = (n: number) => n === 1 ? "bed" : "beds", days = (n: number) => `${n} ${n === 1 ? "day" : "days"}`, times = (n: number) => n === 1 ? "once" : `${n} times`;
+const capital = (t: string) => t[0]!.toUpperCase() + t.slice(1);
+
+export const UI_EN: Translation<typeof UI> = {
   meters, money,
   quote: t => `“${t}”`,
   hour: t => t,

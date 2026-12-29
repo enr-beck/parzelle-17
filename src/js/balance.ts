@@ -2,6 +2,8 @@
    BALANCE – alles, woran man zum Ausbalancieren drehen möchte.
    Mit „npm start“: Datei ändern, Seite neu laden, neue Partie beginnen.
    ================================================================ */
+import type { FindChoice, NoticeEffectValues, Range } from "./types.ts";
+
 export const BALANCE = {
   // Woche und Uhr
   DAYS: 7,
@@ -65,8 +67,8 @@ export const BALANCE = {
     FEE: 10,                     // Gebühr in €
     FEE_PER_WEEK: 4,             // in der Saison jede Woche so viel teurer
     URGENT_FEE: 5,               // Eilzuschlag am Tag der Begehung
-    GRANTED: [.3, .8],           // Aussicht auf Genehmigung bei Beziehung 0 und bei 100
-    REJECTED: [.4, 0],           // Aussicht auf Ablehnung. Was übrig bleibt: Es wird etwas anderes genehmigt
+    GRANTED: [.3, .8] satisfies Range,           // Aussicht auf Genehmigung bei Beziehung 0 und bei 100
+    REJECTED: [.4, 0] satisfies Range,           // Aussicht auf Ablehnung. Was übrig bleibt: Es wird etwas anderes genehmigt
     EASING: {                    // so weit lockert eine Ausnahme die Regel
       hedge: 5, squares: 4, quiet: 1,                                      // cm höher, Felder weniger, Störungen mehr
       even: 1, red: 2, variety: 1, edge: 2, neighbors: 2,                  // even: ungerade Zahl erlaubt
@@ -79,18 +81,18 @@ export const BALANCE = {
   APPEAL: { choices: 4, upheldPerSeason: 1 }, // so oft kann er in einer Saison Erfolg haben
 
   // Aushänge mit Wirkung: je Woche so viele (von, bis), jeder an einem eigenen Tag. days = frühester und spätester Tag
-  NOTICE_EFFECTS_PER_WEEK: [1, 2],
+  NOTICE_EFFECTS_PER_WEEK: [1, 2] satisfies Range,
   NOTICE_EFFECTS: {
     rain:    { days: [2, 6], hedgeGrowth: 7 },        // gießt alle gehackten Felder, die Hecke wächst so viel statt HEDGE_GROWTH (cm)
     openDay: { days: [4, 6], priceFactor: 1.25 },     // Verkaufspreise, je Stück aufgerundet
     choir:   { days: [2, 6], from: 14 * 60 },         // ab dann bis zum Ende der Mittagsruhe zählt kein Lärm
     compost: { days: [2, 5], portions: 3 },           // so viele Portionen zusätzlich
     heat:    { days: [2, 6], hedgeGrowth: 0, quietFrom: 12 * 60 }, // Hecke pausiert, Mittagsruhe beginnt früher
-  },
+  } satisfies Record<string, NoticeEffectValues>,
 
   // Fundsachen beim Hacken. AFTER_FIELDS: ein Eintrag je Fund und Woche, er taucht beim so vielten fertig gehackten Feld auf (von, bis)
   FINDS: {
-    AFTER_FIELDS: [[4, 8], [11, 16]],
+    AFTER_FIELDS: [[4, 8], [11, 16]] satisfies Range[],
     FITTING: 4,                  // Beziehungspunkte für die passende Entscheidung
     WRONGLY_KEPT: -3,            // behalten, obwohl es ihr gehört oder zu melden wäre
     KEEP_ENERGY: 2,              // Behalten macht Freude
@@ -98,7 +100,7 @@ export const BALANCE = {
     KINDS: {                     // welche Entscheidung passt: keep, return oder report. Eine Zeile löschen = taucht nicht mehr auf
       button: "return", glove: "report", gnomeHalf: "report", marble: "keep", pencil: "return", label: "report",
       seedPacket: "keep", jar: "return", key: "report", tin: "keep", fork: "return", coin: "keep",
-    },
+    } satisfies Record<string, FindChoice>,
   },
 
   // Mini-Games. Überspringen und Misslingen kosten nie etwas, gutes Spielen gibt einen kleinen Bonus. NEAT und FAIR: größte Abweichung für „gut“ und „brauchbar“
@@ -181,9 +183,9 @@ export const BALANCE = {
 
     // Nach der Begehung von Woche 1, 2, 3 … zur Wahl: Sorte oder Dekoration
     UNLOCKS: [["carrot", "gnome"], ["zucchini", "hedgehogHouse"], ["pea", "bench"],
-      ["squash", "rainBarrel"], ["strawberry", "lantern"], ["kohlrabi", "birdBath"], ["cress", "roseArch"]],
+      ["squash", "rainBarrel"], ["strawberry", "lantern"], ["kohlrabi", "birdBath"], ["cress", "roseArch"]] as const,
 
-    /* Ausgänge der Saison. Der erste zutreffende gilt, die Reihenfolge steht in ending() in game.js.
+    /* Ausgänge der Saison. Der erste zutreffende gilt, die Reihenfolge steht in ending() in game.ts.
        kindness zählt freundliche Antworten in den acht Szenen, dazu je einen Punkt für Tischfonds und Günther. */
     ENDINGS: {
       friendship: { relationship: 70, kindness: 7 },
@@ -203,8 +205,8 @@ export const BALANCE = {
       RELATIONSHIP_START: 40,
       RELATIONSHIP_CAPS: [60, 68, 76, 82, 88, 93, 97, 100],
       PUMPKIN_FUND: Infinity,    // Günther ist versorgt, es gibt nur noch eine Dose: TABLE_FUND gilt hier der Bank am Hauptweg
-      UNLOCKS: [["carrot", "hedgehogHouse"], ["zucchini", "bench"], ["pea", "gnome"], ["squash", "rainBarrel"], ["strawberry", "birdBath"], ["kohlrabi", "roseArch"], ["cress", "lantern"]],
-      SPARE_UNLOCK: "lantern",   // statt einer Dekoration, die schon als Erinnerungsstück da ist. Ist auch die vergeben, gibt es noch einmal etwas früher Abgelehntes
+      UNLOCKS: [["carrot", "hedgehogHouse"], ["zucchini", "bench"], ["pea", "gnome"], ["squash", "rainBarrel"], ["strawberry", "birdBath"], ["kohlrabi", "roseArch"], ["cress", "lantern"]] as const,
+      SPARE_UNLOCK: "lantern" as const, // statt einer Dekoration, die schon als Erinnerungsstück da ist. Ist auch die vergeben, gibt es noch einmal etwas früher Abgelehntes
 
       /* Entwürfe: montags stehen CHOICES zur Wahl, einer wird erlassen. Nach dem Auslaufen ruht er PAUSE Wochen.
          Solange er gilt, gibt es die Gegenleistung. pleases freut sich, hits hat in der ersten Woche keine Zeit für Gefälligkeiten. */
@@ -217,11 +219,11 @@ export const BALANCE = {
           privacy:    { hedge: 5,         pleases: "nine",   hits: "four" },   // cm mehr Höchstmaß
           gifts:      { saleFactor: 1.25, pleases: "twelve", hits: "four" },
           cash:       { seed: 1,          pleases: "four",   hits: "nine" },   // € weniger je Aussaat, mindestens 1 €
-        },
+        } as const,
       },
 
       /* Hauptweg: ein Besuch am Tag, die Uhr steht solange. from = ab dieser Woche zu sprechen, minutes = Dauer eines privaten Besuchs.
-         Weitere Gärten hier anhängen, dazu die Zeichnung in path.js und die Texte in second-year.js. */
+         Weitere Gärten hier anhängen, dazu die Zeichnung in path.ts und die Texte in second-year.ts. */
       PATH: {
         UNTIL: 18 * 60,
         NEIGHBORS: { nine: { from: 1, minutes: 60 }, four: { from: 2, minutes: 120 }, twelve: { from: 3, minutes: 60 } },
@@ -238,7 +240,7 @@ export const BALANCE = {
 
       // Große Begehung: Wohlwollen für die Entscheidung bei der Gegenbegehung
       COUNTER: { note: -5, cough: 0, help: 5 },
-      ENDINGS: { // Reihenfolge in secondYearEnding() in game.js
+      ENDINGS: { // Reihenfolge in secondYearEnding() in game.ts
         impeached:   { warnings: 2, relationship: 30 },
         ironOrder:   { notes: 4 },
         doubleChair: { relationship: 70, kindness: 6 },

@@ -1,7 +1,9 @@
 /* Vorrat an Gesprächen und Aushängen. Jede Woche wird daraus neu gezogen, noch nicht Gesehenes zuerst.
    Neue Einträge bitte jeweils AM ENDE einer Liste anfügen: Das Spiel merkt sich die Position der bereits gesehenen.
    p = Beziehungspunkte der Antwort. */
-export const TEXT_POOL = {
+import type { TextPool } from "../types.ts";
+
+export const TEXT_POOL: TextPool = {
   talks: {
     first: [
     { says: "Sie sind also die neue 17. Ihr Vorgänger hat diese Parzelle „naturnah“ geführt. So nennen wir das hier nicht mehr.",
@@ -336,7 +338,7 @@ export const TEXT_POOL = {
     `<p>Betr.: <b>Heute, 18 Uhr.</b> Die Begehung findet statt. Das ist keine Drohung, das ist eine Verabredung mit Paragrafen.</p>`,
     ],
   },
-  /* Aushänge mit Wirkung, Kennungen wie in balance.js. Was genau gilt, ergänzt UI.noticeEffects */
+  /* Aushänge mit Wirkung, Kennungen wie in balance.ts. Was genau gilt, ergänzt UI.noticeEffects */
   noticeEffects: {
     rain: [
     `<p>Betr.: <b>Regen, genehmigt.</b> Dem Antrag des Himmels vom Vorabend wurde stattgegeben. Die Hecke hat davon erfahren und macht es sich zunutze.</p>`,

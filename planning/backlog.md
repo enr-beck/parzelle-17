@@ -13,7 +13,7 @@ Woran man es merkt: Der Aktenordner (Taste F) zeigt begonnene und abgeschlossene
 ## Geplant
 
 - **Mit Menschen testen** (kein Code). Drei bis fünf Leute ohne Erklärung spielen lassen. Kommt der Humor an? Wird die Bedienung verstanden? Wie lange dauert eine Woche wirklich?
-- **Hecke schwieriger machen** (klein). In der Einzelwoche genügen zwei Schnitte. Vorschlag: `HEDGE_GROWTH` in `src/js/balance.js` von 4 auf 6 erhöhen. Dann braucht es drei Schnitte (1,51 m ohne Schnitt, 1,21 m mit drei), und der Mindestsichtschutz bleibt erreichbar. Der Wert gilt auch in der Saison. Die Wochen 1 bis 3 galten dort schon als „relativ schwer“, deshalb vielleicht nur für die Einzelwoche.
+- **Hecke schwieriger machen** (klein). In der Einzelwoche genügen zwei Schnitte. Vorschlag: `HEDGE_GROWTH` in `src/js/balance.ts` von 4 auf 6 erhöhen. Dann braucht es drei Schnitte (1,51 m ohne Schnitt, 1,21 m mit drei), und der Mindestsichtschutz bleibt erreichbar. Der Wert gilt auch in der Saison. Die Wochen 1 bis 3 galten dort schon als „relativ schwer“, deshalb vielleicht nur für die Einzelwoche.
 
 ## Zu klären
 
@@ -56,7 +56,7 @@ Die Ideen:
 
 ### Balancing der Saison
 
-Alle Werte stehen unter `SEASON` in `src/js/balance.js`:
+Alle Werte stehen unter `SEASON` in `src/js/balance.ts`:
 
 - **Ein Drittel bepflanzt:** Bestellt ist nur, was in der laufenden Woche gesät wurde. Pflanzen aus der Vorwoche bringen Ernte, zählen aber nicht. Leere Felder verwildern beim Wochenwechsel zur Hälfte.
 - **Geld:** Dekoration, dazu ein Tischfonds mit Bezug zur Geschichte. Die Spendendose nimmt jeden Betrag, damit ist auch der Nachtrag „Gemeinnützigkeit“ immer erfüllbar.
@@ -65,11 +65,11 @@ Alle Werte stehen unter `SEASON` in `src/js/balance.js`:
 - **Kürbis als Druckmittel:** wirkt genau einmal je Saison.
 - **Schwierigkeit ab Woche 4:** Der dritte Nachtrag kommt dazu, dafür gibt es täglich 2 Energie und eine Portion Kompost mehr (`PRACTICE`). Die Wochen 1 bis 3 galten im ersten Test als „relativ schwer, aber ok“.
 - **Zweites Sammelziel:** Ab Woche 5 braucht Günther 100 € (`PUMPKIN_FUND`).
-- **Ausgänge:** Bedingungen unter `ENDINGS`, die Reihenfolge in `ending()` in `game.js`.
+- **Ausgänge:** Bedingungen unter `ENDINGS`, die Reihenfolge in `ending()` in `game.ts`.
 
 ### Anträge
 
-Alle Werte stehen unter `APPLICATIONS` in `src/js/balance.js`:
+Alle Werte stehen unter `APPLICATIONS` in `src/js/balance.ts`:
 
 - **Nur lockern:** Eine Ausnahme verschärft nie eine Regel, sonst gehen Kombinationen von Nachträgen nicht mehr auf.
 - **Ein Antrag je Woche,** in beiden Modi. Die Entscheidung fällt sofort, die Gebühr ist in jedem Fall weg.
@@ -77,7 +77,7 @@ Alle Werte stehen unter `APPLICATIONS` in `src/js/balance.js`:
 
 ### Aushänge mit Wirkung
 
-An ein bis zwei Tagen je Woche gilt der Aushang wirklich, in beiden Modi. Werte unter `NOTICE_EFFECTS` in `src/js/balance.js`:
+An ein bis zwei Tagen je Woche gilt der Aushang wirklich, in beiden Modi. Werte unter `NOTICE_EFFECTS` in `src/js/balance.ts`:
 
 - **Fünf Wirkungen:** Regen, offene Pforte, Chorprobe, mehr Kompost, Hitze. Regen und Hitze haben auch einen Nachteil.
 - **Klartext dazu:** Unter dem Aushang und unter „Ordnung“ steht, was gilt. Der Witz allein genügt nicht.
@@ -85,7 +85,7 @@ An ein bis zwei Tagen je Woche gilt der Aushang wirklich, in beiden Modi. Werte 
 
 ### Nachträge
 
-Dreizehn gibt es, Werte unter `EXTRA_RULES` in `src/js/balance.js`. Alle dreizehn lassen sich zugleich erfüllen, `node tests/season.js amendments` prüft das.
+Dreizehn gibt es, Werte unter `EXTRA_RULES` in `src/js/balance.ts`. Alle dreizehn lassen sich zugleich erfüllen, `node tests/season.js amendments` prüft das.
 
 - **Symmetriegebot:** Links und rechts zählt die Sorte, nicht die Größe. Damit eine falsche Aussaat keine Sackgasse ist, lässt sich dann auch in der Einzelwoche umgraben.
 - **Grußpflicht:** ein beantwortetes Gespräch an allen sieben Tagen. Die Laube erinnert vor dem Schlafen daran.
@@ -93,7 +93,7 @@ Dreizehn gibt es, Werte unter `EXTRA_RULES` in `src/js/balance.js`. Alle dreizeh
 
 ### Zweites Pachtjahr
 
-Werte unter `SEASON.YEARS` in `src/js/balance.js`:
+Werte unter `SEASON.YEARS` in `src/js/balance.ts`:
 
 - **Acht Wochen (Enricos Entscheidung), zwei Nachträge zugleich.** Der älteste läuft aus und ruht dann eine Woche. Jedes Paar lässt sich erfüllen, `node tests/second-year.js drafts` prüft das.
 - **Ein Besuch am Tag,** auf dem Hauptweg steht die Uhr. Kein Nutzen eines Nachbarn ist nötig, um eine Regel zu erfüllen.
@@ -102,7 +102,7 @@ Werte unter `SEASON.YEARS` in `src/js/balance.js`:
 
 ### Fundsachen
 
-Alle Werte stehen unter `FINDS` in `src/js/balance.js`:
+Alle Werte stehen unter `FINDS` in `src/js/balance.ts`:
 
 - **Zwei Funde je Woche,** in beiden Modi, der erste nach vier bis acht gehackten Feldern. Noch nicht Gefundenes kommt zuerst. Das Register im Aktenordner überdauert Wochen und Saisons.
 - **Zu jedem Fund passt eine Entscheidung,** der Text gibt einen Hinweis. Die passende bringt etwas Beziehung, zu Unrecht Behaltenes kostet welche.
@@ -110,11 +110,11 @@ Alle Werte stehen unter `FINDS` in `src/js/balance.js`:
 
 ### Gang der Uhr
 
-Gemächlich, üblich oder verschärft, Faktoren unter `PACES` in `src/js/balance.js`. Die Wahl gilt für das Gerät, in beiden Modi, und ist jederzeit änderbar. Eine Werkzeugaktion kostet immer gleich viele Spielminuten.
+Gemächlich, üblich oder verschärft, Faktoren unter `PACES` in `src/js/balance.ts`. Die Wahl gilt für das Gerät, in beiden Modi, und ist jederzeit änderbar. Eine Werkzeugaktion kostet immer gleich viele Spielminuten.
 
 ### Einspruch gegen Abmahnungen
 
-In beiden Modi, direkt auf dem Bescheid. Werte unter `APPEAL` in `src/js/balance.js`:
+In beiden Modi, direkt auf dem Bescheid. Werte unter `APPEAL` in `src/js/balance.ts`:
 
 - **Aufpassen zahlt sich aus:** Zur Wahl stehen vier Bestimmungen aus den Aushängen und Gesprächen dieser Woche, nur eine ist richtig wiedergegeben. Gezählt wird, was man wirklich gelesen oder gehört hat.
 - **Ein Versuch je Abmahnung.** Die Auswahl bleibt gleich, auch nach dem Neuladen.

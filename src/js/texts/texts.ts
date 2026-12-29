@@ -1,4 +1,6 @@
 /* Alle längeren Texte des Spiels. */
+import type { Mood, Outcome } from "../types.ts";
+
 export const TEXTS = {
   start: `<p>Sehr geehrtes Neumitglied,</p>
 <p>hiermit wird Ihnen die Parzelle 17 übergeben. Der Zustand gilt als <b>verwildert im Sinne der Gartenordnung</b>. Ihr Vorgänger nannte ihn „naturnah“. Er ist nicht mehr bei uns. Er wohnt jetzt in Bielefeld.</p>
@@ -226,7 +228,7 @@ export const TEXTS = {
     },
   },
 
-  /* Anträge in der Laube. name = Titel mit {n} aus EASING in balance.js, effect = was dann gilt, {n} ist der neue Grenzwert.
+  /* Anträge in der Laube. name = Titel mit {n} aus EASING in balance.ts, effect = was dann gilt, {n} ist der neue Grenzwert.
      rejected, changed und exempt bitte nur AM ENDE ergänzen: Das Spiel merkt sich die Position der bereits gehörten. */
   applications: {
     form: `<p>In der Schublade liegt ein Formularblock mit Kohlepapier. Je Woche ist <b>ein</b> Antrag zulässig. Eine Ausnahme gilt bis einschließlich der Begehung.</p><p>Die Gebühr beträgt <b>{fee}</b>. Sie wird für die Prüfung erhoben, nicht für das Ergebnis.</p>`,
@@ -291,7 +293,7 @@ export const TEXTS = {
     ],
   },
 
-  /* Einspruch gegen eine Abmahnung. citations: Schlüssel sind Listen und Positionen aus conversations.js, dahinter erst der richtige Wortlaut, dann ein falscher.
+  /* Einspruch gegen eine Abmahnung. citations: Schlüssel sind Listen und Positionen aus conversations.ts, dahinter erst der richtige Wortlaut, dann ein falscher.
      Neue Aushänge und Gespräche brauchen keinen Eintrag, sie stehen dann nur nicht zur Wahl.
      upheld und dismissed bitte nur AM ENDE ergänzen: Das Spiel merkt sich die Position der bereits gehörten. */
   appeal: {
@@ -486,7 +488,7 @@ export const TEXTS = {
   },
 
   /* Fundsachen beim Hacken: found = was auftaucht, to = Knopf fürs Zurückgeben, danach je Entscheidung eine Antwort.
-     Welche Entscheidung passt, steht unter FINDS in balance.js. found soll einen Hinweis darauf geben. */
+     Welche Entscheidung passt, steht unter FINDS in balance.ts. found soll einen Hinweis darauf geben. */
   finds: {
     button: { name: "Ein Knopf", to: "Frau Kowalke zurückgeben",
       found: "<p>Zwischen zwei Wurzeln liegt ein dunkelblauer Knopf mit vier Löchern. Der Faden daran ist sauber verknotet, dreifach.</p><p>Am Zaun hält jemand seine Strickjacke mit der Hand zu und sieht in eine andere Richtung.</p>",
@@ -796,7 +798,7 @@ export const TEXTS = {
         "Ihnen wird hiermit eine Abmahnung erteilt. Das Papier hat Wasserzeichen und Rand, denn auch schlechte Nachrichten haben ein Recht auf Rand. Eine neue Woche wird angeraten. Frau Kowalke hat sie schon angelegt.",
         "Hiermit ergeht eine Abmahnung. Frau Kowalke hat sie dreimal abgeschrieben, bis die Handschrift streng genug aussah. Sie ist gerade aufzuhängen. Die Laube ist es nicht, aber das ist ein anderer Vorgang.",
         "Die Parzelle 17 wird abgemahnt. Der Vorstand bedauert das und hat sein Bedauern beigelegt. Es ist kariert. Sie dürfen es in der nächsten Woche gern noch einmal versuchen."] },
-  },
+  } satisfies Record<Outcome, { stamp: string; title: string; mood: Mood; text: string[] }>,
 
   /* Zitate auf dem Bescheid als Bild. Es sehen auch Leute, die das Spiel nicht kennen: Wendungen der Geschichte nicht verraten */
   certificate: {
