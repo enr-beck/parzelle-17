@@ -8,7 +8,7 @@ const capital = (t: string) => t[0]!.toUpperCase() + t.slice(1);
 
 export const UI_EN: Translation<typeof UI> = {
   meters, money,
-  quote: t => `“${t}”`,
+  quote: t => `“${t.replace(/“([^”]*)”/g, "‘$1’")}”`,
   hour: t => t,
   otherLanguage: "Deutsch",
 

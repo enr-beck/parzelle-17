@@ -53,7 +53,7 @@ class Bot {
     await this.walk(775, Math.max(200, Math.min(430, (await this.state()).kowalkeY)));
     await this.walk(775, (await this.state()).kowalkeY); await this.press("e"); await dialogShown(this.page);
     const i = await this.page.evaluate(() => {
-      const text = document.querySelector("#dialog-text").textContent, g = Object.values(TEXT_POOL.talks).flat().find(x => text.includes(x.says));
+      const plain = t => t.replace(/[„“‚‘]/g, ""), text = plain(document.querySelector("#dialog-text").textContent), g = Object.values(TEXT_POOL.talks).flat().find(x => text.includes(plain(x.says))); // Zitate im Zitat erscheinen mit halben Anführungszeichen
       return g.answers.map((a, k) => [a.p, k]).sort((a, b) => b[0] - a[0])[0][1];
     });
     await this.wait(200); await this.page.keyboard.press(String(i + 1)); await this.wait(100); await this.option("Weiter");

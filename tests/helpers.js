@@ -2,7 +2,9 @@
 /* Gemeinsames für alle Tests: Browser, Seite, Prüfliste, Karten-Klicks. */
 const path = require("path"), fs = require("fs"), os = require("os");
 const { pathToFileURL } = require("url");
-const { chromium } = require("playwright");
+const playwright = require("playwright");
+/* BROWSER=webkit oder BROWSER=firefox spielt dieselben Tests in der Engine von Safari oder Firefox */
+const ENGINE = process.env.BROWSER || "chromium", chromium = playwright[ENGINE];
 const { build } = require("../scripts/build");
 
 /* Geprüft wird das fertige Spiel, frisch gebaut. Jedes Skript hat seinen eigenen Ordner, damit mehrere gleichzeitig laufen können. */
@@ -56,4 +58,4 @@ async function click(page, x, y) {
 }
 const fieldCenter = i => [280 + i % 8 * 60, 186 + Math.floor(i / 8) * 60];
 
-module.exports = { chromium, PAGE_URL, ok, finish, newPage, start, reload, image, dialogShown, press, click, fieldCenter };
+module.exports = { chromium, ENGINE, PAGE_URL, ok, finish, newPage, start, reload, image, dialogShown, press, click, fieldCenter };
