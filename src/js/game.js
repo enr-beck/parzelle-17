@@ -207,7 +207,7 @@ function recordFolder(back) {
 const SOUND_MODES = ["on", "effects", "off"]; // alles, ohne Geräuschkulisse, stumm
 let ac, ambience, sound = "on"; try { const s = localStorage.getItem("parzelle17.sound"); if (SOUND_MODES.includes(s)) sound = s; } catch (e) { /* ohne Speicher spielbar */ }
 function wakeAudio() { // Browser erlauben Ton erst nach einer Eingabe
-  if (sound === "off" || document.hidden) return;
+  if (sound === "off" || document.hidden || softCapSplash.active) return; // was das Intro überspringt, gilt nicht dem Spiel
   try { ac = ac || new AudioContext(); if (ac.state !== "running") ac.resume().catch(() => { }); } catch (e) { /* Ton ist Zugabe */ }
 }
 ["click", "pointerup", "keydown"].forEach(e => addEventListener(e, wakeAudio));
@@ -1376,7 +1376,7 @@ document.fonts.addEventListener("loadingdone", resize); // Schilder in der richt
 new ResizeObserver(resize).observe($("stage")); resize();
 if (oldState && oldState.phase !== "ended" && !records.started) { records.started = 1; saveRecords(); }
 if (oldState?.phase === "ended") { state = oldState; updateCrops(); fileWeek(); } // falls das Spiel vor dem Abheften geschlossen wurde
-showStart();
+document.body.classList.remove("loading"); showStart();
 setInterval(save, 5000); requestAnimationFrame(frame);
 
 // Für Tests und Ausbalancieren in der Browserkonsole

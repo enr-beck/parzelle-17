@@ -4,6 +4,7 @@
 :root{color-scheme:light;--wood:#5b3420;--wood2:#7a4a2c;--light:#ffe9b8;--yellow:#f6c445;--red:#c8402c;--green:#4d7a2f;--paper:#fff6dd;--ink:#38220f;--grain:repeating-linear-gradient(0deg,#0000 0 21px,#00000026 21px 22px,#ffffff0d 22px 23px),linear-gradient(90deg,#0000001f,#ffffff0a 30% 70%,#0000001f)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+.loading>*{visibility:hidden} /* bis game.js läuft, sonst blitzt die Kopfzeile vor dem Intro auf */
 html,body{height:100%;overscroll-behavior:none}
 body{margin:0;background:var(--grain),var(--wood);color:var(--light);font:17px/1.4 "Alegreya Sans","Trebuchet MS",sans-serif;font-variant-numeric:lining-nums;display:flex;flex-direction:column;overflow:hidden}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
