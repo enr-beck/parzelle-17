@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben) und Zahl der Einträge stimmen mit dem Original überein, nur die Verweise auf Pull Requests fehlen. `tests/changelog.js` vergleicht beide.
 
+## [0.1.27] - 2026-12-29 00:02 UTC - Man zieht die Mütze
+
+### Neu
+- Vor dem Startbildschirm zieht Soft Cap Games jetzt die Mütze. Das geschieht einmal je Besuch, und jede Taste, jeder Klick und jedes Tippen kürzt die Begrüßung ab.
+
 ## [0.1.26] - 2026-12-28 23:45 UTC - Das zweite Pachtjahr
 
 ### Neu

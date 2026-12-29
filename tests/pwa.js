@@ -45,6 +45,8 @@ const versionId = () => { const { version, target } = buildTo({ target: fs.mkdte
     ok("Schriften ohne Netz", await page.evaluate(async () => (await document.fonts.load("700 20px 'Grenze Gotisch'")).length === 1));
     await page.goto(address.replace("?", "index.html?")); await start(page); ok("Auch index.html ohne Netz", true);
     await image(page, "pwa-offline");
+    const visit = await context.newPage(); await visit.addInitScript(() => Object.defineProperty(navigator, "webdriver", { get: () => false }));
+    await visit.goto(address); ok("Intro ohne Netz", await visit.locator("#softcap-splash").isVisible()); await visit.close();
 
     pages = build("two"); cleanup.push(pages); fs.appendFileSync(path.join(pages, "game.js"), "\nwindow.versionTwo = true;\n");
     await new Promise(f => server.listen(port, "127.0.0.1", f));

@@ -47,6 +47,8 @@ npm start       # Spiel auf http://localhost:8017/
 
 Nach einer Änderung genügt es, die Seite neu zu laden.
 
+Vor dem Startbildschirm läuft gut drei Sekunden das Logo von Soft Cap Games, einmal je Sitzung. Klick, Tippen oder Taste überspringt es. In den Tests und bei den README-Bildern bleibt es weg.
+
 Die „Spielanleitung“ auf dem Startbildschirm und unter „Ordnung“ erklärt Ziel, Regeln und Bedienung. „Was ist neu?“ auf dem Startbildschirm zeigt, was sich mit jeder Version geändert hat, nachzulesen auch im [Changelog](CHANGELOG.de.md) ([englisch](CHANGELOG.md)).
 
 | Taste | Wirkung |
@@ -71,6 +73,7 @@ Spielstand und Aktenordner liegen im localStorage des Browsers. Einzelwoche (`pa
 | `src/index.html` | Grundgerüst der Seite |
 | `src/css/style.css` | Gestaltung der Oberfläche |
 | `src/js/main.js` | Einstieg, bindet alle übrigen Skripte ein |
+| `src/js/splash.js` | Intro von Soft Cap Games, Kopie aus [soft-cap-brand](https://github.com/enr-beck/soft-cap-brand) mit übersetzten Kommentaren |
 | `src/js/balance.js` | Alle Werte zum Ausbalancieren, auch die Zusatzregeln. Alles zur Saison steht unter `SEASON`, was in späteren Pachtjahren anders ist, unter `SEASON.YEARS` |
 | `src/js/game.js` | Spiellogik, Bedienung, Dialoge |
 | `src/js/language.js` | Wählt die Sprache und stellt die Texte bereit |
@@ -125,6 +128,7 @@ npm test
 
 | Skript | Prüft | Dauer |
 |---|---|---|
+| `node tests/splash.js` | Intro: erscheint vor dem Spiel, endet von selbst, kommt nach dem Neuladen nicht wieder, und was es überspringt, erreicht das Spiel nicht | etwa 15 Sekunden |
 | `node tests/rules.js` | Zusatzregeln, Anträge, Einspruch, Aushänge mit Wirkung, Fundsachen, Gang der Uhr, Aktenordner, Spielanleitung, Vorlesestunde, unvollständige Spielstände | etwa 25 Sekunden |
 | `node tests/texts.js` | Vier Wochen ohne wiederholte Texte | gut 1 Minute |
 | `node tests/weeks.js` | Ganze Wochen bis zu allen fünf Ausgängen | 4 bis 5 Minuten |
