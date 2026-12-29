@@ -4,7 +4,7 @@ All notable changes to Parzelle 17. The format follows [Keep a Changelog](https:
 
 Only what players notice is listed here, as the game shows it under “What’s new?”. Every pull request with visible changes gets the next patch version, in the order in which they are merged. Headings have a time in UTC and a title. The German version is [CHANGELOG.de.md](CHANGELOG.de.md).
 
-## [0.1.32] - 2026-12-29 16:09 UTC - One tap, one matter
+## [0.1.33] - 2026-12-29 16:46 UTC - One tap, one matter
 
 ### Fixed
 - On phones, a tap on the map no longer answers the question it has only just raised. Previously a plant could be dug up without anybody having agreed to it, and a find could be decided by accident. ([#44](https://github.com/enr-beck/parzelle-17/pull/44))
@@ -12,6 +12,11 @@ Only what players notice is listed here, as the game shows it under “What’s 
 - On narrow phones, the labels of tools, seeds, decorations and privileges now keep within their boxes. ([#44](https://github.com/enr-beck/parzelle-17/pull/44))
 - The folder no longer claims to be empty when it already holds rulings from a season. ([#44](https://github.com/enr-beck/parzelle-17/pull/44))
 - When Frau Kowalke quotes somebody, the quotation marks are now in order. ([#44](https://github.com/enr-beck/parzelle-17/pull/44))
+
+## [0.1.32] - 2026-12-29 16:29 UTC - Notices belong outside
+
+### Fixed
+- The imprint and the privacy notice now open in the browser. The garden stays where it is. ([#46](https://github.com/enr-beck/parzelle-17/pull/46))
 
 ## [0.1.31] - 2026-12-29 16:03 UTC - Notice of Relocation
 
