@@ -208,7 +208,7 @@ async function amendments(b) {
     s.fields = s.fields.map((_, i) => ({ soil: "tilled", ...(i % 8 % 7 === 0 ? { crop: "tomato", growth: 0 } : i > 1 && i < 6 ? { crop: "lettuce", growth: 0 } : i > 41 && i < 46 ? { crop: "radish", growth: 0 } : {}) }));
     let wrong = 0, count = 0; const check = z => { count++; if (parzelle17.evaluateGarden({ ...s, extraRules: z }).count) wrong++; };
     ids.forEach((a, i) => { check([a]); ids.slice(i + 1).forEach((c, j) => { check([a, c]); ids.slice(i + j + 2).forEach(d => check([a, c, d])); }); });
-    const W = BALANCE; return { wrong, count, hedge: W.SEASON.MONDAY_HEDGE_MIN + (W.DAYS - 1) * W.HEDGE_GROWTH >= W.EXTRA_RULES.privacy.min, seed: W.SEASON.MONDAY_MONEY_MIN >= W.CROPS.radish.seed, max: W.RULE_HEDGE_MAX - W.HEDGE_CUT >= W.EXTRA_RULES.privacy.min };
+    const W = BALANCE; return { wrong, count, hedge: W.SEASON.MONDAY_HEDGE_MIN + (W.DAYS - 1) * W.SEASON.HEDGE_GROWTH >= W.EXTRA_RULES.privacy.min, seed: W.SEASON.MONDAY_MONEY_MIN >= W.CROPS.radish.seed, max: W.RULE_HEDGE_MAX - W.HEDGE_CUT >= W.EXTRA_RULES.privacy.min };
   });
   ok(`alle ${r.count} Kombinationen aus einem bis drei Nachträgen erfüllbar`, r.count === 377 && !r.wrong);
   ok("Mindestsichtschutz auch nach tiefstem Schnitt erreichbar, Fenster trifft jeder Schnitt", r.hedge && r.max); ok("montags reicht das Geld immer für Saatgut", r.seed);

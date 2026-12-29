@@ -31,7 +31,7 @@ export const BALANCE = {
 
   // Hecke (cm)
   HEDGE_START: 115,
-  HEDGE_GROWTH: 4,
+  HEDGE_GROWTH: 6,               // je Nacht, in der Einzelwoche braucht es damit drei Schnitte. In der Saison gilt SEASON.HEDGE_GROWTH
   HEDGE_CUT: 10,
   HEDGE_MINIMUM: 80,             // tiefer lässt sich nicht schneiden
 
@@ -44,8 +44,8 @@ export const BALANCE = {
   RULE_PLANTED_SHARE: 1 / 3,
   RULE_DISTURBANCES_MAX: 1,
 
-  // Zusatzregeln: so viele gelten je Woche. Eine Zeile unter EXTRA_RULES löschen = Regel kommt nicht mehr vor.
-  EXTRA_RULES_PER_WEEK: 2,
+  // Zusatzregeln: so viele gelten in der Einzelwoche, wählbar vor Beginn. usual muss es geben. Eine Zeile unter EXTRA_RULES löschen = Regel kommt nicht mehr vor.
+  EXTRA_RULES_PER_WEEK: { none: 0, usual: 2, many: 4 },
   EXTRA_RULES: {
     even:       { atLeast: 2 },              // Tomatenbeete: gerade Zahl, mindestens so viele
     red:        { day: 4 },                  // an diesem Tag nichts Rotes ernten
@@ -83,7 +83,7 @@ export const BALANCE = {
   // Aushänge mit Wirkung: je Woche so viele (von, bis), jeder an einem eigenen Tag. days = frühester und spätester Tag
   NOTICE_EFFECTS_PER_WEEK: [1, 2] satisfies Range,
   NOTICE_EFFECTS: {
-    rain:    { days: [2, 6], hedgeGrowth: 7 },        // gießt alle gehackten Felder, die Hecke wächst so viel statt HEDGE_GROWTH (cm)
+    rain:    { days: [2, 6], hedgeExtra: 3 },         // gießt alle gehackten Felder, die Hecke wächst so viel mehr als sonst (cm)
     openDay: { days: [4, 6], priceFactor: 1.25 },     // Verkaufspreise, je Stück aufgerundet
     choir:   { days: [2, 6], from: 14 * 60 },         // ab dann bis zum Ende der Mittagsruhe zählt kein Lärm
     compost: { days: [2, 5], portions: 3 },           // so viele Portionen zusätzlich
@@ -129,6 +129,8 @@ export const BALANCE = {
     WEEKS: 8,
     AMENDMENTS_MAX: 3,           // Woche 1 ohne, danach jede Woche einer mehr, der älteste läuft aus
     WARNINGS_MAX: 3,             // bei der letzten ist die Parzelle weg
+
+    HEDGE_GROWTH: 4,             // langsamer als in der Einzelwoche (cm je Nacht)
 
     // Szene der Woche: abends, wenn man an diesem Tag schlafen geht
     SCENE_DAY: 4,

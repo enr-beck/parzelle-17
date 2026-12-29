@@ -142,6 +142,12 @@ export const UI_EN: Translation<typeof UI> = {
     hint: (n, current) => `a day lasts ${n} ${n === 1 ? "minute" : "minutes"} at most${current ? ", the present setting" : ""}`,
     text: "<p>The clubhouse clock is adjustable. Frau Kowalke is aware of this and has entered it as maintenance.</p><p>Energy, growth and rules are the same at every pace. It applies to week and season alike and may be changed at any time.</p>",
   },
+  amendments: {
+    button: name => `Amendments: ${name}`, buttonHint: "none, two or four", title: "Extent of the Amendments", names: { none: "period of grace", usual: "customary", many: "Statutes of 1962" },
+    options: { none: "Period of grace, for settling in", usual: "Customary, by resolution of the committee", many: "Statutes of 1962, for the experienced" },
+    hint: (n, current) => `${n ? `${n} amendments` : "no amendment"}${current ? ", the present setting" : ""}`,
+    text: "<p>You may indicate in advance how many amendments shall apply to your week. Frau Kowalke recommends the Statutes of 1962. In those days, she says, they had thought of everything.</p><p>Hedge, bed and Midday Quiet will be inspected in any event.</p>",
+  },
   legal: { imprint: "Imprint", privacy: "Privacy" },
   move: {
     title: "Notice of Relocation", text: "The game now has an address of its own. Week, season and folder shall move along upon application. The application consists of a single tap.",

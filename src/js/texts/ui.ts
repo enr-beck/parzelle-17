@@ -151,6 +151,13 @@ export const UI = {
     hint: (n: number, current: boolean) => `ein Tag dauert höchstens ${String(n).replace(".", ",")} ${n === 1 ? "Minute" : "Minuten"}${current ? ", so geht sie jetzt" : ""}`,
     text: "<p>Die Uhr am Vereinsheim lässt sich verstellen. Frau Kowalke weiß davon und hat es als Wartung verbucht.</p><p>Energie, Wachstum und Regeln bleiben bei jedem Gang gleich. Er gilt für Woche und Saison und lässt sich jederzeit ändern.</p>",
   },
+  /* Zahl der Nachträge in der Einzelwoche */
+  amendments: {
+    button: (name: string) => `Nachträge: ${name}`, buttonHint: "keiner, zwei oder vier", title: "Umfang der Nachträge", names: { none: "Schonfrist", usual: "üblich", many: "Satzung von 1962" },
+    options: { none: "Schonfrist, zum Einleben", usual: "Üblich, laut Vorstandsbeschluss", many: "Satzung von 1962, für Geübte" },
+    hint: (n: number, current: boolean) => `${n ? `${n} Nachträge` : "kein Nachtrag"}${current ? ", so ist es jetzt" : ""}`,
+    text: "<p>Wie viele Nachträge in Ihrer Woche gelten, dürfen Sie vorab ankreuzen. Frau Kowalke rät zur Satzung von 1962. Damals sei noch an alles gedacht worden.</p><p>Hecke, Beet und Mittagsruhe werden in jedem Fall geprüft.</p>",
+  },
   /* Spielstand auf ein anderes Gerät mitnehmen */
   legal: { imprint: "Impressum", privacy: "Datenschutz" },
   /* Umzugsseite an der alten Adresse, siehe move.ts */

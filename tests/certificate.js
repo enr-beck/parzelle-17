@@ -3,7 +3,7 @@
 const fs = require("fs"), path = require("path");
 const { chromium, PAGE_URL, ok, finish, dialogShown, image } = require("./helpers");
 
-const SCREENSHOTS = path.join(__dirname, "screenshots"), LONGEST_RULES = ["gifts", "watering", "showBasket"];
+const SCREENSHOTS = path.join(__dirname, "screenshots"), LONGEST_RULES = ["gifts", "watering", "showBasket"], FOUR_RULES = [...LONGEST_RULES, "edge"]; // vier gibt es nur in der Einzelwoche
 
 async function open(browser, locale, mobile) {
   const context = await browser.newContext({ locale, acceptDownloads: true, viewport: mobile || { width: 1280, height: 800 }, isMobile: !!mobile, hasTouch: !!mobile }), page = await context.newPage(); page.setDefaultTimeout(9000);
@@ -53,7 +53,7 @@ async function allOutcomes(browser, locale) {
   const outcomes = await page.evaluate(() => Object.entries(TEXTS.certificate.outcomes).map(([id, l]) => [id, l.length])), endings = await page.evaluate(() => Object.keys(TEXTS.certificate.endings));
   ok(`${language}: Zitate für jeden Ausgang`, await page.evaluate(() => Object.keys(TEXTS.outcomes).join() === Object.keys(TEXTS.certificate.outcomes).join() && Object.keys(SEASON_TEXTS.endings).sort().join() === Object.keys(TEXTS.certificate.endings).sort().join()));
   for (const [id, count] of outcomes) for (let i = 0; i < count; i++) {
-    await showVerdict(page, "week", { outcome: id, money: i, extraRules: LONGEST_RULES, disturbances: 2 }); await openCertificate(page); bad.push(...await misplaced(page));
+    await showVerdict(page, "week", { outcome: id, money: i, extraRules: FOUR_RULES, disturbances: 2 }); await openCertificate(page); bad.push(...await misplaced(page));
     if (!i) await saveImage(page, `certificate-${language}-${id}`);
     const quote = await page.evaluate(([id, i]) => { const l = TEXTS.certificate.outcomes[id]; return l[(119 + i) % l.length]; }, [id, i]); if (!(await page.getAttribute("img.certificate", "alt")).includes(quote)) bad.push(`${id}: anderes Zitat`);
   }
@@ -69,7 +69,7 @@ async function allOutcomes(browser, locale) {
 }
 
 async function sharing(browser) {
-  const page = await open(browser, "de-DE", { width: 390, height: 664 }); await showVerdict(page, "week", { outcome: "tolerated", extraRules: LONGEST_RULES });
+  const page = await open(browser, "de-DE", { width: 390, height: 664 }); await showVerdict(page, "week", { outcome: "tolerated", extraRules: FOUR_RULES });
   const before = await page.evaluate(() => localStorage.getItem("parzelle17.records.v2")); await openCertificate(page); await page.waitForTimeout(400); await image(page, "certificate-mobile");
   ok("Handy: Bild und Knöpfe ohne Scrollen", await page.evaluate(() => { const e = document.getElementById("dialog"); return e.scrollHeight <= e.clientHeight + 1 && e.scrollWidth <= e.clientWidth; }));
   await option(page, "Teilen").click(); const [s] = await page.evaluate(() => window.shared);

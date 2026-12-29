@@ -170,10 +170,10 @@ export const TEXTS_EN: Translation<typeof TEXTS> = {
 <p>Now and then, hoeing turns up something that somebody is missing. Keep it, return it or report it? The register is kept in the folder.</p>
 <p>Should you prefer things calmer or more pressing, adjust the clock under “Rules” or on the start screen. It stands still during dialogues.</p>`,
     rulesTitle: "What Will Be Inspected",
-    rules: `<ul class="situation"><li><b>Hedge:</b> no more than {hedge} m. It grows {growth}&nbsp;cm every night, the shears take off {cut}&nbsp;cm.</li>
+    rules: `<ul class="situation"><li><b>Hedge:</b> no more than {hedge} m. It grows {growth}&nbsp;cm every night, {growthSeason}&nbsp;cm in a season. The shears take off {cut}&nbsp;cm.</li>
 <li><b>Bed:</b> at least {required} of the {fields} squares are planted or were harvested this week.</li>
 <li><b>Midday Quiet:</b> From {from} to {to}, the hoe and the shears are too loud. One lapse will be tolerated.</li>
-<li><b>Amendments:</b> Additional rules apply, and they change. They are listed under “Rules”, together with your current standing.</li>
+<li><b>Amendments:</b> Additional rules apply, and they change. Before a single week, you choose whether none, two or four shall apply. They are listed under “Rules”, together with your current standing.</li>
 <li><b>Applications:</b> Once a week, for a fee, you may apply for an exemption in the shed. Frau Kowalke approves, rejects or approves something else.</li>
 <li><b>Appeals:</b> A formal warning may be contested once. To do so, one must know what was posted on the board and said at the fence during the week.</li></ul>
 <p><b>The notice</b> goes up every morning and usually changes nothing. On some days, however, it is actually in force, for instance when rain has been approved. That, too, is then listed under “Rules”.</p>`,

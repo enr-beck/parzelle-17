@@ -31,7 +31,7 @@ async function savedGame(browser) {
   const page = await visitor(browser); await page.goto(ADDRESS); await start(page); await dialogShown(page); await press(page, "1"); await press(page, "1");
   await page.evaluate(() => { parzelle17.state.day = 4; parzelle17.state.money = 41; }); await page.reload(); await startScreen(page);
   const saved = await page.evaluate(() => Object.fromEntries(["week.v2", "records.v2", "mode"].map(k => [k, localStorage.getItem(`parzelle17.${k}`)]))); await page.context().close();
-  return { ...saved, language: "en", sound: "off", pace: "leisurely", seenVersion: "0.1.29" };
+  return { ...saved, language: "en", sound: "off", pace: "leisurely", amendments: "many", seenVersion: "0.1.29" };
 }
 
 async function moving(browser, saved) {
@@ -40,7 +40,7 @@ async function moving(browser, saved) {
   await page.locator("#go").click(); await page.waitForURL(`${ADDRESS}**`); await startScreen(page); await dialogShown(page);
   ok("Spielstand übernommen, Adresse aufgeräumt", await title(page) === "File Accepted" && page.url() === ADDRESS);
   ok("Woche und Ordner vollständig", await item(page, "week.v2") === saved["week.v2"] && await item(page, "records.v2") === saved["records.v2"]);
-  ok("Einstellungen kommen mit", (await Promise.all(["language", "sound", "pace", "seenVersion"].map(k => item(page, k)))).join() === "en,off,leisurely,0.1.29");
+  ok("Einstellungen kommen mit", (await Promise.all(["language", "sound", "pace", "amendments", "seenVersion"].map(k => item(page, k)))).join() === "en,off,leisurely,many,0.1.29");
   await page.waitForTimeout(250); await page.locator("#dialog-options button").click(); await press(page, "1"); ok("Die Woche geht weiter", await page.evaluate(() => parzelle17.state.day === 4 && parzelle17.state.money === 41));
 
   // Wer zurückkommt, soll seinen neueren Stand nicht aus Versehen ersetzen
