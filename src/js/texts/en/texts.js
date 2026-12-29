@@ -182,6 +182,46 @@ export const TEXTS_EN = {
     controlsTitle: "Controls",
   },
 
+  minigames: {
+    hedge: {
+      neat: [
+        "{n} mm. I shall say nothing. I am merely making a note.",
+        "{n} mm. The spirit level gave a brief nod. As a rule it does so only for me.",
+        "{n} mm. I measured twice. The second time was for pleasure.",
+        "{n} mm. One could true a ruler against this edge. I fetched one. It is correct now.",
+      ],
+      fair: [
+        "{n} mm. That is within tolerance. The tolerance is mine.",
+        "{n} mm. From my kitchen window it looks straight. I shall look from there more often.",
+        "{n} mm. The hedge made an effort. So, it appears, did you.",
+        "{n} mm. The bubble in the spirit level is still searching. It remains in good spirits.",
+      ],
+      crooked: [
+        "{n} mm. I have put the spirit level away again. It has seen enough.",
+        "{n} mm. That is not an edge, that is an elevation profile. I shall file it with the rambling maps.",
+        "{n} mm. The height is correct somewhere. I have marked the spot.",
+        "{n} mm. A blackbird sat down on it and slid off. I have recorded it as an accident.",
+      ],
+    },
+    form: {
+      neat: [
+        "Frau Kowalke holds it up to the light and finds nothing there either.",
+        "She has made a copy for herself. A private one.",
+        "It is to be displayed as a specimen in future. Behind glass.",
+      ],
+      fair: [
+        "She has helped it along in pencil. Very faintly, so that nobody will notice.",
+        "She felt sorry for one of the boxes. It was read with leniency.",
+        "The carbon paper understood most of it.",
+      ],
+      sloppy: [
+        "It was accepted all the same. The folder happened to be open.",
+        "She has smoothed it out. Three times. The paper was not at fault.",
+        "It will be processed in the customary manner. The sigh was free of charge.",
+      ],
+    },
+  },
+
   applications: {
     form: `<p>In the drawer lies a pad of forms with carbon paper. <b>One</b> application per week is permitted. An exemption is valid up to and including the inspection.</p><p>The fee is <b>{fee}</b>. It is charged for the examination, not for the result.</p>`,
     urgent: "This includes an express surcharge. Frau Kowalke is writing faster today. One can tell from the handwriting. She regrets this.",

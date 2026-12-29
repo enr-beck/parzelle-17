@@ -2,6 +2,13 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben) und Zahl der Einträge stimmen mit dem Original überein, nur die Verweise auf Pull Requests fehlen. `tests/changelog.js` vergleicht beide.
 
+## [0.1.29] - 2026-12-29 01:38 UTC - Mit Augenmaß und Stempel
+
+### Neu
+- Beim Heckenschneiden halten Sie jetzt die Kante nach Augenmaß gerade. Danach legt Frau Kowalke die Wasserwaage an. Höchstens zweimal je Woche, eine ruhige Hand hebt ihre Laune.
+- Anträge wollen ausgefüllt werden: Felder ankreuzen, Stempel ins Kästchen setzen. Ein sauberes Formular verbessert die Aussichten.
+- Beides lässt sich überspringen. Nachteile entstehen nicht, auch nicht durch eine unruhige Hand.
+
 ## [0.1.28] - 2026-12-29 00:29 UTC - Die Mütze wurde ersetzt
 
 ### Geändert

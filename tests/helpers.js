@@ -23,10 +23,10 @@ function finish() {
   process.exitCode = errors ? 1 : 0;
 }
 
-/* Auf dem Startbildschirm Woche (1) oder Saison (2) wählen. Aushänge mit Wirkung und Fundsachen kommen zufällig und sind deshalb abgeschaltet, außer mit effects */
+/* Auf dem Startbildschirm Woche (1) oder Saison (2) wählen. Aushänge mit Wirkung und Fundsachen kommen zufällig, Mini-Games unterbrechen: Alle sind deshalb abgeschaltet, außer mit effects */
 async function start(page, mode = "week", effects = false) {
   await page.waitForFunction(() => parzelle17.startScreen, null, { timeout: 9000 });
-  if (!effects) await page.evaluate(() => { BALANCE.NOTICE_EFFECTS_PER_WEEK = [0, 0]; BALANCE.FINDS.AFTER_FIELDS = []; });
+  if (!effects) await page.evaluate(() => { BALANCE.NOTICE_EFFECTS_PER_WEEK = [0, 0]; BALANCE.FINDS.AFTER_FIELDS = []; BALANCE.MINIGAMES.HEDGE.PER_WEEK = BALANCE.MINIGAMES.FORM.QUESTIONS = 0; });
   await press(page, mode === "season" ? "2" : "1");
 }
 async function reload(page, mode) { await page.reload(); await start(page, mode); }

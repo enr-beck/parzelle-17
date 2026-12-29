@@ -231,7 +231,7 @@ async function applications(b) {
   let s = await b.state(); ok("Woche 3: Antrag kostet 18 €", s.money === 42 && s.application.requested === "squares"); await b.option(); await b.option("hinaus");
   await b.set({ application: { requested: "squares", granted: "squares" } });
   ok("Ausnahme deckt vier fehlende Felder", await b.page.evaluate(() => { const s = JSON.parse(JSON.stringify(parzelle17.state)); s.extraRules = []; s.hedge = 119; s.fields.forEach((f, i) => { f.old = false; delete f.crop; f.harvested = i < 12; }); return parzelle17.evaluateGarden(s).count === 0 && parzelle17.evaluateGarden({ ...s, application: null }).count === 1; }));
-  await b.untilWeek(4); s = await b.state(); ok("neue Woche, neuer Antrag", !s.application); await b.set({ money: 60 }); await b.hut(); ok("Woche 4 kostet 22 €", (await b.page.textContent("#dialog-options")).includes("Gebühr 22 €"));
+  await b.set({ games: { hedge: 2, day: 6 } }); await b.untilWeek(4); s = await b.state(); ok("neue Woche, neuer Antrag", !s.application); ok("neue Woche, neue Mini-Games", !s.games); await b.set({ money: 60 }); await b.hut(); ok("Woche 4 kostet 22 €", (await b.page.textContent("#dialog-options")).includes("Gebühr 22 €"));
 }
 
 /* Neue Sorten, Vorwochenpflanzen, Zwerg, Bank, Spendendose, Umgraben */

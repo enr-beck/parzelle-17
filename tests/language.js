@@ -81,10 +81,13 @@ async function englishGame(browser, mode) {
     await press(page, String(1 + day % 3)); await read(); await press(page, "1"); await read(); await page.keyboard.press("Escape");
     for (let i = 0; i < 4 && await page.evaluate(() => parzelle17.dialogOpen); i++) await page.locator("#dialog-options button:enabled").last().click();
     for (const tool of ["1", "2", "3", "4"]) { await press(page, tool); await goTo(280, 200); await page.waitForTimeout(80); await read(); await goTo(500, 136); await page.waitForTimeout(80); await read(); }
+    if (day === 5) { // Hecke nach Augenmaß
+      await page.evaluate(() => Object.assign(parzelle17.state, { hedge: 125, energy: 20, clock: 600 })); await page.waitForTimeout(300); await press(page, "e"); await dialogShown(page); await read(); await image(page, `english-${mode}-hedge`); await press(page, "1");
+    }
     await goTo(114, 290); await press(page, "e"); await dialogShown(page); await read();
     if (day === 5) { // Antrag stellen
       await page.waitForTimeout(200); await page.locator("#dialog-options button:enabled", { hasText: "Back outside" }).click(); await page.evaluate(() => { parzelle17.state.money = 50; parzelle17.state.clock = 600; }); await press(page, "e"); await page.waitForTimeout(200);
-      await page.locator("#dialog-options button", { hasText: "File an application" }).click(); await read(); await image(page, `english-${mode}-application`); await press(page, "1"); await read(); await image(page, `english-${mode}-decision`); await press(page, "1"); await page.waitForTimeout(200);
+      await page.locator("#dialog-options button", { hasText: "File an application" }).click(); await read(); await image(page, `english-${mode}-application`); await press(page, "1"); await read(); await image(page, `english-${mode}-form`); await press(page, "1"); await read(); await image(page, `english-${mode}-stamp`); await press(page, "1"); await page.waitForFunction(() => !parzelle17.game); await read(); await image(page, `english-${mode}-decision`); await press(page, "1"); await page.waitForTimeout(200);
     }
     await page.locator("#dialog-options button", { hasText: day < 7 ? "Go to sleep" : "Wait for the inspection" }).click();
     for (let i = 0; i < 12 && await page.evaluate(day => parzelle17.state.day === day && !(document.getElementById("night").className), day) && day < 7; i++) { await read(); await press(page, "1"); } // Szene der Woche

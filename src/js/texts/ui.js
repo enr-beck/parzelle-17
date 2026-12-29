@@ -238,6 +238,24 @@ export const UI = {
     bookmark: "Lesezeichen einlegen", close: "Das Buch zuklappen", tuesdays: "Dienstags",
   },
 
+  games: { // Mini-Games
+    skip: "Überspringen",
+    hedge: {
+      title: "Hecke nach Augenmaß", label: "Heckenkante mit Schere zwischen zwei Pfosten", result: "Frau Kowalke legt die Wasserwaage an", skipHint: "geschnitten ist sie trotzdem",
+      how: "Ziehen Sie die Schere nach rechts und halten Sie die Kante auf Höhe der Schnur. Die Schnur reicht nur für den Anfang. Der Verein musste sparen.", keys: "Tastatur: <kbd>→</kbd> schneiden, <kbd>↑</kbd> <kbd>↓</kbd> gegenhalten",
+      noHarm: "Sie nickt trotzdem. Geschnitten ist geschnitten.",
+    },
+    form: {
+      title: "Formular 17b", how: "Bitte kreuzen Sie sorgfältig an. Ein sauberes Formular verbessert die Aussichten.", toStamp: "Weiter zum Stempel", skip: "Von Frau Kowalke ausfüllen lassen", skipHint: "übliche Aussichten",
+      fields: { purpose: "Beantragt wird", parcel: "Nummer der Parzelle", day: "Heute ist Tag", quietEnd: "Die Mittagsruhe endet um", chair: ["Den Vorsitz führt", "Frau Kowalke", "die Hecke", "wechselnd"], reason: ["Begründung (bitte freilassen)", "dringend", "sehr dringend", "aus Neigung"] },
+      result: "Ihr Formular:", right: (n, all) => `${n} von ${all} Feldern richtig`,
+    },
+    stamp: {
+      title: "Der Stempel", label: "Formular mit Stempelkästchen, darüber schwebt ein Stempel", form: "Formular 17b", here: "Nur hier stempeln", imprint: "Eingegangen", press: "Stempeln",
+      how: "Der Stempel ist alt und hat seinen eigenen Willen. Drücken Sie zu, wenn er genau über dem Kästchen schwebt.", keys: "Tastatur: <kbd>E</kbd> stempeln",
+      grades: { neat: "Stempel sitzt", fair: "Stempel leicht versetzt", sloppy: "Stempel auf Wanderschaft" },
+    },
+  },
   finds: { // beim Hacken aufgetaucht
     title: t => `Fundsache: ${t}`, keep: "Behalten", keepHint: n => `macht Freude, ${n} Energie zurück`, report: "Ordnungsgemäß melden", reportHint: n => `Formular, dauert ${n} Minuten`,
     register: "Register der Fundsachen:", registered: (n, all) => `${n} von ${all} eingetragen. Es liegt im Aktenordner.`, done: "Weiterhacken",

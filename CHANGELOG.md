@@ -4,6 +4,13 @@ All notable changes to Parzelle 17. The format follows [Keep a Changelog](https:
 
 Only what players notice is listed here, as the game shows it under “What’s new?”. Every pull request with visible changes gets the next patch version, in the order in which they are merged. Headings have a time in UTC and a title. The German version is [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## [0.1.29] - 2026-12-29 01:38 UTC - By eye and by stamp
+
+### Added
+- When trimming the hedge, one now keeps the edge straight by eye. Frau Kowalke then applies the spirit level. Twice a week at most, and a steady hand improves her mood. ([#39](https://github.com/enr-beck/parzelle-17/pull/39))
+- Applications wish to be filled in: tick the boxes, place the stamp in its square. A tidy form improves one’s prospects. ([#39](https://github.com/enr-beck/parzelle-17/pull/39))
+- Both may be skipped. No disadvantage shall arise, not even from an unsteady hand. ([#39](https://github.com/enr-beck/parzelle-17/pull/39))
+
 ## [0.1.28] - 2026-12-29 00:29 UTC - The cap has been replaced
 
 ### Changed

@@ -33,7 +33,7 @@ Feste Begriffe, damit nicht zwei Namen für dasselbe entstehen:
 | Nachbar, Nachbarin | `neighbor` | Vertrauen | `trust` |
 | Entwurf | `draft` | Gegenleistung, Gefälligkeit | `benefit` |
 | Dienstgang | `duty` | Gegenbegehung | `counter` |
-| Erinnerungsstück | `memento` | | |
+| Erinnerungsstück | `memento` | Mini-Game | `game`, `minigames` |
 
 ## Befehle
 
