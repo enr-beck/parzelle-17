@@ -222,6 +222,48 @@ export const TEXTS_EN: Translation<typeof TEXTS> = {
         "It will be processed in the customary manner. The sigh was free of charge.",
       ],
     },
+    root: {
+      neat: [
+        "The root is longer than the dandelion was tall. It never mentioned this.",
+        "You are holding it in your hand, complete. It feels like a closed file.",
+        "Out it comes, with everything it owned. The compost has already made room.",
+        "A little of the neighbouring plot is still attached at the bottom. You tap it off and say nothing.",
+      ],
+      fair: [
+        "A brief snap. The remainder stays below and sees reason.",
+        "Most of it is out. The rest shall not be spoken of.",
+        "The tip is missing. It was presumably there in a purely advisory capacity.",
+      ],
+      torn: [
+        "A snap. Above, you are holding the dandelion. Below, there remains the dandelion.",
+        "It has let go. Though only at the top. Nothing can be heard from below, and it sounds like planning.",
+        "The flower has been confiscated. The leadership remains underground.",
+      ],
+      back: [
+        "The dandelion is back, with reinforcements. They are standing at the edge of the square, watching. They are not in the way.",
+        "Yesterday’s dandelion is standing at the edge of the square. It has brought witnesses. They trouble no one.",
+        "The snapped dandelion has returned, as a party of three. Frau Kowalke has them down as visitors.",
+      ],
+    },
+    scale: {
+      morning: "The association’s scales have turned up again, behind the loose slat. Günther is wearing his light hat today.",
+      neat: [
+        "Balanced. Kindly do not breathe yet. … Now. He has kept his weight. I am very proud of him. That is not in the minutes.",
+        "The pointer rests exactly in the middle. It last stood so still in 1974. The scales were broken at the time.",
+        "To the dot. Günther has noticed as well, of course. Do look at his expression. Modest.",
+        "That is exactly right. I am not permitted to convert it into kilograms. I have lent out the calculator as a precaution.",
+      ],
+      fair: [
+        "Very nearly. The difference is the hat. I always deduct the hat.",
+        "Almost. He had just breathed in, one must allow for that.",
+        "The pointer is trembling just beside the mark. It is not accustomed to being looked at.",
+      ],
+      off: [
+        "That cannot be right. I shall write “imposing” and underline it.",
+        "By that reckoning he would be an onion. Kindly do not say so in his presence.",
+        "The scales take a different view from yours. I take a different view from the scales. Günther abstains.",
+      ],
+    },
   },
 
   applications: {

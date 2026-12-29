@@ -245,6 +245,19 @@ export const UI_EN: Translation<typeof UI> = {
       how: "The stamp is old and has a will of its own. Press when it hovers exactly above the box.", keys: "Keyboard: <kbd>E</kbd> to stamp",
       grades: { neat: "stamp in place", fair: "stamp slightly adrift", sloppy: "stamp gone rambling" },
     },
+    root: {
+      title: "A Dandelion Declines to Leave", label: "Dandelion with a long root in the soil, a force gauge beside it", skipHint: "the square has been hoed regardless",
+      how: "Pull upwards, slowly. Where the root takes hold, the green section shrinks: kindly ease off, or it will snap.", keys: "Keyboard: <kbd>↑</kbd> to pull, let go or <kbd>↓</kbd> to ease off",
+      results: { neat: "Root and All", fair: "Most of the Root", torn: "Snapped" }, done: "Carry on hoeing",
+      bonus: (portions, energy) => [portions ? `${portions} portion of compost: the next seeds you sow will grow one day faster.` : "", energy ? `${energy} energy back.` : ""].filter(Boolean).join(" ") || "It was a good grip.",
+      noHarm: "The square has been hoed all the same.",
+    },
+    scale: {
+      title: "The Weighing of Günther", label: "Beam scales: Günther in his hat on the left, the weights on the right, a pointer in the middle", result: "Frau Kowalke takes the reading", group: "Weights", read: "Have it read", skipHint: "she will estimate kindly",
+      how: "Add weights until the pointer rests in the middle. Kilograms are unwelcome.", moves: n => n === 0 ? "Günther would rather not go on. Kindly have it read." : `Günther will hold still for ${n} more ${n === 1 ? "adjustment" : "adjustments"}.`,
+      weights: { bylaws: "Bylaws", fullCan: "Watering can, full", gnome: "Gnome, confiscated", emptyCan: "Watering can, empty", meekGnome: "Gnome, repentant", amendments: "Amendments, loose" },
+      entry: "Weight entered:", nothing: "none", noHarm: "She enters it all the same. In pencil.",
+    },
   },
   finds: {
     title: t => `Lost property: ${t}`, keep: "Keep it", keepHint: n => `a small joy, ${n} energy back`, report: "Report it in due form", reportHint: n => `paperwork, takes ${n} minutes`,
@@ -312,7 +325,7 @@ export const UI_EN: Translation<typeof UI> = {
   },
 
   action: {
-    hut: "Enter the shed (sell, sleep)", compost: "Fetch compost (free)", compostUsed: "Compost is used up for today", talk: "Talk to Frau Kowalke", gap: "Look through the loose slat", readAloud: "Read to Günther (takes an hour)", fence: "Look at the fence",
+    hut: "Enter the shed (sell, sleep)", compost: "Fetch compost (free)", compostUsed: "Compost is used up for today", talk: "Talk to Frau Kowalke", gap: "Look through the loose slat", weigh: "Weigh Günther", readAloud: "Read to Günther (takes an hour)", fence: "Look at the fence",
     needShears: "The hedge calls for the shears (key 4)", trim: cm => `Trim the hedge by ${cm} cm`, onlyHedge: "Those are hedge shears. They are for the hedge. It is in the name.",
     harvest: x => `Harvest ${x.plural} (free)`, noRed: "Careful, nothing red today!", redPicked: "Red vegetables on a Thursday. That is a breach.",
     weedFirst: "Hoe the weeds first (key 1)", brambles: "Clear the brambles (takes two goes)", hoe: "Hoe the square", hoed: "Already hoed. Now sow (key 3)", sowFirst: "Nothing is growing here yet. Sow first (key 3)",

@@ -1,14 +1,16 @@
-/* Mini-Games: gemeinsame Bühne und die beiden Spiele „Hecke nach Augenmaß“ und „Stempel setzen“.
+/* Mini-Games: gemeinsame Bühne und die Spiele „Hecke nach Augenmaß“, „Stempel setzen“, „Wurzel ziehen“ und „Günther wiegen“.
    Ein Spiel hat step(dt, input), draw(c), finished und deviation (0 = perfekt). Es kennt weder Spielstand noch Dialoge,
    die Auswertung steht in game.ts, die Grenzen und Boni unter MINIGAMES in balance.ts. */
 import { Draw } from "./graphics.ts";
 import { UI } from "./language.ts";
 
 type Ctx = CanvasRenderingContext2D;
-/* dx, dy: seit dem letzten Mal gezogen, keyX, keyY: gehaltene Richtungstasten (-1 bis 1), pressed: gedrückt */
-interface Input { dx: number; dy: number; keyX: number; keyY: number; pressed: boolean }
+/* dx, dy: seit dem letzten Mal gezogen, keyX, keyY: gehaltene Richtungstasten (-1 bis 1), pressed: gedrückt, held: Finger oder Maustaste liegt noch auf */
+interface Input { dx: number; dy: number; keyX: number; keyY: number; pressed: boolean; held: boolean }
 export interface GameModel { readonly finished: boolean; readonly deviation: number; step(dt: number, input: Input): void; draw(c: Ctx): void }
 export interface HedgeModel extends GameModel { readonly shears: { x: number; y: number; goal: number } }
+export interface RootModel extends GameModel { readonly root: { out: number; force: number; limit: number; torn: boolean } }
+export interface ScaleModel<K extends string = string> extends GameModel { readonly moves: number; readonly placed: K[]; readonly balance: number; toggle(id: K): void }
 export interface Stage { canvas: HTMLCanvasElement; model: GameModel; steered?: boolean; press(): void; tick(dt: number, keyX: number, keyY: number): void }
 
 export const STAGE = { W: 600, H: 250 };
@@ -30,7 +32,7 @@ export function createStage(model: GameModel, { label, onEnd, onResult }: { labe
     canvas, model, press() { pressed = true; },
     tick(dt, keyX, keyY) {
       if (reported) return;
-      if (!model.finished) { model.step(dt, { dx, dy, keyX, keyY, pressed }); dx = dy = 0; pressed = false; }
+      if (!model.finished) { model.step(dt, { dx, dy, keyX, keyY, pressed, held: !!last }); dx = dy = 0; pressed = false; }
       draw();
       if (model.finished && !ended) { ended = true; onEnd(); } else if (ended && (pause -= dt) <= 0) { reported = true; onResult(model.deviation); }
     },
@@ -99,6 +101,74 @@ export function stampGame(random = Math.random): GameModel {
       c.translate(0, -34); c.fillStyle = "#5b3420"; c.beginPath(); c.roundRect(-46, 0, 92, 15, 4); c.fill(); c.fillStyle = "#a8763d"; c.beginPath(); c.roundRect(-9, -30, 18, 32, 5); c.fill(); c.fillStyle = "#c58c4b"; c.beginPath(); c.arc(0, -34, 16, 0, 7); c.fill(); c.fillStyle = "#ffffff44"; c.beginPath(); c.arc(-5, -39, 5, 0, 7); c.fill(); c.restore();
     },
   };
+}
+
+/* ---------- Wurzel ziehen ---------- */
+/* force bleibt, solange der Finger liegt, sonst lässt sie nach. Wo die Wurzel sich festhält, sinkt die Grenze. Das hängt vom Ort ab und nicht von der Zeit: Wer langsam zieht, hat keinen Nachteil. */
+const ROOT = { X: 270, GROUND: 148, LENGTH: 86, GRIP: 22, LIMIT: 82, SPEED: .0032, PULL: .7, KEY_PULL: 42, RELAX: 60, KEY_RELAX: 130, PATIENCE: .45 };
+export function rootGame(random = Math.random): RootModel {
+  const R = ROOT, knots = [.2, .47, .74].map(q => ({ at: q + random() * .1, depth: 32 + random() * 12, side: random() < .5 ? -1 : 1 })), phase = random() * 6.28;
+  const stones = Array.from({ length: 26 }, () => [random() * STAGE.W, R.GROUND + 16 + random() * (STAGE.H - R.GROUND - 22), 3 + random() * 6] as const);
+  let out = 0, force = 0, strain = 0, torn = false;
+  const limit = () => R.LIMIT - knots.reduce((a, k) => a + k.depth * Math.max(0, 1 - Math.abs(out - k.at) / .09), 0);
+  const rootX = (q: number) => 9 * Math.sin(q * 7 + phase) * q; // q = 0 oben, 1 an der Spitze
+  return {
+    get finished() { return torn || out >= 1; }, get deviation() { return torn ? Math.max(1, (1 - out) * 100) : 0; }, get root() { return { out, force, limit: limit(), torn }; },
+    step(dt, { dy, keyY, held }) {
+      force -= dy * R.PULL; if (keyY < 0) force += R.KEY_PULL * dt; else if (keyY > 0) force -= R.KEY_RELAX * dt; else if (!held) force -= R.RELAX * dt;
+      force = clamp(force, 0, 100); const over = force - limit(); strain = Math.max(0, strain + (over > 0 ? dt * (1 + over / 20) : -2 * dt));
+      if (strain > R.PATIENCE) torn = true; else out = Math.min(1, out + Math.max(0, force - R.GRIP) * R.SPEED * dt);
+    },
+    draw(c) {
+      const W = STAGE.W, B = STAGE.H, G = R.GROUND, lift = out * R.LENGTH, tense = clamp(strain / R.PATIENCE, 0, 1), sky = c.createLinearGradient(0, 0, 0, G); sky.addColorStop(0, "#bfe3ee"); sky.addColorStop(1, "#f3f0cf"); c.fillStyle = sky; c.fillRect(0, 0, W, G);
+      const soil = c.createLinearGradient(0, G, 0, B); soil.addColorStop(0, "#94603b"); soil.addColorStop(1, "#5b3a22"); c.fillStyle = soil; c.fillRect(0, G, W, B - G); stones.forEach(([x, y, s], i) => Draw.circle(c, x, y, s, i % 3 ? "#7a4b26" : "#b08a63", s * .6));
+      c.fillStyle = "#3f2816"; c.beginPath(); c.ellipse(R.X, G + 2, 26, 7, 0, 0, 7); c.fill(); // das Loch
+      const part = (from: number, to: number, up: number) => { // Stück der Wurzel, up = so weit schon gehoben
+        const n = 18; for (let i = 0; i < n; i++) { const a = from + (to - from) * i / n, b = from + (to - from) * (i + 1) / n; Draw.line(c, [[R.X + rootX(a), G + a * R.LENGTH - up], [R.X + rootX(b), G + b * R.LENGTH - up]], tense > .05 ? `rgb(${232 - tense * 20},${205 - tense * 120},${160 - tense * 110})` : "#e8cda0", 13 * (1 - b * .75)); }
+        knots.filter(k => k.at >= from && k.at < to).forEach(k => { const x = R.X + rootX(k.at), y = G + k.at * R.LENGTH - up; Draw.line(c, [[x, y], [x + k.side * 17, y + 9], [x + k.side * 27, y + 21]], "#dcbc8a", 3.6); });
+      };
+      if (torn) { part(.12, 1, lift); const y = Math.max(64, G - lift - 30); c.save(); c.translate(R.X + 62, y); c.rotate(.5); Draw.line(c, [[0, 0], [2, 13]], "#e8cda0", 11); Draw.dandelion(c, 0, 0, 1.25); c.restore(); }
+      else { part(0, 1, lift); Draw.dandelion(c, R.X, G - lift, 1.35 + tense * .06); }
+      for (let x = 6; x < W; x += 13) if (Math.abs(x - R.X) > 30) Draw.line(c, [[x, G + 3], [x + Math.sin(x) * 4, G - 7 - Math.abs(Math.sin(x * 3)) * 7]], x % 2 ? "#6b9f43" : "#4d7d32", 2.6);
+      // Kraftmesser: grün bis zur Grenze, darüber rot
+      const x = 508, top = 26, h = 196, at = (f: number) => top + h * (1 - f / 100); Draw.roundRect(c, x - 9, top - 9, 48, h + 18, 8, "#5b3420"); c.fillStyle = "#c8402c"; c.fillRect(x, top, 30, h); c.fillStyle = "#7ca04a"; c.fillRect(x, at(limit()), 30, at(0) - at(limit()));
+      c.fillStyle = "#d9bd85"; c.fillRect(x, at(R.GRIP), 30, at(0) - at(R.GRIP)); c.fillStyle = "#fffdf4"; c.fillRect(x, at(limit()) - 2, 30, 4); Draw.polygon(c, "#fffdf4", [[x - 22, at(force) - 11], [x + 4, at(force)], [x - 22, at(force) + 11]]); Draw.line(c, [[x, at(force)], [x + 30, at(force)]], "#38220f", 3);
+    },
+  };
+}
+
+/* ---------- Günther wiegen ---------- */
+/* Günther wiegt so viel wie drei oder vier der Gewichte zusammen, es geht also immer genau auf. Abgelesen wird erst, wenn der Balken ruht. */
+const SCALE = { X: 300, Y: 50, ARM: 172, DROP: 112, FULL: 14, MAX: .2, EASE: 5 }; // ab FULL Unterschied schlägt der Balken ganz aus (MAX, Bogenmaß)
+export function scaleGame<K extends string>(weights: Record<K, number>, moves: number, random = Math.random): ScaleModel<K> {
+  const S = SCALE, ids = Object.keys(weights) as K[], secret = ids.map(id => [random(), id] as const).sort((a, b) => a[0] - b[0]).slice(0, random() < .5 ? 3 : 4).reduce((a, [, id]) => a + weights[id], 0);
+  const placed = new Set<K>(), balance = () => secret - [...placed].reduce((a, id) => a + weights[id], 0), goal = () => clamp(balance() / S.FULL, -1, 1) * S.MAX; let tilt = goal(), reading = false, finished = false;
+  return {
+    get finished() { return finished; }, get deviation() { return Math.abs(balance()); }, get moves() { return moves; }, get placed() { return ids.filter(id => placed.has(id)); }, get balance() { return balance(); }, // balance > 0: Günther ist schwerer
+    toggle(id) { if (reading || !moves) return; moves--; if (!placed.delete(id)) placed.add(id); },
+    step(dt, { pressed }) { if (pressed) reading = true; tilt += (goal() - tilt) * (1 - Math.exp(-dt * S.EASE)); if (reading && Math.abs(goal() - tilt) < .003) finished = true; },
+    draw(c) {
+      const W = STAGE.W, B = STAGE.H; c.fillStyle = "#a9c763"; c.fillRect(0, 0, W, B); for (let i = 0; i < 9; i += 2) { c.fillStyle = "#9cbc56"; c.fillRect(i * 70, 0, 70, B); }
+      const end = (side: -1 | 1) => [S.X + side * S.ARM * Math.cos(tilt), S.Y - side * S.ARM * Math.sin(tilt)] as const, [lx, ly] = end(-1), [rx, ry] = end(1);
+      Draw.circle(c, S.X, B - 14, 92, "#0002", 12); Draw.roundRect(c, S.X - 56, B - 30, 112, 16, 5, "#5b3420"); Draw.polygon(c, "#8a5a2e", [[S.X - 9, S.Y], [S.X + 9, S.Y], [S.X + 15, B - 28], [S.X - 15, B - 28]]);
+      // Skala mit Zeiger: Mitte heißt ausgeglichen
+      const Z = S.Y + 34; c.fillStyle = "#fffdf4"; c.strokeStyle = "#38220f"; c.lineWidth = 2.5; c.beginPath(); c.arc(S.X, Z, 48, .35, 2.79); c.closePath(); c.fill(); c.stroke(); c.lineWidth = 2; for (let i = -4; i <= 4; i++) { const a = Math.PI / 2 + i * .22, r = i ? 40 : 35; Draw.line(c, [[S.X + Math.cos(a) * r, Z + Math.sin(a) * r], [S.X + Math.cos(a) * 45, Z + Math.sin(a) * 45]], i ? "#6d4e2c" : "#4d7a2f", i ? 2 : 5); }
+      const a = Math.PI / 2 + tilt / S.MAX * .88; Draw.line(c, [[S.X, Z - 8], [S.X + Math.cos(a) * 38, Z + Math.sin(a) * 38]], "#c8402c", 3.5);
+      [[lx, ly], [rx, ry]].forEach(([x, y]) => { [-74, 74].forEach(q => Draw.line(c, [[x!, y!], [x! + q, y! + S.DROP]], "#6d4e2c", 2)); });
+      Draw.pumpkin(c, lx, ly + S.DROP - 31, 30); Draw.cap(c, lx, ly + S.DROP - 54, .8); [-9, 9].forEach(q => Draw.circle(c, lx + q, ly + S.DROP - 34, 2.4, "#5b2a0a")); c.strokeStyle = "#5b2a0a"; c.lineWidth = 2; c.beginPath(); c.arc(lx, ly + S.DROP - 29, 6, .5, 2.6); c.stroke();
+      ids.forEach((id, i) => { if (placed.has(id)) weight(c, id, rx - 62 + i * 25, ry + S.DROP); });
+      [[lx, ly], [rx, ry]].forEach(([x, y]) => { Draw.roundRect(c, x! - 82, y! + S.DROP, 164, 9, 4, "#b88428"); Draw.roundRect(c, x! - 82, y! + S.DROP, 164, 4, 2, "#f6c445"); });
+      Draw.line(c, [[lx, ly], [rx, ry]], "#5b3420", 11); Draw.line(c, [[lx, ly - 2], [rx, ry - 2]], "#a8763d", 5); [[lx, ly], [S.X, S.Y], [rx, ry]].forEach(([x, y]) => Draw.circle(c, x!, y!, 7, "#f6c445"));
+    },
+  };
+}
+function weight(c: Ctx, id: string, x: number, y: number) { // steht mit der Unterkante auf y
+  c.save(); c.translate(x, y);
+  if (id === "bylaws") { Draw.roundRect(c, -14, -46, 28, 46, 3, "#7d2f1d"); c.fillStyle = "#fff1cf"; c.fillRect(-10, -43, 21, 5); c.fillStyle = "#f6c445"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = "700 22px 'Grenze Gotisch',serif"; c.fillText("§", 0, -19); }
+  else if (id === "amendments") { [-2, 1, -1].forEach((q, i) => { c.save(); c.translate(q, -4 - i * 5); c.rotate(q * .05); Draw.roundRect(c, -12, -5, 24, 7, 1, i % 2 ? "#fff1cf" : "#fffdf4"); Draw.line(c, [[-8, -2], [6, -2]], "#b99a63", 1.2); c.restore(); }); }
+  else if (id === "fullCan" || id === "emptyCan") { const full = id === "fullCan", s = full ? 1.15 : .85; c.scale(s, s); c.translate(-2, -10); Draw.tool(c, "can"); if (full) Draw.drop(c, 25, 1, 5); }
+  else { const s = id === "gnome" ? .8 : .56; c.scale(s, s); Draw.roundRect(c, -12, -4, 24, 4, 2, "#5b3420"); Draw.decor(c, "gnome", 0, 0); }
+  c.restore();
 }
 
 /* perfekt, brauchbar oder daneben: names von gut nach schlecht, limits aus balance.ts */
