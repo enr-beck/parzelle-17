@@ -68,6 +68,7 @@ Spielstand und Aktenordner liegen im localStorage des Browsers. Einzelwoche (`pa
 | `src/index.html` | Grundgerüst der Seite |
 | `src/css/style.css` | Gestaltung der Oberfläche |
 | `src/js/main.js` | Einstieg, bindet alle übrigen Skripte ein |
+| `src/js/splash.js` | Animiertes Logo von Soft Cap Games vor dem Startbildschirm, einmal je Sitzung |
 | `src/js/balance.js` | Alle Werte zum Ausbalancieren, auch die Zusatzregeln. Alles zur Saison steht unter `SEASON` |
 | `src/js/game.js` | Spiellogik, Bedienung, Dialoge |
 | `src/js/language.js` | Wählt die Sprache und stellt die Texte bereit |
@@ -131,6 +132,7 @@ npm test
 | `node tests/changelog.js` | Format und Übereinstimmung der beiden Changelogs, „Was ist neu?“ im Spiel | etwa 30 Sekunden |
 | `node tests/mobile.js` | Handyansicht hochkant und quer, nur mit Tippen und Wischen | etwa 20 Sekunden |
 | `node tests/sound.js` | Geräuschkulisse je Tageszeit, Mittagsruhe, Chorprobe, Tonknopf | wenige Sekunden |
+| `node tests/splash.js` | Logo vor dem Start: läuft einmal je Sitzung, Tasten kommen nicht beim Spiel an | wenige Sekunden |
 | `node tests/pwa.js` | Veröffentlichte Dateien vollständig, Start ohne Netz, Wechsel auf eine neue Fassung | wenige Sekunden |
 
 Jedes Skript baut das Spiel vorher frisch. Einzelne Wochen gehen schneller, zum Beispiel `node tests/weeks.js lazy loud`. Screenshots landen in `tests/screenshots/`.
