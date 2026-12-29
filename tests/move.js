@@ -51,10 +51,19 @@ async function moving(browser, saved) {
   await press(page, "1"); ok("Erste Antwort lässt alles so", JSON.parse(await item(page, "week.v2")).day === 6 && await page.evaluate(() => parzelle17.startScreen));
 }
 
+/* Das Spiel bleibt stehen, die Website kommt in einen eigenen Tab (in der installierten App: in den Browser) */
+async function legalLinksOpenOutside(page, where) {
+  await page.context().route("https://www.softcapgames.com/**", route => route.fulfill({ body: "Soft Cap Games" }));
+  const before = page.url(), opened = [];
+  for (const link of await page.locator(".legal a:visible").all()) { const [tab] = await Promise.all([page.waitForEvent("popup"), link.click()]); await tab.waitForURL("https://www.softcapgames.com/**"); opened.push(new URL(tab.url()).pathname); await tab.close(); }
+  ok(`${where}: Impressum und Datenschutz öffnen außerhalb des Spiels`, opened.join() === "/de/imprint/,/de/privacy/" && page.url() === before);
+}
+
 async function newcomer(browser) {
   const page = await visitor(browser); await page.goto(oldAddress()); await page.waitForURL(ADDRESS); await startScreen(page);
   ok("Ohne Spielstand geht es sofort zur neuen Adresse", await page.locator("#dialog").isHidden());
   ok("Impressum und Datenschutz am Startbildschirm", (await page.locator("#start .legal a").evaluateAll(l => l.map(a => a.href))).join() === "https://www.softcapgames.com/de/imprint/,https://www.softcapgames.com/de/privacy/");
+  await legalLinksOpenOutside(page, "Startbildschirm");
   await page.goto("about:blank"); await page.goto(ADDRESS + "#progress=Unsinn&language=%3Cb%3E&pace=brisk"); await dialogShown(page);
   ok("Beschädigter Link: abgelehnt, Sprache bleibt", await title(page) === "Annahme verweigert" && await item(page, "language") === "de" && await item(page, "week.v2") === null);
 }
@@ -76,6 +85,7 @@ async function phone(browser, saved) {
   const page = await visitor(browser, { ...saved, language: "de" }, { viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true });
   await page.goto(oldAddress()); await page.locator("#go", { hasText: "Mit Spielstand umziehen" }).waitFor(); await image(page, "move-mobile");
   ok("Umzugsseite passt auf das Handy", await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await legalLinksOpenOutside(page, "Umzugsseite");
   const [file] = await Promise.all([page.waitForEvent("download"), page.locator("#save").tap()]); ok("Spielstand auch als Datei", JSON.parse(fs.readFileSync(await file.path(), "utf8")).week.day === 4);
 }
 

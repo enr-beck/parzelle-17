@@ -2,13 +2,18 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben) und Zahl der Einträge stimmen mit dem Original überein, nur die Verweise auf Pull Requests fehlen. `tests/changelog.js` vergleicht beide.
 
-## [0.1.32] - 2026-12-29 16:09 UTC - Wurzeln und Gewichte
+## [0.1.33] - 2026-12-29 16:34 UTC - Wurzeln und Gewichte
 
 ### Neu
 - Beim Hacken sitzt ab und zu ein Löwenzahn fest. Wer mit Gefühl zieht, bekommt die ganze Wurzel heraus, und der Kompost hat etwas davon. Höchstens zweimal je Woche.
 - Reißt er ab, steht er am nächsten Tag mit Verstärkung wieder da. Sie sieht nur zu.
 - Die Vereinswaage hat sich wiedergefunden. Wer genug Vertrauen genießt, darf sie ab Tag 4 einmal je Woche benutzen. Was gewogen wird, ist vertraulich.
 - Alles davon lässt sich überspringen, und nichts davon kann schaden.
+
+## [0.1.32] - 2026-12-29 16:29 UTC - Aushänge gehören nach draußen
+
+### Behoben
+- Impressum und Datenschutz öffnen sich jetzt im Browser. Der Garten bleibt, wo er ist.
 
 ## [0.1.31] - 2026-12-29 16:03 UTC - Umzugsbescheid
 
