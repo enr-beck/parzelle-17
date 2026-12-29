@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben) und Zahl der Einträge stimmen mit dem Original überein, nur die Verweise auf Pull Requests fehlen. `tests/changelog.js` vergleicht beide.
 
+## [0.1.32] - 2026-12-29 16:29 UTC - Aushänge gehören nach draußen
+
+### Behoben
+- Impressum und Datenschutz öffnen sich jetzt im Browser. Der Garten bleibt, wo er ist.
+
 ## [0.1.31] - 2026-12-29 16:03 UTC - Umzugsbescheid
 
 ### Neu
