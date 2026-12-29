@@ -4,7 +4,7 @@ All notable changes to Parzelle 17. The format follows [Keep a Changelog](https:
 
 Only what players notice is listed here, as the game shows it under “What’s new?”. Every pull request with visible changes gets the next patch version, in the order in which they are merged. Headings have a time in UTC and a title. The German version is [CHANGELOG.de.md](CHANGELOG.de.md).
 
-## [0.1.34] - 2026-12-29 17:31 UTC - One tap, one matter
+## [0.1.35] - 2026-12-29 17:56 UTC - One tap, one matter
 
 ### Fixed
 - On phones, a tap on the map no longer answers the question it has only just raised. Previously a plant could be dug up without anybody having agreed to it, and a find could be decided by accident. ([#44](https://github.com/enr-beck/parzelle-17/pull/44))
@@ -12,6 +12,14 @@ Only what players notice is listed here, as the game shows it under “What’s 
 - On narrow phones, the labels of tools, seeds, decorations and privileges now keep within their boxes. ([#44](https://github.com/enr-beck/parzelle-17/pull/44))
 - The folder no longer claims to be empty when it already holds rulings from a season. ([#44](https://github.com/enr-beck/parzelle-17/pull/44))
 - When Frau Kowalke quotes somebody, the quotation marks are now in order. ([#44](https://github.com/enr-beck/parzelle-17/pull/44))
+
+## [0.1.34] - 2026-12-29 17:31 UTC - Roots and weights
+
+### Added
+- Now and then a dandelion declines to leave when hoeing. Pull with feeling and the whole root comes out, to the benefit of the compost. Twice a week at most. ([#42](https://github.com/enr-beck/parzelle-17/pull/42))
+- Should it snap, it returns the next day with reinforcements. They merely watch. ([#42](https://github.com/enr-beck/parzelle-17/pull/42))
+- The association’s scales have turned up again. Whoever has earned sufficient trust may use them once a week from Day 4. What is weighed is a confidential matter. ([#42](https://github.com/enr-beck/parzelle-17/pull/42))
+- All of this may be skipped, and none of it can do any harm. ([#42](https://github.com/enr-beck/parzelle-17/pull/42))
 
 ## [0.1.33] - 2026-12-29 17:13 UTC - Buttons in order
 

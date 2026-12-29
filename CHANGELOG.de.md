@@ -2,7 +2,7 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben) und Zahl der Einträge stimmen mit dem Original überein, nur die Verweise auf Pull Requests fehlen. `tests/changelog.js` vergleicht beide.
 
-## [0.1.34] - 2026-12-29 17:31 UTC - Ein Tippen, ein Vorgang
+## [0.1.35] - 2026-12-29 17:56 UTC - Ein Tippen, ein Vorgang
 
 ### Behoben
 - Auf dem Handy beantwortet ein Tippen auf die Karte nicht mehr gleich die Rückfrage, die es auslöst. Bisher konnte eine Pflanze umgegraben werden, ohne dass jemand zugestimmt hatte, und über eine Fundsache wurde versehentlich entschieden.
@@ -10,6 +10,14 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 - Auf schmalen Handys bleiben die Beschriftungen von Werkzeug, Saatgut, Dekoration und Vergünstigungen in ihren Kästen.
 - Der Aktenordner behauptet nicht mehr, er sei leer, wenn schon Bescheide aus einer Saison darin liegen.
 - Zitiert Frau Kowalke jemanden, stimmen jetzt auch die Anführungszeichen.
+
+## [0.1.34] - 2026-12-29 17:31 UTC - Wurzeln und Gewichte
+
+### Neu
+- Beim Hacken sitzt ab und zu ein Löwenzahn fest. Wer mit Gefühl zieht, bekommt die ganze Wurzel heraus, und der Kompost hat etwas davon. Höchstens zweimal je Woche.
+- Reißt er ab, steht er am nächsten Tag mit Verstärkung wieder da. Sie sieht nur zu.
+- Die Vereinswaage hat sich wiedergefunden. Wer genug Vertrauen genießt, darf sie ab Tag 4 einmal je Woche benutzen. Was gewogen wird, ist vertraulich.
+- Alles davon lässt sich überspringen, und nichts davon kann schaden.
 
 ## [0.1.33] - 2026-12-29 17:13 UTC - Knöpfe in Ordnung
 

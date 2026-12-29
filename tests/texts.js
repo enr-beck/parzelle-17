@@ -72,6 +72,7 @@ async function versions(page) {
     ok("Fassungen: genug, verschieden, nur bekannte Platzhalter", await page.evaluate(() => {
       const names = l => [...new Set(l.flatMap(t => [...t.matchAll(/\{(\w*)\}/g)].map(m => m[1])))], fine = (l, allowed, min = 3) => Array.isArray(l) && l.length >= min && new Set(l).size === l.length && names(l).every(n => allowed.includes(n)), T = TEXTS;
       return Object.values(T.extraRules).every(z => ["good", "bad", "loophole"].every(k => !z[k] || fine(z[k], ["n", "h", "min", "max", "to", "from", "pieces"]))) && Object.values(T.outcomes).every(e => fine(e.text, []))
+        && Object.entries(T.minigames).every(([k, g]) => Object.values(g).every(l => typeof l === "string" || fine(l, k === "hedge" ? ["n"] : [])))
         && [...Object.values(T.gift), ...Object.values(SEASON_TEXTS.gift), T.giftLimit, T.gapAwake, T.gapKnown, T.pumpkinQuestion, T.pumpkinFriend, T.pumpkinLeverage, T.alreadyTalked, T.noise, T.fence].every(l => fine(l, []))
         && fine(T.gapQuiet, [], 2) && T.gapQuiet.every(t => t.includes("5 kg") && t.includes("Günther")) && fine(T.hedgeMin, [], 2) && Object.entries(T.calls).every(([k, l]) => fine(l, k === "hedge" ? ["h"] : []));
     }));

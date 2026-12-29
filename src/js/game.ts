@@ -9,11 +9,11 @@ import { arrived } from "./address.ts";
 import { pack, unpack, fromCode, handOver, download, type TransferContent, type TransferFile } from "./transfer.ts";
 import { unread, markRead } from "./changelog.ts";
 import { newsPages, newsHtml } from "./news.ts";
-import { createStage, hedgeGame, stampGame, gradeOf, type GameModel, type Stage } from "./minigames.ts";
+import { createStage, hedgeGame, rootGame, scaleGame, stampGame, gradeOf, type GameModel, type Stage } from "./minigames.ts";
 import type {
   AppealChoice, BaseCropId, BookId, Crop, CropId, Decor, DecorId, DialogImage, DraftId, DraftValues, DutyChoice, EasingId, Ending, EndingText, Field, FiledSeasonWeek, FiledWeek, FirstEnding, FirstYearEndings, FindChoice, FindId, FindsOfWeek, GameState, GossipId,
   DutyValues, Mode, MondayKind, Neighbor, NeighborId, NoticeEffectId, NoticeEffects, NoticeEffectValues, Outcome, PaceId, Page, PastYear, PumpkinFate, Range, Records, RuleId, RuleValues, SceneAnswer, SeasonSettings, SeasonTexts,
-  Season, SecondEnding, SecondFinale, SecondSeason, SecondYearEndings, SoundKind, SoundMode, Talk, ToolId, UnlockId, WeekTexts, Year, YearSettings, YearSummary,
+  Season, SecondEnding, SecondFinale, SecondSeason, SecondYearEndings, SoundKind, SoundMode, Talk, ToolId, UnlockId, WeekTexts, Year, YearSettings, YearSummary, WeightId,
 } from "./types.ts";
 
 /* ---------- Typen ---------- */
@@ -427,6 +427,7 @@ function pumpkinTalk() {
 }
 function gap() {
   if (isReadingTime()) return readingHour();
+  if (isWeighingDue()) return weighPumpkin();
   if (pumpkinLook().kind === "straw") return toast(SECOND_YEAR.gapAway);
   if (state.pumpkin === "friend") return toast(fill(state.day !== CONFIG.READING.day ? TEXTS.reading.otherDay : state.read ? TEXTS.reading.done : state.clock < CONFIG.READING.from ? TEXTS.reading.early : TEXTS.reading.late, readingValues()));
   if (state.pumpkin !== "unknown") return toast(say("gapKnown"));
@@ -517,15 +518,42 @@ function playGame({ title, text, label, model, options, steered, done }: Omit<Di
   game.steered = steered; $("dialog-text").append(game.canvas); if (steered) game.canvas.focus({ preventScroll: true });
 }
 const gameText = (T: { how: string; keys: string }) => `<p>${T.how}</p>${TOUCH.matches ? "" : `<p class="game-keys">${T.keys}</p>`}`;
-/* Hecke: state.games = { hedge: wie oft in dieser Woche, day: zuletzt an diesem Tag }, fehlt bis zum ersten Mal. Der Schnitt selbst ist da schon erledigt */
+/* Ergebnis mit dem fertigen Bild des Spiels über dem Text */
+function gameResult(content: DialogContent) {
+  const picture = game!.canvas; dialog(content); $("dialog-text").prepend(picture); picture.tabIndex = -1; render(); save();
+}
+/* Hecke: state.games fehlt bis zum ersten Mini-Game der Woche. Der Schnitt selbst ist da schon erledigt */
 const isHedgeGameDue = () => (state.games?.hedge || 0) < CONFIG.MINIGAMES.HEDGE.PER_WEEK && state.games?.day !== state.day && !isQuiet();
 function trimByEye() {
-  const T = UI.games.hedge, H = CONFIG.MINIGAMES.HEDGE; state.games = { hedge: (state.games?.hedge || 0) + 1, day: state.day }; save();
+  const T = UI.games.hedge, H = CONFIG.MINIGAMES.HEDGE; state.games = { ...state.games, hedge: (state.games?.hedge || 0) + 1, day: state.day }; save();
   playGame({ title: T.title, text: gameText(T), label: T.label, model: hedgeGame(), steered: true, options: [{ t: UI.games.skip, h: T.skipHint }], done: deviation => {
-    const grade = gradeOf(deviation, H, ["neat", "fair", "crooked"]), points = H.POINTS[grade], picture = game!.canvas; changeRelationship(points); if (points > 0) showHearts(); playSound(points > 0 ? "harvest" : "talk");
-    dialog({ title: T.result, image: points > 0 ? "mild" : "stern", text: speech(fill(say(`minigames.hedge.${grade}`), { n: Math.max(1, Math.round(deviation)) })) + `<p>${points > 0 ? UI.kowalke.pleased : T.noHarm}</p>`, options: [{ t: UI.next }] });
-    $("dialog-text").prepend(picture); picture.tabIndex = -1; render(); save();
+    const grade = gradeOf(deviation, H, ["neat", "fair", "crooked"]), points = H.POINTS[grade]; changeRelationship(points); if (points > 0) showHearts(); playSound(points > 0 ? "harvest" : "talk");
+    gameResult({ title: T.result, image: points > 0 ? "mild" : "stern", text: speech(fill(say(`minigames.hedge.${grade}`), { n: Math.max(1, Math.round(deviation)) })) + `<p>${points > 0 ? UI.kowalke.pleased : T.noHarm}</p>`, options: [{ t: UI.next }] });
   } });
+}
+/* Löwenzahn: Das Feld ist da schon gehackt und bleibt es. Reißt er ab, steht er ab dem nächsten Tag nur zur Zierde am Feldrand */
+const isRootDue = () => { const after = CONFIG.MINIGAMES.ROOT.AFTER_FIELDS[state.games?.root || 0]; return after !== undefined && state.finds.hoed >= after && state.games?.rootDay !== state.day && !isQuiet(); };
+const dandelions = () => (state.games?.dandelions || []).filter(([, day]) => day < state.day);
+function pullRoot(i: number) {
+  const T = UI.games.root, R = CONFIG.MINIGAMES.ROOT; state.games = { ...state.games, root: (state.games?.root || 0) + 1, rootDay: state.day }; save();
+  playGame({ title: T.title, text: gameText(T), label: T.label, model: rootGame(), steered: true, options: [{ t: UI.games.skip, h: T.skipHint }], done: deviation => {
+    const grade = gradeOf(deviation, R, ["neat", "fair", "torn"]), { portions, energy } = R.BONUS[grade], before = state.energy; state.portions += portions; state.energy = Math.min(Math.max(before, maxEnergy()), before + energy);
+    if (grade === "torn") (state.games!.dandelions ||= []).push([i, state.day]); playSound(grade === "torn" ? "hoe" : "harvest");
+    gameResult({ title: T.results[grade], text: `<p>${say(`minigames.root.${grade}`)}</p><p>${grade === "torn" ? T.noHarm : T.bonus(portions, state.energy - before)}</p>`, options: [{ t: T.done }] });
+  } });
+}
+/* Günther wiegen: ab FROM_DAY an der losen Latte, solange er dahinter wohnt und noch nicht klein nachwächst */
+const isWeighingDue = () => { const S = CONFIG.MINIGAMES.SCALE, { kind } = pumpkinLook(); return state.pumpkin === "friend" && (!kind || kind === "building") && state.day >= S.FROM_DAY && (state.games?.scale || 0) < S.PER_WEEK && !isQuiet(); };
+function weighPumpkin() {
+  const T = UI.games.scale, S = CONFIG.MINIGAMES.SCALE, model = scaleGame<WeightId>(S.WEIGHTS, S.MOVES); state.games = { ...state.games, scale: (state.games?.scale || 0) + 1 }; save();
+  playGame({ title: T.title, text: `<p>${T.how}</p>`, label: T.label, model, options: [{ t: T.read, stay: true, f: () => game!.press() }, { t: UI.games.skip, h: T.skipHint }], done: deviation => {
+    const grade = gradeOf(deviation, S, ["neat", "fair", "off"]), points = S.POINTS[grade], list = model.placed.map(id => T.weights[id]).join(", "); changeRelationship(points); if (points > 0) showHearts(); playSound(points > 0 ? "harvest" : "talk");
+    gameResult({ title: T.result, image: points > 0 ? "mild" : "stern", text: `${speech(say(`minigames.scale.${grade}`))}<p><b>${T.entry}</b> ${list || T.nothing}</p><p>${points > 0 ? UI.kowalke.pleased : T.noHarm}</p>`, options: [{ t: UI.next }] });
+  } });
+  const box = document.createElement("div"), left = document.createElement("p"), count = () => { left.textContent = T.moves(model.moves); }; box.className = "weights"; box.setAttribute("role", "group"); box.setAttribute("aria-label", T.group); left.setAttribute("aria-live", "polite"); count();
+  const weights = keysOf<WeightId>(S.WEIGHTS).map(id => { const b = document.createElement("button"); b.type = "button"; b.textContent = T.weights[id]; b.setAttribute("aria-pressed", "false"); b.onclick = () => { model.toggle(id); b.setAttribute("aria-pressed", String(model.placed.includes(id))); count(); playSound("seed"); if (!model.moves) { weights.forEach(x => x.disabled = true); $("dialog-options").querySelector("button")!.focus({ preventScroll: true }); } }; return b; });
+  const side = document.createElement("div"), table = document.createElement("div"); table.className = "weighing"; box.append(...weights); side.append(left, box); table.append(game!.canvas, side); $("dialog-text").append(table); // quer auf dem Handy stehen Waage und Gewichte nebeneinander
+  weights[0]!.focus({ preventScroll: true });
 }
 /* Formular: Felder ankreuzen, dann stempeln. Erst danach gilt der Antrag als gestellt */
 const shuffled = <T>(l: T[]) => l.map((x): [number, T] => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
@@ -584,6 +612,8 @@ function sleep() {
     if (thirsty) z.push(T.thirsty(thirsty));
     if (ripe) z.push(T.ripe(ripe));
     if (state.pumpkin === "friend" && state.day === CONFIG.READING.day) z.push(fill(TEXTS.reading.morning, readingValues()));
+    if (isWeighingDue() && state.day === CONFIG.MINIGAMES.SCALE.FROM_DAY) z.push(TEXTS.minigames.scale.morning);
+    if (state.games?.dandelions?.some(([, day]) => day === state.day - 1)) z.push(say("minigames.root.back"));
     if (unnoticed) z.push(SECOND_YEAR.unnoticed);
     rememberSource("notices"); save();
     dialog({ title: T.title(state.day, CONFIG.DAYS), text: dayText("notices") + effectHtml() + `<p>${z.join(" ")}</p>`, options: [{ t: T.noted }] });
@@ -1203,7 +1233,7 @@ function actionAt(z: Target | null): Action | null {
   if (z.type === "neighbor") return { ok: true, free: true, t: UI.path.talk(SECOND_YEAR.neighbors[z.id].name), f: () => visit(z.id) };
   if (z.type === "pathBench") return { ok: true, free: true, t: UI.path.bench, f: () => toast(UI.path.benchLook) };
   if (z.type === "kowalke") return { ok: true, free: true, t: isQuiet() ? UI.kowalke.resting : T.talk, f: talk };
-  if (z.type === "gap") return { ok: true, free: true, t: isReadingTime() ? T.readAloud : T.gap, f: gap };
+  if (z.type === "gap") return { ok: true, free: true, t: isReadingTime() ? T.readAloud : isWeighingDue() ? T.weigh : T.gap, f: gap };
   if (z.type === "fence") return { ok: true, free: true, t: T.fence, f: () => toast(TEXTS.fence[state.fenceView = ((state.fenceView ?? -1) + 1) % TEXTS.fence.length]!) };
   if (z.type === "hedge") { if (w !== "shears") return { ok: false, t: T.needShears }; if (state.hedge - CONFIG.HEDGE_CUT < CONFIG.HEDGE_MINIMUM) return { ok: false, t: TEXTS.hedgeMin[state.day % TEXTS.hedgeMin.length]! }; return { ok: true, loud: true, t: T.trim(CONFIG.HEDGE_CUT), f: () => { state.hedge -= CONFIG.HEDGE_CUT; for (let k = 0; k < 16; k++) spawnParticle(state.x + Math.random() * 60 - 30, 70 + Math.random() * 30, pick(["#6b9f43", "#88bd56", "#4d7d32"]), 90, "leaf"); } }; }
   if (z.type === "lawn") return decorAction(z);
@@ -1230,11 +1260,12 @@ function interact(z: Target | null) {
   if (!v.ok) { playSound("reject"); toast(v.t); return; }
   if (v.free) { v.f!(); render(); save(); return; }
   if (state.energy < 1) { playSound("reject"); toast(UI.action.noEnergy); return; }
-  const noise = v.loud && isNoiseForbidden(), late = isAfterHours(); state.energy--; swing = 1; playSound(state.tool as Exclude<ToolId, "decor">); v.f!(); state.clock += CONFIG.MINUTES_PER_ACTION;
+  const noise = v.loud && isNoiseForbidden(), late = isAfterHours(), hoed = state.finds.hoed; state.energy--; swing = 1; playSound(state.tool as Exclude<ToolId, "decor">); v.f!(); state.clock += CONFIG.MINUTES_PER_ACTION;
   if (noise) { state.disturbances++; changeRelationship(-CONFIG.NOISE_PENALTY); NPC.anger = 2.6; playSound("anger"); callOut(TEXTS.noise[(state.disturbances - 1) % TEXTS.noise.length]!, true); toast(state.disturbances <= CONFIG.RULE_DISTURBANCES_MAX ? UI.action.noiseOnce : state.disturbances <= disturbancesMax() ? UI.action.exempt : UI.action.noiseAgain(state.disturbances), true); }
   if (late) { const n = ++state.counters.afterHours; toast(n <= CONFIG.EXTRA_RULES.afterHours.allowed ? UI.action.afterHoursOnce : check("afterHours").ok ? UI.action.exempt : UI.action.afterHoursAgain, true); }
   if (state.energy === 0) toast(UI.action.energyGone);
   render(); save(); if (z!.type === "hedge" && !noise && !late && isHedgeGameDue()) trimByEye();
+  if (z!.type === "field" && state.finds.hoed > hoed && !open && !noise && !late && isRootDue()) pullRoot(z!.i);
 }
 function selectTool(w: ToolId) { if (w === "decor") { const l = decorKinds(); if (!l.length) return; if (state.tool === "decor" || !l.includes(state.decorKind!)) state.decorKind = l[(l.indexOf(state.decorKind!) + 1) % l.length]; }
   if (w === "seed" && state.tool === "seed") state.selectedCrop = crops[(crops.indexOf(state.selectedCrop) + 1) % crops.length]!; state.tool = w; render(); }
@@ -1458,6 +1489,7 @@ function draw(t: number) {
   const evening = state.clock > 17.5 * 60, l: [depth: number, draw: () => void][] = [];
   placedDecor().forEach(([d, a, b]) => l.push([b + 16, () => Z.decor(c, d, a, b + 20)]));
   state.fields.forEach((f, i) => { if (f.crop) { const [a, b] = fieldCenter(i); l.push([b + 14, () => { const w = wobble.i === i && !REDUCED_MOTION.matches ? Math.sin(wobble.l * 12) * wobble.l * .14 : 0; c.save(); c.translate(a, b + 18); c.scale(1 - w, 1 + w); c.translate(-a, -b - 18); Z.plant(c, f.crop!, f.growth! / CROP[f.crop!].days, a, b + 18, t); c.restore(); if (state.tool === "can" && !f.wet && !isRipe(f)) Z.drop(c, a + 19, b - 17 + Math.sin(t * 3) * 1.5, 6); if (f.old) Z.pennant(c, a - 21, b + 24); }]); } });
+  dandelions().forEach(([i]) => { const [a, b] = fieldCenter(i); l.push([b + 28, () => ([[13, 24, .5], [22, 27, .62], [27, 21, .42]] as const).forEach(([x, y, s]) => Z.dandelion(c, a + x, b + y, s))]); });
   l.push([M.HUT.y + M.HUT.h, () => Z.hut(c, evening, calm)], [M.COMPOST.y + M.COMPOST.h, () => Z.compost(c, state.portions > 0)], [state.y, () => Z.player(c, { x: state.x, y: state.y, walking: state.walking, facing: state.facing, swing }, state.tool, t)], [NPC.y, () => Z.kowalke(c, NPC, t)]);
   l.sort((a, b) => a[0] - b[0]).forEach(e => e[1]()); Z.fence(c); DrawPath.gate(c, M.GATE.x, M.H - 2); Z.cloudShadows(c, calm); Z.butterflies(c, hour, calm);
   if (target && !target.via) { c.strokeStyle = "#fff6c4"; c.lineWidth = 2.5; c.beginPath(); c.ellipse(target.x, target.y, 11, 6, 0, 0, 7); c.stroke(); }
