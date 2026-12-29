@@ -32,6 +32,21 @@ Noch nicht entschieden.
 
 8. **Einzelwoche mit mehr oder weniger Nachträgen** (klein). Die verschärfte Uhr gibt es schon. Zusätzlich vor Beginn wählbar: „Schonfrist“ ohne Nachtrag, „üblich“ mit zwei, „Satzung von 1962“ mit vier. Ob sich immer vier zugleich erfüllen lassen, muss vorher geprüft werden. Gibt Geübten einen Grund für weitere Wochen.
 
+### Mini-Games
+
+Kurze Einlagen von etwa 10 bis 30 Sekunden. Damit sie nicht nerven, gilt für alle:
+
+- **Selten:** Jedes kommt höchstens ein- bis zweimal pro Woche.
+- **Freiwillig:** Jedes lässt sich überspringen, dann gilt das normale Ergebnis.
+- **Nur ein Bonus:** Wer gut spielt, bekommt eine Kleinigkeit dazu. Schwerer wird das Spiel dadurch nicht.
+
+Die Ideen:
+
+14. **Wurzel ziehen** (mittel). Beim Hacken sitzt ab und zu ein Löwenzahn fest. Man zieht mit Gefühl: Bei zu viel Kraft reißt er ab und steht am nächsten Tag wieder da, mit Verstärkung.
+15. **Leise sein** (mittel). In der Mittagsruhe schleicht man zu Günthers Versteck und meidet knarrende Bretter und Kies.
+16. **Kürbis wiegen** (mittel). Günther wird auf der Vereinswaage ausbalanciert, mit Gießkannen, Gartenzwergen und der Satzung als Gewichten.
+17. **Haltung bewahren** (mittel). Bei der Begehung geht Frau Kowalke langsam durch den Garten. Man räumt im richtigen Moment auf, solange sie gerade wegschaut.
+
 ### Später, falls die Saison ankommt
 
 12. **Pachtjahr 3 und 4** (groß je Jahr): Das nachgeholte Jubiläum und Das Sparjahr. Ausgearbeitet in [lease-years.md](lease-years.md). Erst sinnvoll, wenn Testspieler Jahr 2 freiwillig zu Ende spielen.
