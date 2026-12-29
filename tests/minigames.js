@@ -1,6 +1,6 @@
 "use strict";
 /* Mini-Games: Hecke nach Augenmaß und Formular. Auslöser, Überspringen, Bonus, Bedienung mit Tastatur, Maus und Finger. */
-const { chromium, PAGE_URL, ok, finish, newPage, image, dialogShown, press } = require("./helpers");
+const { chromium, ENGINE, PAGE_URL, ok, finish, newPage, image, dialogShown, press } = require("./helpers");
 
 const tools = page => {
   const t = {
@@ -75,12 +75,14 @@ async function form(page) {
 }
 
 async function mobile(browser, [name, width, height]) {
-  const context = await browser.newContext({ locale: "de-DE", viewport: { width, height }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }), page = await context.newPage(), t = tools(page);
+  const context = await browser.newContext({ locale: "de-DE", viewport: { width, height }, hasTouch: true, isMobile: ENGINE !== "firefox", deviceScaleFactor: 2 }), page = await context.newPage(), t = tools(page);
   page.on("pageerror", e => ok(`${name}: Skriptfehler ${e.stack}`, false));
   await page.goto(PAGE_URL); await page.waitForFunction(() => parzelle17.startScreen); await page.waitForTimeout(250); await page.locator("#start-week .primary").tap(); await dialogShown(page); await t.dismiss();
-  const fits = what => page.evaluate(() => { const e = document.getElementById("dialog"); return e.scrollWidth <= e.clientWidth && e.scrollHeight <= e.clientHeight + 1; }).then(x => ok(`${name}: ${what} passt ohne Scrollen`, x));
+  const fits = what => page.evaluate(() => { document.getAnimations().forEach(a => a.finish()); const e = document.getElementById("dialog"); return e.scrollWidth <= e.clientWidth && e.scrollHeight <= e.clientHeight + 1; }).then(x => ok(`${name}: ${what} passt ohne Scrollen`, x));
   await t.cut({ day: 2 }); await fits("Hecke"); ok(`${name}: keine Tastenhinweise`, !(await t.text()).includes("Tastatur"));
-  const r = await page.locator("canvas.game").boundingBox(), cdp = await context.newCDPSession(page), at = (type, x) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: x === null ? [] : [{ x, y: r.y + r.height / 2 }] });
+  const r = await page.locator("canvas.game").boundingBox(), cdp = ENGINE === "chromium" && await context.newCDPSession(page);
+  const at = (type, x) => cdp ? cdp.send("Input.dispatchTouchEvent", { type, touchPoints: x === null ? [] : [{ x, y: r.y + r.height / 2 }] }) // sonst nachgestellt
+    : page.evaluate(([type, clientX, clientY]) => document.querySelector("canvas.game").dispatchEvent(new PointerEvent({ touchStart: "pointerdown", touchMove: "pointermove", touchEnd: "pointerup" }[type], { pointerId: 9, pointerType: "touch", clientX, clientY })), [type, x ?? 0, r.y + r.height / 2]);
   await at("touchStart", r.x + 10); for (let i = 1; i <= 10; i++) { await at("touchMove", r.x + 10 + i * 12); await page.waitForTimeout(60); } await page.waitForTimeout(500); ok(`${name}: Ziehen mit dem Finger schneidet`, (await game(page)).x > 90); await image(page, `minigame_${name}_hedge`); await at("touchEnd", null);
   await t.dismiss(); await t.stampForm(); ok(`${name}: Formular passt in die Breite`, await page.evaluate(() => { const e = document.getElementById("dialog"); return e.scrollWidth <= e.clientWidth; })); await image(page, `minigame_${name}_form`);
   await t.option("Weiter"); await fits("Stempel"); await image(page, `minigame_${name}_stamp`); await page.locator("canvas.game").tap(); await t.result(); ok(`${name}: Stempeln per Tippen`, !!(await t.state()).application);

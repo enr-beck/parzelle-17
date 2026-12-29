@@ -8,7 +8,7 @@ const days = (n: number) => `${n} ${n === 1 ? "Tag" : "Tage"}`, beds = (n: numbe
 export const UI = {
   /* Zahlen und Zeichen */
   meters, money,
-  quote: (t: string) => `„${t}“`,
+  quote: (t: string) => `„${t.replace(/„([^“]*)“/g, "‚$1‘")}“`, // Zitate im Zitat bekommen halbe Anführungszeichen
   hour: (t: string) => t.replace(":00", ""), // für „vor 13 Uhr“
   otherLanguage: "English",
 

@@ -146,11 +146,13 @@ npm test
 | `node tests/language.js` | Übersetzung vollständig, Sprachwahl, eine Woche in beiden Modi und das Finale auf Englisch | gut 1 Minute |
 | `node tests/certificate.js` | Bescheid als Bild: alle Ausgänge in beiden Sprachen, Teilen und Speichern | etwa 25 Sekunden |
 | `node tests/changelog.js` | Format und Übereinstimmung der beiden Changelogs, „Was ist neu?“ im Spiel | etwa 30 Sekunden |
-| `node tests/mobile.js` | Handyansicht hochkant und quer, nur mit Tippen und Wischen | etwa 20 Sekunden |
+| `node tests/mobile.js` | Handyansicht hochkant und quer, nur mit Tippen und Wischen, dazu schmale Handys ab 320 Pixel Breite | etwa 40 Sekunden |
 | `node tests/sound.js` | Geräuschkulisse je Tageszeit, Mittagsruhe, Chorprobe, Tonknopf | wenige Sekunden |
 | `node tests/pwa.js` | Veröffentlichte Dateien vollständig, Start ohne Netz, Wechsel auf eine neue Fassung | wenige Sekunden |
 
 Jedes Skript baut das Spiel vorher frisch. Einzelne Wochen gehen schneller, zum Beispiel `node tests/weeks.js lazy loud`. Screenshots landen in `tests/screenshots/`.
+
+Die Tests laufen in Chromium. `BROWSER=webkit node tests/mobile.js` spielt dasselbe in der Engine von Safari, `BROWSER=firefox` in der von Firefox. Das braucht einmalig `npx playwright install --with-deps webkit firefox`. Beide zeichnen ohne Grafikkarte langsamer: Meldet ein Skript mit mehreren gleichzeitigen Läufen dort ein Zeitlimit, den Lauf einzeln wiederholen.
 
 ## Lizenz
 

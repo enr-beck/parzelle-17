@@ -2,6 +2,15 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben) und Zahl der Einträge stimmen mit dem Original überein, nur die Verweise auf Pull Requests fehlen. `tests/changelog.js` vergleicht beide.
 
+## [0.1.31] - 2026-12-29 04:53 UTC - Ein Tippen, ein Vorgang
+
+### Behoben
+- Auf dem Handy beantwortet ein Tippen auf die Karte nicht mehr gleich die Rückfrage, die es auslöst. Bisher konnte eine Pflanze umgegraben werden, ohne dass jemand zugestimmt hatte, und über eine Fundsache wurde versehentlich entschieden.
+- Die Karte verschwindet nicht mehr für einen Augenblick, wenn sich die Zeilen darunter ändern.
+- Auf schmalen Handys bleiben die Beschriftungen von Werkzeug, Saatgut, Dekoration und Vergünstigungen in ihren Kästen.
+- Der Aktenordner behauptet nicht mehr, er sei leer, wenn schon Bescheide aus einer Saison darin liegen.
+- Zitiert Frau Kowalke jemanden, stimmen jetzt auch die Anführungszeichen.
+
 ## [0.1.30] - 2026-12-29 03:15 UTC - Staub, wie es sich gehört
 
 ### Behoben
