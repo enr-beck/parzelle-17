@@ -4,6 +4,11 @@ All notable changes to Parzelle 17. The format follows [Keep a Changelog](https:
 
 Only what players notice is listed here, as the game shows it under “What’s new?”. Every pull request with visible changes gets the next patch version, in the order in which they are merged. Headings have a time in UTC and a title. The German version is [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## [0.1.32] - 2026-12-29 16:29 UTC - Notices belong outside
+
+### Fixed
+- The imprint and the privacy notice now open in the browser. The garden stays where it is. ([#46](https://github.com/enr-beck/parzelle-17/pull/46))
+
 ## [0.1.31] - 2026-12-29 16:03 UTC - Notice of Relocation
 
 ### Added
