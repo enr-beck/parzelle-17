@@ -1,6 +1,8 @@
-/* Englische Fassung von ../conversations.js. Reihenfolge und Anzahl müssen genau übereinstimmen.
+/* Englische Fassung von ../conversations.ts. Reihenfolge und Anzahl müssen genau übereinstimmen.
    Hier stehen nur Texte, Beziehungspunkte kommen aus der deutschen Datei. */
-export const TEXT_POOL_EN = {
+import type { TEXT_POOL } from "../conversations.ts";
+import type { Translation } from "../../types.ts";
+export const TEXT_POOL_EN: Translation<typeof TEXT_POOL> = {
   talks: {
     first: [
     { says: "So you are the new Number 17. Your predecessor kept this plot “close to nature”. That is no longer what we call it here.",

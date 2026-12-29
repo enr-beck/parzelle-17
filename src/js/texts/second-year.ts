@@ -1,6 +1,6 @@
 /* Alle längeren Texte des zweiten Pachtjahrs: Eröffnung, Entwürfe, Hauptweg mit Nachbarn, Szenen, Finale, Ausgänge.
-   season überschreibt die gleichnamigen Teile aus season-texts.js, alles andere gilt aus dem ersten Jahr weiter.
-   when wie in season-texts.js, dazu diese Stichworte:
+   season überschreibt die gleichnamigen Teile aus season-texts.ts, alles andere gilt aus dem ersten Jahr weiter.
+   when wie in season-texts.ts, dazu diese Stichworte:
    past:friendship … past:probation, past:soup, past:building, past:moving, past:table   wie das erste Jahr ausging
    rule:symmetry …                         dieser Nachtrag gilt gerade
    nine:0 bis nine:2, ebenso four, twelve  so vertraut sind Sie mit dem Nachbarn (bekannt, geduldet, eingeladen)
@@ -8,6 +8,8 @@
    gnomeFound                              die untere Zwergenhälfte wurde beim Hacken gefunden
    benchSaved                              der Fonds für die Bank am Hauptweg ist voll
    talks und findings der Nachbarn nur am Ende ergänzen: Der Spielstand merkt sich Positionen. */
+import type { DutyChoice, EndingText, MondayKind, Neighbor, NeighborId, Page, Scene, SecondEnding, Talk } from "../types.ts";
+
 export const SECOND_YEAR = {
   /* Begründung, warum gerade Sie. Schlüssel = Ausgang des ersten Jahres */
   openings: {
@@ -29,7 +31,7 @@ export const SECOND_YEAR = {
   },
   memento: { title: "Ein Erinnerungsstück", text: `<p>Ihre Dekoration vom letzten Jahr überwintert im Vereinsheim. Frau Kowalke hat sie der Größe nach aufgestellt und mit Decken versehen.</p><p class="speech">„<b>Ein</b> Stück dürfen Sie gleich mitnehmen. Der Rest hat sich gerade erst eingelebt.“</p>`, none: "Ohne Andenken beginnen" },
 
-  /* Entwürfe am Montag. benefit = Gegenleistung, Platzhalter {n} aus balance.js */
+  /* Entwürfe am Montag. benefit = Gegenleistung, Platzhalter {n} aus balance.ts */
   drafts: {
     symmetry: "Gestaltungspunkte zählen {n}-fach.",
     greeting: "{n} Portion Kompost mehr am Tag.",
@@ -181,7 +183,7 @@ export const SECOND_YEAR = {
         { when: "!twelve:0", text: `<p>Die Zwölf hat in dreifacher Ausfertigung Stellung genommen. Seite dreizehn liegt diesmal bei:</p><p class="speech">„Geeignet. Es wird darum gebeten, dass mittwochs weiterhin jemand kommt. Gern beide.“</p>` },
       ],
     },
-  },
+  } satisfies Record<NeighborId, Neighbor>,
   /* Frau Kowalke nach der Rückkehr, der Reihe nach */
   gossip: {
     nine: ["Sie waren bei der Neun. An Ihrem Ärmel hängt eine Ranke. Sie winkt.", "Die Neun, ja? Hat sie einen Rechen erwähnt? … Nein? Ich frage nur. Ich frage nie.", "Sie riechen nach Dschungel. Bitte einmal ausklopfen. Nach Osten.", "Stand die Bohnenstange noch? Die gerade? … Es hat mich nur interessiert, ob Bohnen halten."],
@@ -315,7 +317,7 @@ export const SECOND_YEAR = {
             { t: "Sind Sie aufgeregt?", a: "Ich habe heute früh die Harke gegrüßt. Mit Namen.", p: 7 },
             { t: "Ich winke Sie einfach durch.", a: "Unterstehen Sie sich.", p: 0 } ] },
       ],
-    },
+    } satisfies Partial<Record<MondayKind | "newYear", Talk[]>>,
 
     scenes: {
       1: {
@@ -478,7 +480,7 @@ export const SECOND_YEAR = {
           { image: "stern", when: "unsigned", text: `<p>Der Strich gerät ihr diesmal nicht ganz gerade. Sie sieht ihn an, als sei er ihr fremd.</p>` },
         ],
       },
-    },
+    } satisfies Record<number, Scene>,
 
     /* Große Begehung in Woche 8: Rückblick, Stellungnahmen der Nachbarn, Gegenbegehung, dann der Ausgang */
     finale: {
@@ -492,18 +494,18 @@ export const SECOND_YEAR = {
       counterTitle: "Die Gegenbegehung",
       counter: [
         { image: "stern", text: `<p>Dann geht Frau Kowalke durch die Reihe der Trittplatten auf ihre Parzelle, dreht sich um und ist jetzt die andere Seite.</p><p class="speech">„Parzelle Kowalke. Bitte sehr. Sie haben das Klemmbrett, ich habe nichts zu verbergen. Fangen Sie bei den Töpfen an.“</p>` },
-      ],
+      ] satisfies Page[],
       trap: { text: `<p>Drei Töpfe, exakt ausgerichtet. Sie gehen in die Hocke. Der dritte steht einen Fingerbreit zu weit links.</p><p>Frau Kowalke sieht in den Himmel und pfeift. Sie kann nicht pfeifen.</p>`,
         seen: "Der dritte Topf steht schief.", missed: "Hier ist alles in Ordnung.",
         seenReply: `<p class="speech">„Ich weiß. Ich habe ihn heute früh verrückt. Ich wollte nur wissen, ob Sie hinsehen. … Sie sehen hin.“</p><p>Sie schiebt ihn zurück. Es dauert keine Sekunde. Der Topf kennt den Weg.</p>`,
         missedReply: `<p class="speech">„Der dritte Topf steht schief. Ich wollte nur wissen, ob Sie hinsehen.“</p><p>Sie schiebt ihn zurück. „Sie waren höflich. Das ist etwas anderes. Es ist auch nicht nichts.“</p>` },
-      breach: { image: "caught", text: `<p>Der zweite Fehler ist echt. Auf dem Rasen, der ruht, stehen <b>zwei Liegestühle</b>. Genehmigt ist einer. Der zweite ist neu und steht so, dass man von ihm aus Ihre Laube sieht.</p><p class="speech">„Der ist nicht … Ich hatte ihn nur … Er ist nicht beantragt“, sagt Frau Kowalke. „Ich wusste nicht, was ich als Begründung schreiben soll.“</p>` },
+      breach: { image: "caught", text: `<p>Der zweite Fehler ist echt. Auf dem Rasen, der ruht, stehen <b>zwei Liegestühle</b>. Genehmigt ist einer. Der zweite ist neu und steht so, dass man von ihm aus Ihre Laube sieht.</p><p class="speech">„Der ist nicht … Ich hatte ihn nur … Er ist nicht beantragt“, sagt Frau Kowalke. „Ich wusste nicht, was ich als Begründung schreiben soll.“</p>` } satisfies Page,
       choices: { note: "Notieren: „Sitzmöbel, überzählig.“", cough: "Husten und umblättern", help: "Sich hineinsetzen, bevor es jemand sieht" },
       replies: {
         note: { image: "stern", text: `<p>Sie schreiben es auf. Der Bleistift ist sehr laut.</p><p class="speech">„Richtig“, sagt Frau Kowalke. „Vollkommen richtig.“ Sie klappt den zweiten Stuhl zusammen und trägt ihn hinein.</p>` },
         cough: { image: "mild", text: `<p>Sie husten. Frau Kowalke wird rot bis unter den Dutt.</p><p class="speech">„So klingt das also von der anderen Seite. Ich habe mich immer gefragt, ob man es merkt.“</p>` },
         help: { image: "private", text: `<p>Sie setzen sich. Ein besetzter Stuhl ist nicht überzählig. Frau Kowalke braucht einen Augenblick, dann setzt sie sich in den anderen.</p><p class="speech">„Das wäre eine Begründung gewesen“, sagt sie. „Darauf hätte ich auch kommen können.“</p>` },
-      },
+      } satisfies Record<DutyChoice, Page>,
     },
     endings: {
       doubleChair: {
@@ -546,7 +548,7 @@ export const SECOND_YEAR = {
         ],
         text: `<p>Sie werden hiermit des Zweiten Vorsitzes <b>enthoben</b>. Die Parzelle 17 bleibt Ihnen. Das zweite Klemmbrett liegt wieder in der Schublade, nicht ganz hinten.</p><p>Der Bezirksverband hat sein Bedauern ausgesprochen. Er hat dafür ein Formular.</p>`,
       },
-    },
+    } satisfies Record<SecondEnding, EndingText>,
     memories: {
       truceEnded: "Sie haben aus unserem Abkommen ein Schiffchen gefaltet. Es steht bei Günther. Er lässt niemanden heran.",
       boardKept: "Sie wollten auf das Klemmbrett aufpassen. Es hat jetzt einen Kaffeerand. Es sieht benutzt aus. Ich meine das freundlich.",

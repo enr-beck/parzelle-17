@@ -1,6 +1,6 @@
 # Parzelle 17
 
-Humorvolles Gartenspiel für den Browser: reines JavaScript, Canvas und CSS, kein Framework. esbuild fasst alles zusammen. Überblick, Dateien und Bedienung stehen im [README](README.md), offene Ideen im [Backlog](planning/backlog.md).
+Humorvolles Gartenspiel für den Browser: TypeScript, Canvas und CSS, kein Framework. esbuild fasst alles zusammen. Überblick, Dateien und Bedienung stehen im [README](README.md), offene Ideen im [Backlog](planning/backlog.md).
 
 ## Sprache
 
@@ -43,6 +43,7 @@ npm start                          # http://localhost:8017/, baut bei jedem Lade
 npm run build                      # nach dist/ (nicht einchecken)
 node tests/rules.js                # ein Testskript
 node tests/weeks.js lazy loud      # einzelne Läufe, geht auch bei season.js
+npm run typecheck                  # Typen prüfen, wenige Sekunden
 npm run screenshots                # Bilder für das README, nach dist/screenshots/
 npm test                           # alles nacheinander, 8 bis 10 Minuten
 ```
@@ -51,11 +52,13 @@ Die Tests spielen das gebaute Spiel mit Playwright im Browser. Nicht alle Skript
 
 ## Aufbau
 
-- `src/js/game.js` hält den ganzen Spielstand in `state` und speichert ihn als JSON. `state.season` gibt es nur in der Saison.
-- **Pachtjahre:** `state.season.year` (fehlt im ersten Jahr) entscheidet, welche Werte und Saisontexte gelten. `SEASON.YEARS[2]` in `balance.js` und `SECOND_YEAR.season` überschreiben nur, was im zweiten Jahr anders ist. Umgeschaltet wird in `updateCrops()`.
-- **Weitere Gärten am Hauptweg:** `PATH.NEIGHBORS` in `balance.js`, dazu Zeichnung in `path.js` und Texte in `second-year.js`. Der Weg wird von selbst länger.
-- Zahlen zum Ausbalancieren gehören nach `src/js/balance.js`, alle Texte nach `src/js/texts/`: Knöpfe, kurze Meldungen und Namen in `ui.js`, längere Texte in die übrigen Dateien. In `game.js` stehen keine Spieltexte.
-- `src/js/texts/en/` hat dieselben Dateien und denselben Aufbau, aber nur Texte. `src/js/language.js` legt sie über das Deutsche. Bilder, Bedingungen und Punkte stehen nur in der deutschen Datei. Alle anderen Skripte holen Texte aus `language.js`, nie direkt aus `texts/`.
+- `src/js/game.ts` hält den ganzen Spielstand in `state` und speichert ihn als JSON. `state.season` gibt es nur in der Saison.
+- **Pachtjahre:** `state.season.year` (fehlt im ersten Jahr) entscheidet, welche Werte und Saisontexte gelten. `SEASON.YEARS[2]` in `balance.ts` und `SECOND_YEAR.season` überschreiben nur, was im zweiten Jahr anders ist. Umgeschaltet wird in `updateCrops()`.
+- **Weitere Gärten am Hauptweg:** `PATH.NEIGHBORS` in `balance.ts`, dazu Zeichnung in `path.ts` und Texte in `second-year.ts`. Der Weg wird von selbst länger.
+- Zahlen zum Ausbalancieren gehören nach `src/js/balance.ts`, alle Texte nach `src/js/texts/`: Knöpfe, kurze Meldungen und Namen in `ui.ts`, längere Texte in die übrigen Dateien. In `game.ts` stehen keine Spieltexte.
+- `src/js/texts/en/` hat dieselben Dateien und denselben Aufbau, aber nur Texte. `src/js/language.ts` legt sie über das Deutsche. Bilder, Bedingungen und Punkte stehen nur in der deutschen Datei. Alle anderen Skripte holen Texte aus `language.ts`, nie direkt aus `texts/`.
+- **TypeScript nur in `src/js/`:** `scripts/` und `tests/` sind CommonJS und bleiben JavaScript, `splash.js` ist eine Kopie und hat nur Typen in `splash.d.ts`. Importe mit der Endung `.ts`, kein `enum`, `namespace`, `any` oder `@ts-ignore`. esbuild prüft keine Typen, das macht nur `npm run typecheck`, auch vor jeder Veröffentlichung.
+- **Typen:** Spielstand, Aktenordner und Daten stehen in `types.ts`. Den Typ der englischen Texte leitet `Translation` aus der deutschen Datei ab: Fehlt ein Schlüssel oder ist einer zu viel, scheitert der Typcheck.
 - Zum Ausprobieren in der Browserkonsole: `parzelle17.state`, danach `parzelle17.render()`.
 - Kurze Felder in Listen: `t` Text, `h` Hinweis, `f` Funktion, bei Gesprächen `a` Antwort und `p` Beziehungspunkte.
 
@@ -72,7 +75,7 @@ Keine automatisch erzeugten Namen wie `claude/project-thread-d8a8sc`, auch wenn 
 
 ## Version und Changelog
 
-`CHANGELOG.md` (Englisch) und `CHANGELOG.de.md` (Deutsch) sind die einzige Quelle für „Was ist neu?“ im Spiel. `src/js/changelog.js` liest sie, `src/js/news.js` zeigt sie an, `node tests/changelog.js` prüft sie.
+`CHANGELOG.md` (Englisch) und `CHANGELOG.de.md` (Deutsch) sind die einzige Quelle für „Was ist neu?“ im Spiel. `src/js/changelog.ts` liest sie, `src/js/news.ts` zeigt sie an, `node tests/changelog.js` prüft sie.
 
 - **Jeder Pull Request mit sichtbaren Änderungen an Oberfläche oder Mechanik** trägt oben in beiden Dateien die nächste Patch-Version ein (`0.1.25` → `0.1.26`). Alle anderen (Umbauten, Tests, Build, Dokumentation, Planung) bekommen weder Eintrag noch Version.
 - **Eine neue Minor-Version** gibt es nur, wenn Enrico darum bittet.
@@ -86,10 +89,10 @@ Keine automatisch erzeugten Namen wie `claude/project-thread-d8a8sc`, auch wenn 
 ## Vorsicht
 
 - **Jeder Push auf `main` geht sofort live** (GitHub Pages). Änderungen immer über einen Pull Request.
-- **Spielstände nicht nebenbei unbrauchbar machen.** Neue Felder brauchen einen Ersatzwert, wenn sie fehlen. Wer Felder oder Kennungen im gespeicherten Stand umbenennt oder entfernt, erhöht `v` in `newState()` und `load()`. Alte Stände werden nicht übernommen: Der Startbildschirm zeigt dann einen Hinweis (`isIncompatible` in `game.js`).
-- **Textlisten nur am Ende ergänzen, in beiden Sprachen an derselben Stelle,** nie umsortieren oder kürzen: Spielstand und Aktenordner merken sich Positionen in `conversations.js`, in den Büchern unter `TEXTS.reading` und in allen Listen mit mehreren Fassungen in `texts.js` und `season-texts.js`. Neue Fassungen wählt in `game.js` `comment()` (Begehung) oder `say()` (sofort) aus.
+- **Spielstände nicht nebenbei unbrauchbar machen.** Neue Felder brauchen einen Ersatzwert, wenn sie fehlen. Wer Felder oder Kennungen im gespeicherten Stand umbenennt oder entfernt, erhöht `v` in `newState()` und `load()`. Alte Stände werden nicht übernommen: Der Startbildschirm zeigt dann einen Hinweis (`isIncompatible` in `game.ts`).
+- **Textlisten nur am Ende ergänzen, in beiden Sprachen an derselben Stelle,** nie umsortieren oder kürzen: Spielstand und Aktenordner merken sich Positionen in `conversations.ts`, in den Büchern unter `TEXTS.reading` und in allen Listen mit mehreren Fassungen in `texts.ts` und `season-texts.ts`. Neue Fassungen wählt in `game.ts` `comment()` (Begehung) oder `say()` (sofort) aus.
 - **`sw.js` muss unter derselben Adresse bleiben** und die Nachricht `"uebernehmen"` weiter verstehen. Sonst bekommen installierte Apps keine neue Fassung.
 - **README-Bilder nie einchecken.** `scripts/screenshots.js` nimmt sie bei jeder Veröffentlichung neu auf. Es setzt den Spielstand direkt: Wer Felder in `state`, Kennungen oder den Startbildschirm umbaut, führt `npm run screenshots` aus und sieht sich die Bilder an. Schlägt es fehl, wird nichts veröffentlicht. Zeigt das Spiel etwas Neues, das ins README gehört, dort eine Aufnahme ergänzen.
 - **`src/js/splash.js` nicht hier ändern.** Es ist die Kopie des Intros aus [soft-cap-brand](https://github.com/enr-beck/soft-cap-brand), Änderungen kommen zuerst dort hinein. Was sich beim Start von selbst öffnet oder auf Eingaben hört, wartet auf `softCapSplash.done` oder prüft `softCapSplash.active`.
 - Neue Skripte nur per `import` einbinden. Die Dateiliste für das Spielen ohne Netz entsteht beim Build von selbst.
-- Die Handygrenzen (560 px breit, 500 px hoch) stehen in `style.css` und als `COMPACT` in `game.js`. Beide gemeinsam ändern.
+- Die Handygrenzen (560 px breit, 500 px hoch) stehen in `style.css` und als `COMPACT` in `game.ts`. Beide gemeinsam ändern.

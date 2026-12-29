@@ -7,6 +7,8 @@
    warned                                  mindestens eine Abmahnung
    pot, gnome, hedgehogHouse, bench …      diese Dekoration steht im Garten
    und jedes remember einer früheren Antwort */
+import type { EndingText, FirstEnding, MondayKind, Page, Scene, Talk } from "../types.ts";
+
 export const SEASON_TEXTS = {
   start: `<p>Sehr geehrtes Neumitglied,</p>
 <p>hiermit wird Ihnen die Parzelle 17 für <b>eine Saison von acht Wochen</b> übergeben. Was Sie anlegen, bleibt stehen. Die Hecke auch. Der Eindruck ebenfalls.</p>
@@ -245,7 +247,7 @@ export const SEASON_TEXTS = {
           { t: "Was kann ich tun?", a: "Säen, schneiden, still sein. In dieser Reihenfolge. Ich halte Ihnen den Bleistift.", p: 6 },
           { t: "Vielleicht ist Gärtnern nichts für mich.", a: "Das entscheiden hier drei Abmahnungen und nicht Sie. Weitermachen.", p: 3 } ] },
     ],
-  },
+  } satisfies Partial<Record<MondayKind, Talk[]>>,
 
   /* Feste Plätze für Gespräche, auf denen die Geschichte aufbaut: Woche -> Positionen in TEXT_POOL.talks.middle, ab Tag 2.
      Sie werden in den übrigen Wochen nicht gezogen. */
@@ -444,7 +446,7 @@ export const SEASON_TEXTS = {
         { image: "stern", when: "blank", text: `<p>Sie macht einen Strich in das Feld. Er ist ganz gerade. An der Tür dreht sie sich noch einmal um, aber nur, um sie leise zu schließen.</p>` },
       ],
     },
-  },
+  } satisfies Record<number, Scene>,
 
   /* Große Begehung in Woche 8: Eröffnung, Rückblick, Nachbarparzelle, dann einer der Ausgänge */
   finale: {
@@ -462,7 +464,7 @@ export const SEASON_TEXTS = {
       { image: "caught", when: "!pumpkinSaved", text: `<p>Die runde Dose ist nicht voll geworden. Frau Kowalke schreibt „Ein Kürbis, 312 kg. Verstoß“ und erteilt sich eine Abmahnung. Sie hängt sie auf Augenhöhe auf.</p><p>Am Montag gibt es im Vereinsheim Suppe, für alle Parzellen. Sie isst keinen Teller. Die Mütze behält sie. Und die Kerne, in einem Umschlag: „Günther, nächstes Jahr. Diesmal vier Kilo.“</p>` },
       { image: "mild", when: "tableSaved", text: `<p>Im Vereinsheim ist nichts zu beanstanden. Der Tisch steht. Das Herz ist noch immer nicht symmetrisch. Unter „Mängel“ schreibt sie: „Gott sei Dank“.</p>` },
       { image: "caught", when: "!tableSaved", text: `<p>Im Vereinsheim riecht es nach Holzstaub. Der Tischfonds ist nicht voll geworden, die Platte ist glatt. Vorher hat Frau Kowalke das Herz auf Butterbrotpapier durchgepaust. Es liegt jetzt in der Satzung. Bei § 1.</p>` },
-    ],
+    ] satisfies Page[],
   },
 
   /* Ausgänge der Saison. mood = Bild, stamp und style = Stempel, pages = Seiten davor, text = Bescheid */
@@ -509,7 +511,7 @@ export const SEASON_TEXTS = {
       ],
       text: `<p>Die Pacht der Parzelle 17 wird um <b>vier Wochen auf Probe</b> verlängert. Danach wird neu entschieden, voraussichtlich wieder so.</p><p>Bielefeld hat bereits angefragt. Frau Kowalke hat geantwortet, die 17 sei derzeit nicht abkömmlich.</p>`,
     },
-  },
+  } satisfies Record<FirstEnding, EndingText>,
 
   /* Eine Zeile je Entscheidung für den Rückblick. Schlüssel = remember der Antwort */
   memories: {

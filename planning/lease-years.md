@@ -1,6 +1,6 @@
 # Konzepte für weitere Pachtjahre
 
-Drei Pachtjahre, die auf die erste Saison folgen. **Jahr 2 ist gebaut**, samt [Rundgang](colony-walk.md). Seine Zahlen stehen unter `SEASON.YEARS` in `src/js/balance.js`, dort gilt der aktuelle Stand. Jahr 3 und 4 sind Vorschläge und noch nicht beschlossen, ihre Zahlen sind nicht durchgespielt. Zitate zeigen den Ton, sie sind keine fertigen Texte.
+Drei Pachtjahre, die auf die erste Saison folgen. **Jahr 2 ist gebaut**, samt [Rundgang](colony-walk.md). Seine Zahlen stehen unter `SEASON.YEARS` in `src/js/balance.ts`, dort gilt der aktuelle Stand. Jahr 3 und 4 sind Vorschläge und noch nicht beschlossen, ihre Zahlen sind nicht durchgespielt. Zitate zeigen den Ton, sie sind keine fertigen Texte.
 
 ## Überblick
 
@@ -228,13 +228,13 @@ Das Vorlesen bringt auch hier keine Beziehungspunkte. Ein Einspruch hat wie in J
 
 Mit Jahr 2 erledigt, für Jahr 3 und 4 genügt ein weiterer Eintrag je Jahr:
 
-1. **Jahre trennen.** `SEASON` in `balance.js` und `SEASON_TEXTS` gelten heute für die eine Saison. Beide brauchen eine Fassung je Jahr, `state.season.year` wählt sie aus und ist 1, wenn es fehlt.
+1. **Jahre trennen.** `SEASON` in `balance.ts` und `SEASON_TEXTS` gelten heute für die eine Saison. Beide brauchen eine Fassung je Jahr, `state.season.year` wählt sie aus und ist 1, wenn es fehlt.
 2. **Ausgänge je Jahr.** `ending()` und `seasonFinale()` prüfen feste Dinge wie Tischfonds und Günther. Bedingungen und Seiten gehören zum jeweiligen Jahr.
 3. **Vorjahr merken.** Der Aktenordner speichert bisher nur, welche Ausgänge es gab. Neu dazu kommen Ausgang, Günther, Tisch und Erinnerungsstück des letzten Jahres. Das ist ein zusätzliches Feld in `records.season`, alte Stände bleiben gültig.
 4. **Fehlt die Akte,** etwa auf einem neuen Gerät: Eine gerade beendete Saison lässt sich noch aus ihrem Spielstand lesen. Sonst fragt Frau Kowalke nach: „Ihre Akte ist unvollständig. Wie war das mit dem Kürbis?“
 5. **Kennungen eindeutig halten.** Die `remember`-Schlüssel aller Jahre landen in denselben Bedingungen und dürfen sich nicht wiederholen.
 
-**Texte:** `season-texts.js` hat heute rund 8.600 Wörter je Sprache, Code mitgezählt. Für sechs Wochen sind grob 5.000 bis 6.000 zu erwarten, jeweils auf Deutsch und Englisch. Das ist in jedem Jahr der größte Posten.
+**Texte:** `season-texts.ts` hat heute rund 8.600 Wörter je Sprache, Code mitgezählt. Für sechs Wochen sind grob 5.000 bis 6.000 zu erwarten, jeweils auf Deutsch und Englisch. Das ist in jedem Jahr der größte Posten.
 
 ## Reihenfolge
 

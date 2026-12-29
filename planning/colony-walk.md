@@ -1,6 +1,6 @@
 # Konzept: Rundgang durch die Gartenanlage
 
-Man verlässt die eigene Parzelle, geht den Hauptweg entlang und trifft andere Mitglieder. Gedacht für [Jahr 2, „Der Zweite Vorsitz“](lease-years.md#jahr-2-der-zweite-vorsitz). **Gebaut ist Stufe B mit allen drei Nachbarn.** Die Zahlen stehen unter `PATH` in `src/js/balance.js`, dort gilt der aktuelle Stand. Neu und noch nicht gebaut sind die [weiteren Gärten](#weitere-gärten-in-jahr-3-und-4).
+Man verlässt die eigene Parzelle, geht den Hauptweg entlang und trifft andere Mitglieder. Gedacht für [Jahr 2, „Der Zweite Vorsitz“](lease-years.md#jahr-2-der-zweite-vorsitz). **Gebaut ist Stufe B mit allen drei Nachbarn.** Die Zahlen stehen unter `PATH` in `src/js/balance.ts`, dort gilt der aktuelle Stand. Neu und noch nicht gebaut sind die [weiteren Gärten](#weitere-gärten-in-jahr-3-und-4).
 
 ## Kurz gesagt
 

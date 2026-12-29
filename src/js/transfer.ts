@@ -1,15 +1,22 @@
 /* Spielstand auf ein anderes Gerät mitnehmen: als Datei verpacken, aushändigen, wieder auspacken.
-   Einen Server gibt es nicht. Ob der Inhalt zum Spiel passt, prüft game.js mit denselben Regeln wie beim Laden. */
+   Einen Server gibt es nicht. Ob der Inhalt zum Spiel passt, prüft game.ts mit denselben Regeln wie beim Laden. */
+import type { GameState, Records } from "./types.ts";
+
 const GAME = "parzelle17", FORMAT = 1, MAX_BYTES = 5e6; // so viel fasst der localStorage höchstens
 
+export interface TransferContent { mode: string | null; week: GameState | null; season: GameState | null; records: Records }
+/* Eine eingelesene Datei. Sicher ist nur, dass sie aus diesem Spiel stammt. Die Teile prüft receive() in game.ts */
+export interface TransferFile { mode?: unknown; week?: unknown; season?: unknown; records?: unknown; saved?: unknown }
+const isTransferFile = (d: unknown): d is TransferFile => (d as { game?: unknown } | null)?.game === GAME;
+
 /* content: { mode, week, season, records }, fehlende Teile sind null. Es wandert der ganze Stand mit, neue Felder brauchen hier nichts */
-export const pack = content => JSON.stringify({ game: GAME, format: FORMAT, saved: new Date().toISOString(), ...content });
+export const pack = (content: TransferContent) => JSON.stringify({ game: GAME, format: FORMAT, saved: new Date().toISOString(), ...content });
 
 /* Liefert den Inhalt oder null, wenn es keine Datei aus diesem Spiel ist */
-export async function unpack(file) {
+export async function unpack(file: File): Promise<TransferFile | null> {
   if (file.size > MAX_BYTES) return null;
   try {
-    const d = JSON.parse(await file.text()); if (d?.game !== GAME) return null;
+    const d: unknown = JSON.parse(await file.text()); if (!isTransferFile(d)) return null;
     // Teile des Standes landen als HTML in Dialogen. Echte Stände enthalten keine dieser Zeichen, eine präparierte Datei schon
     return /[<>\\]/.test(JSON.stringify(d)) ? null : d;
   } catch (e) { return null; }
@@ -17,16 +24,16 @@ export async function unpack(file) {
 
 /* Auf dem Handy über „Teilen“, sonst als Download. Endung .txt, weil Chrome .json nicht teilt.
    Liefert "shared", "downloaded" oder null, wenn das Teilen abgebrochen wurde */
-export async function handOver(text, share) {
+export async function handOver(text: string, share: boolean): Promise<"shared" | "downloaded" | null> {
   const now = new Date(), date = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, "0")).join("-");
   const file = new File([text], `${GAME}-${date}.txt`, { type: "text/plain" });
   if (share && navigator.canShare?.({ files: [file] })) {
-    try { await navigator.share({ files: [file] }); return "shared"; } catch (e) { if (e.name === "AbortError") return null; } // sonst herunterladen
+    try { await navigator.share({ files: [file] }); return "shared"; } catch (e) { if ((e as Error).name === "AbortError") return null; } // sonst herunterladen
   }
   download(file); return "downloaded";
 }
 
-export function download(file) {
+export function download(file: File) {
   const a = document.createElement("a"), url = URL.createObjectURL(file);
   a.href = url; a.download = file.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
 }

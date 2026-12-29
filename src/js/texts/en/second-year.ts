@@ -1,6 +1,8 @@
-/* Englische Fassung von ../second-year.js: nur die Texte. Bilder, Bedingungen und Punkte kommen aus der deutschen Datei.
+/* Englische Fassung von ../second-year.ts: nur die Texte. Bilder, Bedingungen und Punkte kommen aus der deutschen Datei.
    Reihenfolge und Länge der Listen müssen genau übereinstimmen. */
-export const SECOND_YEAR_EN = {
+import type { SECOND_YEAR } from "../second-year.ts";
+import type { Translation } from "../../types.ts";
+export const SECOND_YEAR_EN: Translation<typeof SECOND_YEAR> = {
   openings: {
     friendship: `<p class="speech">“Where you are concerned, I am biased. Somebody must keep an eye on me. You.”</p><p>First names remain in force, namely on Tuesdays from 16:00 to 18:00. “On duty, it is Frau Kowalke. Otherwise I become confused and approve something.”</p>`,
     deputy: `<p class="speech">“You have already been appointed. Now comes the part with the work.”</p>`,

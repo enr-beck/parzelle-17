@@ -1,6 +1,8 @@
-/* Englische Fassung von ../season-texts.js: nur die Texte. Bilder, Bedingungen und Punkte kommen aus der deutschen Datei.
+/* Englische Fassung von ../season-texts.ts: nur die Texte. Bilder, Bedingungen und Punkte kommen aus der deutschen Datei.
    Reihenfolge und Länge der Listen müssen genau übereinstimmen. */
-export const SEASON_TEXTS_EN = {
+import type { SEASON_TEXTS } from "../season-texts.ts";
+import type { Translation } from "../../types.ts";
+export const SEASON_TEXTS_EN: Translation<typeof SEASON_TEXTS> = {
   start: `<p>Dear New Member,</p>
 <p>You are hereby assigned Plot 17 for <b>one season of eight weeks</b>. Whatever you plant will stay. So will the hedge. So will the impression you make.</p>
 <p>Every week ends on the <b>evening of Day 7</b> with an inspection by the Chair, Frau Kowalke. It will be verified that:</p>

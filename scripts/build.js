@@ -18,7 +18,7 @@ const LOADER = { ".md": "text" };
 /* dev: lesbar statt verkleinert, Fehlermeldungen zeigen auf die Dateien in src/ */
 function build({ target = DIST, version, dev = false } = {}) {
   const options = { bundle: true, minify: !dev, sourcemap: dev && "inline", charset: "utf8", target: "es2022", loader: LOADER, logLevel: "silent" };
-  const script = esbuild.buildSync({ ...options, entryPoints: [src("js/main.js")], format: "iife", write: false });
+  const script = esbuild.buildSync({ ...options, entryPoints: [src("js/main.ts")], format: "iife", write: false });
   // Schriften liegen in public/ und stehen im CSS mit ihrem Pfad in dist/
   const style = esbuild.buildSync({ ...options, entryPoints: [src("css/style.css")], external: ["fonts/*"], write: false });
 
@@ -28,7 +28,7 @@ function build({ target = DIST, version, dev = false } = {}) {
   fs.writeFileSync(path.join(target, "game.js"), script.outputFiles[0].contents);
   fs.writeFileSync(path.join(target, "style.css"), style.outputFiles[0].contents);
 
-  const all = files(target), sw = fs.readFileSync(src("js/sw.js"), "utf8");
+  const all = files(target), sw = fs.readFileSync(src("js/sw.ts"), "utf8");
   if (!version) { // gleicher Inhalt, gleiche Kennung: Nur echte Änderungen am Spiel melden eine neue Fassung
     const hash = createHash("sha256").update(sw);
     for (const d of all) hash.update(`\0${d}\0`).update(fs.readFileSync(path.join(target, d)));
@@ -36,6 +36,7 @@ function build({ target = DIST, version, dev = false } = {}) {
   }
   const precache = all.filter(d => !d.endsWith(".txt")).map(d => d === "index.html" ? "./" : d);
   fs.writeFileSync(path.join(target, "sw.js"), esbuild.transformSync(sw, {
+    loader: "ts",
     minify: !dev, charset: "utf8", define: { __VERSION__: JSON.stringify(version), __FILES__: JSON.stringify(precache) },
   }).code);
   return { target, version, files: precache.length };

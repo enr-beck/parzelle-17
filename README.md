@@ -40,7 +40,7 @@ Online: **https://enr-beck.github.io/parzelle-17/** (wird bei jedem Push auf `ma
 
 **Auf ein anderes Gerät:** „Gerät wechseln“ auf dem Startbildschirm macht aus Woche, Saison und Aktenordner eine Datei. Auf dem anderen Gerät liest derselbe Knopf sie wieder ein und zeigt vorher, was ersetzt wird. Das hilft auch auf dem iPhone, wo die installierte App ohne den Stand aus Safari beginnt: in Safari „Spielstand mitnehmen“ und „In Dateien sichern“, dann in der App einlesen. Von selbst gleichen sich Geräte nicht ab.
 
-Lokal, mit [Node.js](https://nodejs.org/) ab Version 22:
+Lokal, mit [Node.js](https://nodejs.org/) ab Version 22.18:
 
 ```bash
 npm install     # nur beim ersten Mal
@@ -74,30 +74,32 @@ Spielstand und Aktenordner liegen im localStorage des Browsers. Einzelwoche (`pa
 |---|---|
 | `src/index.html` | Grundgerüst der Seite |
 | `src/css/style.css` | Gestaltung der Oberfläche |
-| `src/js/main.js` | Einstieg, bindet alle übrigen Skripte ein |
+| `src/js/main.ts` | Einstieg, bindet alle übrigen Skripte ein |
 | `src/js/splash.js` | Intro von Soft Cap Games, Kopie aus [soft-cap-brand](https://github.com/enr-beck/soft-cap-brand) mit übersetzten Kommentaren |
-| `src/js/balance.js` | Alle Werte zum Ausbalancieren, auch die Zusatzregeln. Alles zur Saison steht unter `SEASON`, was in späteren Pachtjahren anders ist, unter `SEASON.YEARS` |
-| `src/js/game.js` | Spiellogik, Bedienung, Dialoge |
-| `src/js/language.js` | Wählt die Sprache und stellt die Texte bereit |
-| `src/js/graphics.js` | Vektorgrafik auf Canvas |
-| `src/js/path.js` | Hauptweg: Karte, Gärten und Bilder der Nachbarn. Weitere Gärten lassen sich anhängen |
-| `src/js/minigames.js` | Mini-Games: gemeinsame Bühne, Heckenschnitt und Stempel. Auslöser und Auswertung stehen in `game.js` |
-| `src/js/sound.js` | Geräuschkulisse, Gießkanne und Heckenschere, im Browser erzeugt, ohne Tondateien |
-| `src/js/certificate.js` | Bescheid als Bild: zeichnen, teilen, speichern |
-| `src/js/transfer.js` | Spielstand als Datei verpacken, teilen und wieder auspacken |
-| `src/js/changelog.js` | Liest die beiden Changelogs und merkt sich, was schon gelesen ist |
-| `src/js/news.js` | Ansicht „Was ist neu?“ |
-| `src/js/pwa.js` | Knöpfe „Installieren“ und „Update laden“ |
-| `src/js/sw.js` | Service Worker für das Spielen ohne Netz |
-| `src/js/texts/conversations.js` | Gespräche und Aushänge (Neues immer ans Ende einer Liste) |
-| `src/js/texts/season-texts.js` | Texte der Saison: Szenen, Bescheide, Wochenwechsel, Dekoration, Rückblick und Ausgänge |
-| `src/js/texts/second-year.js` | Texte des zweiten Pachtjahrs: Nachbarn, Entwürfe, Szenen, Fortsetzungsroman und Ausgänge |
-| `src/js/texts/texts.js` | Übrige längere Texte, auch die Kommentare der Begehung |
-| `src/js/texts/ui.js` | Knöpfe, Hinweise, kurze Meldungen, Namen von Gemüse und Dekoration |
+| `src/js/balance.ts` | Alle Werte zum Ausbalancieren, auch die Zusatzregeln. Alles zur Saison steht unter `SEASON`, was in späteren Pachtjahren anders ist, unter `SEASON.YEARS` |
+| `src/js/game.ts` | Spiellogik, Bedienung, Dialoge |
+| `src/js/types.ts` | Zentrale Typen: Spielstand, Aktenordner, Regeln, Daten und Übersetzung |
+| `src/js/language.ts` | Wählt die Sprache und stellt die Texte bereit |
+| `src/js/graphics.ts` | Vektorgrafik auf Canvas |
+| `src/js/path.ts` | Hauptweg: Karte, Gärten und Bilder der Nachbarn. Weitere Gärten lassen sich anhängen |
+| `src/js/minigames.ts` | Mini-Games: gemeinsame Bühne, Heckenschnitt und Stempel. Auslöser und Auswertung stehen in `game.ts` |
+| `src/js/sound.ts` | Geräuschkulisse, Gießkanne und Heckenschere, im Browser erzeugt, ohne Tondateien |
+| `src/js/certificate.ts` | Bescheid als Bild: zeichnen, teilen, speichern |
+| `src/js/transfer.ts` | Spielstand als Datei verpacken, teilen und wieder auspacken |
+| `src/js/changelog.ts` | Liest die beiden Changelogs und merkt sich, was schon gelesen ist |
+| `src/js/news.ts` | Ansicht „Was ist neu?“ |
+| `src/js/pwa.ts` | Knöpfe „Installieren“ und „Update laden“ |
+| `src/js/sw.ts` | Service Worker für das Spielen ohne Netz |
+| `src/js/texts/conversations.ts` | Gespräche und Aushänge (Neues immer ans Ende einer Liste) |
+| `src/js/texts/season-texts.ts` | Texte der Saison: Szenen, Bescheide, Wochenwechsel, Dekoration, Rückblick und Ausgänge |
+| `src/js/texts/second-year.ts` | Texte des zweiten Pachtjahrs: Nachbarn, Entwürfe, Szenen, Fortsetzungsroman und Ausgänge |
+| `src/js/texts/texts.ts` | Übrige längere Texte, auch die Kommentare der Begehung |
+| `src/js/texts/ui.ts` | Knöpfe, Hinweise, kurze Meldungen, Namen von Gemüse und Dekoration |
 | `src/js/texts/en/` | Englische Fassung derselben Dateien, nur die Texte |
 | `public/` | Wird unverändert übernommen: Schriften, Symbole und Manifest der installierten App |
 | `scripts/` | Build (`build.js`), lokaler Server (`serve.js`) und Bilder für dieses README (`screenshots.js`) |
 | `tests/` | Bots, die das Spiel im Browser durchspielen |
+| `tsconfig.json`, `tsconfig.worker.json` | Einstellungen für `npm run typecheck`, die zweite nur für den Service Worker |
 | `CHANGELOG.md`, `CHANGELOG.de.md` | Was sich mit jeder Version für Spieler geändert hat. Der Build bindet beide ins Spiel ein |
 | `CLAUDE.md` | Regeln und Stolperfallen für die Arbeit mit Claude Code, auch ein Wörterbuch der Namen |
 | `planning/backlog.md` | Backlog: geplante Aufgaben, offene Fragen und Vorschläge |
@@ -126,6 +128,7 @@ Die Bilder liegen nicht im Repo. Bei jeder Veröffentlichung spielt `scripts/scr
 ```bash
 npm install
 npx playwright install chromium
+npm run typecheck   # TypeScript prüfen, wenige Sekunden
 npm test
 ```
 

@@ -11,7 +11,7 @@ const PER_PAGE = 10, KEY = "parzelle17.seenVersion";
 
 function loadParser() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "parzelle17-changelog-")), outfile = path.join(dir, "changelog.js");
-  try { esbuild.buildSync({ entryPoints: [path.join(__dirname, "../src/js/changelog.js")], outfile, bundle: true, format: "cjs", loader: LOADER, logLevel: "silent" }); return require(outfile); } finally { fs.rmSync(dir, { recursive: true }); }
+  try { esbuild.buildSync({ entryPoints: [path.join(__dirname, "../src/js/changelog.ts")], outfile, bundle: true, format: "cjs", loader: LOADER, logLevel: "silent" }); return require(outfile); } finally { fs.rmSync(dir, { recursive: true }); }
 }
 const { parseChangelog, entryHtml, isNewer } = loadParser();
 

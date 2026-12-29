@@ -216,7 +216,7 @@ async function guide(page) { // Spielanleitung aus dem laufenden Spiel, nur mit 
   const clock = () => page.evaluate(() => parzelle17.state.clock);
   await press(page, "r"); const before = await clock(), number = await page.locator("#dialog-options button").allTextContents().then(l => l.findIndex(t => t.includes("Spielanleitung")) + 1);
   await press(page, String(number)); const text = (await page.textContent("#dialog-text")).replace(/\u00a0/g, " ");
-  ok("Spielanleitung nennt die Werte aus balance.js", ["7 Tage", "18 Uhr", "1,25 m", "16 der 48", "13 bis 15 Uhr"].every(t => text.includes(t)) && !/\{\w+\}|undefined/.test(text));
+  ok("Spielanleitung nennt die Werte aus balance.ts", ["7 Tage", "18 Uhr", "1,25 m", "16 der 48", "13 bis 15 Uhr"].every(t => text.includes(t)) && !/\{\w+\}|undefined/.test(text));
   await press(page, "ArrowDown"); ok("Pfeiltasten blättern in der Spielanleitung", await page.evaluate(() => document.getElementById("dialog").scrollTop > 0));
   await press(page, "1"); ok("zurück zur Vereinsordnung", (await page.textContent("#dialog-title")).startsWith("Vereinsordnung"));
   ok("Die Uhr steht dabei still", await clock() === before); await press(page, "1"); ok("und weiter im Garten", !await page.evaluate(() => parzelle17.dialogOpen));
