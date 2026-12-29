@@ -152,6 +152,15 @@ export const UI = {
     text: "<p>Die Uhr am Vereinsheim lässt sich verstellen. Frau Kowalke weiß davon und hat es als Wartung verbucht.</p><p>Energie, Wachstum und Regeln bleiben bei jedem Gang gleich. Er gilt für Woche und Saison und lässt sich jederzeit ändern.</p>",
   },
   /* Spielstand auf ein anderes Gerät mitnehmen */
+  legal: { imprint: "Impressum", privacy: "Datenschutz" },
+  /* Umzugsseite an der alten Adresse, siehe move.ts */
+  move: {
+    title: "Umzugsbescheid", text: "Das Spiel hat jetzt eine eigene Adresse. Woche, Saison und Aktenordner ziehen auf Antrag mit um. Der Antrag besteht aus einem Tipp.",
+    go: "Mit Spielstand umziehen", plain: "Zur neuen Adresse", again: "Spielstand noch einmal mitnehmen", movedText: "Sie sind bereits umgezogen. Frau Kowalke hat Ihr altes Türschild trotzdem noch nicht abgenommen.",
+    failed: "Ihr Spielstand ließ sich in diesem Browser nicht mitgeben. Nehmen Sie ihn als Datei mit und lesen Sie ihn an der neuen Adresse unter „Gerät wechseln“ ein.",
+    app: "Haben Sie das Spiel installiert? Dann installieren Sie es an der neuen Adresse bitte noch einmal und entfernen die alte App. Auf dem iPhone nehmen Sie den Spielstand vorher als Datei mit und lesen ihn in der neuen App unter „Gerät wechseln“ ein.",
+    save: "Spielstand als Datei mitnehmen",
+  },
   transfer: {
     button: "Gerät wechseln", title: "Umzug der Akte", locale: "de-DE",
     text: "<p>Ihr Spielstand liegt nur auf diesem Gerät. Für den Umzug wird daraus eine Datei: hier mitnehmen, auf dem anderen Gerät einlesen. Woche, Saison und Aktenordner sind enthalten.</p><p>Danach führt jedes Gerät seine eigene Akte. Frau Kowalke findet, zwei Akten seien besser als eine.</p>",
@@ -159,7 +168,8 @@ export const UI = {
     exportedTitle: "Akte ausgehändigt", downloaded: "<p>Die Datei liegt bei Ihren Downloads. Bringen Sie sie auf das andere Gerät, zum Beispiel per E-Mail.</p>", shared: "<p>Die Datei ist unterwegs.</p>",
     exported: "<p>Öffnen Sie das Spiel auf dem anderen Gerät und wählen Sie dort „Gerät wechseln“ und „Spielstand einlesen“. Hier bleibt alles, wie es ist.</p>", done: "Zur Kenntnis genommen",
     receiveTitle: "Eine Akte trifft ein", inFile: (date: string) => date ? `In der Datei (${date})` : "In der Datei", here: "Bisher auf diesem Gerät", missing: "nicht vorhanden", verdicts: (n: number) => n === 1 ? "1 Bescheid" : `${n} Bescheide`,
-    replace: "Was die Datei enthält, ersetzt den bisherigen Stand auf diesem Gerät. Das lässt sich nicht rückgängig machen.", no: "Nein, alles so lassen", yes: "Ja, Spielstand übernehmen",
+    inLink: "Von der alten Adresse", unknownLink: "<p>Der mitgebrachte Spielstand ist unvollständig. An der alten Adresse liegt er noch, dort lässt er sich noch einmal mitnehmen. Hier wurde nichts verändert.</p>",
+    replace: "Was neu eintrifft, ersetzt den bisherigen Stand auf diesem Gerät. Das lässt sich nicht rückgängig machen.", no: "Nein, alles so lassen", yes: "Ja, Spielstand übernehmen",
     receivedTitle: "Akte übernommen", received: "<p>Vollständig, ungeknickt und ohne Kaffeeflecken. Frau Kowalke hat zweimal nachgesehen.</p>", toGarden: "Zum Garten",
     failedTitle: "Annahme verweigert", unknownFile: "<p>Diese Datei ist kein Spielstand von Parzelle 17, oder sie ist beschädigt. Es wurde nichts verändert.</p>",
     otherVersion: "<p>Der Spielstand stammt aus einer anderen Fassung des Spiels. Laden Sie das Spiel auf beiden Geräten neu und nehmen Sie den Stand dann noch einmal mit. Es wurde nichts verändert.</p>",

@@ -1,5 +1,10 @@
-name: GitHub Pages
+name: Veröffentlichen
 
+# Einrichtung und Bedeutung der Einstellungen: README.md, Abschnitt „Veröffentlichen“. Ohne GAME_HOST nur GitHub Pages.
+#   Variable GAME_HOST         Adresse des Servers
+#   Secret   GAME_SSH_KEY      privater Schlüssel des Benutzers deploy-parzelle
+#   Secret   GAME_KNOWN_HOSTS  Schlüssel des Servers
+#   Variable MOVED             true: GitHub Pages zeigt die Umzugsseite statt des Spiels
 on:
   push:
     branches: [main]
@@ -7,19 +12,14 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -28,12 +28,64 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
+      - run: shellcheck deploy/*.sh
+      - run: npm run test:deploy
       # Baut das Spiel und nimmt daraus die Bilder für das README auf
       - run: npx playwright install --with-deps --only-shell chromium
       - run: npm run screenshots
-      - uses: actions/configure-pages@v6
+      - run: npm run build:move
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: dist
+          path: ${{ vars.MOVED == 'true' && vars.GAME_HOST != '' && 'dist-move' || 'dist' }}
+      - name: Archiv für den Server
+        if: vars.GAME_HOST != ''
+        run: |
+          echo "$GITHUB_SHA" > dist/version.txt
+          tar -czf release.tgz -C dist .
+      - uses: actions/upload-artifact@v7
+        if: vars.GAME_HOST != ''
+        with:
+          name: release
+          path: release.tgz
+          retention-days: 1
+
+  server:
+    if: github.ref == 'refs/heads/main' && vars.GAME_HOST != ''
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+      - name: Hochladen und umschalten
+        env:
+          HOST: deploy-parzelle@${{ vars.GAME_HOST }}
+          SSH_KEY: ${{ secrets.GAME_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.GAME_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          (umask 077 && printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519)
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          archive="incoming/$GITHUB_SHA.tgz"
+          scp -q -o StrictHostKeyChecking=yes release.tgz "$HOST:$archive"
+          ssh -o StrictHostKeyChecking=yes "$HOST" bash -s -- "$GITHUB_SHA" "$archive" < deploy/deploy.sh
+      - name: Von außen prüfen
+        run: test "$(curl -fsS --retry 5 --retry-all-errors --retry-delay 5 https://parzelle-17.softcapgames.com/version.txt)" = "$GITHUB_SHA"
+
+  # Erst nach dem Server, damit die Umzugsseite nie ins Leere führt
+  deploy:
+    if: ${{ !failure() && !cancelled() }}
+    needs: [build, server]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v6
       - id: deployment
         uses: actions/deploy-pages@v5

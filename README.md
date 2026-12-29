@@ -34,7 +34,7 @@ Die Uhr läuft wahlweise üblich, gemächlich (halb so schnell) oder verschärft
 
 Das Spiel gibt es auf Deutsch und Englisch. Beim ersten Aufruf richtet es sich nach der bevorzugten Sprache des Browsers, danach gilt die Wahl auf dem Startbildschirm. Der Spielstand bleibt beim Umschalten erhalten.
 
-Online: **https://enr-beck.github.io/parzelle-17/** (wird bei jedem Push auf `main` aktualisiert)
+Online: **https://parzelle-17.softcapgames.com/** (wird bei jedem Push auf `main` aktualisiert)
 
 **Als App:** In Chrome und Edge auf „Installieren“ oben im Spiel klicken. Auf iPhone und iPad in Safari „Teilen“ und dann „Zum Home-Bildschirm“ wählen. Nach dem ersten Laden läuft das Spiel auch ohne Netz. Gibt es eine neue Version, erscheint der Knopf „Update laden“: Er startet das Spiel neu, der Spielstand bleibt erhalten. Ohne Klick kommt das Update, sobald das Spiel ganz geschlossen war.
 
@@ -79,6 +79,8 @@ Spielstand und Aktenordner liegen im localStorage des Browsers. Einzelwoche (`pa
 | `src/js/balance.ts` | Alle Werte zum Ausbalancieren, auch die Zusatzregeln. Alles zur Saison steht unter `SEASON`, was in späteren Pachtjahren anders ist, unter `SEASON.YEARS` |
 | `src/js/game.ts` | Spiellogik, Bedienung, Dialoge |
 | `src/js/types.ts` | Zentrale Typen: Spielstand, Aktenordner, Regeln, Daten und Übersetzung |
+| `src/js/address.ts` | Adresse des Spiels und die Ankunft von der alten |
+| `src/move.html`, `src/css/move.css`, `src/js/move.ts`, `src/js/move-sw.ts` | Umzugsseite an der alten Adresse samt Ersatz für den Service Worker |
 | `src/js/language.ts` | Wählt die Sprache und stellt die Texte bereit |
 | `src/js/graphics.ts` | Vektorgrafik auf Canvas |
 | `src/js/path.ts` | Hauptweg: Karte, Gärten und Bilder der Nachbarn. Weitere Gärten lassen sich anhängen |
@@ -98,6 +100,7 @@ Spielstand und Aktenordner liegen im localStorage des Browsers. Einzelwoche (`pa
 | `src/js/texts/en/` | Englische Fassung derselben Dateien, nur die Texte |
 | `public/` | Wird unverändert übernommen: Schriften, Symbole und Manifest der installierten App |
 | `scripts/` | Build (`build.js`), lokaler Server (`serve.js`) und Bilder für dieses README (`screenshots.js`) |
+| `deploy/` | Einrichtung des Servers und Veröffentlichung dort |
 | `tests/` | Bots, die das Spiel im Browser durchspielen |
 | `tsconfig.json`, `tsconfig.worker.json` | Einstellungen für `npm run typecheck`, die zweite nur für den Service Worker |
 | `CHANGELOG.md`, `CHANGELOG.de.md` | Was sich mit jeder Version für Spieler geändert hat. Der Build bindet beide ins Spiel ein |
@@ -110,7 +113,7 @@ Ordner, Dateien und alle Namen im Code sind englisch. Deutsch sind die Kommentar
 
 ## Build
 
-`npm run build` erzeugt in `dist/` das fertige Spiel. Der Ordner gehört nicht ins Repo. Beim Push auf `main` baut GitHub ihn selbst und veröffentlicht ihn.
+`npm run build` erzeugt in `dist/` das fertige Spiel. Der Ordner gehört nicht ins Repo. Beim Push auf `main` baut GitHub ihn selbst und veröffentlicht ihn. `npm run build:move` erzeugt in `dist-move/` die Umzugsseite.
 
 - [esbuild](https://esbuild.github.io/) fasst die Skripte zu einer Datei zusammen und verkleinert sie, ebenso das CSS.
 - Neue Skripte brauchen nur ein `import`, neue Dateien in `public/` gar nichts. Die Liste für das Spielen ohne Netz entsteht von selbst.
@@ -122,6 +125,33 @@ Ordner, Dateien und alle Namen im Code sind englisch. Deutsch sind die Kommentar
 Die Bilder liegen nicht im Repo. Bei jeder Veröffentlichung spielt `scripts/screenshots.js` das frisch gebaute Spiel an, nimmt sie neu auf und stellt sie mit dem Spiel online. Sie zeigen deshalb immer die Fassung, die gerade live ist. GitHub kann ein altes Bild noch kurze Zeit zwischenspeichern.
 
 `npm run screenshots` nimmt sie lokal auf, nach `dist/screenshots/`. Das braucht wie die Tests einmalig `npx playwright install chromium`. Klappt die Aufnahme beim Veröffentlichen nicht, bleibt die bisherige Fassung samt Bildern online.
+
+## Veröffentlichen
+
+Das Spiel läuft unter <https://parzelle-17.softcapgames.com/>, hinter dem Caddy von [quadrant-reign](https://github.com/enr-beck/quadrant-reign) auf demselben Server. Die alte Adresse <https://enr-beck.github.io/parzelle-17/> zeigt die Umzugsseite und behält die Bilder für dieses README. Den Spielstand gibt sie im Link mit, in dem Teil hinter dem `#`, den Browser an keinen Server senden.
+
+Einmalig einrichten:
+
+1. **DNS:** `parzelle-17.softcapgames.com` hat einen A-Eintrag mit der Adresse des Servers.
+2. **Server:** Der Schlüssel gehört nur GitHub Actions und darf nur dieses Spiel veröffentlichen.
+
+   ```bash
+   ssh-keygen -t ed25519 -N "" -C parzelle-17-deploy -f deploy_key
+   scp deploy/setup.sh root@<server>:/root/parzelle-setup.sh
+   scp deploy_key.pub root@<server>:/root/parzelle_deploy_key.pub
+   ssh root@<server> bash /root/parzelle-setup.sh /root/parzelle_deploy_key.pub
+   ```
+
+3. **GitHub**, unter Settings → Secrets and variables → Actions:
+
+   | Name | Art | Inhalt |
+   |---|---|---|
+   | `GAME_HOST` | Variable | Adresse des Servers |
+   | `GAME_SSH_KEY` | Secret | Inhalt von `deploy_key`, die Datei danach löschen |
+   | `GAME_KNOWN_HOSTS` | Secret | Ausgabe von `ssh-keyscan -t ed25519 <server>`, vorher den Fingerabdruck mit dem bekannten vergleichen |
+   | `MOVED` | Variable | `true`, sobald das Spiel an der neuen Adresse läuft. Bis dahin bleibt es auch an der alten |
+
+4. Actions → Veröffentlichen → Run workflow, nach jeder Änderung an diesen Einstellungen.
 
 ## Tests
 
@@ -148,6 +178,8 @@ npm test
 | `node tests/changelog.js` | Format und Übereinstimmung der beiden Changelogs, „Was ist neu?“ im Spiel | etwa 30 Sekunden |
 | `node tests/mobile.js` | Handyansicht hochkant und quer, nur mit Tippen und Wischen, dazu schmale Handys ab 320 Pixel Breite | etwa 40 Sekunden |
 | `node tests/sound.js` | Geräuschkulisse je Tageszeit, Mittagsruhe, Chorprobe, Tonknopf | wenige Sekunden |
+| `node tests/move.js` | Umzug von der alten Adresse: Spielstand und Einstellungen kommen mit, installierte Apps finden den Weg | wenige Sekunden |
+| `npm run test:deploy` | Veröffentlichung auf dem Server, mit `CADDY=<Pfad>` auch die Seite in Caddy. Braucht bash und gehört nicht zu `npm test` | wenige Sekunden |
 | `node tests/pwa.js` | Veröffentlichte Dateien vollständig, Start ohne Netz, Wechsel auf eine neue Fassung | wenige Sekunden |
 
 Jedes Skript baut das Spiel vorher frisch. Einzelne Wochen gehen schneller, zum Beispiel `node tests/weeks.js lazy loud`. Screenshots landen in `tests/screenshots/`.
