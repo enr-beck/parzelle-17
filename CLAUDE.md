@@ -88,10 +88,11 @@ Keine automatisch erzeugten Namen wie `claude/project-thread-d8a8sc`, auch wenn 
 
 ## Vorsicht
 
-- **Jeder Push auf `main` geht sofort live** (GitHub Pages). Änderungen immer über einen Pull Request.
+- **Jeder Push auf `main` geht sofort live** (eigener Server und GitHub Pages, siehe README unter „Veröffentlichen“). Änderungen immer über einen Pull Request.
 - **Spielstände nicht nebenbei unbrauchbar machen.** Neue Felder brauchen einen Ersatzwert, wenn sie fehlen. Wer Felder oder Kennungen im gespeicherten Stand umbenennt oder entfernt, erhöht `v` in `newState()` und `load()`. Alte Stände werden nicht übernommen: Der Startbildschirm zeigt dann einen Hinweis (`isIncompatible` in `game.ts`).
 - **Textlisten nur am Ende ergänzen, in beiden Sprachen an derselben Stelle,** nie umsortieren oder kürzen: Spielstand und Aktenordner merken sich Positionen in `conversations.ts`, in den Büchern unter `TEXTS.reading` und in allen Listen mit mehreren Fassungen in `texts.ts` und `season-texts.ts`. Neue Fassungen wählt in `game.ts` `comment()` (Begehung) oder `say()` (sofort) aus.
 - **`sw.js` muss unter derselben Adresse bleiben** und die Nachricht `"uebernehmen"` weiter verstehen. Sonst bekommen installierte Apps keine neue Fassung.
+- **Die alte Adresse bleibt:** `src/js/move-sw.ts` ersetzt dort `sw.js` und muss dieselben Nachrichten verstehen. Neue Einstellungen im localStorage gehören in die Liste in `address.ts`, solange Spieler von dort umziehen.
 - **README-Bilder nie einchecken.** `scripts/screenshots.js` nimmt sie bei jeder Veröffentlichung neu auf. Es setzt den Spielstand direkt: Wer Felder in `state`, Kennungen oder den Startbildschirm umbaut, führt `npm run screenshots` aus und sieht sich die Bilder an. Schlägt es fehl, wird nichts veröffentlicht. Zeigt das Spiel etwas Neues, das ins README gehört, dort eine Aufnahme ergänzen.
 - **`src/js/splash.js` nicht hier ändern.** Es ist die Kopie des Intros aus [soft-cap-brand](https://github.com/enr-beck/soft-cap-brand), Änderungen kommen zuerst dort hinein. Was sich beim Start von selbst öffnet oder auf Eingaben hört, wartet auf `softCapSplash.done` oder prüft `softCapSplash.active`.
 - Neue Skripte nur per `import` einbinden. Die Dateiliste für das Spielen ohne Netz entsteht beim Build von selbst.
