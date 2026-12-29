@@ -36,6 +36,15 @@ export function isNewer(a: string, b: string) {
   return i >= 0 && +x[i]! > +y[i]!;
 }
 
+/* Für softcapgames.com: die neuesten Versionen, unter deren Überschrift in CHANGELOG.md diese Zeile steht, mit Titel und erstem Eintrag.
+   Das Spiel selbst übergeht sie. */
+export const HIGHLIGHT = "<!-- highlight -->";
+export const markedVersions = (markdown: string) => markdown.split(/^(?=## )/m).filter(part => part.startsWith("## ") && part.split(/\r?\n/).includes(HIGHLIGHT)).map(part => part.match(/^## \[([\d.]+)\]/)?.[1]);
+export function highlights(language: Language, count = 3) {
+  const marked = markedVersions(ENGLISH), plain = (entry: string) => entry.replace(/\*\*|`/g, "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1");
+  return versions(language).filter(v => marked.includes(v.version)).slice(0, count).map(({ time, title, groups }) => ({ time, title, text: plain(groups[0]!.entries[0]!) }));
+}
+
 /* Deutsch hat eine eigene Datei, alle anderen Sprachen sehen die englische. Neueste zuerst */
 const parsed: Partial<Record<Language, Version[]>> = {};
 export const versions = (language: Language) => parsed[language] ??= parseChangelog(language === "de" ? GERMAN : ENGLISH);

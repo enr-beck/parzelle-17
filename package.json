@@ -11,6 +11,7 @@
     "build:move": "node scripts/build.js move",
     "typecheck": "tsc && tsc -p tsconfig.worker.json",
     "screenshots": "npm run build && node scripts/screenshots.js",
+    "website": "node scripts/website.js",
     "test:deploy": "node tests/deploy.js",
     "test": "node tests/splash.js && node tests/rules.js && node tests/minigames.js && node tests/incompatible-saves.js && node tests/transfer.js && node tests/texts.js && node tests/language.js && node tests/certificate.js && node tests/changelog.js && node tests/weeks.js && node tests/season.js && node tests/second-year.js && node tests/sound.js && node tests/pwa.js && node tests/move.js && node tests/mobile.js"
   },
