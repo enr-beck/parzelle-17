@@ -33,6 +33,8 @@ jobs:
       # Baut das Spiel und nimmt daraus die Bilder für das README auf
       - run: npx playwright install --with-deps --only-shell chromium
       - run: npm run screenshots
+      # Texte und Bilder für die Seite auf softcapgames.com, die sie sich jede Nacht holt
+      - run: npm run website
       - run: npm run build:move
       - uses: actions/upload-pages-artifact@v5
         with:

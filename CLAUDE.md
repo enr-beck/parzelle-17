@@ -46,6 +46,7 @@ node tests/rules.js                # ein Testskript
 node tests/weeks.js lazy loud      # einzelne Läufe, geht auch bei season.js
 npm run typecheck                  # Typen prüfen, wenige Sekunden
 npm run screenshots                # Bilder für das README, nach dist/screenshots/
+npm run website                    # nach dem Build: Texte und Bilder für softcapgames.com, nach dist/website/
 npm test                           # alles nacheinander, 8 bis 10 Minuten
 ```
 
@@ -84,8 +85,13 @@ Keine automatisch erzeugten Namen wie `claude/project-thread-d8a8sc`, auch wenn 
 - **Überschrift:** `## [0.1.26] - 2026-12-28 14:05 UTC - Kurzer Titel`, mit der Zeit, zu der der Eintrag entsteht (`date -u '+%F %H:%M'`).
 - **Gruppen** in dieser Reihenfolge und nur bei Bedarf: `### Added`, `### Changed`, `### Fixed`, auf Deutsch `### Neu`, `### Geändert`, `### Behoben`. Entferntes gehört zu „Changed“. Beide Dateien haben dieselben Versionen, Zeiten und Gruppen und je Gruppe gleich viele Einträge.
 - **Einträge** sind kurz und für Spieler verständlich, ohne Datei- oder Funktionsnamen, in Ton und Begriffen des Spiels. In der englischen Datei endet jeder mit dem Link zum Pull Request, das Spiel blendet ihn aus.
+- **Höhepunkte:** Große Neuerungen bekommen direkt unter der Überschrift `<!-- highlight -->`, nur in `CHANGELOG.md`: neue Inhalte und Spielmodi, aber keine Behebungen, keine Balance, keine kleinen Annehmlichkeiten und nichts zum Intro. softcapgames.com zeigt die neuesten drei mit Titel und erstem Eintrag, der also für sich verständlich sein muss.
 - **Nichts verraten,** was Spieler erst im Spiel entdecken sollen, zum Beispiel, was hinter dem Zaun liegt.
 - Die Nummer steht nur in den Changelogs. Mit `v` im Spielstand und der Kennung der Fassung aus dem Build hat sie nichts zu tun.
+
+## Seite auf softcapgames.com
+
+Alles, was die Website über das Spiel zeigt, kommt von hier: `scripts/website-texts.js` hat die Texte, `scripts/website.js` nimmt die Bilder auf. Beides geht mit dem Spiel online, und die Website holt es sich jede Nacht. Macht eine Änderung diese Texte falsch oder fügt sie etwas hinzu, das man vor dem Spielen wissen sollte, werden sie im selben Pull Request angepasst, in beiden Sprachen. Zahlen kommen aus `balance.ts`.
 
 ## Vorsicht
 
@@ -94,7 +100,7 @@ Keine automatisch erzeugten Namen wie `claude/project-thread-d8a8sc`, auch wenn 
 - **Textlisten nur am Ende ergänzen, in beiden Sprachen an derselben Stelle,** nie umsortieren oder kürzen: Spielstand und Aktenordner merken sich Positionen in `conversations.ts`, in den Büchern unter `TEXTS.reading` und in allen Listen mit mehreren Fassungen in `texts.ts` und `season-texts.ts`. Neue Fassungen wählt in `game.ts` `comment()` (Begehung) oder `say()` (sofort) aus.
 - **`sw.js` muss unter derselben Adresse bleiben** und die Nachricht `"uebernehmen"` weiter verstehen. Sonst bekommen installierte Apps keine neue Fassung.
 - **Die alte Adresse bleibt:** `src/js/move-sw.ts` ersetzt dort `sw.js` und muss dieselben Nachrichten verstehen. Neue Einstellungen im localStorage gehören in die Liste in `address.ts`, solange Spieler von dort umziehen.
-- **README-Bilder nie einchecken.** `scripts/screenshots.js` nimmt sie bei jeder Veröffentlichung neu auf. Es setzt den Spielstand direkt: Wer Felder in `state`, Kennungen oder den Startbildschirm umbaut, führt `npm run screenshots` aus und sieht sich die Bilder an. Schlägt es fehl, wird nichts veröffentlicht. Zeigt das Spiel etwas Neues, das ins README gehört, dort eine Aufnahme ergänzen.
+- **README-Bilder nie einchecken.** `scripts/screenshots.js` nimmt sie bei jeder Veröffentlichung neu auf. Es setzt den Spielstand direkt: Wer Felder in `state`, Kennungen oder den Startbildschirm umbaut, führt `npm run screenshots` und `npm run website` aus und sieht sich die Bilder an. Schlägt es fehl, wird nichts veröffentlicht. Zeigt das Spiel etwas Neues, das ins README gehört, dort eine Aufnahme ergänzen.
 - **`src/js/splash.js` nicht hier ändern.** Es ist die Kopie des Intros aus [soft-cap-brand](https://github.com/enr-beck/soft-cap-brand), Änderungen kommen zuerst dort hinein. Was sich beim Start von selbst öffnet oder auf Eingaben hört, wartet auf `softCapSplash.done` oder prüft `softCapSplash.active`.
 - Neue Skripte nur per `import` einbinden. Die Dateiliste für das Spielen ohne Netz entsteht beim Build von selbst.
 - Die Handygrenzen (560 px breit, 500 px hoch) stehen in `style.css` und als `COMPACT` in `game.ts`. Beide gemeinsam ändern.

@@ -99,7 +99,7 @@ Spielstand und Aktenordner liegen im localStorage des Browsers. Einzelwoche (`pa
 | `src/js/texts/ui.ts` | Knöpfe, Hinweise, kurze Meldungen, Namen von Gemüse und Dekoration |
 | `src/js/texts/en/` | Englische Fassung derselben Dateien, nur die Texte |
 | `public/` | Wird unverändert übernommen: Schriften, Symbole und Manifest der installierten App |
-| `scripts/` | Build (`build.js`), lokaler Server (`serve.js`) und Bilder für dieses README (`screenshots.js`) |
+| `scripts/` | Build (`build.js`), lokaler Server (`serve.js`), Bilder für dieses README (`screenshots.js`) sowie Texte und Bilder für softcapgames.com (`website.js`, `website-texts.js`). `play.js` spielt das Spiel für beide an |
 | `deploy/` | Einrichtung des Servers und Veröffentlichung dort |
 | `tests/` | Bots, die das Spiel im Browser durchspielen |
 | `tsconfig.json`, `tsconfig.worker.json` | Einstellungen für `npm run typecheck`, die zweite nur für den Service Worker |
@@ -125,6 +125,8 @@ Ordner, Dateien und alle Namen im Code sind englisch. Deutsch sind die Kommentar
 Die Bilder liegen nicht im Repo. Bei jeder Veröffentlichung spielt `scripts/screenshots.js` das frisch gebaute Spiel an, nimmt sie neu auf und stellt sie mit dem Spiel online. Sie zeigen deshalb immer die Fassung, die gerade live ist. GitHub kann ein altes Bild noch kurze Zeit zwischenspeichern.
 
 `npm run screenshots` nimmt sie lokal auf, nach `dist/screenshots/`. Das braucht wie die Tests einmalig `npx playwright install chromium`. Klappt die Aufnahme beim Veröffentlichen nicht, bleibt die bisherige Fassung samt Bildern online.
+
+Genauso entsteht mit `npm run website` nach dem Build der Ordner `dist/website/`: Texte, Bilder und Höhepunkte aus dem Changelog für die Seite auf [softcapgames.com](https://www.softcapgames.com/), die sie sich jede Nacht holt.
 
 ## Veröffentlichen
 

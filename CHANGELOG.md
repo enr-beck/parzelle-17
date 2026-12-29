@@ -59,6 +59,8 @@ Only what players notice is listed here, as the game shows it under “What’s 
 
 ## [0.1.29] - 2026-12-29 01:38 UTC - By eye and by stamp
 
+<!-- highlight -->
+
 ### Added
 - When trimming the hedge, one now keeps the edge straight by eye. Frau Kowalke then applies the spirit level. Twice a week at most, and a steady hand improves her mood. ([#39](https://github.com/enr-beck/parzelle-17/pull/39))
 - Applications wish to be filled in: tick the boxes, place the stamp in its square. A tidy form improves one’s prospects. ([#39](https://github.com/enr-beck/parzelle-17/pull/39))
@@ -75,6 +77,8 @@ Only what players notice is listed here, as the game shows it under “What’s 
 - Before the start screen, Soft Cap Games now raises its cap. It does so once per visit, and any key, click or tap excuses one from the ceremony. ([#36](https://github.com/enr-beck/parzelle-17/pull/36))
 
 ## [0.1.26] - 2026-12-28 23:45 UTC - The second lease year
+
+<!-- highlight -->
 
 ### Added
 - A second lease year of eight weeks. It opens once a first season has ended, unless the plot was lost, and it remembers how that season went. ([#35](https://github.com/enr-beck/parzelle-17/pull/35))
@@ -126,6 +130,8 @@ Only what players notice is listed here, as the game shows it under “What’s 
 - If you succeed, the formal warning becomes a ruling of toleration. In a season this works once at most, and the warning then no longer counts. ([#30](https://github.com/enr-beck/parzelle-17/pull/30))
 
 ## [0.1.18] - 2026-12-28 21:22 UTC - Applications for an exemption
+
+<!-- highlight -->
 
 ### Added
 - In the shed you may apply once a week, for a fee, for an exemption from a rule or an amendment. ([#25](https://github.com/enr-beck/parzelle-17/pull/25))
@@ -179,11 +185,15 @@ Only what players notice is listed here, as the game shows it under “What’s 
 
 ## [0.1.11] - 2026-12-28 19:32 UTC - Now in English
 
+<!-- highlight -->
+
 ### Added
 - The whole game is now available in German and English. On your first visit, the language of the browser decides. ([#16](https://github.com/enr-beck/parzelle-17/pull/16))
 - A button on the start screen changes the language. Your progress is kept. ([#16](https://github.com/enr-beck/parzelle-17/pull/16))
 
 ## [0.1.10] - 2026-12-28 19:30 UTC - The whole season
+
+<!-- highlight -->
 
 ### Added
 - The season can be played to its end: weeks 4 to 8, the Grand Inspection and a review. There are six possible endings. Seasons already under way continue. ([#15](https://github.com/enr-beck/parzelle-17/pull/15))

@@ -13,7 +13,7 @@ function loadParser() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "parzelle17-changelog-")), outfile = path.join(dir, "changelog.js");
   try { esbuild.buildSync({ entryPoints: [path.join(__dirname, "../src/js/changelog.ts")], outfile, bundle: true, format: "cjs", loader: LOADER, logLevel: "silent" }); return require(outfile); } finally { fs.rmSync(dir, { recursive: true }); }
 }
-const { parseChangelog, entryHtml, isNewer } = loadParser();
+const { parseChangelog, entryHtml, isNewer, highlights, markedVersions, HIGHLIGHT } = loadParser();
 
 /* Liefert alles, was an einer Datei nicht stimmt */
 function problems(text, allowed) {
@@ -31,6 +31,7 @@ function problems(text, allowed) {
   if (!headings.length || !headings.at(-1).startsWith("## [0.1.0]")) found.push("beginnt nicht mit 0.1.0");
   for (const part of text.split(/^## /m).slice(1)) {
     const lines = part.split("\n").slice(1).filter(l => l.trim()), groups = lines.filter(l => l.startsWith("### ")).map(l => l.slice(4)), at = `[${part.slice(1, 8)}…`;
+    if (lines[0] === HIGHLIGHT && allowed.includes("Added")) lines.shift(); // nur in der englischen Datei, direkt unter der Überschrift
     const order = groups.map(g => allowed.indexOf(g)); if (!groups.length || order.some((n, i) => n < 0 || (i && n <= order[i - 1]))) found.push(`${at} Gruppen ${groups.join(", ")}`);
     if (lines.some((l, i) => !/^(### |- \S)/.test(l) || (l.startsWith("### ") && !lines[i + 1]?.startsWith("- ")))) found.push(`${at} enthält etwas anderes als Gruppen mit Einträgen`);
   }
@@ -42,6 +43,9 @@ function files() {
   const shape = file => parseChangelog(read(file)).map(v => `${v.version} ${v.time} ${v.groups.map(g => `${g.kind} ${g.entries.length}`).join(", ")}`), en = shape("CHANGELOG.md"), de = shape("CHANGELOG.de.md");
   const different = en.filter((x, i) => x !== de[i]).concat(de.filter((x, i) => x !== en[i])); ok(`Beide Dateien stimmen überein ${different.join(" | ")}`, !different.length);
   ok("Keine Verweise auf Pull Requests in der deutschen Fassung", !/\/pull\//.test(read("CHANGELOG.de.md")));
+
+  const [german, english] = ["de", "en"].map(l => highlights(l)); ok("Höhepunkte für softcapgames.com: höchstens drei, in beiden Sprachen dieselben", english.length > 0 && english.length <= 3 && english.every((h, i) => h.time === german[i].time && h.title !== german[i].title && h.text && german[i].text));
+  ok("Höhepunkte werden nur an der Markierung erkannt", markedVersions(`# Kopf\n${HIGHLIGHT}\n## [0.1.2] - x\n\n${HIGHLIGHT}\n\n### Added\n- A\n## [0.1.1] - x\n- ${HIGHLIGHT}\n`).join() === "0.1.2");
 
   const allowed = FILES["CHANGELOG.md"], entry = (v, time, group = "Added") => `## [${v}] - 2026-12-0${time} 10:00 UTC - Titel\n\n### ${group}\n- Text\n`;
   ok("Prüfung lässt Richtiges durch", !problems(entry("0.2.0", 3) + entry("0.1.1", 2) + entry("0.1.0", 1), allowed).length);
