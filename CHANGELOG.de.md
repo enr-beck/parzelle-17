@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben) und Zahl der Einträge stimmen mit dem Original überein, nur die Verweise auf Pull Requests fehlen. `tests/changelog.js` vergleicht beide.
 
+## [0.1.37] - 2026-12-29 19:37 UTC - Alles in der Reihe
+
+### Geändert
+- Die Knöpfe auf dem Startbildschirm stehen jetzt ordnungsgemäß in der Mitte. Impressum und Datenschutz haben darunter eine eigene Zeile zugeteilt bekommen.
+
 ## [0.1.36] - 2026-12-29 19:21 UTC - Satzung von 1962
 
 ### Neu

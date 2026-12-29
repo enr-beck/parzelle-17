@@ -4,6 +4,11 @@ All notable changes to Parzelle 17. The format follows [Keep a Changelog](https:
 
 Only what players notice is listed here, as the game shows it under “What’s new?”. Every pull request with visible changes gets the next patch version, in the order in which they are merged. Headings have a time in UTC and a title. The German version is [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## [0.1.37] - 2026-12-29 19:37 UTC - Everything in its row
+
+### Changed
+- The buttons on the start screen are now properly centred. The imprint and the privacy notice have been allotted a row of their own beneath them. ([#48](https://github.com/enr-beck/parzelle-17/pull/48))
+
 ## [0.1.36] - 2026-12-29 19:21 UTC - Statutes of 1962
 
 ### Added

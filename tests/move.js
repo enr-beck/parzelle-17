@@ -63,6 +63,16 @@ async function newcomer(browser) {
   const page = await visitor(browser); await page.goto(oldAddress()); await page.waitForURL(ADDRESS); await startScreen(page);
   ok("Ohne Spielstand geht es sofort zur neuen Adresse", await page.locator("#dialog").isHidden());
   ok("Impressum und Datenschutz am Startbildschirm", (await page.locator("#start .legal a").evaluateAll(l => l.map(a => a.href))).join() === "https://www.softcapgames.com/de/imprint/,https://www.softcapgames.com/de/privacy/");
+  for (const [width, height] of [[1280, 800], [1080, 661], [768, 1024], [390, 763], [844, 390]]) {
+    await page.setViewportSize({ width, height });
+    ok(`Startbildschirm ${width} × ${height}: Knöpfe mittig, Impressum und Datenschutz darunter, ohne Scrollen`, await page.evaluate(() => {
+      const start = document.getElementById("start"), legal = document.getElementById("legal").getBoundingClientRect(), rows = {};
+      for (const b of document.querySelectorAll("#start-footer button")) if (b.offsetParent) { const r = b.getBoundingClientRect(); (rows[Math.round(r.top)] ??= []).push(r); }
+      const centered = l => Math.abs((l[0].left + l.at(-1).right) / 2 - start.clientWidth / 2) <= 1;
+      return Object.values(rows).every(l => centered(l) && l.every(r => r.bottom <= legal.top)) && centered([legal]) && start.scrollHeight <= start.clientHeight + 1;
+    }));
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
   await legalLinksOpenOutside(page, "Startbildschirm");
   await page.goto("about:blank"); await page.goto(ADDRESS + "#progress=Unsinn&language=%3Cb%3E&pace=brisk"); await dialogShown(page);
   ok("Beschädigter Link: abgelehnt, Sprache bleibt", await title(page) === "Annahme verweigert" && await item(page, "language") === "de" && await item(page, "week.v2") === null);
