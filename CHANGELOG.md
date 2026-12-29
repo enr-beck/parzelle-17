@@ -4,6 +4,14 @@ All notable changes to Parzelle 17. The format follows [Keep a Changelog](https:
 
 Only what players notice is listed here, as the game shows it under “What’s new?”. Every pull request with visible changes gets the next patch version, in the order in which they are merged. Headings have a time in UTC and a title. The German version is [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## [0.1.31] - 2026-12-29 16:03 UTC - Notice of Relocation
+
+### Added
+- The start screen now displays the imprint and the privacy notice. Order must prevail. ([#45](https://github.com/enr-beck/parzelle-17/pull/45))
+
+### Changed
+- The game is moving to parzelle-17.softcapgames.com. The old address will send your progress along. One application, one tap. ([#45](https://github.com/enr-beck/parzelle-17/pull/45))
+
 ## [0.1.30] - 2026-12-29 03:15 UTC - Dust, as is customary
 
 ### Fixed

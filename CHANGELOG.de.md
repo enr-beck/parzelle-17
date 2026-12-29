@@ -2,6 +2,14 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben) und Zahl der Einträge stimmen mit dem Original überein, nur die Verweise auf Pull Requests fehlen. `tests/changelog.js` vergleicht beide.
 
+## [0.1.31] - 2026-12-29 16:03 UTC - Umzugsbescheid
+
+### Neu
+- Impressum und Datenschutz hängen jetzt am Startbildschirm aus. Ordnung muss sein.
+
+### Geändert
+- Das Spiel zieht um nach parzelle-17.softcapgames.com. Die alte Adresse gibt Ihren Spielstand mit. Ein Antrag, ein Tipp.
+
 ## [0.1.30] - 2026-12-29 03:15 UTC - Staub, wie es sich gehört
 
 ### Behoben
