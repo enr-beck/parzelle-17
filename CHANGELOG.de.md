@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben) und Zahl der Einträge stimmen mit dem Original überein, nur die Verweise auf Pull Requests fehlen. `tests/changelog.js` vergleicht beide.
 
+## [0.1.30] - 2026-12-29 03:15 UTC - Staub, wie es sich gehört
+
+### Behoben
+- Wer im neuen Garten nur auf und ab geht, wirbelt jetzt vom ersten Schritt an Staub auf. Bisher war dafür ein Schritt zur Seite nötig.
+
 ## [0.1.29] - 2026-12-29 01:38 UTC - Mit Augenmaß und Stempel
 
 ### Neu

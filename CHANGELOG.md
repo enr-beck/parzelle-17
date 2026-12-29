@@ -4,6 +4,11 @@ All notable changes to Parzelle 17. The format follows [Keep a Changelog](https:
 
 Only what players notice is listed here, as the game shows it under “What’s new?”. Every pull request with visible changes gets the next patch version, in the order in which they are merged. Headings have a time in UTC and a title. The German version is [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## [0.1.30] - 2026-12-29 03:15 UTC - Dust, as is customary
+
+### Fixed
+- Whoever walks only up or down in a new garden now raises dust from the very first step. Previously this required a step to the side. ([#41](https://github.com/enr-beck/parzelle-17/pull/41))
+
 ## [0.1.29] - 2026-12-29 01:38 UTC - By eye and by stamp
 
 ### Added
