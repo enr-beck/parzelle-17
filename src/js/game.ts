@@ -5,7 +5,8 @@ import { MAP, Draw, type Ctx, type Particle, type Point, type PumpkinLook } from
 import { PATH, DrawPath } from "./path.ts";
 import { createAmbience, soundscape, playCan, playShears, type Ambience } from "./sound.ts";
 import { drawCertificate, toFile, canShare, share, type Certificate, type CertificateRow } from "./certificate.ts";
-import { pack, unpack, handOver, download, type TransferContent, type TransferFile } from "./transfer.ts";
+import { arrived } from "./address.ts";
+import { pack, unpack, fromCode, handOver, download, type TransferContent, type TransferFile } from "./transfer.ts";
 import { unread, markRead } from "./changelog.ts";
 import { newsPages, newsHtml } from "./news.ts";
 import { createStage, hedgeGame, rootGame, scaleGame, stampGame, gradeOf, type GameModel, type Stage } from "./minigames.ts";
@@ -835,7 +836,7 @@ function showStart() {
   }));
   const toggle = makeButton(languageButton, ""); toggle.id = "language"; toggle.lang = otherLanguage;
   const whatsNew = makeButton(newsButton, ""); whatsNew.id = "news"; if (count) { const n = document.createElement("b"); n.textContent = String(count); whatsNew.append(" ", n); whatsNew.setAttribute("aria-label", `${UI.news.button} ${UI.news.unread(count)}`); }
-  $("start-footer").replaceChildren(makeButton(guideButton, ""), whatsNew, makeButton(recordsButton, ""), makeButton(paceButton, ""), makeButton(transferButton, ""), toggle, $("app")); // „Installieren“ und „Update laden“ gehören auch hierher
+  $("start-footer").replaceChildren(makeButton(guideButton, ""), whatsNew, makeButton(recordsButton, ""), makeButton(paceButton, ""), makeButton(transferButton, ""), toggle, $("app"), $("legal")); // „Installieren“ und „Update laden“ gehören auch hierher
   $("dialog").hidden = true; $("start").hidden = false; $("start").scrollTop = 0; $("start").inert = false; startShown = true; document.body.classList.add("start"); resize();
   if (!TOUCH.matches) $("start-" + (mode === "season" ? "season" : "week")).querySelector<HTMLElement>(".primary")!.focus({ preventScroll: true });
 }
@@ -855,22 +856,23 @@ function transfer() {
   dialog({ title: T.title, text: T.text, options }); return options;
 }
 $("save-file").onchange = async () => { const file = $("save-file").files![0], d = file && await unpack(file); if (file && startShown) receive(d as TransferFile | null); };
-const transferFailed = (text: string) => dialog({ title: UI.transfer.failedTitle, text, options: [{ t: UI.back, f: transfer }] });
+const transferFailed = (text: string, back: () => void = transfer) => dialog({ title: UI.transfer.failedTitle, text, options: [{ t: UI.back, f: back }] });
 function readRecords(a: unknown): Records | null { return isRecords(a) ? { ...emptyRecords(), ...a } : null; }
 const fitsRecords = (r: Records) => [...r.weeks, ...r.season.weeks].every(x => TEXTS.outcomes[x.outcome] && Array.isArray(x.rules));
 const contentList = (c: Pick<TransferContent, "week" | "season"> & { records: Records | null }) => `<ul class="situation">${[[UI.start.week, c.week && weekStatus(c.week)], [UI.start.season, c.season && seasonStatus(c.season)], [UI.records.button, c.records && UI.transfer.verdicts(c.records.weeks.length + c.records.season.weeks.length)]]
   .map(([name, t]) => `<li><b>${name}:</b> ${t || UI.transfer.missing}</li>`).join("")}</ul>`;
-function receive(d: TransferFile | null) { // erst prüfen und zeigen, was ersetzt wird, dann übernehmen
-  const T = UI.transfer; if (!d) return transferFailed(T.unknownFile);
+function receive(d: TransferFile | null, link = false) { // link: kommt von der alten Adresse mit, sonst aus einer Datei; erst prüfen und zeigen, was ersetzt wird, dann übernehmen
+  const T = UI.transfer, back = link ? showStart : transfer; if (!d) return transferFailed(link ? T.unknownLink : T.unknownFile, back);
   const part = (key: string, x: unknown) => x ? load(key, JSON.stringify(x)) : null, here = { week: load(), season: load(SEASON_KEY), records };
   let file: Content, inFile; try {
     file = { mode: d.mode, week: part(WEEK_KEY, d.week), season: part(SEASON_KEY, d.season), records: readRecords(d.records) };
-    if ((d.week && !file.week) || (d.season && !file.season) || !file.records || !fitsRecords(file.records)) return transferFailed(T.otherVersion);
+    if ((d.week && !file.week) || (d.season && !file.season) || !file.records || !fitsRecords(file.records)) return transferFailed(T.otherVersion, back);
     inFile = contentList(file);
-  } catch (e) { return transferFailed(T.otherVersion); }
+  } catch (e) { return transferFailed(T.otherVersion, back); }
   const saved = new Date(d.saved as string), empty = !here.week && !here.season && !records.weeks.length && !records.season.weeks.length;
-  const no = { t: T.no, f: transfer }, yes = { t: T.yes, f: () => takeOver(file as Content & { records: Records }) };
-  dialog({ title: T.receiveTitle, text: `<h3>${T.inFile(isNaN(+saved) ? "" : saved.toLocaleString(T.locale, { dateStyle: "medium", timeStyle: "short" }))}</h3>${inFile}${empty ? "" : `<h3>${T.here}</h3>${contentList(here)}<p>${T.replace}</p>`}`, options: empty ? [yes, no] : [no, yes] });
+  if (link && empty) return takeOver(file as Content & { records: Records }); // hier geht nichts verloren
+  const no = { t: T.no, f: back }, yes = { t: T.yes, f: () => takeOver(file as Content & { records: Records }) };
+  dialog({ title: T.receiveTitle, text: `<h3>${link ? T.inLink : T.inFile(isNaN(+saved) ? "" : saved.toLocaleString(T.locale, { dateStyle: "medium", timeStyle: "short" }))}</h3>${inFile}${empty ? "" : `<h3>${T.here}</h3>${contentList(here)}<p>${T.replace}</p>`}`, options: empty ? [yes, no] : [no, yes] });
 }
 function takeOver(file: Content & { records: Records }) { // was die Datei nicht enthält, bleibt auf diesem Gerät, wie es ist
   const T = UI.transfer, entries = ([[WEEK_KEY, file.week], [SEASON_KEY, file.season], [RECORDS_KEY, file.records]] as const).filter(([, x]) => x), recordsBefore = records; let before: (readonly [key: string, saved: string | null])[] = [];
@@ -1516,6 +1518,7 @@ new ResizeObserver(resize).observe($("stage")); resize();
 if (oldState && oldState.phase !== "ended" && !records.started) { records.started = 1; saveRecords(); }
 if (oldState?.phase === "ended") { state = oldState; updateCrops(); fileWeek(); } // falls das Spiel vor dem Abheften geschlossen wurde
 document.body.classList.remove("loading"); showStart();
+if (arrived) Promise.all([fromCode(arrived), softCapSplash.done]).then(([d]) => { if (startShown) receive(d, true); });
 setInterval(save, 5000); requestAnimationFrame(frame);
 
 // Für Tests und Ausbalancieren in der Browserkonsole

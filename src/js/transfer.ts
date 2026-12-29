@@ -14,11 +14,28 @@ export const pack = (content: TransferContent) => JSON.stringify({ game: GAME, f
 
 /* Liefert den Inhalt oder null, wenn es keine Datei aus diesem Spiel ist */
 export async function unpack(file: File): Promise<TransferFile | null> {
-  if (file.size > MAX_BYTES) return null;
+  return file.size > MAX_BYTES ? null : parse(await file.text());
+}
+function parse(text: string): TransferFile | null {
   try {
-    const d: unknown = JSON.parse(await file.text()); if (!isTransferFile(d)) return null;
+    const d: unknown = JSON.parse(text); if (!isTransferFile(d)) return null;
     // Teile des Standes landen als HTML in Dialogen. Echte Stände enthalten keine dieser Zeichen, eine präparierte Datei schon
     return /[<>\\]/.test(JSON.stringify(d)) ? null : d;
+  } catch (e) { return null; }
+}
+
+/* Derselbe Inhalt, klein genug für einen Link: Umzug von der alten Adresse (move.ts) */
+export async function toCode(text: string) {
+  const bytes = new Uint8Array(await new Response(new Blob([text]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer());
+  let s = ""; for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s);
+}
+export async function fromCode(code: string): Promise<TransferFile | null> {
+  try {
+    const bytes = Uint8Array.from(atob(code), c => c.charCodeAt(0)), reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate")).getReader();
+    const decoder = new TextDecoder(); let text = "", size = 0;
+    for (let r = await reader.read(); !r.done; r = await reader.read()) { if ((size += r.value.length) > MAX_BYTES) return null; text += decoder.decode(r.value, { stream: true }); }
+    return parse(text);
   } catch (e) { return null; }
 }
 

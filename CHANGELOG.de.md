@@ -2,13 +2,21 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben) und Zahl der Einträge stimmen mit dem Original überein, nur die Verweise auf Pull Requests fehlen. `tests/changelog.js` vergleicht beide.
 
-## [0.1.31] - 2026-12-29 04:23 UTC - Wurzeln und Gewichte
+## [0.1.32] - 2026-12-29 16:09 UTC - Wurzeln und Gewichte
 
 ### Neu
 - Beim Hacken sitzt ab und zu ein Löwenzahn fest. Wer mit Gefühl zieht, bekommt die ganze Wurzel heraus, und der Kompost hat etwas davon. Höchstens zweimal je Woche.
 - Reißt er ab, steht er am nächsten Tag mit Verstärkung wieder da. Sie sieht nur zu.
 - Die Vereinswaage hat sich wiedergefunden. Wer genug Vertrauen genießt, darf sie ab Tag 4 einmal je Woche benutzen. Was gewogen wird, ist vertraulich.
 - Alles davon lässt sich überspringen, und nichts davon kann schaden.
+
+## [0.1.31] - 2026-12-29 16:03 UTC - Umzugsbescheid
+
+### Neu
+- Impressum und Datenschutz hängen jetzt am Startbildschirm aus. Ordnung muss sein.
+
+### Geändert
+- Das Spiel zieht um nach parzelle-17.softcapgames.com. Die alte Adresse gibt Ihren Spielstand mit. Ein Antrag, ein Tipp.
 
 ## [0.1.30] - 2026-12-29 03:15 UTC - Staub, wie es sich gehört
 

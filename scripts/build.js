@@ -5,7 +5,7 @@
 const fs = require("fs"), path = require("path"), { createHash } = require("crypto");
 const esbuild = require("esbuild");
 
-const ROOT = path.join(__dirname, ".."), DIST = path.join(ROOT, "dist");
+const ROOT = path.join(__dirname, ".."), DIST = path.join(ROOT, "dist"), MOVE = path.join(ROOT, "dist-move");
 const src = p => path.join(ROOT, "src", p);
 
 /* Alle Dateien eines Ordners als Pfade mit /, sortiert, damit die Fassung überall gleich ausfällt */
@@ -42,8 +42,22 @@ function build({ target = DIST, version, dev = false } = {}) {
   return { target, version, files: precache.length };
 }
 
-module.exports = { build, DIST, LOADER };
-if (require.main === module) {
+/* Umzugsseite für die alte Adresse. Die Bilder für das README bleiben dort, falls sie schon aufgenommen sind */
+function buildMove({ target = MOVE } = {}) {
+  const options = { bundle: true, minify: true, charset: "utf8", target: "es2022", loader: LOADER, logLevel: "silent" };
+  fs.rmSync(target, { recursive: true, force: true });
+  fs.cpSync(path.join(ROOT, "public"), target, { recursive: true });
+  fs.copyFileSync(src("move.html"), path.join(target, "index.html"));
+  esbuild.buildSync({ ...options, entryPoints: [src("js/move.ts")], format: "iife", outfile: path.join(target, "move.js") });
+  esbuild.buildSync({ ...options, entryPoints: [src("css/move.css")], external: ["fonts/*"], outfile: path.join(target, "move.css") });
+  esbuild.buildSync({ ...options, entryPoints: [src("js/move-sw.ts")], format: "iife", outfile: path.join(target, "sw.js") });
+  const screenshots = path.join(DIST, "screenshots"); if (fs.existsSync(screenshots)) fs.cpSync(screenshots, path.join(target, "screenshots"), { recursive: true });
+  return { target };
+}
+
+module.exports = { build, buildMove, DIST, LOADER };
+if (require.main === module && process.argv[2] === "move") { buildMove(); console.log("dist-move/ gebaut: Umzugsseite für die alte Adresse"); }
+else if (require.main === module) {
   const { version, files } = build();
   console.log(`dist/ gebaut: Fassung ${version}, ${files} Dateien offline verfügbar`);
 }

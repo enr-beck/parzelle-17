@@ -19,5 +19,5 @@
     "noEmit": true
   },
   "include": ["src/js"],
-  "exclude": ["src/js/sw.ts"]
+  "exclude": ["src/js/sw.ts", "src/js/move-sw.ts"]
 }
