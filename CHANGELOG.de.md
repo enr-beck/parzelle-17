@@ -2,6 +2,14 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben) und Zahl der Einträge stimmen mit dem Original überein, nur die Verweise auf Pull Requests fehlen. `tests/changelog.js` vergleicht beide.
 
+## [0.1.31] - 2026-12-29 04:24 UTC - Satzung von 1962
+
+### Neu
+- Vor einer einzelnen Woche wählen Sie jetzt den Umfang der Nachträge: Schonfrist ohne Nachtrag, die üblichen zwei oder die Satzung von 1962 mit vier.
+
+### Geändert
+- In der Einzelwoche wächst die Hecke zügiger und verlangt etwa drei Schnitte statt zwei. In der Saison bleibt sie bei ihrem alten Tempo.
+
 ## [0.1.30] - 2026-12-29 03:15 UTC - Staub, wie es sich gehört
 
 ### Behoben
