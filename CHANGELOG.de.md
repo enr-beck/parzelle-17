@@ -2,7 +2,7 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben) und Zahl der Einträge stimmen mit dem Original überein, nur die Verweise auf Pull Requests fehlen. `tests/changelog.js` vergleicht beide.
 
-## [0.1.31] - 2026-12-29 04:09 UTC - Wurzeln und Gewichte
+## [0.1.31] - 2026-12-29 04:23 UTC - Wurzeln und Gewichte
 
 ### Neu
 - Beim Hacken sitzt ab und zu ein Löwenzahn fest. Wer mit Gefühl zieht, bekommt die ganze Wurzel heraus, und der Kompost hat etwas davon. Höchstens zweimal je Woche.

@@ -4,13 +4,13 @@ All notable changes to Parzelle 17. The format follows [Keep a Changelog](https:
 
 Only what players notice is listed here, as the game shows it under “What’s new?”. Every pull request with visible changes gets the next patch version, in the order in which they are merged. Headings have a time in UTC and a title. The German version is [CHANGELOG.de.md](CHANGELOG.de.md).
 
-## [0.1.31] - 2026-12-29 04:09 UTC - Roots and weights
+## [0.1.31] - 2026-12-29 04:23 UTC - Roots and weights
 
 ### Added
-- Now and then a dandelion declines to leave when hoeing. Pull with feeling and the whole root comes out, to the benefit of the compost. Twice a week at most. ([#PRNUM](https://github.com/enr-beck/parzelle-17/pull/PRNUM))
-- Should it snap, it returns the next day with reinforcements. They merely watch. ([#PRNUM](https://github.com/enr-beck/parzelle-17/pull/PRNUM))
-- The association’s scales have turned up again. Whoever has earned sufficient trust may use them once a week from Day 4. What is weighed is a confidential matter. ([#PRNUM](https://github.com/enr-beck/parzelle-17/pull/PRNUM))
-- All of this may be skipped, and none of it can do any harm. ([#PRNUM](https://github.com/enr-beck/parzelle-17/pull/PRNUM))
+- Now and then a dandelion declines to leave when hoeing. Pull with feeling and the whole root comes out, to the benefit of the compost. Twice a week at most. ([#42](https://github.com/enr-beck/parzelle-17/pull/42))
+- Should it snap, it returns the next day with reinforcements. They merely watch. ([#42](https://github.com/enr-beck/parzelle-17/pull/42))
+- The association’s scales have turned up again. Whoever has earned sufficient trust may use them once a week from Day 4. What is weighed is a confidential matter. ([#42](https://github.com/enr-beck/parzelle-17/pull/42))
+- All of this may be skipped, and none of it can do any harm. ([#42](https://github.com/enr-beck/parzelle-17/pull/42))
 
 ## [0.1.30] - 2026-12-29 03:15 UTC - Dust, as is customary
 
