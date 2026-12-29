@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben) und Zahl der Einträge stimmen mit dem Original überein, nur die Verweise auf Pull Requests fehlen. `tests/changelog.js` vergleicht beide.
 
+## [0.1.33] - 2026-12-29 17:13 UTC - Knöpfe in Ordnung
+
+### Geändert
+- Die Knöpfe auf der Mütze im Intro sitzen jetzt vorschriftsmäßig: Gelb oben, Rot rechts, Grün unten, Blau links.
+
 ## [0.1.32] - 2026-12-29 16:29 UTC - Aushänge gehören nach draußen
 
 ### Behoben
