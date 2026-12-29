@@ -13,7 +13,6 @@ Woran man es merkt: Der Aktenordner (Taste F) zeigt begonnene und abgeschlossene
 ## Geplant
 
 - **Mit Menschen testen** (kein Code). Drei bis fünf Leute ohne Erklärung spielen lassen. Kommt der Humor an? Wird die Bedienung verstanden? Wie lange dauert eine Woche wirklich?
-- **Hecke schwieriger machen** (klein). In der Einzelwoche genügen zwei Schnitte. Vorschlag: `HEDGE_GROWTH` in `src/js/balance.ts` von 4 auf 6 erhöhen. Dann braucht es drei Schnitte (1,51 m ohne Schnitt, 1,21 m mit drei), und der Mindestsichtschutz bleibt erreichbar. Der Wert gilt auch in der Saison. Die Wochen 1 bis 3 galten dort schon als „relativ schwer“, deshalb vielleicht nur für die Einzelwoche.
 
 ## Zu klären
 
@@ -27,10 +26,6 @@ Woran man es merkt: Der Aktenordner (Taste F) zeigt begonnene und abgeschlossene
 ## Vorschläge
 
 Noch nicht entschieden.
-
-### Kleinere Ergänzungen
-
-8. **Einzelwoche mit mehr oder weniger Nachträgen** (klein). Die verschärfte Uhr gibt es schon. Zusätzlich vor Beginn wählbar: „Schonfrist“ ohne Nachtrag, „üblich“ mit zwei, „Satzung von 1962“ mit vier. Ob sich immer vier zugleich erfüllen lassen, muss vorher geprüft werden. Gibt Geübten einen Grund für weitere Wochen.
 
 ### Mini-Games
 
@@ -81,12 +76,14 @@ An ein bis zwei Tagen je Woche gilt der Aushang wirklich, in beiden Modi. Werte 
 
 - **Fünf Wirkungen:** Regen, offene Pforte, Chorprobe, mehr Kompost, Hitze. Regen und Hitze haben auch einen Nachteil.
 - **Klartext dazu:** Unter dem Aushang und unter „Ordnung“ steht, was gilt. Der Witz allein genügt nicht.
-- **Alles bleibt schaffbar:** Auch mit Regen reichen zwei Heckenschnitte, und Regen zählt nicht als Gießen außerhalb der Wasserzeiten.
+- **Alles bleibt schaffbar:** Auch mit Regen reichen drei Heckenschnitte in der Einzelwoche und zwei in der Saison, und Regen zählt nicht als Gießen außerhalb der Wasserzeiten.
 
 ### Nachträge
 
-Dreizehn gibt es, Werte unter `EXTRA_RULES` in `src/js/balance.ts`. Alle dreizehn lassen sich zugleich erfüllen, `node tests/season.js amendments` prüft das.
+Dreizehn gibt es, Werte unter `EXTRA_RULES` in `src/js/balance.ts`. Alle dreizehn lassen sich zugleich erfüllen, `node tests/season.js amendments` prüft das. Auch Startgeld und Energie einer Einzelwoche reichen dafür, das spielt `node tests/weeks.js allAmendments` durch.
 
+- **Zahl in der Einzelwoche:** vor Beginn wählbar zwischen „Schonfrist“ (keiner), „üblich“ (zwei) und „Satzung von 1962“ (vier), Werte unter `EXTRA_RULES_PER_WEEK`. Die Wahl gilt für das Gerät und wird beim nächsten Mal vorgeschlagen. Umwählen würfelt nicht neu. Die Saison bleibt bei ihrem eigenen Ablauf.
+- **Hecke:** wächst in der Einzelwoche 6 cm je Nacht und braucht drei Schnitte, bei Hitze genügen zwei. In der Saison bleibt es bei 4 cm (`SEASON.HEDGE_GROWTH`), weil die Wochen 1 bis 3 dort schon als „relativ schwer“ galten.
 - **Symmetriegebot:** Links und rechts zählt die Sorte, nicht die Größe. Damit eine falsche Aussaat keine Sackgasse ist, lässt sich dann auch in der Einzelwoche umgraben.
 - **Grußpflicht:** ein beantwortetes Gespräch an allen sieben Tagen. Die Laube erinnert vor dem Schlafen daran.
 - **Feierabendgebot:** Ab 18 Uhr zählt jeder Handgriff mit Werkzeug, einer wird hingenommen. Ernten und Dekorieren bleiben erlaubt.

@@ -55,7 +55,7 @@ class Bot {
   }
   /* Durch die Begehung bis zum Bescheid; „objection“ wird in der Anhörung gewählt */
   async untilVerdict(objection) {
-    for (let i = 0; i < 18; i++) {
+    for (let i = 0; i < 30; i++) {
       await dialogShown(this.page); await this.wait(200);
       const s = await this.state(); if (s.phase === "ended") { await image(this.page, this.name + "_end"); return s.outcome; }
       const present = objection && (await this.page.textContent("#dialog-options")).includes(objection);
@@ -68,14 +68,14 @@ class Bot {
 const isPlanted = s => s.fields.filter(f => f.crop || f.harvested).length;
 const nearQuiet = s => s.clock >= 770 && s.clock < 900;
 
-/* Sorgfältig, nur Tastatur: 16 Felder, zwei Heckenschnitte, kein Lärm */
+/* Sorgfältig, nur Tastatur: 16 Felder, drei Heckenschnitte, kein Lärm */
 async function exemplary(b) {
   await b.begin();
   // Brombeeren liegen jede Partie anders: 16 Felder ohne sie wählen, sonst reicht die Energie nicht sicher
   const plan = (await b.state()).fields.map((f, i) => f.soil === "wild" ? i : -1).filter(i => i >= 0).slice(0, 16);
   const crop = i => plan.indexOf(i) < 8 ? "radish" : "lettuce";
   for (let day = 1; day <= 7; day++) {
-    let s; await b.speech(); if (day === 3 || day === 6) await b.cutHedge();
+    let s; await b.speech(); if (day === 3 || day === 5 || day === 6) await b.cutHedge();
     for (const i of plan) { const f = (await b.state()).fields[i]; if (f.crop && f.growth >= RIPE_DAYS[f.crop]) { await b.toField(i); await b.press("e"); } }
     for (const i of plan) { s = await b.state(); if (s.energy < 1) break; if (s.fields[i].crop && !s.fields[i].wet) { await b.toField(i); await b.press("2"); await b.press("e"); } }
     s = await b.state();
@@ -112,7 +112,7 @@ async function tolerated(b) {
       if ((await b.state()).disturbances !== 1) throw Error("Lärm in der Mittagsruhe wurde nicht gezählt");
       await image(b.page, "noise");
     }
-    if (day === 5) await b.cutHedge(2);
+    if (day === 5) await b.cutHedge(3);
     if (day < 7) await b.sleep();
   }
   return b.inspection();
@@ -146,7 +146,7 @@ async function pumpkin(b, kind, hedge, extraRules) {
     }
     if (hedge && day === 6) {
       await p.click('#tools>button:has-text("Heckenschere")');
-      for (let k = 0; k < 2; k++) { const h = (await b.state()).hedge; await click(p, 500, 70); await p.waitForFunction(x => parzelle17.state.hedge < x, h); await b.wait(400); }
+      for (let k = 0; k < 3; k++) { const h = (await b.state()).hedge; await click(p, 500, 70); await p.waitForFunction(x => parzelle17.state.hedge < x, h); await b.wait(400); }
     }
     await hut(); if (day < 7) { await b.option("Schlafen"); await b.wait(900); await b.option(); } else await b.option("Begehung");
   }
@@ -157,13 +157,34 @@ async function newAmendments(b) {
   await b.begin(["symmetry", "greeting", "afterHours"]); const s0 = await b.state(), hits = i => s0.fields[i].soil === "thorns" ? 2 : 1, twin = i => i + 7 - 2 * (i % 8);
   const pairs = s0.fields.map((_, i) => i).filter(i => i % 8 < 4).sort((x, y) => hits(x) + hits(twin(x)) - hits(y) - hits(twin(y))).slice(0, 8), plan = pairs.flatMap(i => [i, twin(i)]), watered = plan.slice(0, 4);
   for (let day = 1; day <= 7; day++) {
-    let s; await b.speech(); if (day === 4 || day === 6) await b.cutHedge();
+    let s; await b.speech(); if (day === 3 || day === 4 || day === 6) await b.cutHedge();
     if (day <= 2) for (const i of watered) if ((await b.state()).fields[i].crop) { await b.toField(i); await b.press("2"); await b.press("e"); } // die vier ersten bringen das Geld für den Rest
     if (day === 3) { for (const i of watered) { await b.toField(i); await b.press("e"); } await b.enterHut(); await b.option("verkaufen"); await b.option("verkaufen"); await b.wait(150); await b.option("hinaus"); }
     for (const i of plan) {
       for (let k = 0; k < 3; k++) { s = await b.state(); if (s.energy < 1 || s.fields[i].soil === "tilled" || nearQuiet(s) || s.clock > 1060) break; await b.toField(i); await b.press("1"); await b.press("e"); }
       s = await b.state(); if (s.fields[i].soil !== "tilled" || s.fields[i].crop || s.fields[i].harvested || s.energy < 1 || s.money < 1 || s.clock > 1060) continue;
       await b.toField(i); if (s.tool !== "seed") await b.press("3"); await b.press("e"); if (day === 1 && watered.includes(i)) { await b.press("2"); await b.press("e"); }
+    }
+    if (day < 7) await b.sleep();
+  }
+  return b.inspection();
+}
+/* Alle dreizehn Nachträge zugleich, in einer einzigen Woche mit Startgeld und üblicher Energie. Gelingt das, gelingt auch jede Auswahl von vieren.
+   Die Reihen 1 bis 3 tragen Radieschen, Reihe 4 Tomaten als Abstand, die Reihen 5 und 6 Salat, alles spiegelbildlich und am Zaun entlang */
+async function allAmendments(b) {
+  await b.begin(await b.page.evaluate(() => Object.keys(BALANCE.EXTRA_RULES)));
+  const sale = [0, 7, 1, 6], basket = sale.map(i => i + 8), plan = [...sale, ...basket, 16, 23, 24, 31, 32, 39, 40, 47], crop = i => i < 24 ? "radish" : i < 32 ? "tomato" : "lettuce";
+  const isMorning = s => s.clock < 760, water = async i => { await b.toField(i); await b.press("2"); await b.press("e"); };
+  for (let day = 1; day <= 7; day++) {
+    let s; await b.speech(); if (day === 3 || day === 4 || day === 6) await b.cutHedge();
+    for (const i of [...sale, ...basket]) { s = await b.state(); const f = s.fields[i]; if (f.crop && !f.wet && f.growth < 2 && s.energy && isMorning(s)) await water(i); }
+    if (day !== 4) for (const i of [...sale, ...basket]) { const f = (await b.state()).fields[i]; if (f.crop && f.growth >= 2) { await b.toField(i); await b.press("e"); } } // donnerstags nichts Rotes
+    s = await b.state(); if (s.money < 12 && s.stock.radish && sale.every(i => s.fields[i].harvested) && basket.every(i => !s.fields[i].harvested)) { await b.enterHut(); await b.option("verkaufen"); await b.option("verkaufen"); await b.wait(150); await b.option("hinaus"); }
+    for (const i of plan) {
+      for (let k = 0; k < 2; k++) { s = await b.state(); if (s.energy < 1 || s.fields[i].soil === "tilled" || nearQuiet(s) || s.clock > 1040) break; await b.toField(i); await b.press("1"); await b.press("e"); }
+      s = await b.state(); if (s.fields[i].soil !== "tilled" || s.fields[i].crop || s.fields[i].harvested || s.energy < 1 || s.clock > 1040 || s.money < { radish: 1, lettuce: 2, tomato: 3 }[crop(i)]) continue;
+      await b.toField(i); if (s.tool !== "seed") await b.press("3"); while ((await b.state()).selectedCrop !== crop(i)) await b.press("3");
+      await b.press("e"); s = await b.state(); if (i < 16 && s.energy && isMorning(s)) await water(i);
     }
     if (day < 7) await b.sleep();
   }
@@ -202,6 +223,7 @@ const RUNS = {
   pumpkinLate: [b => pumpkin(b, "late", false), "standoff"],
   withAmendments: [b => pumpkin(b, "friend", true, ["cash", "privacy"]), "pumpkinGodparent"],
   newAmendments: [newAmendments, "exemplary"],
+  allAmendments: [allAmendments, "exemplary"],
   gifts: [gifts, "zwei, dann gesperrt"],
   clock: [clock, "spielt an Tag 2 weiter"],
 };

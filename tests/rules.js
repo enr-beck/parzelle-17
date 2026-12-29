@@ -168,7 +168,7 @@ async function noticeEffects(page) {
   const hoe = async time => { await page.evaluate(m => { const s = parzelle17.state; s.clock = m; s.fields[30].soil = "wild"; s.x = 640; s.y = 380; }, time); await press(page, "1"); await press(page, "e"); await page.waitForTimeout(300); return (await state()).disturbances; };
 
   let t = await wake("rain"), s = await state();
-  ok("Regen gießt alle gehackten Felder, die Hecke wächst schneller", t.includes("Regen, genehmigt") && t.includes("7 statt 4 cm") && s.hedge === 107 && s.fields.every((f, i) => !!f.wet === (i !== 5)));
+  ok("Regen gießt alle gehackten Felder, die Hecke wächst schneller", t.includes("Regen, genehmigt") && t.includes("9 statt 6 cm") && s.hedge === 109 && s.fields.every((f, i) => !!f.wet === (i !== 5)));
   await press(page, "r"); ok("Der geltende Aushang steht unter „Ordnung“", (await text()).includes("Gilt heute: Alle gehackten Beete")); await press(page, "1");
   await page.reload(); await start(page); s = await state(); ok("und übersteht das Neuladen", s.day === 4 && s.noticeEffects[4][0] === "rain");
 
@@ -282,6 +282,29 @@ async function clockPace(page) {
   ok("Unbekannter Gang gilt als üblich", await page.getByRole("button", { name: "Uhr: üblich" }).isVisible());
 }
 
+/* Zahl der Nachträge: vor Beginn wählbar, Umwählen würfelt nicht neu, gezählt wird erst mit der Annahme. Dazu die Hecke der Einzelwoche */
+async function amendmentCount(page) {
+  const option = async t => { await page.waitForTimeout(200); await page.locator("#dialog-options button", { hasText: t }).first().click(); await page.waitForTimeout(80); };
+  const rules = () => page.evaluate(() => parzelle17.state.extraRules), listed = () => page.locator("#dialog-text .amendment li").count(), seen = () => page.evaluate(() => Object.values(JSON.parse(localStorage.getItem("parzelle17.records.v2") || '{"seen":{}}').seen).reduce((a, n) => a + n, 0));
+  const usual = await rules(); ok("Ohne Wahl gelten zwei Nachträge", usual.length === 2 && await listed() === 2 && (await page.textContent("#dialog-options")).includes("Nachträge: üblich"));
+  await option("Nachträge:"); await image(page, "amendment_count"); await option("Satzung von 1962"); const four = await rules(); await image(page, "amendment_four");
+  ok("Satzung von 1962: vier verschiedene, die ersten beiden bleiben", new Set(four).size === 4 && await listed() === 4 && four.slice(0, 2).join() === usual.join());
+  await option("Nachträge:"); await option("Schonfrist"); ok("Schonfrist: kein Nachtrag", !(await rules()).length && !await listed());
+  await option("Nachträge:"); await option("Zurück"); ok("Zurück ändert nichts", !(await rules()).length);
+  await option("Nachträge:"); await option("Satzung von 1962"); ok("Umwählen würfelt nicht neu", (await rules()).join() === four.join()); ok("vor der Annahme zählt nichts als erlassen", await seen() === 0);
+  await option("Ich nehme"); while (await page.evaluate(() => parzelle17.dialogOpen)) await press(page, "1");
+  ok("angenommen: vier erlassene Nachträge im Aktenordner", await seen() === 4);
+  const again = async button => { await page.reload(); await page.waitForFunction(() => parzelle17.startScreen); await page.waitForTimeout(200); await page.locator("#start-week button", { hasText: button }).click(); };
+  await again("Weitergärtnern"); ok("vier Nachträge überstehen das Neuladen", (await rules()).join() === four.join());
+  await again("Woche neu beginnen"); await option("Ja, neu beginnen"); await dialogShown(page); ok("die nächste Woche schlägt dieselbe Zahl vor", (await rules()).length === 4);
+  await page.evaluate(() => localStorage.setItem("parzelle17.amendments", "toString"));
+  await again("Woche neu beginnen"); await option("Ja, neu beginnen"); await dialogShown(page); ok("Unbekannte Zahl gilt als üblich", (await rules()).length === 2);
+  // Jede Mischung aus Regen und Hitze: drei Schnitte treffen immer das Fenster des Mindestsichtschutzes
+  const h = await page.evaluate(() => { const B = BALANCE, nights = B.DAYS - 1, start = B.HEDGE_START, g = B.HEDGE_GROWTH, rain = B.NOTICE_EFFECTS.rain.hedgeExtra, end = (r, heat) => start + (nights - heat) * g + r * rain, all = [end(0, 0), end(1, 0), end(0, 1), end(1, 1)];
+    return { usual: end(0, 0) - 2 * B.HEDGE_CUT > B.RULE_HEDGE_MAX, three: all.every(x => x - 3 * B.HEDGE_CUT <= B.RULE_HEDGE_MAX && x - 3 * B.HEDGE_CUT >= B.EXTRA_RULES.privacy.min), season: B.SEASON.HEDGE_GROWTH === 4 }; });
+  ok("Hecke der Einzelwoche: zwei Schnitte reichen nicht, drei immer, die Saison bleibt bei 4 cm", h.usual && h.three && h.season);
+}
+
 async function dust(page) { // im neuen Garten zuerst nur senkrecht laufen: Der Staub gehört trotzdem an die Füße
   while (await page.evaluate(() => parzelle17.dialogOpen)) await press(page, "1");
   await page.evaluate(() => {
@@ -306,7 +329,7 @@ async function oldState(page) { // Spielstand von vor den Zusatzregeln
   const browser = await chromium.launch();
   try {
     // Gruppen, sonst reißen bei so vielen Seiten zugleich die Zeitlimits
-    for (const group of [[scoreRules, countersInGame, newCountersInGame, noticeEffects, guide, dust, oldState], [exemptions, applications, recordFolder, reading], [appeal, clockPace, finds]]) await Promise.all(group.map(async t => t(await newPage(browser, t.name))));
-  } catch (e) { ok(e.message, false); }
+    for (const group of [[scoreRules, countersInGame, newCountersInGame, noticeEffects, guide, dust, oldState], [exemptions, applications, recordFolder, reading], [appeal, clockPace, finds, amendmentCount]]) await Promise.all(group.map(async t => t(await newPage(browser, t.name))));
+  } catch (e) { ok(e.stack, false); }
   await browser.close(); finish();
 })();

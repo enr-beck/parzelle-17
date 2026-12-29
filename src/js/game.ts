@@ -106,7 +106,8 @@ const quietFrom = () => noticeEffect("heat")?.quietFrom ?? CONFIG.QUIET_FROM;
 const isQuiet = () => state.clock >= quietFrom() && state.clock < CONFIG.QUIET_TO;
 const choirSings = () => isQuiet() && state.clock >= (noticeEffect("choir")?.from ?? Infinity);
 const isNoiseForbidden = () => isQuiet() && !choirSings();
-const hedgeGrowth = () => (noticeEffect("rain") || noticeEffect("heat"))?.hedgeGrowth ?? CONFIG.HEDGE_GROWTH;
+const usualHedgeGrowth = () => state.season ? SEASON.HEDGE_GROWTH : CONFIG.HEDGE_GROWTH;
+const hedgeGrowth = () => noticeEffect("heat")?.hedgeGrowth ?? usualHedgeGrowth() + (noticeEffect("rain")?.hedgeExtra ?? 0);
 const draftBenefit = (id: RuleId, s = state): DraftValues | null | undefined => s.season && s.extraRules.includes(id) ? yearSettings[yearOf(s)]?.DRAFTS.KINDS[id as DraftId] : null; // Gegenleistung eines selbst erlassenen Nachtrags, solange er gilt
 const salePrice = (s: CropId) => Math.ceil(CROP[s].sale * (noticeEffect("openDay")?.priceFactor ?? 1) * (draftBenefit("gifts")?.saleFactor ?? 1));
 const seedPrice = (s: CropId) => state.freeSeeds ? 0 : Math.max(1, CROP[s].seed - (draftBenefit("cash")?.seed ?? 0));
@@ -168,9 +169,8 @@ let recordsWithoutTexts = false; // Ordner aus der Zeit, als es nur eine Textwoc
 const isRecords = (x: unknown): x is Records => !!x && Array.isArray((x as Records).weeks);
 let records = emptyRecords(); try { const a: unknown = JSON.parse(String(localStorage.getItem(RECORDS_KEY))); if (isRecords(a)) { recordsWithoutTexts = !a.texts; records = { ...emptyRecords(), ...a }; } } catch (e) { /* ohne Speicher spielbar */ }
 const saveRecords = () => { try { localStorage.setItem(RECORDS_KEY, JSON.stringify(records)); } catch (e) { /* ohne Speicher spielbar */ } };
-function drawExtraRules() { // zufällig, aber bisher selten erlassene Regeln zuerst
-  const l = extraRuleIds.map((id): Scored<RuleId> => [id, (records.seen[id] || 0) + Math.random() * .9]).sort((a, b) => a[1] - b[1]).slice(0, CONFIG.EXTRA_RULES_PER_WEEK).map(x => x[0]);
-  l.forEach(id => records.seen[id] = (records.seen[id] || 0) + 1); return l;
+function shuffledExtraRules() { // zufällig, aber bisher selten erlassene Regeln zuerst. Gezählt wird erst, was angenommen ist
+  return extraRuleIds.map((id): Scored<RuleId> => [id, (records.seen[id] || 0) + Math.random() * .9]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
 }
 /* Texte der Woche: Positionen in TEXT_POOL. Schlüssel in records.texts z. B. "talks.middle.3" */
 const FIRST_TEXTS = () => ({ talks: { first: [0], middle: [0, 1, 2, 3, 4], last: [0] }, notices: { middle: [0, 1, 2, 3, 4], last: [0] } });
@@ -194,7 +194,7 @@ function drawNoticeEffects(): NoticeEffects { // seltenste Wirkungen und Fassung
 function effectHtml() { // was der heutige Aushang bewirkt, in klaren Worten
   const id = state.noticeEffects[state.day]?.[0], T = UI.noticeEffects; if (!id) return "";
   const w: NoticeEffectValues = CONFIG.NOTICE_EFFECTS[id], hour = (m: number) => UI.hour(clockTime(m));
-  return `<p><b>${T.label}</b> ${(T[id] as (w: EffectText) => string)({ growth: w.hedgeGrowth!, usual: CONFIG.HEDGE_GROWTH, percent: Math.round((w.priceFactor! - 1) * 100), portions: w.portions!, from: hour(w.from ?? w.quietFrom ?? 0), to: hour(CONFIG.QUIET_TO) })}</p>`;
+  return `<p><b>${T.label}</b> ${(T[id] as (w: EffectText) => string)({ growth: hedgeGrowth(), usual: usualHedgeGrowth(), percent: Math.round((w.priceFactor! - 1) * 100), portions: w.portions!, from: hour(w.from ?? w.quietFrom ?? 0), to: hour(CONFIG.QUIET_TO) })}</p>`;
 }
 /* Schlüssel des heutigen Textes, z. B. "notices.middle.3". Aushänge mit Wirkung und Gespräche der Saison am Montag haben keinen */
 function textKey(kind: TextKind, s = state, day = s.day) {
@@ -295,6 +295,15 @@ function choosePace(back: () => void) {
   dialog({ title: T.title, text: T.text, options: [...keysOf(CONFIG.PACES).map(choice), { t: UI.back, f: back }] });
 }
 
+/* ---------- Zahl der Nachträge in der Einzelwoche ---------- */
+/* Gilt für das Gerät und wird für die nächste Woche vorgeschlagen. Die laufende Woche behält ihre Nachträge */
+type AmendmentCount = keyof typeof BALANCE.EXTRA_RULES_PER_WEEK;
+const AMENDMENTS_KEY = "parzelle17.amendments"; let amendmentCount: AmendmentCount = "usual"; const isAmendmentCount = (x: string | null): x is AmendmentCount => Object.hasOwn(CONFIG.EXTRA_RULES_PER_WEEK, String(x)); try { const n = localStorage.getItem(AMENDMENTS_KEY); if (isAmendmentCount(n)) amendmentCount = n; } catch (e) { /* ohne Speicher spielbar */ }
+function chooseAmendments(back: () => void) {
+  const T = UI.amendments, choice = (id: AmendmentCount): Option => ({ t: T.options[id], h: T.hint(CONFIG.EXTRA_RULES_PER_WEEK[id], id === amendmentCount), f: () => { amendmentCount = id; try { localStorage.setItem(AMENDMENTS_KEY, id); } catch (e) { /* ohne Speicher spielbar */ } back(); } });
+  dialog({ title: T.title, text: T.text, options: [...keysOf(CONFIG.EXTRA_RULES_PER_WEEK).map(choice), { t: UI.back, f: back }] });
+}
+
 /* ---------- Touch statt Tastatur ---------- */
 const TOUCH = matchMedia("(hover: none) and (pointer: coarse)");
 const withoutKeys = (t: string) => TOUCH.matches ? t.replace(/ \(((Taste|key) \d|\d(, (dann|then) E)?|E)\)/g, "") : t; // Tastenhinweise in Klammern weglassen
@@ -349,7 +358,7 @@ function bylaws() {
     options: [{ t: T.resume }, state.season ? newSeasonOption() : newWeekOption(), { t: UI.guide.button, f: () => guide(bylaws) }, startOption(), paceOption(bylaws)] });
 }
 function guide(back: () => void) { // Spielanleitung, vom Startbildschirm und aus der Vereinsordnung
-  const T = TEXTS.guide, hour = (m: number) => UI.hour(clockTime(m)), values = { days: CONFIG.DAYS, inspection: hour(CONFIG.INSPECTION_AT), minutes: CONFIG.MINUTES_PER_ACTION, hedge: meters(CONFIG.RULE_HEDGE_MAX), growth: CONFIG.HEDGE_GROWTH, cut: CONFIG.HEDGE_CUT,
+  const T = TEXTS.guide, hour = (m: number) => UI.hour(clockTime(m)), values = { days: CONFIG.DAYS, inspection: hour(CONFIG.INSPECTION_AT), minutes: CONFIG.MINUTES_PER_ACTION, hedge: meters(CONFIG.RULE_HEDGE_MAX), growth: CONFIG.HEDGE_GROWTH, growthSeason: CONFIG.SEASON.HEDGE_GROWTH, cut: CONFIG.HEDGE_CUT,
     required: REQUIRED_FIELDS, fields: FIELD_COUNT, from: hour(CONFIG.QUIET_FROM), to: hour(CONFIG.QUIET_TO), weeks: CONFIG.SEASON.WEEKS, warnings: CONFIG.SEASON.WARNINGS_MAX };
   const section = (k: "growing" | "rules" | "kowalke" | "season") => `<h3>${T[`${k}Title`]}</h3>${fill(T[k], values)}`;
   dialog({ title: UI.guide.title, text: `${fill(T.goal, values)}${(["growing", "rules", "kowalke", "season"] as const).map(section).join("")}<h3>${T.controlsTitle}</h3>${controls()}`, options: [{ t: UI.guide.close, f: back }] });
@@ -367,11 +376,13 @@ function news(page = 0, fresh = new Set(unread().map(v => v.version)), pressed?:
 }
 function tutorial() { dialog({ title: UI.tutorial.title, text: controls() + TEXTS.growing + `<p>${UI.tutorial.text}</p>`, options: [{ t: UI.tutorial.go, f: () => { active = true; } }] }); }
 function newWeek() {
-  hideStart(); const recordsBefore = JSON.stringify(records); active = false; state = newState(); updateCrops(); state.extraRules = drawExtraRules(); records.started++; state.texts = drawTexts(records.started === 1); state.noticeEffects = drawNoticeEffects();
-  const again = records.weeks.length > 0; NPC.y = 300; shout.call = null; render();
-  dialog({ title: UI.handover.title, text: (again ? fill(TEXTS.startAgain, { number: records.started }) : TEXTS.start) + amendmentHtml(state), image: "stern", options: [
-    { t: UI.handover.accept, f: () => { rememberMode("week"); saveRecords(); active = true; save(); if (!again) { active = false; tutorial(); } } }, // erst jetzt wird eine frühere Woche überschrieben
-    { t: UI.start.back, f: () => { records = JSON.parse(recordsBefore) as Records; showStart(); } }] });
+  hideStart(); const recordsBefore = JSON.stringify(records); active = false; state = newState(); updateCrops(); records.started++; state.texts = drawTexts(records.started === 1); state.noticeEffects = drawNoticeEffects();
+  const again = records.weeks.length > 0, order = shuffledExtraRules(); NPC.y = 300; shout.call = null; // einmal gezogen: Umwählen würfelt nicht neu
+  const handover = () => { state.extraRules = order.slice(0, CONFIG.EXTRA_RULES_PER_WEEK[amendmentCount]); render(); dialog({ title: UI.handover.title, text: (again ? fill(TEXTS.startAgain, { number: records.started }) : TEXTS.start) + amendmentHtml(state), image: "stern", options: [
+    { t: UI.handover.accept, f: () => { state.extraRules.forEach(id => records.seen[id] = (records.seen[id] || 0) + 1); rememberMode("week"); saveRecords(); active = true; save(); if (!again) { active = false; tutorial(); } } }, // erst jetzt wird eine frühere Woche überschrieben
+    { t: UI.amendments.button(UI.amendments.names[amendmentCount]), h: UI.amendments.buttonHint, f: () => chooseAmendments(handover) },
+    { t: UI.start.back, f: () => { records = JSON.parse(recordsBefore) as Records; showStart(); } }] }); };
+  handover();
 }
 
 function hut() {
@@ -640,7 +651,7 @@ function verdict() {
   dialog({ title: e.title, image: e.mood, text: `<div class="stamp ${state.outcome}">${e.stamp}</div><p>${e.text}</p>
     <div class="checks">${names.map((n, i) => `<span>${n}</span><span class="${r.v[i] ? "bad" : "good"}">${ruleResult(r, i, tolerated)}</span>`).join("")}
     <span>${UI.verdict.harvests}</span><span>${state.stats.harvest}</span><span>${UI.verdict.cash}</span><span>${money(state.money)}</span><span>${UI.verdict.relationship}</span><span>${relationshipWord(state.relationship)}</span></div>`,
-    options: [{ t: UI.start.weekNew, h: CONFIG.EXTRA_RULES_PER_WEEK ? UI.verdict.newAmendments : "", f: newWeek }, ...appealOption(verdict), { t: UI.records.open, f: () => recordFolder(verdict) }, certificateOption(() => weekCertificate(e.title, UI.certificate.week), verdict), startOption()] });
+    options: [{ t: UI.start.weekNew, h: CONFIG.EXTRA_RULES_PER_WEEK[amendmentCount] ? UI.verdict.newAmendments : "", f: newWeek }, ...appealOption(verdict), { t: UI.records.open, f: () => recordFolder(verdict) }, certificateOption(() => weekCertificate(e.title, UI.certificate.week), verdict), startOption()] });
 }
 
 /* ---------- Einspruch gegen eine Abmahnung ---------- */
@@ -917,7 +928,7 @@ function nextWeek() {
     if (f.soil !== "tilled" || f.crop || f.decor) return; const [x, y] = fieldCenter(i);
     if (gnome && Math.abs(x - gnome[1]) < 85 && Math.abs(y - gnome[2]) < 85) protectedCount++; else if (Math.random() < SEASON.WEEDS) { f.soil = "wild"; f.fertilized = f.goodSoil = f.wet = false; overgrown++; }
   });
-  state.hedge = Math.max(state.hedge + CONFIG.HEDGE_GROWTH, SEASON.MONDAY_HEDGE_MIN); state.relationship = Math.max(0, state.relationship + SEASON.RELATIONSHIP_WEEK_CHANGE);
+  state.hedge = Math.max(state.hedge + SEASON.HEDGE_GROWTH, SEASON.MONDAY_HEDGE_MIN); state.relationship = Math.max(0, state.relationship + SEASON.RELATIONSHIP_WEEK_CHANGE);
   const subsidy = state.money < SEASON.MONDAY_MONEY_MIN; if (subsidy) state.money = SEASON.MONDAY_MONEY_MIN;
   Object.assign(state, { finds: drawFinds(), phase: "transition", day: 1, clock: CONFIG.DAY_START, energy: maxEnergy(), disturbances: 0, talked: false, gifts: 0, compost: false, counters: newCounters(), stats: { harvest: 0, gifts: 0, income: 0 }, filed: false, x: M.HUT.tx, y: M.HUT.ty + 8 });
   delete state.outcome; delete state.games; delete state.application; delete state.appeal; state.sources = []; delete state.read; q.satToday = false; if (SEASON.PATH) Object.assign(state, { visited: false, reacted: [], benefits: [], loophole: false }); NPC.y = 300; NPC.resting = false; shout.call = null; warnedDay = 0;

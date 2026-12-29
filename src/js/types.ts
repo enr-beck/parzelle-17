@@ -46,7 +46,7 @@ export type DialogImage = Mood | "pumpkin" | NeighborId;
 export type Range = [from: number, to: number];
 /* Alle Angaben, die ein Nachtrag haben kann. Welche es sind, hängt von der Regel ab */
 export interface RuleValues { atLeast?: number; day?: number; min?: number; max?: number; to?: number; from?: number; allowed?: number; pieces?: number }
-export interface NoticeEffectValues { days: Range; hedgeGrowth?: number; priceFactor?: number; from?: number; portions?: number; quietFrom?: number }
+export interface NoticeEffectValues { days: Range; hedgeGrowth?: number; hedgeExtra?: number; priceFactor?: number; from?: number; portions?: number; quietFrom?: number }
 export interface CropValues { days: number; seed: number; sale: number; gift: number; water?: number; yields?: number; regrowth?: number; goodSoil?: boolean; pieces?: number }
 export interface DecorValues { price: number; max: number }
 export interface DraftValues { pleases: NeighborId; hits: NeighborId; designFactor?: number; compost?: number; energy?: number; hedge?: number; saleFactor?: number; seed?: number }

@@ -172,10 +172,10 @@ export const TEXTS = {
 <p>Ab und zu taucht beim Hacken etwas auf, das jemand vermisst. Behalten, zurückgeben oder melden? Das Register liegt im Aktenordner.</p>
 <p>Wer es ruhiger oder eiliger mag, stellt unter „Ordnung“ oder auf dem Startbildschirm die Uhr um. In Dialogen steht sie still.</p>`,
     rulesTitle: "Was geprüft wird",
-    rules: `<ul class="situation"><li><b>Hecke:</b> höchstens {hedge} m. Sie wächst jede Nacht {growth}&nbsp;cm, die Heckenschere kürzt um {cut}&nbsp;cm.</li>
+    rules: `<ul class="situation"><li><b>Hecke:</b> höchstens {hedge} m. Sie wächst jede Nacht {growth}&nbsp;cm, in der Saison {growthSeason}&nbsp;cm. Die Heckenschere kürzt um {cut}&nbsp;cm.</li>
 <li><b>Beet:</b> mindestens {required} der {fields} Felder sind bepflanzt oder wurden diese Woche beerntet.</li>
 <li><b>Mittagsruhe:</b> Von {from} bis {to} Uhr sind Hacke und Heckenschere zu laut. Einmal wird es hingenommen.</li>
-<li><b>Nachträge:</b> Dazu kommen wechselnde Zusatzregeln. Sie stehen unter „Ordnung“, samt aktuellem Stand.</li>
+<li><b>Nachträge:</b> Dazu kommen wechselnde Zusatzregeln. Vor einer einzelnen Woche wählen Sie, ob keiner, zwei oder vier gelten. Sie stehen unter „Ordnung“, samt aktuellem Stand.</li>
 <li><b>Anträge:</b> In der Laube lässt sich einmal je Woche gegen Gebühr eine Ausnahme beantragen. Frau Kowalke genehmigt, lehnt ab oder genehmigt etwas anderes.</li>
 <li><b>Einspruch:</b> Eine Abmahnung lässt sich einmal anfechten. Dafür muss man wissen, was in der Woche am Brett stand und am Zaun gesagt wurde.</li></ul>
 <p><b>Der Aushang</b> hängt jeden Morgen aus und ändert meistens nichts. An manchen Tagen aber gilt er wirklich, zum Beispiel wenn der Regen genehmigt wurde. Auch das steht dann unter „Ordnung“.</p>`,

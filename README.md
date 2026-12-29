@@ -6,7 +6,7 @@ Ein gemütliches, humorvolles Gartenspiel für den Browser. Du übernimmst eine 
 
 Auf dem Startbildschirm wählst du zwischen zwei Modi. Beide haben einen eigenen Spielstand, „Zum Startbildschirm“ unter „Ordnung“ führt jederzeit zurück:
 
-- **Einzelwoche:** sieben Tage, zwei zufällige Nachträge, ein Bescheid.
+- **Einzelwoche:** sieben Tage, ein Bescheid. Vor Beginn wählst du, ob kein, zwei oder vier zufällige Nachträge gelten.
 - **Saison:** acht Wochen zu je etwa 10 Minuten, jederzeit unterbrechbar. Garten, Geld, Hecke und Beziehung bleiben, jede Woche kommt ein Nachtrag dazu, höchstens drei gelten gleichzeitig, und Frau Kowalke taut langsam auf. Nach jeder Begehung ohne Abmahnung gibt es eine neue Sorte oder Dekoration. Am Ende steht die Große Begehung mit sechs möglichen Ausgängen.
 - **Zweites Pachtjahr:** acht weitere Wochen als Saison, sobald die erste zu Ende gespielt ist und die Parzelle nicht verloren ging. Du bist jetzt Zweiter Vorsitz: Du erlässt die Nachträge selbst, jeder bringt auch einen Vorteil. Und das Gartentor geht auf. Dahinter liegt der Hauptweg mit drei Nachbarn, die du privat oder dienstlich besuchst. Fünf eigene Ausgänge.
 
@@ -135,10 +135,10 @@ npm test
 | Skript | Prüft | Dauer |
 |---|---|---|
 | `node tests/splash.js` | Intro: erscheint vor dem Spiel, endet von selbst, kommt nach dem Neuladen nicht wieder, und was es überspringt, erreicht das Spiel nicht | etwa 15 Sekunden |
-| `node tests/rules.js` | Zusatzregeln, Anträge, Einspruch, Aushänge mit Wirkung, Fundsachen, Gang der Uhr, Aktenordner, Spielanleitung, Vorlesestunde, unvollständige Spielstände | etwa 25 Sekunden |
+| `node tests/rules.js` | Zusatzregeln, Zahl der Nachträge, Anträge, Einspruch, Aushänge mit Wirkung, Fundsachen, Gang der Uhr, Aktenordner, Spielanleitung, Vorlesestunde, unvollständige Spielstände | etwa 25 Sekunden |
 | `node tests/minigames.js` | Mini-Games: Auslöser, Überspringen, Bonus, Bedienung mit Tastatur, Maus und Finger | etwa 25 Sekunden |
 | `node tests/texts.js` | Vier Wochen ohne wiederholte Texte | gut 1 Minute |
-| `node tests/weeks.js` | Ganze Wochen bis zu allen fünf Ausgängen | 4 bis 5 Minuten |
+| `node tests/weeks.js` | Ganze Wochen bis zu allen fünf Ausgängen, eine davon mit allen dreizehn Nachträgen zugleich | 4 bis 5 Minuten |
 | `node tests/season.js` | Alle acht Saisonwochen, Übergang, Freischaltungen, Nachträge, Abmahnungen, Einspruch, Fortsetzungsgeschichte, Finale mit allen Ausgängen | etwa 4 bis 5 Minuten |
 | `node tests/second-year.js` | Zweites Pachtjahr: Freischaltung, Entwürfe, Hauptweg, Nachbarn, alle Ausgänge, eine Fassung auf Englisch. Zwei Bots gärtnern alle acht Wochen, einer ohne und einer mit Besuchen | 1 bis 2 Minuten |
 | `node tests/incompatible-saves.js` | Hinweis bei Spielständen, die nicht mehr passen | wenige Sekunden |
