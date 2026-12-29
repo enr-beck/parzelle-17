@@ -43,4 +43,5 @@ export function switchLanguage() { remember(otherLanguage); location.reload(); }
 /* Feste Texte aus index.html */
 document.documentElement.lang = LANGUAGE;
 document.querySelectorAll<HTMLElement>("[data-text]").forEach(e => { e.textContent = UI.page[e.dataset.text as keyof typeof UI.page]; });
+document.querySelectorAll<HTMLAnchorElement>("[data-legal]").forEach(e => { const page = e.dataset.legal as keyof typeof UI.legal; e.textContent = UI.legal[page]; e.href = `https://www.softcapgames.com/${LANGUAGE}/${page}/`; });
 document.querySelectorAll<HTMLElement>("[data-label]").forEach(e => e.setAttribute("aria-label", UI.page[e.dataset.label as keyof typeof UI.page]));

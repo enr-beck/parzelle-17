@@ -1,3 +1,5 @@
 node_modules/
 dist/
+dist-move/
+deploy_key*
 tests/screenshots/
