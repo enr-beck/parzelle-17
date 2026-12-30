@@ -1,7 +1,7 @@
 "use strict";
 /* Intro von Soft Cap Games: erscheint vor dem Spiel, endet von selbst, kommt nach dem Neuladen nicht wieder,
    und was es überspringt, erreicht das Spiel nicht. Alle anderen Tests sehen es nie, weil navigator.webdriver gesetzt ist. */
-const { chromium, PAGE_URL, ok, finish, image, press } = require("./helpers");
+const { chromium, PAGE_URL, ok, finish, image, press, TIMEOUT } = require("./helpers");
 
 const DESKTOP = { viewport: { width: 1280, height: 800 } };
 const PHONE = { viewport: { width: 390, height: 763 }, hasTouch: true, isMobile: true };
@@ -16,7 +16,7 @@ const PHONE = { viewport: { width: 390, height: 763 }, hasTouch: true, isMobile:
     return page;
   };
   const shown = page => page.locator("#softcap-splash").isVisible();
-  const ended = page => page.waitForFunction(() => !softCapSplash.active, null, { timeout: 9000 });
+  const ended = page => page.waitForFunction(() => !softCapSplash.active, null, { timeout: TIMEOUT });
   const untouched = page => page.evaluate(() => parzelle17.startScreen && document.getElementById("dialog").hidden && !parzelle17.sound.state); // ohne Eingabe gibt es noch keinen Ton
   const buttonCenter = async page => { const r = await page.locator("#start-week .primary").boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2]; };
   try {

@@ -1,6 +1,6 @@
 "use strict";
 /* Zusatzregeln, Anträge, Einspruch, Aushänge mit Wirkung, Fundsachen, Aktenordner und unvollständige Spielstände. Dauer: etwa 25 Sekunden. */
-const { chromium, ok, finish, newPage, start, reload, image, dialogShown, press, click, fieldCenter } = require("./helpers");
+const { chromium, ok, finish, newPage, start, reload, image, dialogShown, reaches, press, click, fieldCenter } = require("./helpers");
 
 async function scoreRules(page) {
   const result = await page.evaluate(() => {
@@ -85,7 +85,7 @@ async function applications(page) { // Antrag stellen, die drei Entscheidungen, 
   await press(page, "r"); ok("Vereinsordnung nennt die Ausnahme", (await text("text")).includes("Hecke bis 1,30\u00a0m zulässig")); await press(page, "1");
   await page.evaluate(() => { const s = parzelle17.state; s.day = 7; s.application = null; s.money = 50; }); await hut(); ok("Eilzuschlag am Tag der Begehung", (await text("options")).includes("Gebühr 15 €")); await option("hinaus");
   await page.evaluate(() => { const s = parzelle17.state; s.application = { requested: "quiet", granted: "hedge" }; s.hedge = 130; s.money = 20; s.fields.forEach((f, i) => { if (i < 16) f.harvested = true; }); }); await hut(); await option("Begehung"); await press(page, "1");
-  ok("Begehung verweist auf die Ausnahme", await page.evaluate(() => { const t = document.querySelector("#dialog-text").textContent; return t.includes("Erfüllt") && TEXTS.applications.exempt.some(x => t.includes(x)); }));
+  /* Zitate im Zitat erscheinen mit halben Anführungszeichen */ ok("Begehung verweist auf die Ausnahme", await page.evaluate(() => { const plain = t => t.replace(/[„“‚‘]/g, ""), t = plain(document.querySelector("#dialog-text").textContent); return t.includes("Erfüllt") && TEXTS.applications.exempt.some(x => t.includes(plain(x))); }));
   for (let i = 0; i < 9 && (await state()).phase !== "ended"; i++) await press(page, "1");
   ok("Bescheid ohne Verstoß, mit Ausnahme", (await state()).outcome === "exemplary" && (await text("text")).includes("mit Ausnahme")); await image(page, "application_verdict");
   await option("Bild"); ok("Bescheid als Bild nach einer Ausnahme", await page.locator("img.certificate").count() === 1); await page.waitForTimeout(400); await page.locator("img.certificate").screenshot({ path: "tests/screenshots/application_certificate.png" });
@@ -98,13 +98,13 @@ async function appeal(page) { // Einspruch in der Einzelwoche: Quellen sammeln, 
   const option = async t => { await page.waitForTimeout(200); await page.locator("#dialog-options button", { hasText: t }).first().click(); await page.waitForTimeout(80); };
   const button = () => page.locator("#dialog-options button", { hasText: "Einspruch einlegen" }), choices = () => page.locator("#dialog-options button span").allTextContents();
   const begin = async () => { while (await page.evaluate(() => parzelle17.dialogOpen)) await press(page, "1"); };
-  const inspect = async () => { await set({ day: 7, hedge: 150, relationship: 30, x: 114, y: 290 }); await page.waitForTimeout(400); await press(page, "e"); await option("Begehung"); for (let i = 0; i < 12 && (await state()).phase !== "ended"; i++) await press(page, "1"); };
+  const inspect = async () => { await set({ day: 7, hedge: 150, relationship: 30, x: 114, y: 290 }); await press(page, "e"); await option("Begehung"); for (let i = 0; i < 12 && (await state()).phase !== "ended"; i++) await press(page, "1"); };
   const answer = async right => { const s = await state(), i = s.appeal.choices.findIndex(x => x[1] === right); await press(page, String(i + 1)); };
 
   await begin(); let s = await state(); ok("anfangs keine Quellen", !s.sources.length);
   await set({ day: 2, clock: 600, talked: false, texts: { ...s.texts, talks: { ...s.texts.talks, middle: [4, 5, 16, 20, 21] } } }); await page.evaluate(() => { parzelle17.state.x = 775; parzelle17.state.y = parzelle17.neighbor.y; }); await press(page, "e"); await dialogShown(page); await press(page, "1"); await begin();
   ok("ein Gespräch am Zaun wird zur Quelle", (await state()).sources.join() === "talks.middle.4");
-  await set({ x: 114, y: 290 }); await page.waitForTimeout(400); await press(page, "e"); await option("Schlafen"); await page.waitForTimeout(800); await dialogShown(page); s = await state(); ok("ein gelesener Aushang auch", s.day === 3 && s.sources[1] === `notices.middle.${s.texts.notices.middle[1]}`); await press(page, "1");
+  await set({ x: 114, y: 290 }); await press(page, "e"); await option("Schlafen"); await page.waitForTimeout(800); await dialogShown(page); s = await state(); ok("ein gelesener Aushang auch", s.day === 3 && s.sources[1] === `notices.middle.${s.texts.notices.middle[1]}`); await press(page, "1");
   await set({ sources: ["talks.middle.4", "notices.middle.2", "notices.middle.17", "notices.middle.18", "notices.middle.33"] }); await inspect();
   ok("Abmahnung mit Einspruch", (await state()).outcome === "warning" && await button().isEnabled()); await option("Einspruch"); await image(page, "appeal_form");
   s = await state(); const offered = await choices(); ok("vier Bestimmungen, genau eine richtig", offered.length === 5 && s.appeal.choices.filter(x => x[1]).length === 1 && new Set(s.appeal.choices.map(x => x[0])).size === 4 && !/undefined|\{/.test(offered.join()));
@@ -129,8 +129,7 @@ async function countersInGame(page) {
   });
   await press(page, "1"); await press(page, "1"); await press(page, "2");
   for (const i of [24, 25, 26]) { // auf die Wirkung warten statt auf die Uhr: Unter Last läuft die Figur langsamer
-    const done = () => page.waitForFunction(i => { const f = parzelle17.state.fields[i]; return !f.crop || f.wet; }, i, { timeout: 3000 }).then(() => true, () => false);
-    for (let n = 0; n < 5; n++) { await click(page, ...fieldCenter(i)); if (await done()) break; } // ein Klick gleich nach der letzten Aktion kann verfallen
+    await click(page, ...fieldCenter(i)); await reaches(page, i => { const f = parzelle17.state.fields[i]; return !f.crop || f.wet; }, i);
   }
   const z = await page.evaluate(() => parzelle17.state.counters);
   ok("Roter Donnerstag und Wasserzeiten zählen mit", z.red === 1 && z.watering === 2);
@@ -143,15 +142,15 @@ async function newCountersInGame(page) {
   await set({ extraRules: ["symmetry", "greeting", "afterHours"], day: 1, clock: 600, x: 114, y: 290 });
   ok("Grußpflicht ist offen, bis heute gegrüßt wurde", (await rules()).includes("Gespräch am Zaun: 0 (mindestens 1)"));
   await press(page, "e"); await dialogShown(page); ok("Die Laube erinnert vor dem Schlafen an den Gruß", (await page.textContent("#dialog-options")).includes("noch kein Gespräch")); await page.locator("#dialog-options button").last().click();
-  const talk = async () => { await page.waitForTimeout(400); await page.evaluate(() => { const s = parzelle17.state; s.x = 775; s.y = parzelle17.neighbor.y; }); await press(page, "e"); await dialogShown(page); };
+  const talk = async () => { await page.evaluate(() => { const s = parzelle17.state; s.x = 775; s.y = parzelle17.neighbor.y; }); await press(page, "e"); await dialogShown(page); };
   await talk(); await page.locator("#dialog-options button").last().click(); ok("„Später“ gilt nicht als Gruß", (await state()).counters.greeting === 0);
   await talk(); await press(page, "1"); await press(page, "1"); await talk(); await press(page, "1"); ok("Ein Gespräch am Tag zählt genau einmal", (await state()).counters.greeting === 1 && !await page.evaluate(() => parzelle17.dialogOpen));
-  const hoe = async clock => { await page.waitForTimeout(400); await page.evaluate(c => { const s = parzelle17.state; s.clock = c; s.fields[30].soil = "wild"; delete s.fields[30].crop; s.x = 640; s.y = 380; }, clock); await press(page, "1"); await press(page, "e"); await page.waitForTimeout(300); return (await state()).counters.afterHours; };
+  const hoe = async clock => { await page.evaluate(c => { const s = parzelle17.state; s.clock = c; s.fields[30].soil = "wild"; delete s.fields[30].crop; s.x = 640; s.y = 380; }, clock); await press(page, "1"); await press(page, "e"); await page.waitForTimeout(300); return (await state()).counters.afterHours; };
   ok("Vor 18 Uhr zählt kein Handgriff", await hoe(17 * 60 + 30) === 0); ok("Nach 18 Uhr wird einer hingenommen, der zweite nicht", await hoe(18 * 60 + 5) === 1 && (await rules()).includes("nach 18 Uhr: 1 mal") && await hoe(18 * 60 + 5) === 2);
   await image(page, "amendments_new");
-  await page.waitForTimeout(400); await page.evaluate(() => { const s = parzelle17.state; Object.assign(s.fields[30], { soil: "tilled", crop: "tomato", growth: 5 }); s.clock = 18 * 60 + 5; s.x = 640; s.y = 380; }); await press(page, "e");
+  await page.evaluate(() => { const s = parzelle17.state; Object.assign(s.fields[30], { soil: "tilled", crop: "tomato", growth: 5 }); s.clock = 18 * 60 + 5; s.x = 640; s.y = 380; }); await press(page, "e");
   let s = await state(); ok("Ernten ist nach Feierabend erlaubt", s.stock.tomato === 1 && s.counters.afterHours === 2);
-  await page.waitForTimeout(400); await page.evaluate(() => Object.assign(parzelle17.state.fields[30], { crop: "tomato", growth: 0 })); await press(page, "e"); await dialogShown(page); await press(page, "2"); s = await state(); ok("Beim Symmetriegebot lässt sich eine falsche Sorte umgraben", !s.fields[30].crop && s.counters.afterHours === 2);
+  await page.evaluate(() => Object.assign(parzelle17.state.fields[30], { crop: "tomato", growth: 0 })); await press(page, "e"); await dialogShown(page); await press(page, "2"); s = await state(); ok("Beim Symmetriegebot lässt sich eine falsche Sorte umgraben", !s.fields[30].crop && s.counters.afterHours === 2);
   await set({ counters: { red: 1, watering: 0 }, extraRules: [] }); // wird beim Neuladen so gespeichert
   await reload(page); s = await state(); ok("Stand ohne die neuen Zähler lädt", s.counters.red === 1 && s.counters.greeting === 0 && s.counters.afterHours === 0);
 }
@@ -159,7 +158,7 @@ async function newCountersInGame(page) {
 async function noticeEffects(page) {
   await press(page, "1"); await press(page, "1");
   const state = () => page.evaluate(() => parzelle17.state), text = () => page.textContent("#dialog-text");
-  const hut = async () => { await page.waitForTimeout(400); /* nach jeder Handlung sperrt das Spiel E kurz */ await page.evaluate(() => { const s = parzelle17.state; s.x = 114; s.y = 290; }); await press(page, "e"); await dialogShown(page); };
+  const hut = async () => { await page.evaluate(() => { const s = parzelle17.state; s.x = 114; s.y = 290; }); await press(page, "e"); await dialogShown(page); };
   /* Schlafen gehen und an Tag 4 mit diesem Aushang aufwachen; liefert dessen Text */
   const wake = async id => {
     await page.evaluate(id => { const s = parzelle17.state; Object.assign(s, { day: 3, clock: 600, hedge: 100, disturbances: 0, energy: 20, noticeEffects: { 4: [id, 0] } }); s.fields.forEach(f => { f.soil = "tilled"; f.wet = false; }); s.fields[5].soil = "wild"; Object.keys(s.stock).forEach(k => s.stock[k] = 0); }, id);
@@ -229,7 +228,7 @@ async function reading(page) {
   const refused = async a => { await set(a); await press(page, "e"); const open = await opened(); if (open) await press(page, "1"); return !open; };
   await set({ day: 2, clock: 16 * 60 + 5, pumpkin: "leverage", hedge: 115 }); ok("Mit Druckmittel wird nicht vorgelesen", await refused({}));
   ok("Vor 16 Uhr, nach 18 Uhr und an anderen Tagen auch nicht", await refused({ pumpkin: "friend", clock: 15 * 60 + 30 }) && await refused({ clock: 18 * 60 + 5 }) && await refused({ day: 3, clock: 16 * 60 + 5 }));
-  await set({ day: 2, clock: 16 * 60 + 5, energy: 7 }); await page.waitForTimeout(500); /* sonst verfällt die Taste E in der kurzen Sperre nach dem letzten Versuch */ const before = await page.evaluate(() => parzelle17.state.relationship);
+  await set({ day: 2, clock: 16 * 60 + 5, energy: 7 }); const before = await page.evaluate(() => parzelle17.state.relationship);
   await press(page, "e"); ok("Dienstags ab 16 Uhr beginnt die Vorlesestunde", await title() === "Vorlesestunde" && await page.locator("#dialog-options button").count() === 4); await image(page, "reading_choice");
   await press(page, "1"); ok("Der Kriminalroman beginnt mit Kapitel 1", (await title()).endsWith("Kapitel 1")); await image(page, "reading_chapter"); await press(page, "1");
   const s = await page.evaluate(() => parzelle17.state); ok("Vorlesen kostet eine Stunde, bringt 2 Energie und keine Beziehungspunkte", s.clock >= 17 * 60 + 5 && s.clock < 17 * 60 + 30 && s.energy === 9 && s.relationship === before);
@@ -245,7 +244,7 @@ async function finds(page) { // Fundsachen: Auftauchen, die drei Entscheidungen,
   const hoe = async (id, s = {}) => {
     await page.evaluate(([id, s]) => { const g = parzelle17.state, f = parzelle17.records.finds; Object.keys(BALANCE.FINDS.KINDS).forEach(k => { if (f[k] || s.others) f[k] = { choice: "keep", ...f[k], times: 5 }; }); delete s.others; if (f[id]) f[id].times = 0;
       g.fields[0] = { soil: "wild" }; Object.assign(g, { x: 280, y: 196, tool: "hoe", clock: 600, energy: 10, relationship: 40, finds: { hoed: 0, at: [1] } }, s); parzelle17.render(); }, [id, s]);
-    for (let i = 0; i < 5 && await page.evaluate(() => parzelle17.state.fields[0].soil === "wild"); i++) await press(page, "e"); }; // unter Last kann ein Tastendruck gleich nach dem vorigen verfallen
+    for (let i = 0; i < 5 && await page.evaluate(() => parzelle17.state.fields[0].soil === "wild"); i++) await press(page, "e"); };
   const kinds = await page.evaluate(() => Object.entries(BALANCE.FINDS.KINDS)), choices = ["keep", "return", "report"];
   await hoe("", { finds: { hoed: 0, at: [2] } }); ok("erstes Feld: noch kein Fund", !await page.evaluate(() => parzelle17.dialogOpen) && (await state()).finds.hoed === 1);
   await hoe("", { clock: 14 * 60 }); let s = await state(); ok("in der Mittagsruhe bleibt der Fund liegen", s.finds.hoed === 1 && !s.finds.open && s.finds.at.length === 1);
@@ -311,7 +310,7 @@ async function dust(page) { // im neuen Garten zuerst nur senkrecht laufen: Der 
     const ellipse = CanvasRenderingContext2D.prototype.ellipse; window.clouds = [];
     CanvasRenderingContext2D.prototype.ellipse = function (x, y, ...rest) { if (this.fillStyle === "#e3d3a4") clouds.push(Math.abs(x - parzelle17.state.x) < 30); return ellipse.call(this, x, y, ...rest); };
   });
-  await page.keyboard.down("ArrowDown"); await page.waitForTimeout(600); await page.keyboard.up("ArrowDown");
+  await page.keyboard.down("ArrowDown"); await reaches(page, () => clouds.length > 2); await page.keyboard.up("ArrowDown");
   ok("Staub an den Füßen vor dem ersten Schritt zur Seite", await page.evaluate(() => parzelle17.state.facing === undefined && clouds.length > 0 && clouds.every(Boolean)));
 }
 

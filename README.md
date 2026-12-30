@@ -189,6 +189,8 @@ npm test
 
 Fast jedes Skript baut das Spiel vorher frisch. Einzelne Wochen gehen schneller, zum Beispiel `node tests/weeks.js lazy loud`. Screenshots landen in `tests/screenshots/`.
 
+Schlägt ein Lauf fehl, steht am Ende sein Startwert: `SEED=17 node tests/weeks.js` spielt mit demselben Zufall noch einmal. `SLOW=4 node tests/rules.js` bremst den Browser auf ein Viertel. So zeigen sich Fehler, die sonst nur auf einem ausgelasteten Rechner auftreten.
+
 Die Tests laufen in Chromium. `BROWSER=webkit node tests/mobile.js` spielt dasselbe in der Engine von Safari, `BROWSER=firefox` in der von Firefox. Das braucht einmalig `npx playwright install --with-deps webkit firefox`. Beide zeichnen ohne Grafikkarte langsamer: Meldet ein Skript mit mehreren gleichzeitigen Läufen dort ein Zeitlimit, den Lauf einzeln wiederholen.
 
 ## Lizenz

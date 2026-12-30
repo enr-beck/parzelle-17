@@ -2,14 +2,18 @@
 /* Bots spielen ganze Wochen mit echten Tastatur- und Mauseingaben und prüfen den Ausgang.
    Alle: node tests/weeks.js   (läuft parallel, etwa 4 bis 5 Minuten)
    Einzeln: node tests/weeks.js lazy pumpkinFriend */
-const { chromium, ok, finish, newPage, reload, image, dialogShown, click, fieldCenter } = require("./helpers");
+const { chromium, ok, finish, newPage, reload, image, dialogShown, click, fieldCenter, TIMEOUT } = require("./helpers");
 const RIPE_DAYS = { radish: 2, lettuce: 3, tomato: 5 };
 
 class Bot {
   constructor(page, name) { this.page = page; this.name = name; }
   state() { return this.page.evaluate(() => ({ ...parzelle17.state, open: parzelle17.dialogOpen, kowalkeY: parzelle17.neighbor.y })); }
   wait(ms) { return this.page.waitForTimeout(ms); }
-  async press(t) { await this.page.keyboard.press(t); await this.wait(300); }
+  async press(t) { await this.page.keyboard.press(t); await this.think(); }
+  /* Die Uhr läuft nur beim Gehen. Was der Bot sonst an Zeit verbraucht, hängt davon ab, wie ausgelastet der Rechner ist, und zählt deshalb nicht.
+     Damit die Woche nicht leichter wird, kostet jeder Handgriff statt dessen fest 0,3 Sekunden Bedenkzeit */
+  steadyClock() { return this.page.evaluate(() => { const pace = BALANCE.MINUTES_PER_SECOND; window.think = () => { if (!parzelle17.dialogOpen) parzelle17.state.clock += pace * .3; }; Object.defineProperty(BALANCE, "MINUTES_PER_SECOND", { get: () => parzelle17.state.walking ? pace : 0 }); }); }
+  think() { return this.page.evaluate(() => window.think?.()); }
 
   /* Dialogoption nach Text wählen, ohne Text die erste */
   async option(text) {
@@ -20,7 +24,8 @@ class Bot {
     await this.page.keyboard.press(String(i + 1)); await this.wait(60);
   }
   /* Neue Partie annehmen, mit festen statt zufälligen Zusatzregeln */
-  async begin(extraRules = []) {
+  async begin(extraRules = [], steady = true) {
+    if (steady) await this.steadyClock();
     await this.page.evaluate(z => { parzelle17.state.extraRules = z; parzelle17.render(); }, extraRules);
     await this.option(); await this.option();
   }
@@ -131,11 +136,11 @@ async function pumpkin(b, kind, hedge, extraRules) {
     await p.click(`#tools>button:has-text("${tool}")`);
     const before = await b.state(), basketTotal = l => Object.values(l).reduce((x, y) => x + y);
     await click(p, ...fieldCenter(i));
-    await p.waitForFunction(([e, k]) => parzelle17.state.energy < e || Object.values(parzelle17.state.stock).reduce((x, y) => x + y) > k, [before.energy, basketTotal(before.stock)], { timeout: 9000 });
-    await b.wait(290);
+    await p.waitForFunction(([e, k]) => parzelle17.state.energy < e || Object.values(parzelle17.state.stock).reduce((x, y) => x + y) > k, [before.energy, basketTotal(before.stock)], { timeout: TIMEOUT });
+    await b.think();
   };
   await gap(); if ((await b.state()).pumpkin !== "unknown") throw Error("Kürbis schon entdeckt, obwohl Frau Kowalke wach ist"); await b.option();
-  await click(p, 110, 460); await p.waitForFunction(() => parzelle17.state.compost, null, { timeout: 9000 });
+  await click(p, 110, 460); await p.waitForFunction(() => parzelle17.state.compost, null, { timeout: TIMEOUT });
   while ((await b.state()).clock < 780) { await hut(); await b.option("Kaffee"); }
   await gap(); await b.wait(200); await image(p, "pumpkin"); await b.option();
   for (let day = 1; day <= 7; day++) {
@@ -198,7 +203,7 @@ async function allAmendments(b) {
 }
 /* Mehrfach Lärm, danach kommt Frau Kowalke um 18 Uhr von selbst */
 async function loud(b) {
-  await b.begin(); await b.page.evaluate(() => { parzelle17.state.day = 7; parzelle17.state.clock = 13 * 60 + 1; });
+  await b.begin([], false); await b.page.evaluate(() => { parzelle17.state.day = 7; parzelle17.state.clock = 13 * 60 + 1; });
   for (let i = 16; (await b.state()).disturbances < 3; i++) { await b.toField(i); await b.press("1"); await b.press("e"); }
   await b.page.evaluate(() => parzelle17.state.clock = 17 * 60 + 55); return b.untilVerdict();
 }
@@ -214,7 +219,7 @@ async function gifts(b) {
 }
 /* Ein Tag ganz ohne Eingabe endet von selbst und übersteht das Neuladen */
 async function clock(b) {
-  await b.begin(); await b.page.waitForFunction(() => parzelle17.state.day === 2, null, { timeout: 200000 });
+  await b.begin([], false); await b.page.waitForFunction(() => parzelle17.state.day === 2, null, { timeout: 200000 });
   await b.option(); await reload(b.page); const s = await b.state(); return s.open ? await b.page.textContent("#dialog-title") : `spielt an Tag ${s.day} weiter`;
 }
 

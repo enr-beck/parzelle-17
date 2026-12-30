@@ -51,7 +51,7 @@ npm run website                    # nach dem Build: Texte und Bilder für softc
 npm test                           # alles nacheinander, 8 bis 10 Minuten
 ```
 
-Die Tests spielen das gebaute Spiel mit Playwright im Browser. Nicht alle Skripte gleichzeitig starten, sonst reißen Zeitlimits. Welches Skript was prüft, steht im README.
+Die Tests spielen das gebaute Spiel mit Playwright im Browser. Nicht alle Skripte gleichzeitig starten, sonst reißen Zeitlimits. In den Tests nie eine feste Zeit auf eine Wirkung warten, sondern mit `ready()` und `reaches()` aus `tests/helpers.js`: Die Spielzeit hinkt auf einem ausgelasteten Rechner der echten nach. Welches Skript was prüft, steht im README.
 
 ## Aufbau
 

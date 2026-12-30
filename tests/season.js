@@ -3,7 +3,7 @@
    Alle: node tests/season.js   (läuft parallel, etwa 3 bis 5 Minuten)
    Einzeln: node tests/season.js weeks4to8 endings
    Die Spieluhr läuft dabei dreimal so schnell. Die Bots versetzen den Spieler direkt an sein Ziel, Werkzeuge und Dialoge bedienen sie mit echten Eingaben. */
-const { chromium, ok, finish, newPage, start, reload, image, dialogShown, click, fieldCenter } = require("./helpers");
+const { chromium, ok, finish, newPage, start, reload, image, dialogShown, reaches, click, fieldCenter } = require("./helpers");
 
 class SeasonBot {
   constructor(page) { this.page = page; }
@@ -21,12 +21,10 @@ class SeasonBot {
   async begin() { await start(this.page, "season"); await this.option("acht Wochen"); if ((await this.state()).open) await this.option("An die Arbeit"); }
   reload(mode = "season") { return reload(this.page, mode); }
   async toStart() { await this.page.keyboard.press("r"); await this.option("Startbildschirm"); }
-  /* Wartet, bis das Spiel die nächste Eingabe annimmt: in Bildern statt Millisekunden, damit es auch unter Last stimmt */
-  ready() { return this.page.evaluate(() => new Promise(f => { let n = 9; const count = () => n-- ? requestAnimationFrame(count) : f(); count(); })); }
   /* Werkzeug (Taste) auf einem Feld benutzen */
   async use(key, i) {
     if (key) await this.page.keyboard.press(key);
-    const [x, y] = fieldCenter(i); await this.set({ x, y: y + 10 }); await this.page.keyboard.press("e"); await this.ready();
+    const [x, y] = fieldCenter(i); await this.set({ x, y: y + 10 }); await this.page.keyboard.press("e");
   }
   async sow(i, crop) { await this.set({ tool: "seed", selectedCrop: crop }); await this.use("", i); }
   async hut() { await this.set({ x: 114, y: 290 }); await this.page.keyboard.press("e"); await dialogShown(this.page); }
@@ -82,10 +80,10 @@ async function playWeeks(b, from, to) {
       s = await b.state();
       for (let i = 0; i < 48; i++) if (s.fields[i].crop && s.fields[i].growth >= C[s.fields[i].crop].days) await b.use("1", i);
       for (let i = 0; i < 48; i++) { s = await b.state(); if (s.energy < 1) break; if (s.fields[i].crop && !s.fields[i].wet) await b.use("2", i); }
-      s = await b.state(); if (s.hedge + (7 - day) * 4 > 125 && s.energy && s.hedge >= 115) { await b.set({ x: 500, y: 138 }); await b.page.keyboard.press("4"); await b.page.keyboard.press("e"); await b.ready(); }
+      s = await b.state(); if (s.hedge + (7 - day) * 4 > 125 && s.energy && s.hedge >= 115) { await b.set({ x: 500, y: 138 }); await b.page.keyboard.press("4"); await b.page.keyboard.press("e"); }
       if (week === 2 && day === 1) { // Dekoration per Taste auf ein Feld und per Mausklick auf den Rasen
         await b.set({ money: 60 }); await b.page.evaluate(() => { Object.assign(parzelle17.state.fields[20], { soil: "tilled", crop: undefined }); });
-        await b.use("5", 20); await b.set({ decorKind: "gnome", x: 460, y: 530 }); await click(b.page, 460, 562); await b.page.waitForTimeout(400);
+        await b.use("5", 20); await b.set({ decorKind: "gnome", x: 460, y: 530 }); await click(b.page, 460, 562); await reaches(b.page, () => Object.values(parzelle17.state.season.lawn).includes("gnome"));
         s = await b.state(); ok("Dekoration auf Feld und Rasen, bezahlt", s.fields[20].decor === "pot" && s.season.lawn[3] === "gnome" && s.money === 32); await image(b.page, "season_decor");
       }
       for (let i = 0; i < 48; i++) {
@@ -120,7 +118,7 @@ async function playWeeks(b, from, to) {
     await image(b.page, `season_change${week}`); await b.option("beginnen");
     if (week === 4 || week === 6) { // neue Dekoration kaufen
       const kind = CHOICES[week][1]; await b.set({ money: 80, tool: "decor", decorKind: kind });
-      await b.set({ x: week === 4 ? 340 : 400, y: 540 }); await click(b.page, week === 4 ? 340 : 400, 562); await b.page.waitForTimeout(400); s = await b.state(); ok(`${CHOICES[week][0]} aufgestellt`, Object.values(s.season.lawn).includes(kind)); await b.set({ money: 25, energy: week === 4 ? 22 : 24, tool: "hoe" });
+      await b.set({ x: week === 4 ? 340 : 400, y: 540 }); await click(b.page, week === 4 ? 340 : 400, 562); ok(`${CHOICES[week][0]} aufgestellt`, await reaches(b.page, kind => Object.values(parzelle17.state.season.lawn).includes(kind), kind)); s = await b.state(); await b.set({ money: 25, energy: week === 4 ? 22 : 24, tool: "hoe" });
     }
   }
   ok(`${(to - from + 1) * 7} verschiedene Gespräche`, new Set(talks).size === talks.length && talks.length === (to - from + 1) * 7);
