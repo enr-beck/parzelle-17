@@ -126,7 +126,7 @@ Die Bilder liegen nicht im Repo. Bei jeder Veröffentlichung spielt `scripts/scr
 
 `npm run screenshots` nimmt sie lokal auf, nach `dist/screenshots/`. Das braucht wie die Tests einmalig `npx playwright install chromium`. Klappt die Aufnahme beim Veröffentlichen nicht, bleibt die bisherige Fassung samt Bildern online.
 
-Genauso entsteht mit `npm run website` nach dem Build der Ordner `dist/website/`: Texte, Bilder und Höhepunkte aus dem Changelog für die Seite auf [softcapgames.com](https://www.softcapgames.com/), die sie sich jede Nacht holt.
+Genauso entsteht mit `npm run website` nach dem Build der Ordner `dist/website/`: Texte, Bilder und Höhepunkte aus dem Changelog für die Seite auf [softcapgames.com](https://www.softcapgames.com/), die sie sich jede Nacht holt. Mit dem Secret `WEBSITE_TOKEN` stößt der Workflow das auch gleich nach dem Veröffentlichen an, siehe [dort](https://github.com/enr-beck/softcapgames-website#pages-of-the-games).
 
 ## Veröffentlichen
 
