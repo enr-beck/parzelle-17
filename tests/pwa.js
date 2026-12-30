@@ -2,7 +2,7 @@
 /* App-Fassung: baut das Spiel wie bei der Veröffentlichung, liefert es unter /parzelle-17/ aus und prüft
    Installierbarkeit, Start ohne Netz und den Wechsel auf eine neue Fassung. */
 const fs = require("fs"), os = require("os"), path = require("path");
-const { chromium, ok, finish, image, start, press } = require("./helpers");
+const { chromium, ok, finish, image, start, press, TIMEOUT } = require("./helpers");
 const { build: buildTo } = require("../scripts/build"), { server: serve } = require("../scripts/serve");
 
 const BASE_PATH = "/parzelle-17/";
@@ -50,7 +50,8 @@ const versionId = () => { const { version, target } = buildTo({ target: fs.mkdte
 
     pages = build("two"); cleanup.push(pages); fs.appendFileSync(path.join(pages, "game.js"), "\nwindow.versionTwo = true;\n");
     await new Promise(f => server.listen(port, "127.0.0.1", f));
-    await page.goto(address); await page.locator("#app").waitFor({ timeout: 9000 });
+    // Von selbst fragt der Browser erst nach, wenn er Zeit hat, unter Last manchmal gar nicht. Wie beim Zurückkommen in die App nachsehen lassen
+    await page.goto(address); await page.waitForFunction(() => { document.dispatchEvent(new Event("visibilitychange")); return !document.getElementById("app").hidden; }, null, { timeout: TIMEOUT, polling: 1000 });
     ok("Neue Fassung wartet auf den Knopf", await page.locator("#app").textContent() === "Update laden" && !await page.evaluate(() => window.versionTwo));
     ok("Startbildschirm erklärt das Update", await page.locator("#update-hint").isVisible());
     await image(page, "pwa-update-start");
@@ -59,9 +60,9 @@ const versionId = () => { const { version, target } = buildTo({ target: fs.mkdte
     ok("Knopf bleibt im Spiel sichtbar", await page.locator("#app").isVisible() && !await page.locator("#update-hint").isVisible());
     await page.setViewportSize({ width: 800, height: 360 }); await image(page, "pwa-update-landscape");
     await page.evaluate(() => { document.getElementById("app").click(); });
-    await page.waitForFunction(() => window.versionTwo, null, { timeout: 9000 }); await start(page);
+    await page.waitForFunction(() => window.versionTwo, null, { timeout: TIMEOUT }); await start(page);
     ok("Knopf übernimmt die neue Fassung", true);
-    await page.waitForFunction(async () => !(await caches.keys()).includes("parzelle17-one"), null, { timeout: 9000 });
+    await page.waitForFunction(async () => !(await caches.keys()).includes("parzelle17-one"), null, { timeout: TIMEOUT });
     ok("Alter Vorrat gelöscht, fremder nicht", (await page.evaluate(() => caches.keys())).sort().join() === "foreign-site,parzelle17-two");
     ok("Spielstand übersteht den Wechsel", await page.evaluate(() => parzelle17.state.money) === 77);
   } finally { await browser.close(); server.closeAllConnections(); server.close(); cleanup.forEach(o => fs.rmSync(o, { recursive: true, force: true })); }

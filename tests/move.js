@@ -1,7 +1,7 @@
 "use strict";
 /* Umzug: Die alte Adresse gibt Spielstand und Einstellungen mit, die neue übernimmt sie oder fragt, installierte Apps finden den Weg. */
 const fs = require("fs"), os = require("os"), path = require("path");
-const { chromium, ok, finish, image, start, press, dialogShown } = require("./helpers");
+const { chromium, ok, finish, image, start, press, dialogShown, TIMEOUT } = require("./helpers");
 const { build, buildMove } = require("../scripts/build"), { server: serve } = require("../scripts/serve");
 
 const ADDRESS = "https://parzelle-17.softcapgames.com/", BASE = "/parzelle-17/", folder = () => fs.mkdtempSync(path.join(os.tmpdir(), "parzelle17-"));
@@ -9,7 +9,7 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/cs
 const game = build({ target: folder() }).target, move = buildMove({ target: folder() }).target;
 let old = move; const server = serve(() => old, { base: BASE }); // was die alte Adresse gerade ausliefert
 const oldAddress = () => `http://localhost:${server.address().port}${BASE}`;
-const startScreen = page => page.waitForFunction(() => window.parzelle17?.startScreen, null, { timeout: 9000 });
+const startScreen = page => page.waitForFunction(() => window.parzelle17?.startScreen, null, { timeout: TIMEOUT });
 const item = (page, name) => page.evaluate(name => localStorage.getItem(`parzelle17.${name}`), name);
 const title = page => page.textContent("#dialog-title");
 

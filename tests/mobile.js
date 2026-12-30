@@ -1,6 +1,8 @@
 "use strict";
 /* Handyansicht: spielt nur mit Tippen und Wischen, hochkant und quer, und prüft Größen und Überläufe. */
-const { chromium, ENGINE, PAGE_URL, ok, finish, image, dialogShown } = require("./helpers");
+const { chromium, ENGINE, PAGE_URL, ok, finish, image, dialogShown, reaches, TIMEOUT } = require("./helpers");
+/* Bis die Figur steht und der Ausschnitt angekommen ist: sechs Bilder lang unverändert */
+const still = page => page.evaluate(() => new Promise(done => { let last, same = 0; (function look() { const { x } = parzelle17.camera; same = x === last && !parzelle17.state.walking ? same + 1 : 0; last = x; same > 5 ? done() : requestAnimationFrame(look); })(); }));
 
 const SIZES = [["portrait", 390, 763, 45], ["portrait-safari", 390, 664, 34], ["landscape", 750, 369, 36], ["landscape-narrow", 667, 331, 32]];
 const PHONE = { locale: "de-DE", hasTouch: true, isMobile: ENGINE !== "firefox", deviceScaleFactor: 2 }; // Firefox kennt isMobile nicht
@@ -12,7 +14,7 @@ async function mobile(browser, [name, width, height, minFieldSize]) {
   await page.goto(PAGE_URL); await page.waitForFunction(() => parzelle17.startScreen);
   const dismissAll = async () => { while (await page.evaluate(() => parzelle17.dialogOpen)) { await page.waitForTimeout(250); await page.locator("#dialog-options button:enabled").first().tap(); } };
   const k = () => page.evaluate(() => ({ ...parzelle17.camera }));
-  const settled = async () => { await page.waitForTimeout(150); await page.evaluate(() => { window.lastX = NaN; }); await page.waitForFunction(() => { const x = parzelle17.camera.x, same = x === window.lastX; window.lastX = x; return same && !parzelle17.state.walking; }, null, { polling: 120 }); };
+  const settled = () => still(page);
   const tap = async (x, y) => { const r = await page.locator("#map").boundingBox(), c = await k(); await page.touchscreen.tap(r.x + (x - c.x) / c.w * r.width, r.y + y / 600 * r.height); };
   const swipe = async d => { // echte Touch-Ereignisse über das Entwicklerprotokoll, in den anderen Engines nachgestellt
     if (ENGINE !== "chromium") return page.evaluate(async d => {
@@ -45,7 +47,7 @@ async function mobile(browser, [name, width, height, minFieldSize]) {
 
   // Feld antippen: hinlaufen, hacken, und das ganze Beet ist zu sehen
   const field = await page.evaluate(() => parzelle17.state.fields.findIndex((f, i) => i % 8 === 2 && f.soil === "wild"));
-  await tap(400, 186 + Math.floor(field / 8) * 60); await page.waitForFunction(i => parzelle17.state.fields[i].soil === "tilled", field, { timeout: 9000 }).catch(() => { });
+  await tap(400, 186 + Math.floor(field / 8) * 60); await page.waitForFunction(i => parzelle17.state.fields[i].soil === "tilled", field, { timeout: TIMEOUT }).catch(() => { });
   check("Feld per Tippen gehackt", await page.evaluate(i => parzelle17.state.fields[i].soil === "tilled", field));
   await settled(); let c = await k(); check("ganzes Beet sichtbar", c.x <= 250 && c.x + c.w >= 730);
 
@@ -86,18 +88,18 @@ async function narrow(browser, width) {
   for (let row = 0; row < 6; row++) {
     const i = row * 8 + 3;
     await page.evaluate(i => { const s = parzelle17.state; s.fields[i] = { soil: "tilled", crop: "radish", growth: 0 }; Object.assign(s, { tool: "hoe", x: 280 + i % 8 * 60, y: 196 + Math.floor(i / 8) * 60 }); parzelle17.render(); }, i);
-    await page.waitForTimeout(600); const r = await page.locator("#map").boundingBox(), c = await page.evaluate(() => ({ ...parzelle17.camera }));
-    await page.touchscreen.tap(r.x + (280 + 3 * 60 - c.x) / c.w * r.width, r.y + (186 + row * 60) / 600 * r.height); await page.waitForTimeout(150);
+    await still(page); const r = await page.locator("#map").boundingBox(), c = await page.evaluate(() => ({ ...parzelle17.camera }));
+    await page.touchscreen.tap(r.x + (280 + 3 * 60 - c.x) / c.w * r.width, r.y + (186 + row * 60) / 600 * r.height); await reaches(page, i => parzelle17.dialogOpen || !parzelle17.state.fields[i].crop, i); await page.waitForTimeout(150);
     if (!await open() || !await page.evaluate(i => parzelle17.state.fields[i].crop, i)) answered.push(row + 1);
     await dismissAll();
   }
   check("Antippen beantwortet die Rückfrage nicht gleich mit" + (answered.length ? `, Reihe ${answered}` : ""), !answered.length);
-  await page.evaluate(() => { const s = parzelle17.state; Object.assign(s, { x: 460, y: 316, energy: 20 }); parzelle17.render(); }); await page.waitForTimeout(500);
+  await page.evaluate(() => { const s = parzelle17.state; Object.assign(s, { x: 460, y: 316, energy: 20 }); parzelle17.render(); }); await still(page);
 
   // Ändert sich die Größe der Karte, muss sie noch im selben Bild neu gezeichnet sein
   const alpha = await page.evaluate(() => new Promise(done => {
     const map = document.getElementById("map"), seen = []; new ResizeObserver(() => seen.push(map.getContext("2d").getImageData(map.width >> 1, map.height >> 1, 1, 1).data[3])).observe(document.getElementById("stage"));
-    setTimeout(() => { parzelle17.state.steps = { hoe: true, seed: true, can: true, talk: true, sleep: true }; parzelle17.render(); }, 100); setTimeout(() => done(seen), 500);
+    setTimeout(() => { parzelle17.state.steps = { hoe: true, seed: true, can: true, talk: true, sleep: true }; parzelle17.render(); }, 100); const look = () => seen.length > 1 ? done(seen) : requestAnimationFrame(look); look(); setTimeout(() => done(seen), 20000);
   }));
   check("Karte bleibt beim Größenwechsel stehen", alpha.length > 1 && alpha.every(x => x === 255));
 
@@ -112,7 +114,7 @@ async function narrow(browser, width) {
   const cut = [];
   for (const unlocks of await page.evaluate(() => BALANCE.SEASON.UNLOCKS.map((_, i) => i + 1))) { // jede Vergünstigung einmal zeigen
     await page.evaluate(week => { const s = parzelle17.state; Object.assign(s, { day: 7, clock: 1000, hedge: 119, x: 114, y: 290, filed: false }); s.season.week = week; s.season.unlocked = []; s.season.chosen = 0; s.season.scenes = {}; s.phase = "playing"; s.extraRules = []; s.fields.forEach(f => { delete f.crop; f.harvested = true; }); parzelle17.render(); }, unlocks);
-    await page.waitForTimeout(350); const r = await page.locator("#map").boundingBox(), c = await page.evaluate(() => ({ ...parzelle17.camera })); await page.touchscreen.tap(r.x + (114 - c.x) / c.w * r.width, r.y + r.height / 3); await dialogShown(page);
+    await still(page); const r = await page.locator("#map").boundingBox(), c = await page.evaluate(() => ({ ...parzelle17.camera })); await page.touchscreen.tap(r.x + (114 - c.x) / c.w * r.width, r.y + r.height / 3); await dialogShown(page);
     await page.locator("#dialog-options button", { hasText: "Begehung" }).tap();
     for (let i = 0; i < 14 && !await page.locator(".choices").count(); i++) { await page.waitForTimeout(60); await page.locator("#dialog-options button:enabled").first().tap(); }
     cut.push(...await tight(".choices > div, .choices p")); if (unlocks === 3) await image(page, `mobile-${width}-choices`);

@@ -313,6 +313,7 @@ const controls = () => TOUCH.matches ? TEXTS.controlsTouch : TEXTS.controls;
 
 /* ---------- Meldungen und Dialoge ---------- */
 function toast(t: string, warn?: boolean) { const d = document.createElement("div"); d.textContent = withoutKeys(t); if (warn) d.className = "warn"; $("toasts").append(d); while ($("toasts").children.length > 2) $("toasts").firstChild!.remove(); setTimeout(() => d.remove(), 3400); }
+const INPUT_DELAY = 180; // ms, die ein neuer Dialog keine Tasten annimmt
 let open: Option[] | null = null, openSince = 0, game: Stage | null = null; // game: Mini-Game im offenen Dialog
 const portraitCtx = $("portrait").getContext("2d")!;
 /* options: [{t: Text, h: Zusatz, disabled: gesperrt, f: Funktion, stay: Dialog bleibt offen}] */
@@ -1304,7 +1305,7 @@ addEventListener("keydown", e => {
     const k = [...($("dialog").hidden ? $("start") : $("dialog-content")).querySelectorAll<HTMLButtonElement>("button, summary")].filter(b => !b.disabled && !b.hidden), i = k.indexOf(document.activeElement as HTMLButtonElement);
     if (DIRECTION[e.code] && game?.steered) { e.preventDefault(); keys.add(e.code); }
     else if (DIRECTION[e.code]) { e.preventDefault(); const d = DIRECTION[e.code]![0] + DIRECTION[e.code]![1]; if (k.length === 1) $("dialog").scrollBy(0, d * 80); else k[(i + d + k.length) % k.length]!.focus(); }
-    else if (digit || ["KeyE", "Enter", "NumpadEnter", "Space"].includes(e.code)) { e.preventDefault(); if (e.repeat || performance.now() - openSince < 180) return; digit ? choose(digit - 1) : i >= 0 && k[i]!.click(); }
+    else if (digit || ["KeyE", "Enter", "NumpadEnter", "Space"].includes(e.code)) { e.preventDefault(); if (e.repeat || performance.now() - openSince < INPUT_DELAY) return; digit ? choose(digit - 1) : i >= 0 && k[i]!.click(); }
     else if (e.code === "Tab") { e.preventDefault(); k[(i + (e.shiftKey ? -1 : 1) + k.length) % k.length]!.focus(); }
     return;
   }
@@ -1552,6 +1553,6 @@ setInterval(save, 5000); requestAnimationFrame(frame);
 
 // Für Tests und Ausbalancieren in der Browserkonsole
 Object.assign(window, { BALANCE, TEXTS, TEXT_POOL, SEASON_TEXTS: FIRST_YEAR_TEXTS, SECOND_YEAR });
-window.parzelle17 = { get state() { return state; }, get dialogOpen() { return !!open; }, get game() { return game?.model; }, get startScreen() { return startShown; }, camera, neighbor: NPC, evaluateGarden, render, get records() { return records; },
+window.parzelle17 = { get state() { return state; }, get dialogOpen() { return !!open; }, get ready() { return !locked && cooldown <= 0 && (!open || performance.now() - openSince >= INPUT_DELAY); }, get game() { return game?.model; }, get startScreen() { return startShown; }, camera, neighbor: NPC, evaluateGarden, render, get records() { return records; },
   get sound() { return { mode: sound, state: ac?.state, levels: soundLevels(), volume: ambienceVolume() }; } };
 })();

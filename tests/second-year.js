@@ -2,7 +2,7 @@
 /* Zweites Pachtjahr: Freischaltung, Entwürfe, Hauptweg mit Nachbarn, Szenen, Finale und alle fünf Ausgänge.
    Alle: node tests/second-year.js   (läuft parallel, 1 bis 2 Minuten)
    Einzeln: node tests/second-year.js path endings */
-const { chromium, ok, finish, newPage, start, reload, image, dialogShown, press, click } = require("./helpers");
+const { chromium, ok, finish, newPage, start, reload, image, dialogShown, ready, reaches, press, click } = require("./helpers");
 
 const LAST = { ending: "deputy", pumpkin: "building", table: true, decor: ["gnome", "bench"] };
 const NO_PLACEHOLDERS = t => !/undefined|NaN|\{|null/.test(t);
@@ -31,16 +31,14 @@ class Bot {
     await this.records({ endings: [last.ending], last }); await start(this.page, "season"); await this.option("zweite Pachtjahr");
     if (last.decor.length) await this.option(memento); await this.option("trete das Amt an");
   }
-  async use(x, y, tool) { await this.set({ x, y, ...(tool && { tool }) }); await this.ready(); await this.page.keyboard.press("e"); await this.page.waitForTimeout(100); }
-  /* Bis die Sperre zwischen zwei Handgriffen vorbei ist: 0,26 Sekunden, unter Last zählt jedes Bild nur 0,05 davon */
-  async ready(n = 8) { await this.page.waitForTimeout(300); return this.page.evaluate(n => new Promise(f => { const count = () => n-- ? requestAnimationFrame(count) : f(); count(); }), n); }
+  async use(x, y, tool) { await ready(this.page); await this.set({ x, y, ...(tool && { tool }) }); await this.page.keyboard.press("e"); await this.page.waitForTimeout(100); }
   hut() { return this.use(114, 290); }
   gate() { return this.use(214, 574); }
   neighbor(i) { return this.use([260, 540, 820][i], 392); }
   async sleep(answer) {
     const day = (await this.state()).day, scene = []; await this.hut(); await this.option("Schlafen");
     for (let i = 0; i < 20 && (await this.state()).day === day; i++) { await dialogShown(this.page); scene.push(await this.text()); await this.option(answer && (await this.options()).includes(answer) ? answer : undefined); }
-    await this.page.waitForTimeout(800); const morning = await this.text(); await this.option(); return { scene, morning };
+    await dialogShown(this.page); const morning = await this.text(); await this.option(); return { scene, morning };
   }
   /* Den Rest der Woche überspringen: good = alle Regeln erfüllt */
   async inspect(good = true, changes = {}, option = "Begehung") {
@@ -103,7 +101,7 @@ async function drafts(b) {
 /* Hauptweg: Tor, Uhr, Besuche, Gefälligkeiten, Dienstgang, Neuladen */
 async function path(b) {
   await b.begin(); await b.gate(); let s = await b.state(); ok("Tor führt auf den Hauptweg", s.place === "path"); const clock = s.clock; await b.page.waitForTimeout(500); await image(b.page, "year2_path"); ok("die Uhr steht", (await b.state()).clock === clock);
-  await b.page.keyboard.down("d"); await b.page.waitForTimeout(500); await b.page.keyboard.up("d"); ok("man kann gehen", (await b.state()).x > 90);
+  await b.page.keyboard.down("d"); ok("man kann gehen", await reaches(b.page, () => parzelle17.state.x > 90)); await b.page.keyboard.up("d");
   await b.neighbor(1); ok("die Vier ist in Woche 1 noch nicht da", !(await b.state()).open && (await b.toasts()).includes("noch nicht zu sprechen"));
   await click(b.page, 260, 330); await dialogShown(b.page); ok("Antippen führt zum Zaun der Neun", await b.title() === "Parzelle 9, im Dickicht" && !(await b.options()).includes("Dienstgang")); await image(b.page, "year2_nine");
   await b.set({ stock: { ...(await b.state()).stock, radish: 1, tomato: 2 } }); await b.option("Privat"); await b.option(); await b.option(); await b.option("tauschen"); ok("Tausch: drei Aussaaten", (await b.text()).includes("3 Aussaaten")); await b.option();
@@ -127,7 +125,7 @@ async function path(b) {
   await b.set({ visited: false, clock: 600 }); await b.gate(); await b.neighbor(2); ok("wer notiert wurde, hat keine Zeit", (await b.text()).includes("nicht zu sprechen")); await b.option(); await b.neighbor(0); ok("ein Dienstgang je Woche", await b.page.locator("#dialog-options button", { hasText: "Dienstgang" }).isDisabled()); await b.option("Weitergehen"); await b.use(64, 392); ok("zurück durchs Tor ohne Besuch", (await b.state()).place === "garden" && !(await b.state()).visited);
   await b.set({}, { fund: 60 }); await b.gate(); await b.use(400, 412); ok("die gespendete Bank steht am Weg", (await b.toasts()).includes("zwei Plätze")); await b.page.waitForTimeout(100); await image(b.page, "year2_bench");
   // Handy: Weg im Ausschnitt, der mitläuft
-  await b.page.setViewportSize({ width: 390, height: 844 }); await b.page.waitForTimeout(500); await b.set({ x: 820 }); await b.page.waitForTimeout(700); ok("Handy: Ausschnitt folgt der Figur", await b.page.evaluate(() => parzelle17.camera.w < 960 && parzelle17.camera.x > 960 - parzelle17.camera.w - 2)); await image(b.page, "year2_mobile"); await b.page.setViewportSize({ width: 1280, height: 800 });
+  await b.page.setViewportSize({ width: 390, height: 844 }); await b.page.waitForTimeout(500); await b.set({ x: 820 }); ok("Handy: Ausschnitt folgt der Figur", await reaches(b.page, () => parzelle17.camera.w < 960 && parzelle17.camera.x > 960 - parzelle17.camera.w - 2)); await image(b.page, "year2_mobile"); await b.page.setViewportSize({ width: 1280, height: 800 });
 
   // Im ersten Jahr und in der Einzelwoche klemmt das Tor
   await b.page.evaluate(() => localStorage.clear()); await b.page.reload(); await start(b.page); await b.option(); await b.option(); await b.gate(); ok("in der Einzelwoche klemmt das Tor", (await b.state()).place !== "path" && (await b.toasts()).includes("klemmt"));
@@ -162,8 +160,10 @@ async function season(b) {
 async function garden(b, visits) {
   await b.begin(LAST, "Ohne");
   const report = await b.page.evaluate(async visits => { // läuft ganz im Spiel, die Bilder werden von Hand weitergedreht: So dauern acht Wochen keine Minute
-    const P = parzelle17, wait = window.setTimeout.bind(window), pause = ms => new Promise(f => wait(f, ms)), lines = []; let picture = null, time = 0;
-    window.setTimeout = (f, ms) => wait(f, Math.min(ms, 5)); window.requestAnimationFrame = f => { picture = f; return 1; }; await pause(80); BALANCE.MINUTES_PER_SECOND = 0;
+    const P = parzelle17, wait = window.setTimeout.bind(window), pause = ms => new Promise(f => wait(f, ms)), lines = []; let picture = null, time;
+    window.setTimeout = (f, ms) => wait(f, Math.min(ms, 5)); window.requestAnimationFrame = f => { picture = f; return 1; }; BALANCE.MINUTES_PER_SECOND = 0;
+    ["fill", "stroke", "fillRect", "drawImage", "fillText", "strokeText"].forEach(k => { CanvasRenderingContext2D.prototype[k] = () => {}; }); // niemand sieht zu, und Zeichnen wäre die meiste Arbeit
+    while (!picture) await pause(5); time = performance.now(); // Die Zeit läuft dort weiter, wo das letzte echte Bild war. Spränge sie zurück, wären alle Handgriffe so lange gesperrt, wie die Seite schon offen ist
     const tick = n => { for (; n--;) { const f = picture; picture = null; f?.(time += 50); } }, S = () => P.state, days = Object.fromEntries(Object.entries({ ...BALANCE.CROPS, ...BALANCE.SEASON.CROPS }).map(([k, x]) => [k, x.days]));
     const buttons = () => [...document.querySelectorAll("#dialog-options button")].filter(k => !k.disabled), offers = t => buttons().find(k => k.textContent.includes(t));
     const choose = t => { const k = t ? offers(t) : buttons()[0]; if (!k) throw Error(`„${t}“ fehlt: ${document.querySelector("#dialog").innerText}`); k.click(); };
