@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben) und Zahl der Einträge stimmen mit dem Original überein, nur die Verweise auf Pull Requests fehlen. `tests/changelog.js` vergleicht beide.
 
+## [0.1.39] - 2026-12-30 18:08 UTC - Aufrechte Latten
+
+### Geändert
+- Die Latten am Zaun zu Frau Kowalke stehen jetzt aufrecht, wie es sich für einen Zaun gehört, und sehen nicht mehr aus wie Pfeile in ihre Richtung.
+
 ## [0.1.38] - 2026-12-30 15:43 UTC - Haltung bewahren
 
 ### Neu

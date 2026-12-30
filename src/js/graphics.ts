@@ -256,12 +256,15 @@ export const Draw = (() => {
   }
 
   function fence(c: Ctx) {
-    c.fillStyle = "#0002"; c.fillRect(M.FENCE_X + 4, 0, 9, M.H);
-    c.fillStyle = "#c58c4b"; c.fillRect(M.FENCE_X - 3, 0, 6, M.H);
-    for (let y = -4, i = 0; y < M.H; y += 21, i++) {
-      const loose = Math.abs(y + 9 - M.GAP_Y) < 11;
-      c.save(); c.translate(M.FENCE_X, y + 9); if (loose) { c.translate(-7, 5); c.rotate(.42); }
-      polygon(c, "#b57a3c", [[-11, -6], [9, -6], [14, 1], [9, 8], [-11, 8]]); polygon(c, loose ? "#dba866" : "#eabf80", [[-11, -8], [9, -8], [14, -1], [9, 5], [-11, 5]]); line(c, [[-7, 2], [rnd(i) * 8, 2]], "#c9975a", 1.1); line(c, [[-2 + rnd(i + 9) * 4, -5], [9, -5]], "#f8dca8", 1.3); circle(c, -5, -1, 1.5, "#8a5a2a"); c.restore();
+    c.fillStyle = "#0002"; c.fillRect(M.FENCE_X + 4, 0, 11, M.H);
+    c.fillStyle = "#a56d35"; c.fillRect(M.FENCE_X - 2, 0, 4, M.H);
+    // Aufrechte, schmale Latten abwechselnd links und rechts vom Riegel: In einer Reihe sähen ihre Spitzen wie Pfeile aus
+    const step = 22, looseSlat = 2 * Math.round((M.GAP_Y + 10) / step / 2);
+    for (let i = 0; i * step < M.H + 40; i++) {
+      const loose = i === looseSlat, left = i % 2 === 0;
+      c.save(); c.translate(M.FENCE_X + (left ? -6 : 6), i * step + 10); if (loose) { c.translate(-5, 0); c.rotate(-.42); }
+      polygon(c, "#8a5a2a", [[-5, 1], [-5, -33], [1, -41], [7, -33], [7, 1]]); polygon(c, left && !loose ? "#eabf80" : "#dcae6c", [[-5, 0], [-5, -33], [0, -40], [5, -33], [5, 0]]); polygon(c, "#b57a3c", [[-5, 0], [-5, -5], [5, -5], [5, 0]]);
+      line(c, [[-3.8, -8], [-3.8, -32]], "#f8dca8", 1.2); const x = rnd(i) * 2, y = -12 - rnd(i + 9) * 6; line(c, [[x, y], [x, y - 9]], "#c9975a", 1); circle(c, .5, -29, 1.3, "#8a5a2a"); c.restore();
     }
   }
 
