@@ -4,6 +4,7 @@ name: Publish
 #   Variable GAME_HOST         Adresse des Servers
 #   Secret   GAME_SSH_KEY      privater Schlüssel des Benutzers deploy-parzelle
 #   Secret   GAME_KNOWN_HOSTS  Schlüssel des Servers
+#   Secret   WEBSITE_TOKEN     stößt die Aktualisierung von softcapgames.com an
 #   Variable MOVED             true: GitHub Pages zeigt die Umzugsseite statt des Spiels
 on:
   push:
@@ -33,7 +34,7 @@ jobs:
       # Baut das Spiel und nimmt daraus die Bilder für das README auf
       - run: npx playwright install --with-deps --only-shell chromium
       - run: npm run screenshots
-      # Texte und Bilder für die Seite auf softcapgames.com, die sie sich jede Nacht holt
+      # Texte und Bilder für die Seite auf softcapgames.com, siehe Job „website“
       - run: npm run website
       - run: npm run build:move
       - uses: actions/upload-pages-artifact@v5
@@ -91,3 +92,21 @@ jobs:
       - uses: actions/configure-pages@v6
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # Die Website holt sich die Seite über das Spiel sofort statt erst in der Nacht. Ohne WEBSITE_TOKEN passiert hier nichts.
+  website:
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && (needs.server.result == 'success' || needs.deploy.result == 'success') }}
+    needs: [server, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Aktualisierung der Website anstoßen
+        env:
+          GH_TOKEN: ${{ secrets.WEBSITE_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::notice::WEBSITE_TOKEN fehlt, softcapgames.com holt sich die Seite erst in der Nacht"
+            exit 0
+          fi
+          gh workflow run ci.yml --repo enr-beck/softcapgames-website --ref main
