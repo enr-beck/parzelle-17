@@ -9,7 +9,7 @@ import { arrived } from "./address.ts";
 import { pack, unpack, fromCode, handOver, download, type TransferContent, type TransferFile } from "./transfer.ts";
 import { unread, markRead } from "./changelog.ts";
 import { newsPages, newsHtml } from "./news.ts";
-import { createStage, hedgeGame, rootGame, scaleGame, stampGame, gradeOf, type GameModel, type Stage } from "./minigames.ts";
+import { composureGame, createStage, hedgeGame, rootGame, scaleGame, stampGame, gradeOf, type GameModel, type Stage } from "./minigames.ts";
 import type {
   AppealChoice, BaseCropId, BookId, Crop, CropId, Decor, DecorId, DialogImage, DraftId, DraftValues, DutyChoice, EasingId, Ending, EndingText, Field, FiledSeasonWeek, FiledWeek, FirstEnding, FirstYearEndings, FindChoice, FindId, FindsOfWeek, GameState, GossipId,
   DutyValues, Mode, MondayKind, Neighbor, NeighborId, NoticeEffectId, NoticeEffects, NoticeEffectValues, Outcome, PaceId, Page, PastYear, PumpkinFate, Range, Records, RuleId, RuleValues, SceneAnswer, SeasonSettings, SeasonTexts,
@@ -563,8 +563,21 @@ function weighPumpkin() {
   } });
   const box = document.createElement("div"), left = document.createElement("p"), count = () => { left.textContent = T.moves(model.moves); }; box.className = "weights"; box.setAttribute("role", "group"); box.setAttribute("aria-label", T.group); left.setAttribute("aria-live", "polite"); count();
   const weights = keysOf<WeightId>(S.WEIGHTS).map(id => { const b = document.createElement("button"); b.type = "button"; b.textContent = T.weights[id]; b.setAttribute("aria-pressed", "false"); b.onclick = () => { model.toggle(id); b.setAttribute("aria-pressed", String(model.placed.includes(id))); count(); playSound("seed"); if (!model.moves) { weights.forEach(x => x.disabled = true); $("dialog-options").querySelector("button")!.focus({ preventScroll: true }); } }; return b; });
-  const side = document.createElement("div"), table = document.createElement("div"); table.className = "weighing"; box.append(...weights); side.append(left, box); table.append(game!.canvas, side); $("dialog-text").append(table); // quer auf dem Handy stehen Waage und Gewichte nebeneinander
+  const side = document.createElement("div"), table = document.createElement("div"); table.className = "beside"; box.append(...weights); side.append(left, box); table.append(game!.canvas, side); $("dialog-text").append(table); // quer auf dem Handy stehen Waage und Gewichte nebeneinander
   weights[0]!.focus({ preventScroll: true });
+}
+/* Haltung bewahren: vor der ersten Regel der Begehung. Was herumliegt, ist nur Zierde und nie ein Verstoß. after() setzt die Begehung fort */
+const isComposureDue = () => (state.games?.composure || 0) < CONFIG.MINIGAMES.COMPOSURE.PER_WEEK;
+function keepComposure(after: () => void) {
+  const T = UI.games.composure, H = CONFIG.MINIGAMES.COMPOSURE, note = document.createElement("p"); state.games = { ...state.games, composure: (state.games?.composure || 0) + 1 }; save();
+  const model = composureGame(() => { note.textContent = UI.quote(say("minigames.composure.caught")); playSound("anger"); });
+  playGame({ title: T.title, text: gameText(T), label: T.label, model, steered: true, options: [{ t: UI.games.skip, h: T.skipHint, f: after }], done: left => {
+    const grade = gradeOf(left, H, ["neat", "fair", "messy"]), points = H.POINTS[grade]; changeRelationship(points); if (points > 0) showHearts(); playSound(points > 0 ? "harvest" : "talk");
+    gameResult({ title: T.results[grade], image: points > 0 ? "mild" : "stern", text: `${speech(say(`minigames.composure.${grade}`))}<p>${points > 0 ? UI.kowalke.pleased : T.noHarm}</p>`, options: [{ t: T.done, f: after }] });
+  } });
+  note.className = "game-note"; note.setAttribute("aria-live", "polite"); note.textContent = T.start;
+  const row = document.createElement("div"); row.className = "beside"; row.append(game!.canvas, note); $("dialog-text").append(row); // quer auf dem Handy steht die Bemerkung neben dem Garten
+  game!.canvas.focus({ preventScroll: true });
 }
 /* Formular: Felder ankreuzen, dann stempeln. Erst danach gilt der Antrag als gestellt */
 const shuffled = <T>(l: T[]) => l.map((x): [number, T] => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
@@ -674,7 +687,7 @@ function inspection() {
     conclude();
   };
   const isFinale = state.season!?.week >= SEASON.WEEKS;
-  dialog({ title: isFinale ? SEASON_TEXTS.finale.title : T.title, image: "stern", text: speech(isFinale ? SEASON_TEXTS.finale.opening : comment("opening")), options: [{ t: T.begin, f: () => step(0) }] });
+  dialog({ title: isFinale ? SEASON_TEXTS.finale.title : T.title, image: "stern", text: speech(isFinale ? SEASON_TEXTS.finale.opening : comment("opening")), options: [{ t: T.begin, f: () => isComposureDue() ? keepComposure(() => step(0)) : step(0) }] });
 }
 function conclude() { state.outcome = evaluateGarden().outcome; state.phase = "ended"; if (!state.season) chooseWording(); state.season ? fileSeasonWeek() : fileWeek(); verdict(); playSound("stamp"); }
 function chooseWording() { // Fassung des Bescheids der Einzelwoche. Sie steht im Spielstand, damit sie beim nächsten Blick dieselbe ist

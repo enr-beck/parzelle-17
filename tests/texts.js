@@ -14,6 +14,7 @@ async function fourWeeks(page, withOldState) {
     });
     await page.reload(); await page.getByRole("button", { name: "Woche neu beginnen" }).click(); await press(page, "2"); // Ja
   }
+  await page.evaluate(() => { BALANCE.MINIGAMES.COMPOSURE.PER_WEEK = 0; }); // gesammelt werden nur die Kommentare zu den Regeln
   for (let week = 1; week <= 4; week++) {
     await dialogShown(page); await press(page, "1"); if (await open()) await press(page, "1");
     for (let day = 1; day <= 7; day++) {

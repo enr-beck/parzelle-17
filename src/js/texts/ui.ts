@@ -287,6 +287,12 @@ export const UI = {
       weights: { bylaws: "Satzung", fullCan: "Gießkanne, voll", gnome: "Zwerg, beschlagnahmt", emptyCan: "Gießkanne, leer", meekGnome: "Zwerg, geständig", amendments: "Nachträge, lose" },
       entry: "Eingetragenes Gewicht:", nothing: "keines", noHarm: "Sie trägt es trotzdem ein. Mit Bleistift.",
     },
+    composure: {
+      title: "Haltung bewahren", label: "Garten mit vier Beeten, davor liegt einiges herum. Frau Kowalke geht an der Hecke entlang und dreht sich ab und zu um", skipHint: "es bleibt liegen, ein Verstoß ist das nicht",
+      how: "Es liegt noch etwas herum. Halten Sie gedrückt, um aufzuräumen, solange Frau Kowalke die Hecke betrachtet. Bleibt sie stehen, lassen Sie los und sehen unschuldig aus.", keys: "Tastatur: <kbd>↓</kbd> gedrückt halten",
+      start: "Frau Kowalke betrachtet die Hecke. Sie waren nie nervös.", results: { neat: "Als wäre nie etwas gewesen", fair: "Beinahe unauffällig", messy: "Es liegt noch etwas da" }, done: "Weiter mit der Begehung",
+      noHarm: "Ins Protokoll kommt es nicht. Dafür fehlt die Spalte.",
+    },
   },
   finds: { // beim Hacken aufgetaucht
     title: (t: string) => `Fundsache: ${t}`, keep: "Behalten", keepHint: (n: number) => `macht Freude, ${n} Energie zurück`, report: "Ordnungsgemäß melden", reportHint: (n: number) => `Formular, dauert ${n} Minuten`,

@@ -71,8 +71,8 @@ export interface Field {
   old?: boolean; decor?: DecorId; // nur in der Saison
 }
 export type FindsOfWeek = { hoed: number; at: number[]; open?: FindId };
-/* Mini-Games dieser Woche: hedge, root und scale = wie oft, day und rootDay = zuletzt an diesem Tag, dandelions = abgerissen auf Feld i an Tag day */
-export interface GamesOfWeek { hedge?: number; day?: number; root?: number; rootDay?: number; dandelions?: [i: number, day: number][]; scale?: number }
+/* Mini-Games dieser Woche: hedge, root, scale und composure = wie oft, day und rootDay = zuletzt an diesem Tag, dandelions = abgerissen auf Feld i an Tag day */
+export interface GamesOfWeek { hedge?: number; day?: number; root?: number; rootDay?: number; dandelions?: [i: number, day: number][]; scale?: number; composure?: number }
 /* Positionen in TEXT_POOL */
 export interface WeekTexts { talks: { first: number[]; middle: number[]; last: number[] }; notices: { middle: number[]; last: number[] } }
 export type NoticeEffects = Record<number, [id: NoticeEffectId, version: number]>; // je Tag

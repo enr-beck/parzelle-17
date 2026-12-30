@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben) und Zahl der Einträge stimmen mit dem Original überein, nur die Verweise auf Pull Requests fehlen. `tests/changelog.js` vergleicht beide.
 
+## [0.1.38] - 2026-12-30 15:43 UTC - Haltung bewahren
+
+### Neu
+- Ein neues Mini-Game bei der Begehung: Frau Kowalke geht an der Hecke entlang, und es liegt noch einiges herum. Räumen Sie auf, solange sie wegschaut, und sehen Sie unschuldig aus, wenn sie sich umdreht. Es lässt sich überspringen, und wer ertappt wird, bekommt nur eine Bemerkung.
+
 ## [0.1.37] - 2026-12-29 19:37 UTC - Alles in der Reihe
 
 ### Geändert

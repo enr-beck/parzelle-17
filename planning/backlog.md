@@ -38,7 +38,6 @@ Kurze Einlagen von etwa 10 bis 30 Sekunden. Damit sie nicht nerven, gilt für al
 Die Ideen:
 
 15. **Leise sein** (mittel). In der Mittagsruhe schleicht man zu Günthers Versteck und meidet knarrende Bretter und Kies.
-17. **Haltung bewahren** (mittel). Bei der Begehung geht Frau Kowalke langsam durch den Garten. Man räumt im richtigen Moment auf, solange sie gerade wegschaut.
 
 ### Später, falls die Saison ankommt
 
@@ -93,6 +92,8 @@ Alle Werte stehen unter `MINIGAMES` in `src/js/balance.ts`:
 - **Wurzel ziehen:** höchstens zweimal je Woche und einmal am Tag, frühestens beim zweiten und zehnten gehackten Feld. Die ganze Wurzel bringt eine Portion Kompost und 1 Energie, der größte Teil 1 Energie.
 - **Die Verstärkung ist nur Zierde:** Abgerissener Löwenzahn steht ab dem nächsten Tag zu dritt am Feldrand. Das Feld bleibt gehackt, Aussaat und Regeln betrifft es nicht. Sonst wäre Spielen riskanter als Überspringen.
 - **Günther wiegen:** ab Tag 4 einmal je Woche an der losen Latte, nur wenn er Freund ist und noch hinter dem Zaun wohnt. Neun Handgriffe, Günther wiegt immer genau so viel wie drei oder vier der sechs Gewichte. Bringt 3 oder 1 Beziehungspunkte.
+- **Haltung bewahren:** einmal je Woche zu Beginn der Begehung, höchstens etwa 25 Sekunden. Vier Dinge liegen herum, wer alle aufräumt, bekommt 3 Beziehungspunkte, sonst gibt es keine. Wer ertappt wird, lässt das Ding liegen und hört eine Bemerkung, mehr nicht.
+- **Aufräumen versteckt keinen Verstoß:** Was herumliegt, ist nur Zierde und kommt in keiner Regel vor. Die 3 Punkte zählen aber vor dem Bescheid und können, wie jedes Wohlwollen, knapp für eine Duldung reichen.
 
 ### Zweites Pachtjahr
 

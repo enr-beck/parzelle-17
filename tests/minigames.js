@@ -1,5 +1,5 @@
 "use strict";
-/* Mini-Games: Hecke nach Augenmaß, Formular, Wurzel ziehen und Günther wiegen. Auslöser, Überspringen, Bonus, Bedienung mit Tastatur, Maus und Finger. */
+/* Mini-Games: Hecke nach Augenmaß, Formular, Wurzel ziehen, Günther wiegen und Haltung bewahren. Auslöser, Überspringen, Bonus, Bedienung mit Tastatur, Maus und Finger. */
 const { chromium, ENGINE, PAGE_URL, ok, finish, newPage, image, dialogShown, press } = require("./helpers");
 
 const PAUSE = ENGINE === "chromium" ? 300 : 1200; // Pause zwischen zwei Handgriffen: Sie läuft in Spielzeit, und die hinkt in langsam gezeichneten Engines nach
@@ -9,17 +9,18 @@ const tools = page => {
     title: () => page.textContent("#dialog-title"), text: () => page.textContent("#dialog-text"), open: () => page.evaluate(() => parzelle17.dialogOpen),
     option: async name => { await page.waitForTimeout(220); await page.locator("#dialog-options button", { hasText: name }).first().click(); await page.waitForTimeout(80); },
     dismiss: async () => { while (await t.open()) { await page.waitForTimeout(220); await page.locator("#dialog-options button:enabled").first().click(); } },
-    games: () => page.evaluate(() => { BALANCE.MINIGAMES.HEDGE.PER_WEEK = 2; BALANCE.MINIGAMES.FORM.QUESTIONS = 4; BALANCE.MINIGAMES.ROOT.AFTER_FIELDS = [2, 10]; BALANCE.MINIGAMES.SCALE.PER_WEEK = 1; }),
+    games: () => page.evaluate(() => { BALANCE.MINIGAMES.HEDGE.PER_WEEK = 2; BALANCE.MINIGAMES.FORM.QUESTIONS = 4; BALANCE.MINIGAMES.ROOT.AFTER_FIELDS = [2, 10]; BALANCE.MINIGAMES.SCALE.PER_WEEK = BALANCE.MINIGAMES.COMPOSURE.PER_WEEK = 1; }),
     hoe: async (hoed, a = {}) => { await t.set({ x: 280, y: 200, tool: "hoe", clock: 600, energy: 10, portions: 0, finds: { hoed, at: [] }, ...a }); await page.evaluate(() => { parzelle17.state.fields[0] = { soil: "wild" }; }); await page.waitForTimeout(PAUSE); await press(page, "e"); },
     gap: async (a = {}) => { await t.set({ x: 776, y: 520, day: 4, clock: 600, pumpkin: "friend", relationship: 40, ...a }); await page.waitForTimeout(PAUSE); await press(page, "e"); },
     cut: async (a = {}) => { await t.set({ x: 500, y: 136, tool: "shears", clock: 600, energy: 20, hedge: 125, ...a }); await page.waitForTimeout(PAUSE); await press(page, "e"); },
     luck: n => page.evaluate(n => { window.realRandom ??= Math.random; Math.random = n === null ? realRandom : () => n; }, n),
     stampForm: async () => { await t.set({ application: null, money: 50, clock: 600, relationship: 30, x: 114, y: 290 }); await press(page, "e"); await t.option("Antrag stellen"); await t.option("Meinungsfreiheit"); },
+    inspect: async (a = {}) => { await t.set({ phase: "playing", day: 7, clock: 1000, x: 114, y: 290, relationship: 40, hedge: 119, ...a }); await page.waitForTimeout(PAUSE); await press(page, "e"); await t.option("Begehung"); await t.option("Bitte sehr"); },
     result: () => page.waitForFunction(() => parzelle17.dialogOpen && !parzelle17.game, null, { timeout: 30000 }),
   };
   return t;
 };
-const game = page => page.evaluate(() => { const g = parzelle17.game; return g && { ...g.shears, ...g.root, moves: g.moves, balance: g.balance, finished: g.finished, deviation: g.deviation }; });
+const game = page => page.evaluate(() => { const g = parzelle17.game; return g && { ...g.shears, ...g.root, ...g.composure, moves: g.moves, balance: g.balance, finished: g.finished, deviation: g.deviation }; });
 
 /* Hält mit den Pfeiltasten gegen, sobald die Schere sichtbar abweicht */
 async function steer(page) {
@@ -127,6 +128,30 @@ async function scale(page) {
   await t.set({ games: { scale: 1 } }); await t.gap({ day: 2, clock: 16 * 60 + 5 }); ok("Waage: dienstags wird weiterhin vorgelesen", (await t.title()) === "Vorlesestunde");
 }
 
+/* Hält die Pfeiltaste, solange Frau Kowalke geht. careless: genau umgekehrt, also nur, wenn sie herschaut */
+async function tidy(page, careless = false) {
+  let held = false; const hold = async on => { if (on !== held) { held = on; await page.keyboard[on ? "down" : "up"]("ArrowDown"); } };
+  for (let g = await game(page); g && !g.finished; g = await game(page)) { await hold(g.gaze === (careless ? "watching" : "away")); await page.waitForTimeout(16); }
+  await hold(false);
+}
+async function composure(page) {
+  const t = tools(page); await t.dismiss(); await t.games(); let s; const rules = () => page.evaluate(() => { const r = parzelle17.evaluateGarden(); return JSON.stringify([r.v, r.n, r.count]); });
+  await t.inspect(); ok("Haltung: beginnt mit der Begehung", (await t.title()) === "Haltung bewahren" && (await game(page)).left === 4); const before = await rules();
+  await press(page, "1"); s = await t.state(); ok("Haltung: Überspringen führt gleich zur ersten Regel", (await t.title()).startsWith("Regel 1") && s.relationship === 40 && await rules() === before);
+  const again = async a => { await t.set(a); await page.reload(); await page.waitForFunction(() => parzelle17.startScreen); await press(page, "1"); await dialogShown(page); await t.games(); await t.option("Bitte sehr"); }; // um 18 Uhr beginnt die Begehung von selbst wieder
+  await again({}); ok("Haltung: nach dem Neuladen nicht noch einmal", (await t.title()).startsWith("Regel 1"));
+  await again({ games: {}, hedge: 150 }); await page.waitForTimeout(700); await image(page, "minigame_composure"); const high = await rules();
+  await tidy(page); await image(page, "minigame_composure_done"); await t.result(); s = await t.state(); ok("Haltung: alles aufgeräumt gibt drei Punkte", (await t.title()) === "Als wäre nie etwas gewesen" && s.relationship === 43); await image(page, "minigame_composure_result");
+  await t.option("Weiter mit der Begehung"); ok("Haltung: eine zu hohe Hecke bleibt ein Verstoß", (await t.title()).startsWith("Regel 1") && (await t.text()).includes("Verstoß") && await rules() === high);
+  await again({ games: {}, hedge: 119, relationship: 40 });
+  const r = await page.locator("canvas.game").boundingBox(), until = f => page.waitForFunction(f, null, { timeout: 15000 }); await until(() => parzelle17.game.composure.gaze === "watching"); await page.mouse.move(r.x + 200, r.y + 100); await page.mouse.down(); await until(() => parzelle17.game.composure.caught === 1);
+  await page.waitForTimeout(60); await image(page, "minigame_composure_caught"); ok("Haltung: beim Umdrehen ertappt, mit Bemerkung", await page.evaluate(() => TEXTS.minigames.composure.caught.some(x => document.querySelector(".game-note").textContent.includes(x.slice(0, 20)))));
+  await until(() => parzelle17.game.composure.gaze === "away"); await page.waitForTimeout(700); let g = await game(page); ok("Haltung: nach dem Ertappen erst loslassen", !g.working && g.done === 0 && g.caught === 1);
+  await page.mouse.up(); await page.waitForTimeout(60); await until(() => parzelle17.game.composure.gaze === "away"); await page.mouse.down(); await page.waitForTimeout(300); g = await game(page); ok("Haltung: Halten mit der Maus räumt auf", g.done > 0 || g.item > 1); await page.mouse.up();
+  await tidy(page, true); await t.result(); s = await t.state(); ok("Haltung: ertappt werden kostet nichts", s.relationship === 40 && s.phase === "playing" && (await t.text()).includes("Dafür fehlt die Spalte"));
+  for (let i = 0; i < 14 && (await t.state()).phase !== "ended"; i++) await press(page, "1"); ok("Haltung: danach geht es bis zum Bescheid", (await t.state()).phase === "ended");
+}
+
 async function mobile(browser, [name, width, height]) {
   const context = await browser.newContext({ locale: "de-DE", viewport: { width, height }, hasTouch: true, isMobile: ENGINE !== "firefox", deviceScaleFactor: 2 }), page = await context.newPage(), t = tools(page);
   page.on("pageerror", e => ok(`${name}: Skriptfehler ${e.stack}`, false));
@@ -143,12 +168,15 @@ async function mobile(browser, [name, width, height]) {
   await t.dismiss(); await t.hoe(12); await fits("Wurzel"); const c = await page.locator("canvas.game").boundingBox(), up = (type, y) => touch(type, y === null ? null : c.x + c.width / 2, y);
   await up("touchStart", c.y + c.height - 10); for (let i = 1; i <= 6; i++) { await up("touchMove", c.y + c.height - 10 - i * 6 * c.width / 390); await page.waitForTimeout(40); } await page.waitForTimeout(500); ok(`${name}: Wurzel lässt sich mit dem Finger ziehen (${JSON.stringify(await game(page))})`, (await game(page)).out > 0); await image(page, `minigame_${name}_root`); await up("touchEnd", null);
   await t.dismiss(); await t.gap(); await fits("Waage"); await page.locator(".weights button").first().tap(); await page.waitForTimeout(700); ok(`${name}: Gewicht auflegen per Tippen`, (await game(page)).moves === 8); await image(page, `minigame_${name}_scale`); await t.option("Ablesen"); await t.result(); await image(page, `minigame_${name}_scale_result`);
+  await t.dismiss(); await t.inspect(); await fits("Haltung"); await page.waitForFunction(() => parzelle17.game.composure.gaze === "away"); const h = await page.locator("canvas.game").boundingBox(); await touch("touchStart", h.x + h.width / 2, h.y + h.height / 2); await page.waitForTimeout(1300);
+  ok(`${name}: Halten mit dem Finger räumt auf`, await page.evaluate(() => { const g = parzelle17.game.composure; return g.done > 0 || g.item > 0; })); await image(page, `minigame_${name}_composure`); await touch("touchEnd", null);
+  await page.evaluate(() => { document.querySelector(".game-note").textContent = "„" + TEXTS.minigames.composure.caught.reduce((a, b) => a.length > b.length ? a : b) + "“"; }); await fits("Haltung mit der längsten Bemerkung");
   await context.close();
 }
 
 (async () => {
   const browser = await chromium.launch();
-  const runs = [...[["Hecke", hedge], ["Formular", form], ["Wurzel", root], ["Waage", scale]].map(([name, f]) => () => newPage(browser, name).then(f)), ...[["portrait", 390, 664], ["landscape", 667, 331], ["narrow", 320, 568]].map(g => () => mobile(browser, g))].map(f => () => f().catch(e => ok(e.stack, false)));
+  const runs = [...[["Hecke", hedge], ["Formular", form], ["Wurzel", root], ["Waage", scale], ["Haltung", composure]].map(([name, f]) => () => newPage(browser, name).then(f)), ...[["portrait", 390, 664], ["landscape", 667, 331], ["narrow", 320, 568]].map(g => () => mobile(browser, g))].map(f => () => f().catch(e => ok(e.stack, false)));
   try { if (ENGINE === "chromium") await Promise.all(runs.map(f => f())); else for (const f of runs) await f(); } finally { await browser.close(); } // andere Engines schaffen nicht alles gleichzeitig
   finish();
 })();
