@@ -1,4 +1,4 @@
-/* Mini-Games: gemeinsame Bühne und die Spiele „Hecke nach Augenmaß“, „Stempel setzen“, „Wurzel ziehen“ und „Günther wiegen“.
+/* Mini-Games: gemeinsame Bühne und die Spiele „Hecke nach Augenmaß“, „Stempel setzen“, „Wurzel ziehen“, „Günther wiegen“ und „Haltung bewahren“.
    Ein Spiel hat step(dt, input), draw(c), finished und deviation (0 = perfekt). Es kennt weder Spielstand noch Dialoge,
    die Auswertung steht in game.ts, die Grenzen und Boni unter MINIGAMES in balance.ts. */
 import { Draw } from "./graphics.ts";
@@ -11,6 +11,7 @@ export interface GameModel { readonly finished: boolean; readonly deviation: num
 export interface HedgeModel extends GameModel { readonly shears: { x: number; y: number; goal: number } }
 export interface RootModel extends GameModel { readonly root: { out: number; force: number; limit: number; torn: boolean } }
 export interface ScaleModel<K extends string = string> extends GameModel { readonly moves: number; readonly placed: K[]; readonly balance: number; toggle(id: K): void }
+export interface ComposureModel extends GameModel { readonly composure: { gaze: Gaze; working: boolean; item: number; done: number; left: number; caught: number } }
 export interface Stage { canvas: HTMLCanvasElement; model: GameModel; steered?: boolean; press(): void; tick(dt: number, keyX: number, keyY: number): void }
 
 export const STAGE = { W: 600, H: 250 };
@@ -25,6 +26,7 @@ export function createStage(model: GameModel, { label, onEnd, onResult }: { labe
   let last: { id: number; x: number; y: number } | null = null, dx = 0, dy = 0, pressed = false, pause = RESULT_PAUSE, ended = false, reported = false;
   canvas.addEventListener("pointerdown", e => { if (last) return; last = { id: e.pointerId, x: e.clientX, y: e.clientY }; pressed = true; try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* Zeiger ist schon wieder weg */ } });
   canvas.addEventListener("pointermove", e => { if (last?.id !== e.pointerId) return; const f = STAGE.W / canvas.getBoundingClientRect().width; dx += (e.clientX - last.x) * f; dy += (e.clientY - last.y) * f; last.x = e.clientX; last.y = e.clientY; });
+  canvas.addEventListener("contextmenu", e => e.preventDefault()); // langes Drücken gehört zum Spiel
   (["pointerup", "pointercancel"] as const).forEach(n => canvas.addEventListener(n, e => { if (last?.id === e.pointerId) last = null; }));
   const draw = () => { c.setTransform(r, 0, 0, r, 0, 0); c.clearRect(0, 0, STAGE.W, STAGE.H); model.draw(c); };
   draw();
@@ -168,6 +170,62 @@ function weight(c: Ctx, id: string, x: number, y: number) { // steht mit der Unt
   else if (id === "amendments") { [-2, 1, -1].forEach((q, i) => { c.save(); c.translate(q, -4 - i * 5); c.rotate(q * .05); Draw.roundRect(c, -12, -5, 24, 7, 1, i % 2 ? "#fff1cf" : "#fffdf4"); Draw.line(c, [[-8, -2], [6, -2]], "#b99a63", 1.2); c.restore(); }); }
   else if (id === "fullCan" || id === "emptyCan") { const full = id === "fullCan", s = full ? 1.15 : .85; c.scale(s, s); c.translate(-2, -10); Draw.tool(c, "can"); if (full) Draw.drop(c, 25, 1, 5); }
   else { const s = id === "gnome" ? .8 : .56; c.scale(s, s); Draw.roundRect(c, -12, -4, 24, 4, 2, "#5b3420"); Draw.decor(c, "gnome", 0, 0); }
+  c.restore();
+}
+
+/* ---------- Haltung bewahren ---------- */
+/* Frau Kowalke geht an der Hecke entlang und bleibt stehen, bevor sie sich umdreht: away (geht, schaut weg), turning (Vorzeichen), watching (schaut her).
+   Ihr Weg ist die Uhr: Am Gartentor ist Schluss. Sie geht nur, solange sie wegschaut, Abwarten kostet also keine Zeit. */
+type Gaze = "away" | "turning" | "watching";
+const COMPOSURE = { FROM: 70, TO: 535, SPEED: 35, AWAY: [1.5, 3.1], TURNING: .7, WATCHING: 1.1, GRACE: .15, TIDY: 1.4, STEP: 210, PATH: 122, FRONT: 218, ITEMS: [118, 246, 374, 502] } as const; // Sekunden und Punkte je Sekunde. GRACE = so lange sieht sie noch nichts
+const CLUTTER = ["can", "gnome", "hoe", "pot", "shears"] as const; // so viele davon, wie es Plätze gibt
+export function composureGame(onCaught: () => void, random = Math.random): ComposureModel {
+  const S = COMPOSURE, kinds = CLUTTER.map(k => [random(), k] as const).sort((a, b) => a[0] - b[0]).map(x => x[1]), between = ([a, b]: readonly [number, number]) => a + random() * (b - a);
+  const items = S.ITEMS.map((x, i) => ({ x, kind: kinds[i]!, lean: (random() < .5 ? -1 : 1) * (kinds[i] === "gnome" ? .6 : 1.25), done: 0, caught: false })), plants = Array.from({ length: 24 }, () => random());
+  let gaze: Gaze = "away", wait = between(S.AWAY) + .4, seen = 0, walked = S.FROM, x = S.ITEMS[0] - 100, current = 0, working = false, mustRelease = false, time = 0;
+  const left = () => items.filter(q => q.done < 1).length, spot = () => items[Math.min(current, items.length - 1)]!.x - 40;
+  return {
+    get finished() { return current >= items.length || walked >= S.TO; }, get deviation() { return left(); },
+    get composure() { return { gaze, working, item: current, done: items[current]?.done ?? 1, left: left(), caught: items.filter(q => q.caught).length }; },
+    step(dt, { keyY, held }) {
+      const holding = held || keyY > 0, item = items[current]!; time += dt; if (!holding) mustRelease = false;
+      x = Math.min(spot(), x + S.STEP * dt); working = holding && !mustRelease && x >= spot();
+      if (gaze === "away") walked += S.SPEED * dt; if (gaze === "watching") seen += dt;
+      if ((wait -= dt) <= 0) { gaze = gaze === "away" ? "turning" : gaze === "turning" ? "watching" : "away"; seen = 0; wait = gaze === "away" ? between(S.AWAY) : gaze === "turning" ? S.TURNING : S.WATCHING; }
+      if (!working) return;
+      if (gaze === "watching" && seen > S.GRACE) { item.caught = mustRelease = true; working = false; current++; wait = Math.max(wait, S.WATCHING); onCaught(); }
+      else if ((item.done = Math.min(1, item.done + dt / S.TIDY)) >= 1) { working = false; current++; }
+    },
+    draw(c) {
+      const W = STAGE.W, B = STAGE.H, sky = c.createLinearGradient(0, 0, 0, 60); sky.addColorStop(0, "#bfe3ee"); sky.addColorStop(1, "#f3f0cf"); c.fillStyle = sky; c.fillRect(0, 0, W, 60);
+      const hedge = c.createLinearGradient(0, 34, 0, 104); hedge.addColorStop(0, "#6b9f43"); hedge.addColorStop(1, "#355b25"); c.fillStyle = hedge; c.fillRect(0, 36, W, 70); for (let q = 0; q < W; q += 12) Draw.circle(c, q + 6, 37, 9, q % 24 ? "#7bb04c" : "#6b9f43", 6);
+      c.fillStyle = "#a9c763"; c.fillRect(0, 104, W, B); c.fillStyle = "#e3cc9a"; c.fillRect(0, 106, W, 24); c.fillStyle = "#cdb27c"; c.fillRect(0, 128, W, 2);
+      Draw.roundRect(c, W - 32, 52, 7, 74, 2, "#7a4b26"); Draw.roundRect(c, W - 7, 52, 7, 74, 2, "#7a4b26"); [62, 78, 94].forEach(y => Draw.roundRect(c, W - 28, y, 26, 7, 2, "#c58c4b")); // Gartentor
+      S.ITEMS.forEach((q, i) => { Draw.roundRect(c, q - 54, 140, 108, 42, 5, "#8a5a2e"); Draw.roundRect(c, q - 49, 144, 98, 34, 3, "#6d4527"); for (let k = 0; k < 6; k++) { const h = plants[i * 6 + k]!, a = q - 38 + k * 15, y = 174 - k % 2 * 13; [-.6, 0, .6].forEach(r => Draw.leaf(c, a, y, 11 + h * 6, 6, r, h > .5 ? "#6aa83d" : "#5c9a34")); } });
+      if (gaze === "watching") { c.fillStyle = "#fff6c466"; c.beginPath(); c.moveTo(walked, S.PATH - 62); c.lineTo(x - 60, B); c.lineTo(x + 80, B); c.fill(); } // so weit reicht ihr Blick
+      kowalkeAt(c, walked, S.PATH, gaze, !!items[current - 1]?.caught && mustRelease, time);
+      items.forEach(q => clutter(c, q.kind, q.x, S.FRONT, q.lean * (1 - q.done)));
+      const walking = !this.finished && x < spot(); c.save(); c.translate(x, S.FRONT + 6); c.scale(1.5, 1.5); if (working) { c.rotate(.22); c.translate(0, Math.sin(time * 14)); }
+      Draw.player(c, { x: 0, y: 0, walking, facing: 1, swing: 0 }, "", time); c.restore();
+      items.forEach((q, i) => {
+        const y = S.FRONT - 78;
+        if (q.done >= 1) { Draw.circle(c, q.x, y, 12, "#4d7a2f"); Draw.line(c, [[q.x - 5, y], [q.x - 1, y + 5], [q.x + 6, y - 5]], "#fffdf4", 3); }
+        else if (q.caught) { Draw.circle(c, q.x, y, 12, "#c8402c"); Draw.line(c, [[q.x - 4, y - 4], [q.x + 4, y + 4]], "#fffdf4", 3); Draw.line(c, [[q.x + 4, y - 4], [q.x - 4, y + 4]], "#fffdf4", 3); }
+        else if (i === current) { Draw.circle(c, q.x, y, 12, "#fffdf4"); c.strokeStyle = "#d9bd85"; c.lineWidth = 5; c.beginPath(); c.arc(q.x, y, 9, 0, 7); c.stroke(); c.strokeStyle = "#4d7a2f"; c.beginPath(); c.arc(q.x, y, 9, -Math.PI / 2, -Math.PI / 2 + q.done * 2 * Math.PI); c.stroke(); }
+      });
+      if (gaze === "watching" && !working && !walking) for (let i = 0; i < 2; i++) { const p = (time * .7 + i / 2) % 1, a = x - 22 - p * 12 + Math.sin(p * 9) * 3, y = S.FRONT - 78 - p * 26; c.globalAlpha = 1 - p; Draw.circle(c, a, y, 4, "#38220f", 3); Draw.line(c, [[a + 3.4, y], [a + 3.4, y - 13], [a + 9, y - 10]], "#38220f", 2); c.globalAlpha = 1; } // unschuldiges Pfeifen
+    },
+  };
+}
+function kowalkeAt(c: Ctx, x: number, y: number, gaze: Gaze, angry: boolean, t: number) { // von hinten, solange sie wegschaut
+  c.save(); c.translate(x, y); c.scale(1.45, 1.45); Draw.kowalke(c, { x: 0, y: 0, resting: false, walking: gaze === "away", anger: angry ? 1 : 0 }, t);
+  if (gaze !== "watching") { Draw.polygon(c, "#8d6aa8", [[-11, -37], [11, -37], [16, -6], [-16, -6]]); Draw.line(c, [[0, -34], [0, -8]], "#7f5c9b", 1.6); [[-10, -30], [10, -30]].forEach(([q, h]) => Draw.line(c, [[q!, h!], [q! * 1.2, -18]], "#7f5c9b", 5)); Draw.circle(c, 0, -44, 12, "#d3ced0"); Draw.circle(c, 0, -53, 7, "#b3adb0"); Draw.circle(c, -2, -55, 3, "#d0cacd", 2); }
+  c.restore(); if (gaze !== "turning") return;
+  const a = x + 34, b = y - 82; Draw.polygon(c, "#fffdf4", [[a - 12, b + 6], [a - 20, b + 18], [a - 2, b + 12]]); Draw.circle(c, a, b, 15, "#fffdf4"); Draw.line(c, [[a, b - 8], [a, b + 2]], "#c8402c", 4.5); Draw.circle(c, a, b + 8, 2.6, "#c8402c"); // Vorzeichen
+}
+function clutter(c: Ctx, kind: typeof CLUTTER[number], x: number, y: number, lean: number) { // steht mit der Unterkante auf y und kippt darum
+  c.save(); Draw.circle(c, x, y + 2, 24, "#0002", 6); c.translate(x, y); c.rotate(lean);
+  if (kind === "gnome" || kind === "pot") { c.scale(1.05, 1.05); Draw.decor(c, kind, 0, 0); } else { c.scale(1.7, 1.7); c.translate(0, kind === "can" ? -10 : -15); Draw.tool(c, kind); }
   c.restore();
 }
 

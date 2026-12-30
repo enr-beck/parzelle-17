@@ -269,6 +269,33 @@ export const TEXTS = {
         "Die Waage ist anderer Meinung als Sie. Ich bin anderer Meinung als die Waage. Günther enthält sich.",
       ],
     },
+    /* Haltung bewahren: caught = beim Umdrehen ertappt, der Rest = Urteil danach */
+    composure: {
+      caught: [
+        "Sie bücken sich. Ich notiere: Sport.",
+        "Lassen Sie es ruhig liegen. Ich habe es ja nun schon gesehen.",
+        "Das lag eben noch anders. Ich sage das nur für mich.",
+        "Ich drehe mich noch einmal um. Beim nächsten Mal stehen Sie bitte schon.",
+        "Bewegt hat sich hier etwas. Der Zwerg war es nicht, der hat ein Alibi.",
+        "Ich habe Augen im Hinterkopf. Heute habe ich die anderen benutzt.",
+      ],
+      neat: [
+        "Hier liegt nichts herum. Vorhin war mir, als läge hier etwas herum. Ich werde die Brille putzen.",
+        "Sie stehen sehr gerade. So steht nur jemand, der nichts getan hat. Oder alles.",
+        "Tadellos. Es hat ab und zu geklappert. Ich habe es der Hecke zugeschrieben.",
+        "Ich habe mich mehrmals umgedreht und jedes Mal war es ordentlicher. Ich sollte das öfter tun.",
+      ],
+      fair: [
+        "Das meiste steht. Der Rest ruht sich aus. Ich habe Verständnis, aber keines, das man abheften kann.",
+        "Sie haben sehr unschuldig ausgesehen. Fast durchgehend.",
+        "Ein Teil des Gartens ist aufgeräumt. Ich werde diesen Teil in Erinnerung behalten.",
+      ],
+      messy: [
+        "Es liegt alles noch da, wo ich es zuerst gesehen habe. Das nenne ich immerhin beständig.",
+        "Ich bin nirgends gestolpert. Ich habe allerdings auch sehr aufgepasst.",
+        "Sie haben die Haltung bewahrt. Die Gegenstände haben sich angeschlossen und liegen.",
+      ],
+    },
   },
 
   /* Anträge in der Laube. name = Titel mit {n} aus EASING in balance.ts, effect = was dann gilt, {n} ist der neue Grenzwert.

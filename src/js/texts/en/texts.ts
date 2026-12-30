@@ -264,6 +264,32 @@ export const TEXTS_EN: Translation<typeof TEXTS> = {
         "The scales take a different view from yours. I take a different view from the scales. Günther abstains.",
       ],
     },
+    composure: {
+      caught: [
+        "You are bending down. I shall enter it as exercise.",
+        "Do leave it where it is. I have seen it now.",
+        "That was lying differently a moment ago. I mention it only to myself.",
+        "I shall be turning round again. Next time, kindly be standing already.",
+        "Something moved just now. It was not the gnome. The gnome has an alibi.",
+        "I have eyes in the back of my head. Today I used the other ones.",
+      ],
+      neat: [
+        "Nothing is lying about here. Earlier I was under the impression that something was. I shall clean my spectacles.",
+        "You are standing very straight. Only a person who has done nothing stands like that. Or everything.",
+        "Impeccable. There was the occasional clatter. I have attributed it to the hedge.",
+        "I turned round several times, and each time it was tidier. I ought to do so more often.",
+      ],
+      fair: [
+        "Most of it is upright. The remainder is resting. I have every sympathy, though none that can be filed.",
+        "You looked very innocent. Almost throughout.",
+        "Part of the garden is tidy. That is the part I shall remember.",
+      ],
+      messy: [
+        "Everything is still lying where I first saw it. One might at least call that consistent.",
+        "I did not trip over anything. I was, however, being very careful.",
+        "You have kept your composure. The objects have kept theirs, lying down.",
+      ],
+    },
   },
 
   applications: {

@@ -4,6 +4,13 @@ All notable changes to Parzelle 17. The format follows [Keep a Changelog](https:
 
 Only what players notice is listed here, as the game shows it under “What’s new?”. Every pull request with visible changes gets the next patch version, in the order in which they are merged. Headings have a time in UTC and a title. The German version is [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## [0.1.38] - 2026-12-30 15:43 UTC - Keeping one’s composure
+
+<!-- highlight -->
+
+### Added
+- A new mini-game at the inspection: Frau Kowalke walks along the hedge while a few things are still lying about. Tidy up while she is looking away, and look innocent when she turns round. It may be skipped, and being caught costs nothing but a remark. ([#50](https://github.com/enr-beck/parzelle-17/pull/50))
+
 ## [0.1.37] - 2026-12-29 19:37 UTC - Everything in its row
 
 ### Changed

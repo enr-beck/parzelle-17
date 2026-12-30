@@ -273,6 +273,12 @@ export const UI_EN: Translation<typeof UI> = {
       weights: { bylaws: "Bylaws", fullCan: "Watering can, full", gnome: "Gnome, confiscated", emptyCan: "Watering can, empty", meekGnome: "Gnome, repentant", amendments: "Amendments, loose" },
       entry: "Weight entered:", nothing: "none", noHarm: "She enters it all the same. In pencil.",
     },
+    composure: {
+      title: "Keeping One’s Composure", label: "Garden with four beds and a few things lying about in front. Frau Kowalke walks along the hedge and turns round now and then", skipHint: "things stay where they are, which is not a breach",
+      how: "A few things are still lying about. Press and hold to tidy up while Frau Kowalke is regarding the hedge. When she stops walking, let go and look innocent.", keys: "Keyboard: hold <kbd>↓</kbd>",
+      start: "Frau Kowalke is regarding the hedge. You were never nervous.", results: { neat: "As Though Nothing Had Happened", fair: "Almost Inconspicuous", messy: "Something Is Still Lying There" }, done: "Proceed with the inspection",
+      noHarm: "It will not go in the minutes. There is no column for it.",
+    },
   },
   finds: {
     title: t => `Lost property: ${t}`, keep: "Keep it", keepHint: n => `a small joy, ${n} energy back`, report: "Report it in due form", reportHint: n => `paperwork, takes ${n} minutes`,

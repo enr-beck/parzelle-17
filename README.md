@@ -22,7 +22,7 @@ Gegen eine Abmahnung ist ein Einspruch möglich: Wer noch weiß, was in der Woch
 
 An ein bis zwei Tagen je Woche gilt Frau Kowalkes Aushang wirklich: Genehmigter Regen gießt zum Beispiel alle Beete, lässt aber auch die Hecke schneller wachsen.
 
-Kleine Mini-Games lockern die Arbeit auf: Beim Heckenschneiden hältst du die Kante nach Augenmaß gerade, bis Frau Kowalke die Wasserwaage anlegt. Beim Antrag kreuzt du das Formular richtig an und setzt den Stempel ins Kästchen. Beim Hacken sitzt ab und zu ein Löwenzahn fest, dessen Wurzel nur mit Gefühl ganz herauskommt. Und wer Frau Kowalkes Vertrauen hat, darf an die Vereinswaage. Gutes Spielen gibt einen kleinen Bonus, Überspringen kostet nichts.
+Kleine Mini-Games lockern die Arbeit auf: Beim Heckenschneiden hältst du die Kante nach Augenmaß gerade, bis Frau Kowalke die Wasserwaage anlegt. Beim Antrag kreuzt du das Formular richtig an und setzt den Stempel ins Kästchen. Beim Hacken sitzt ab und zu ein Löwenzahn fest, dessen Wurzel nur mit Gefühl ganz herauskommt. Wer Frau Kowalkes Vertrauen hat, darf an die Vereinswaage. Und bei der Begehung räumst du schnell noch auf, solange sie die Hecke betrachtet. Gutes Spielen gibt einen kleinen Bonus, Überspringen kostet nichts.
 
 Beim Hacken taucht ab und zu etwas auf, zum Beispiel ein Knopf von Frau Kowalke oder die untere Hälfte eines Zwergs. Behalten, zurückgeben oder ordnungsgemäß melden? Das Register im Aktenordner sammelt alle zwölf Fundsachen.
 
@@ -84,7 +84,7 @@ Spielstand und Aktenordner liegen im localStorage des Browsers. Einzelwoche (`pa
 | `src/js/language.ts` | Wählt die Sprache und stellt die Texte bereit |
 | `src/js/graphics.ts` | Vektorgrafik auf Canvas |
 | `src/js/path.ts` | Hauptweg: Karte, Gärten und Bilder der Nachbarn. Weitere Gärten lassen sich anhängen |
-| `src/js/minigames.ts` | Mini-Games: gemeinsame Bühne, Heckenschnitt, Stempel, Löwenzahnwurzel und Vereinswaage. Auslöser und Auswertung stehen in `game.ts` |
+| `src/js/minigames.ts` | Mini-Games: gemeinsame Bühne, Heckenschnitt, Stempel, Löwenzahnwurzel, Vereinswaage und „Haltung bewahren“. Auslöser und Auswertung stehen in `game.ts` |
 | `src/js/sound.ts` | Geräuschkulisse, Gießkanne und Heckenschere, im Browser erzeugt, ohne Tondateien |
 | `src/js/certificate.ts` | Bescheid als Bild: zeichnen, teilen, speichern |
 | `src/js/transfer.ts` | Spielstand als Datei verpacken, teilen und wieder auspacken |
