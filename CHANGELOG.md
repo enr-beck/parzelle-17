@@ -4,6 +4,11 @@ All notable changes to Parzelle 17. The format follows [Keep a Changelog](https:
 
 Only what players notice is listed here, as the game shows it under “What’s new?”. Every pull request with visible changes gets the next patch version, in the order in which they are merged. Headings have a time in UTC and a title. The German version is [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## [0.1.39] - 2026-12-30 18:08 UTC - Upright slats
+
+### Changed
+- The slats of the fence to Frau Kowalke now stand upright, as befits a fence, and no longer look like arrows pointing at her. ([#53](https://github.com/enr-beck/parzelle-17/pull/53))
+
 ## [0.1.38] - 2026-12-30 15:43 UTC - Keeping one’s composure
 
 <!-- highlight -->
