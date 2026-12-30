@@ -7,7 +7,7 @@ Only what players notice is listed here, as the game shows it under “What’s 
 ## [0.1.39] - 2026-12-30 18:08 UTC - Upright slats
 
 ### Changed
-- The slats of the fence to Frau Kowalke now stand upright, as befits a fence, and no longer look like arrows pointing at her. ([#52](https://github.com/enr-beck/parzelle-17/pull/52))
+- The slats of the fence to Frau Kowalke now stand upright, as befits a fence, and no longer look like arrows pointing at her. ([#53](https://github.com/enr-beck/parzelle-17/pull/53))
 
 ## [0.1.38] - 2026-12-30 15:43 UTC - Keeping one’s composure
 
