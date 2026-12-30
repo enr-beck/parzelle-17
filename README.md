@@ -99,7 +99,7 @@ Spielstand und Aktenordner liegen im localStorage des Browsers. Einzelwoche (`pa
 | `src/js/texts/ui.ts` | Knöpfe, Hinweise, kurze Meldungen, Namen von Gemüse und Dekoration |
 | `src/js/texts/en/` | Englische Fassung derselben Dateien, nur die Texte |
 | `public/` | Wird unverändert übernommen: Schriften, Symbole und Manifest der installierten App |
-| `scripts/` | Build (`build.js`), lokaler Server (`serve.js`), Bilder für dieses README (`screenshots.js`) sowie Texte und Bilder für softcapgames.com (`website.js`, `website-texts.js`). `play.js` spielt das Spiel für beide an |
+| `scripts/` | Build (`build.js`), lokaler Server (`serve.js`), Bilder für dieses README (`screenshots.js`) sowie Texte und Bilder für softcapgames.com (`website.js`, `website-texts.js`). `play.js` spielt das Spiel für beide an. `check-website-texts.js` erinnert bei neuen Funktionen an die Texte für die Website |
 | `deploy/` | Einrichtung des Servers und Veröffentlichung dort |
 | `tests/` | Bots, die das Spiel im Browser durchspielen |
 | `tsconfig.json`, `tsconfig.worker.json` | Einstellungen für `npm run typecheck`, die zweite nur für den Service Worker |
@@ -127,6 +127,8 @@ Die Bilder liegen nicht im Repo. Bei jeder Veröffentlichung spielt `scripts/scr
 `npm run screenshots` nimmt sie lokal auf, nach `dist/screenshots/`. Das braucht wie die Tests einmalig `npx playwright install chromium`. Klappt die Aufnahme beim Veröffentlichen nicht, bleibt die bisherige Fassung samt Bildern online.
 
 Genauso entsteht mit `npm run website` nach dem Build der Ordner `dist/website/`: Texte, Bilder und Höhepunkte aus dem Changelog für die Seite auf [softcapgames.com](https://www.softcapgames.com/), die sie sich jede Nacht holt.
+
+Damit die Texte dort nicht veralten, prüft `.github/workflows/website-texts.yml` jeden Pull Request: Steht im Changelog etwas Neues unter „Added“, muss auch `scripts/website-texts.js` geändert sein oder in der Beschreibung des Pull Requests stehen, warum nicht. Für einen früheren Merge geht das lokal mit `node scripts/check-website-texts.js <Commit>`.
 
 ## Veröffentlichen
 
@@ -178,13 +180,14 @@ npm test
 | `node tests/language.js` | Übersetzung vollständig, Sprachwahl, eine Woche in beiden Modi und das Finale auf Englisch | gut 1 Minute |
 | `node tests/certificate.js` | Bescheid als Bild: alle Ausgänge in beiden Sprachen, Teilen und Speichern | etwa 25 Sekunden |
 | `node tests/changelog.js` | Format und Übereinstimmung der beiden Changelogs, „Was ist neu?“ im Spiel | etwa 30 Sekunden |
+| `node tests/website-texts.js` | Erinnerung an die Texte für softcapgames.com: wann die Prüfung grün und wann sie rot ist | wenige Sekunden |
 | `node tests/mobile.js` | Handyansicht hochkant und quer, nur mit Tippen und Wischen, dazu schmale Handys ab 320 Pixel Breite | etwa 40 Sekunden |
 | `node tests/sound.js` | Geräuschkulisse je Tageszeit, Mittagsruhe, Chorprobe, Tonknopf | wenige Sekunden |
 | `node tests/move.js` | Umzug von der alten Adresse: Spielstand und Einstellungen kommen mit, installierte Apps finden den Weg | wenige Sekunden |
 | `npm run test:deploy` | Veröffentlichung auf dem Server, mit `CADDY=<Pfad>` auch die Seite in Caddy. Braucht bash und gehört nicht zu `npm test` | wenige Sekunden |
 | `node tests/pwa.js` | Veröffentlichte Dateien vollständig, Start ohne Netz, Wechsel auf eine neue Fassung | wenige Sekunden |
 
-Jedes Skript baut das Spiel vorher frisch. Einzelne Wochen gehen schneller, zum Beispiel `node tests/weeks.js lazy loud`. Screenshots landen in `tests/screenshots/`.
+Fast jedes Skript baut das Spiel vorher frisch. Einzelne Wochen gehen schneller, zum Beispiel `node tests/weeks.js lazy loud`. Screenshots landen in `tests/screenshots/`.
 
 Die Tests laufen in Chromium. `BROWSER=webkit node tests/mobile.js` spielt dasselbe in der Engine von Safari, `BROWSER=firefox` in der von Firefox. Das braucht einmalig `npx playwright install --with-deps webkit firefox`. Beide zeichnen ohne Grafikkarte langsamer: Meldet ein Skript mit mehreren gleichzeitigen Läufen dort ein Zeitlimit, den Lauf einzeln wiederholen.
 

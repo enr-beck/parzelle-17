@@ -1,19 +1,14 @@
 "use strict";
 /* „Was ist neu?“: Format der beiden Changelogs, sichere Ausgabe und die Ansicht im Spiel. */
-const fs = require("fs"), os = require("os"), path = require("path");
-const esbuild = require("esbuild");
+const fs = require("fs"), path = require("path");
 const { chromium, PAGE_URL, ok, finish, image, press, dialogShown } = require("./helpers");
-const { LOADER } = require("../scripts/build");
+const { load } = require("../scripts/build");
 
 const FILES = { "CHANGELOG.md": ["Added", "Changed", "Fixed"], "CHANGELOG.de.md": ["Neu", "Geändert", "Behoben"] };
 const read = file => fs.readFileSync(path.join(__dirname, "..", file), "utf8");
 const PER_PAGE = 10, KEY = "parzelle17.seenVersion";
 
-function loadParser() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "parzelle17-changelog-")), outfile = path.join(dir, "changelog.js");
-  try { esbuild.buildSync({ entryPoints: [path.join(__dirname, "../src/js/changelog.ts")], outfile, bundle: true, format: "cjs", loader: LOADER, logLevel: "silent" }); return require(outfile); } finally { fs.rmSync(dir, { recursive: true }); }
-}
-const { parseChangelog, entryHtml, isNewer, highlights, markedVersions, HIGHLIGHT } = loadParser();
+const { parseChangelog, entryHtml, isNewer, highlights, markedVersions, HIGHLIGHT } = load("changelog.ts");
 
 /* Liefert alles, was an einer Datei nicht stimmt */
 function problems(text, allowed) {
