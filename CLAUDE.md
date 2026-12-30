@@ -94,6 +94,12 @@ Keine automatisch erzeugten Namen wie `claude/project-thread-d8a8sc`, auch wenn 
 
 Alles, was die Website über das Spiel zeigt, kommt von hier: `scripts/website-texts.js` hat die Texte, `scripts/website.js` nimmt die Bilder auf. Beides geht mit dem Spiel online, und die Website holt es sich jede Nacht. Macht eine Änderung diese Texte falsch oder fügt sie etwas hinzu, das man vor dem Spielen wissen sollte, werden sie im selben Pull Request angepasst, in beiden Sprachen. Zahlen kommen aus `balance.ts`.
 
+**Bei jedem neuen Eintrag unter „Added“** erinnert eine Prüfung im Pull Request daran (`scripts/check-website-texts.js`). Erst `scripts/website-texts.js` in beiden Sprachen lesen. Stimmt dort alles noch und fehlt nichts, kommt in die Beschreibung des Pull Requests als eigene Zeile der Satz unten, mit einem echten Grund statt des Platzhalters. Nie ungelesen schreiben, nur um die Prüfung grün zu bekommen.
+
+```
+Website texts: not affected, because <Grund>
+```
+
 ## Vorsicht
 
 - **Jeder Push auf `main` geht sofort live** (eigener Server und GitHub Pages, siehe README unter „Veröffentlichen“). Änderungen immer über einen Pull Request.

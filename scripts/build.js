@@ -2,7 +2,7 @@
 /* Baut das fertige Spiel aus src/ und public/ nach dist/:
    Skripte und CSS werden je eine Datei, public/ wird unverändert kopiert,
    der Service Worker bekommt die Dateiliste und die Kennung der Fassung. */
-const fs = require("fs"), path = require("path"), { createHash } = require("crypto");
+const fs = require("fs"), os = require("os"), path = require("path"), { createHash } = require("crypto");
 const esbuild = require("esbuild");
 
 const ROOT = path.join(__dirname, ".."), DIST = path.join(ROOT, "dist"), MOVE = path.join(ROOT, "dist-move");
@@ -12,8 +12,14 @@ const src = p => path.join(ROOT, "src", p);
 const files = dir => fs.readdirSync(dir, { recursive: true, withFileTypes: true })
   .filter(d => d.isFile()).map(d => path.relative(dir, path.join(d.parentPath, d.name)).split(path.sep).join("/")).sort();
 
-/* Die beiden Changelogs landen als Text im Spiel („Was ist neu?“). tests/changelog.js bündelt damit denselben Code */
+/* Die beiden Changelogs landen als Text im Spiel („Was ist neu?“). load() bündelt damit denselben Code */
 const LOADER = { ".md": "text" };
+
+/* Ein Skript aus src/js/ für Node. Direkt laufen sie dort nicht, weil sie Markdown einbinden */
+function load(file) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "parzelle17-load-")), outfile = path.join(dir, "module.js");
+  try { esbuild.buildSync({ entryPoints: [src(`js/${file}`)], outfile, bundle: true, format: "cjs", loader: LOADER, logLevel: "silent" }); return require(outfile); } finally { fs.rmSync(dir, { recursive: true }); }
+}
 
 /* dev: lesbar statt verkleinert, Fehlermeldungen zeigen auf die Dateien in src/ */
 function build({ target = DIST, version, dev = false } = {}) {
@@ -55,7 +61,7 @@ function buildMove({ target = MOVE } = {}) {
   return { target };
 }
 
-module.exports = { build, buildMove, DIST, LOADER };
+module.exports = { build, buildMove, load, DIST };
 if (require.main === module && process.argv[2] === "move") { buildMove(); console.log("dist-move/ gebaut: Umzugsseite für die alte Adresse"); }
 else if (require.main === module) {
   const { version, files } = build();

@@ -2,17 +2,12 @@
 /* Legt in dist/website/ ab, was softcapgames.com über das Spiel zeigt: Texte, Bilder und Höhepunkte aus den Changelogs.
    Es geht mit dem Spiel online, und die Website holt es sich jede Nacht. Das Format beschreibt das README von softcapgames-website.
    Läuft nach dem Build: So steht nichts davon in der Dateiliste für das Spielen ohne Netz. */
-const fs = require("fs"), os = require("os"), path = require("path");
-const esbuild = require("esbuild"), { chromium } = require("playwright");
-const { DIST, LOADER } = require("./build"), { DESKTOP, PHONE, open, settle, play, plantGarden, talk } = require("./play");
+const fs = require("fs"), path = require("path");
+const { chromium } = require("playwright");
+const { DIST, load } = require("./build"), { DESKTOP, PHONE, open, settle, play, plantGarden, talk } = require("./play");
 
 const ROOT = path.join(__dirname, ".."), OUT = path.join(DIST, "website"), LOCALES = { de: "de-DE", en: "en-GB" };
 
-/* Skripte des Spiels laufen nicht direkt in Node, weil sie Markdown einbinden */
-function load(file) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "parzelle17-website-")), outfile = path.join(dir, "module.js");
-  try { esbuild.buildSync({ entryPoints: [path.join(ROOT, "src/js", file)], outfile, bundle: true, format: "cjs", loader: LOADER, logLevel: "silent" }); return require(outfile); } finally { fs.rmSync(dir, { recursive: true }); }
-}
 const { parseChangelog, highlights } = load("changelog.ts"), texts = require("./website-texts")(load("balance.ts"));
 
 /* Der Browser macht aus den Bildern WebP, das ist viel kleiner */
