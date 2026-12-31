@@ -36,6 +36,8 @@ async function mobile(browser, [name, width, height, minFieldSize]) {
   const choose = async id => { await page.waitForTimeout(250); await page.locator(`#start-${id} .primary`).tap(); };
   const startFits = async when => check(`${when}: Startbildschirm ohne Scrollen`, await page.evaluate(() => { const e = document.getElementById("start"); return e.scrollHeight <= e.clientHeight + 1 && e.scrollWidth <= e.clientWidth; }));
   await startFits("neu");
+  check("Logo weicht, wo der Platz knapp ist", !await page.locator("#studio").isVisible());
+  if (name === "portrait") { await page.setViewportSize({ width, height: 844 }); check("Logo auf einem hohen Handy", await page.locator("#studio").evaluate(e => e.offsetHeight > 0 && e.naturalWidth > 0)); await startFits("mit Logo"); await page.setViewportSize({ width, height }); }
   await page.waitForTimeout(250); await page.getByRole("button", { name: "Spielanleitung" }).tap(); await dialogShown(page); await image(page, `mobile-${name}-guide`);
   check("Spielanleitung passt in die Breite, ohne Tastenhinweise", await page.evaluate(() => { const e = document.getElementById("dialog"); return e.scrollWidth <= e.clientWidth && !e.querySelector("#dialog-text kbd"); }));
   await page.waitForTimeout(250); await page.locator("#dialog-options button").tap(); check("Spielanleitung führt zum Startbildschirm zurück", await page.evaluate(() => parzelle17.startScreen && document.getElementById("dialog").hidden));

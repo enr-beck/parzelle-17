@@ -76,6 +76,7 @@ Spielstand und Aktenordner liegen im localStorage des Browsers. Einzelwoche (`pa
 | `src/css/style.css` | Gestaltung der Oberfläche |
 | `src/js/main.ts` | Einstieg, bindet alle übrigen Skripte ein |
 | `src/js/splash.js` | Intro von Soft Cap Games, Kopie aus [soft-cap-brand](https://github.com/enr-beck/soft-cap-brand) mit übersetzten Kommentaren |
+| `public/logo/logo-sticker.svg` | Logo von Soft Cap Games auf dem Startbildschirm, unveränderte Kopie aus [soft-cap-brand](https://github.com/enr-beck/soft-cap-brand) |
 | `src/js/balance.ts` | Alle Werte zum Ausbalancieren, auch die Zusatzregeln. Alles zur Saison steht unter `SEASON`, was in späteren Pachtjahren anders ist, unter `SEASON.YEARS` |
 | `src/js/game.ts` | Spiellogik, Bedienung, Dialoge |
 | `src/js/types.ts` | Zentrale Typen: Spielstand, Aktenordner, Regeln, Daten und Übersetzung |
