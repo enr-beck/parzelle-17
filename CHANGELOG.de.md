@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben) und Zahl der Einträge stimmen mit dem Original überein, nur die Verweise auf Pull Requests fehlen. `tests/changelog.js` vergleicht beide.
 
+## [0.1.40] - 2026-12-31 02:30 UTC - Ordnungsgemäß gezeichnet
+
+### Geändert
+- Der Ordnung halber trägt der Startbildschirm jetzt das Logo von Soft Cap Games. Wo der Platz nicht reicht, wird darauf verzichtet.
+
 ## [0.1.39] - 2026-12-30 18:08 UTC - Aufrechte Latten
 
 ### Geändert
