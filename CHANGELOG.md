@@ -7,7 +7,7 @@ Only what players notice is listed here, as the game shows it under “What’s 
 ## [0.1.40] - 2026-12-31 02:30 UTC - Duly signed
 
 ### Changed
-- By way of proper attribution, the start screen now bears the logo of Soft Cap Games. Where space is short, one dispenses with it. ([#56](https://github.com/enr-beck/parzelle-17/pull/56))
+- By way of proper attribution, the start screen now bears the logo of Soft Cap Games. Where space is short, one dispenses with it. ([#57](https://github.com/enr-beck/parzelle-17/pull/57))
 
 ## [0.1.39] - 2026-12-30 18:08 UTC - Upright slats
 
