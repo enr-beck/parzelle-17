@@ -76,6 +76,10 @@ jobs:
           ssh -o StrictHostKeyChecking=yes "$HOST" bash -s -- "$GITHUB_SHA" "$archive" < deploy/deploy.sh
       - name: Von außen prüfen
         run: test "$(curl -fsS --retry 5 --retry-all-errors --retry-delay 5 https://parzelle-17.softcapgames.com/version.txt)" = "$GITHUB_SHA"
+      - name: Zeigen, was veröffentlicht ist
+        run: |
+          commit="[${GITHUB_SHA::7}]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$GITHUB_SHA)"
+          echo "Veröffentlicht: <https://parzelle-17.softcapgames.com/>, Commit $commit" >> "$GITHUB_STEP_SUMMARY"
 
   # Erst nach dem Server, damit die Umzugsseite nie ins Leere führt
   deploy:
