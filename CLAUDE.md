@@ -35,7 +35,8 @@ Feste Begriffe, damit nicht zwei Namen für dasselbe entstehen:
 | Dienstgang | `duty` | Gegenbegehung | `counter` |
 | Erinnerungsstück | `memento` | Mini-Game | `game`, `minigames` |
 | Löwenzahn, Wurzel | `dandelion`, `root` | Vereinswaage | `scale` |
-| Haltung bewahren | `composure` | | |
+| Haltung bewahren | `composure` | Musik im Hintergrund | `backgroundMusic` |
+| Einstellungen | `settings` | | |
 
 ## Befehle
 

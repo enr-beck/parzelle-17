@@ -270,15 +270,16 @@ async function clockPace(page) {
   const near = (x, y) => Math.abs(x / y - 1) < .1, choose = async text => { await page.waitForTimeout(200); await page.locator("#dialog-options button", { hasText: text }).click(); };
   ok("Ohne Wahl geht die Uhr üblich", near(await speed(), 6));
   for (const [name, expected] of [["Gemächlich", 3], ["Verschärft", 12]]) {
-    await press(page, "r"); await choose("Uhr:"); if (expected === 3) await image(page, "pace"); await choose(name);
-    ok(`${name}: zurück zur Vereinsordnung, Knopf nennt den Gang`, (await page.textContent("#dialog-options")).includes(`Uhr: ${name.toLowerCase()}`)); await press(page, "1");
+    await press(page, "r"); await choose("Einstellungen"); await choose("Uhr:"); if (expected === 3) await image(page, "pace"); await choose(name);
+    ok(`${name}: zurück zu den Einstellungen, Knopf nennt den Gang`, (await page.textContent("#dialog-options")).includes(`Uhr: ${name.toLowerCase()}`)); await choose("Zurück"); await press(page, "1");
     const v = await speed(); ok(`${name}: ${v.toFixed(1)} Spielminuten je Sekunde`, near(v, expected));
   }
   await page.reload(); await page.waitForFunction(() => parzelle17.startScreen); await page.waitForTimeout(200);
-  await page.getByRole("button", { name: "Uhr: verschärft" }).click(); await choose("Üblich");
-  ok("Wahl übersteht das Neuladen und lässt sich am Startbildschirm ändern", await page.evaluate(() => parzelle17.startScreen && !document.getElementById("start").inert) && await page.getByRole("button", { name: "Uhr: üblich" }).isVisible());
+  const shown = async name => { await page.getByRole("button", { name: "Einstellungen" }).click(); return page.getByRole("button", { name }).isVisible(); };
+  const kept = await shown("Uhr: verschärft"); await choose("Uhr:"); await choose("Üblich"); const changed = await page.getByRole("button", { name: "Uhr: üblich" }).isVisible(); await choose("Zurück");
+  ok("Wahl übersteht das Neuladen und lässt sich am Startbildschirm ändern", kept && changed && await page.evaluate(() => parzelle17.startScreen && !document.getElementById("start").inert));
   await page.evaluate(() => localStorage.setItem("parzelle17.pace", "toString")); await page.reload(); await page.waitForFunction(() => parzelle17.startScreen);
-  ok("Unbekannter Gang gilt als üblich", await page.getByRole("button", { name: "Uhr: üblich" }).isVisible());
+  await page.waitForTimeout(200); ok("Unbekannter Gang gilt als üblich", await shown("Uhr: üblich"));
 }
 
 /* Zahl der Nachträge: vor Beginn wählbar, Umwählen würfelt nicht neu, gezählt wird erst mit der Annahme. Dazu die Hecke der Einzelwoche */

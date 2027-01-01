@@ -2,6 +2,15 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben) und Zahl der Einträge stimmen mit dem Original überein, nur die Verweise auf Pull Requests fehlen. `tests/changelog.js` vergleicht beide.
 
+## [0.1.41] - 2027-01-01 22:43 UTC - Vogelsang ab der Pforte
+
+### Neu
+- Neu unter „Einstellungen“: „Musik im Hintergrund“. Ist sie aus, und das ist sie anfangs, verstummt aller Ton, sobald Sie das Spiel verlassen, und geht bei Ihrer Rückkehr an derselben Stelle weiter.
+
+### Geändert
+- Die Vögel sind jetzt auch auf dem Startbildschirm und in allen Menüs zu hören, spätestens ab dem ersten Tippen oder Tastendruck.
+- Uhr und Ton wohnen jetzt gemeinsam unter „Einstellungen“, auf dem Startbildschirm und in der Vereinsordnung.
+
 ## [0.1.40] - 2026-12-31 02:30 UTC - Ordnungsgemäß gezeichnet
 
 ### Geändert

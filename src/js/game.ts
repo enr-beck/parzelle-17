@@ -261,22 +261,35 @@ function recordFolder(back?: () => void) {
 /* ---------- Ton ---------- */
 const SOUND_MODES: SoundMode[] = ["on", "effects", "off"], isSoundMode = (x: unknown): x is SoundMode => SOUND_MODES.includes(x as SoundMode); // alles, ohne Geräuschkulisse, stumm
 let ac: AudioContext | undefined, ambience: Ambience | undefined, sound: SoundMode = "on"; try { const s = localStorage.getItem("parzelle17.sound"); if (isSoundMode(s)) sound = s; } catch (e) { /* ohne Speicher spielbar */ }
-function wakeAudio() { // Browser erlauben Ton erst nach einer Eingabe
-  if (sound === "off" || document.hidden || softCapSplash.active) return; // was das Intro überspringt, gilt nicht dem Spiel
-  try { ac = ac || new AudioContext(); if (ac.state !== "running") ac.resume().catch(() => { }); } catch (e) { /* Ton ist Zugabe */ }
+const BACKGROUND_KEY = "parzelle17.backgroundMusic"; let backgroundMusic = false; try { backgroundMusic = localStorage.getItem(BACKGROUND_KEY) === "on"; } catch (e) { /* ohne Speicher spielbar */ }
+/* Im Hintergrund: anderer Tab, minimiert oder gesperrt (hidden), aber auch sichtbar hinter einem anderen Fenster (unfocused) */
+let unfocused = !document.hasFocus(); const isAway = () => document.hidden || unfocused, isMuted = () => sound === "off" || (isAway() && !(backgroundMusic && sound === "on"));
+/* Ton anhalten oder weiterlaufen lassen. Angehalten steht auch die Zeit der Kulisse still, sie geht also an derselben Stelle weiter.
+   resume() auch bei laufendem Ton: Ein suspend() kurz zuvor wirkt verzögert und ist am Zustand noch nicht zu sehen */
+function updateAudio() {
+  if (isMuted()) { ac?.suspend().catch(() => { }); return; }
+  if (!ac && document.hidden) return; // in einem noch nie gezeigten Tab nicht von selbst anfangen
+  try { ac = ac || new AudioContext(); ac.resume().catch(() => { }); } catch (e) { /* Ton ist Zugabe */ }
 }
-["click", "pointerup", "keydown"].forEach(e => addEventListener(e, wakeAudio));
-document.addEventListener("visibilitychange", () => { if (document.hidden) ac?.suspend(); else if (ac) wakeAudio(); }); // im Hintergrund ist Ruhe
-const ambienceVolume = () => sound !== "on" || startShown ? 0 : CONFIG.AMBIENCE.volume * (open || locked ? CONFIG.AMBIENCE.dialogShare : 1);
-const soundLevels = () => soundscape({ clock: state.clock, quiet: isQuiet(), choir: choirSings() });
-function ambienceTick() {
+/* Browser erlauben Ton oft erst nach einer Eingabe: Jede zählt, egal wo. Auch die, mit der man das Intro überspringt. Von dessen Tasten kommt nur das Loslassen an */
+["click", "pointerup", "keydown", "keyup"].forEach(e => addEventListener(e, () => { unfocused = false; updateAudio(); }, true));
+addEventListener("blur", () => { unfocused = true; updateAudio(); }); addEventListener("focus", () => { unfocused = false; updateAudio(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) unfocused = !document.hasFocus(); updateAudio(); });
+updateAudio(); softCapSplash.done.then(updateAudio);
+const ambienceVolume = () => sound !== "on" || softCapSplash.active ? 0 : CONFIG.AMBIENCE.volume * (open || locked ? CONFIG.AMBIENCE.dialogShare : 1);
+const soundLevels = () => soundscape({ clock: state.clock, quiet: !startShown && isQuiet(), choir: !startShown && choirSings() }); // auf dem Startbildschirm gilt keine Mittagsruhe
+function ambienceTick(ahead?: number) {
   if (ac?.state !== "running") return;
-  try { ambience = ambience || createAmbience(ac); ambience.update(soundLevels(), ambienceVolume()); } catch (e) { /* Ton ist Zugabe */ }
+  try { ambience = ambience || createAmbience(ac); ambience.update(soundLevels(), ambienceVolume(), ahead); } catch (e) { /* Ton ist Zugabe */ }
 }
+setInterval(() => { if (document.hidden) ambienceTick(1.5); }, 500); // verdeckt zeichnet der Browser keine Bilder mehr und lässt Zeitgeber nur etwa jede Sekunde zu
+function setSound(mode: SoundMode) { sound = mode; soundButton(); try { localStorage.setItem("parzelle17.sound", mode); } catch (e) { /* ohne Speicher spielbar */ } updateAudio(); playSound("money"); }
+const nextSound = () => setSound(SOUND_MODES[(SOUND_MODES.indexOf(sound) + 1) % SOUND_MODES.length]!);
+function setBackgroundMusic(on: boolean) { backgroundMusic = on; try { localStorage.setItem(BACKGROUND_KEY, on ? "on" : "off"); } catch (e) { /* ohne Speicher spielbar */ } updateAudio(); }
 function playSound(kind: SoundKind) {
-  if (sound === "off") return;
+  if (isMuted()) return; // sonst käme der Ton erst bei der Rückkehr
   try {
-    wakeAudio(); if (!ac) return;
+    updateAudio(); if (!ac) return;
     const p = (f: number, g: number, d: number, type: OscillatorType = "sine", v = .08, w = 0) => { const o = ac!.createOscillator(), l = ac!.createGain(), t = ac!.currentTime + w; o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(g, t + d); l.gain.setValueAtTime(v, t); l.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(l).connect(ac!.destination); o.start(t); o.stop(t + d); };
     ({ hoe: () => p(150, 55, .13, "triangle", .3), can: () => playCan(ac!), seed: () => [0, .06, .12].forEach(w => p(420, 300, .05, "triangle", .1, w)),
       shears: () => playShears(ac!), harvest: () => [523, 659, 784].forEach((f, i) => p(f, f, .14, "triangle", .1, i * .06)), money: () => [988, 1319].forEach((f, i) => p(f, f, .16, "sine", .08, i * .07)),
@@ -294,6 +307,17 @@ function choosePace(back: () => void) {
   const T = UI.pace, dayMinutes = (p: PaceId) => Math.round((CONFIG.DAY_END - CONFIG.DAY_START) / minutesPerSecond(p) / 6) / 10; // echte Minuten, auf eine Stelle
   const choice = (p: PaceId): Option => ({ t: T.options[p], h: T.hint(dayMinutes(p), p === pace), f: () => { pace = p; try { localStorage.setItem(PACE_KEY, p); } catch (e) { /* ohne Speicher spielbar */ } back(); } });
   dialog({ title: T.title, text: T.text, options: [...keysOf(CONFIG.PACES).map(choice), { t: UI.back, f: back }] });
+}
+
+/* ---------- Einstellungen ---------- */
+/* Vom Startbildschirm und aus der Vereinsordnung. Was hier umschaltet, lässt den Dialog offen und den Fokus auf dem Knopf */
+const settingsOption = (back: () => void): Option => ({ t: UI.settings.button, f: () => settings(back) });
+function settings(back: () => void) {
+  const T = UI.settings, toggle = (i: number, f: () => void) => ({ stay: true, f: () => { f(); settings(back); ($("dialog-options").children[i] as HTMLElement).focus({ preventScroll: true }); } });
+  dialog({ title: T.title, text: T.text, options: [paceOption(() => settings(back)),
+    { t: UI.sound[sound], h: T.soundHint[sound], ...toggle(1, nextSound) },
+    { t: T.background(backgroundMusic), h: T.backgroundHint[backgroundMusic ? "on" : "off"], ...toggle(2, () => setBackgroundMusic(!backgroundMusic)) },
+    { t: UI.back, f: back }] });
 }
 
 /* ---------- Zahl der Nachträge in der Einzelwoche ---------- */
@@ -361,7 +385,7 @@ function bylaws() {
     ${state.season ? `<p style="margin-top:14px">${T[SEASON.PATH ? "warningsOffice" : "warnings"](state.season.warnings, SEASON.WARNINGS_MAX)}</p>` : ""}${pathHtml()}
     <p style="margin-top:14px">${T.leniency}${state.season ? T.leniencySeason : ""}</p>
     <p>${T.compost(compostPortions())}</p>${controls()}${TEXTS.growing}${decorKinds().length ? `<p>${T.decor}</p><ul class="situation">${(crops as UnlockId[]).concat(decorKinds()).filter(x => !CONFIG.CROPS[x as BaseCropId]).map(x => `<li><b>${item(x).name}:</b> ${item(x).info}.</li>`).join("")}</ul>` : ""}`,
-    options: [{ t: T.resume }, state.season ? newSeasonOption() : newWeekOption(), { t: UI.guide.button, f: () => guide(bylaws) }, startOption(), paceOption(bylaws)] });
+    options: [{ t: T.resume }, state.season ? newSeasonOption() : newWeekOption(), { t: UI.guide.button, f: () => guide(bylaws) }, startOption(), settingsOption(bylaws)] });
 }
 function guide(back: () => void) { // Spielanleitung, vom Startbildschirm und aus der Vereinsordnung
   const T = TEXTS.guide, hour = (m: number) => UI.hour(clockTime(m)), values = { days: CONFIG.DAYS, inspection: hour(CONFIG.INSPECTION_AT), minutes: CONFIG.MINUTES_PER_ACTION, hedge: meters(CONFIG.RULE_HEDGE_MAX), growth: CONFIG.HEDGE_GROWTH, growthSeason: CONFIG.SEASON.HEDGE_GROWTH, cut: CONFIG.HEDGE_CUT,
@@ -855,8 +879,8 @@ function seasonCard(): Card {
 function showStart() {
   if (active) save(); active = false; const mode = rememberedMode();
   const season = load(SEASON_KEY); state = mode === "season" && season || load() || season || newState(); updateCrops(); NPC.y = 300; shout.call = null; target = null; keys.clear(); $("toasts").textContent = ""; render();
-  const cards = [weekCard(), seasonCard()], recordsButton = { t: UI.records.button, f: () => recordFolder(showStart) }, languageButton = { t: UI.otherLanguage, f: switchLanguage }, guideButton = { t: UI.guide.button, f: () => guide(showStart) }, transferButton = { t: UI.transfer.button, f: transfer }, paceButton = paceOption(showStart), newsButton = { t: UI.news.button, f: () => news() }, count = unread().length;
-  open = [...cards.map(k => k.choices[0]), ...cards.map(k => k.choices[1]).filter(o => o !== undefined), recordsButton, languageButton, guideButton, transferButton, paceButton, newsButton]; openSince = performance.now(); // Tasten 1 und 2 wählen den Modus
+  const cards = [weekCard(), seasonCard()], recordsButton = { t: UI.records.button, f: () => recordFolder(showStart) }, languageButton = { t: UI.otherLanguage, f: switchLanguage }, guideButton = { t: UI.guide.button, f: () => guide(showStart) }, transferButton = { t: UI.transfer.button, f: transfer }, settingsButton = settingsOption(showStart), newsButton = { t: UI.news.button, f: () => news() }, count = unread().length;
+  open = [...cards.map(k => k.choices[0]), ...cards.map(k => k.choices[1]).filter(o => o !== undefined), recordsButton, languageButton, guideButton, transferButton, settingsButton, newsButton]; openSince = performance.now(); // Tasten 1 und 2 wählen den Modus
   const makeButton = (o: Option, className: string) => { const b = document.createElement("button"); b.type = "button"; b.className = className; b.textContent = o.t; b.onclick = () => choose(open!.indexOf(o)); return b; };
   $("start-choices").replaceChildren(...cards.map(k => {
     const d = document.createElement("article"), c = document.createElement("canvas"), h = document.createElement("h3"), p = document.createElement("p"), n = document.createElement("p"); d.id = "start-" + k.id;
@@ -865,7 +889,7 @@ function showStart() {
   }));
   const toggle = makeButton(languageButton, ""); toggle.id = "language"; toggle.lang = otherLanguage;
   const whatsNew = makeButton(newsButton, ""); whatsNew.id = "news"; if (count) { const n = document.createElement("b"); n.textContent = String(count); whatsNew.append(" ", n); whatsNew.setAttribute("aria-label", `${UI.news.button} ${UI.news.unread(count)}`); }
-  $("start-footer").replaceChildren(makeButton(guideButton, ""), whatsNew, makeButton(recordsButton, ""), makeButton(paceButton, ""), makeButton(transferButton, ""), toggle, $("app"), $("legal")); // „Installieren“ und „Update laden“ gehören auch hierher
+  $("start-footer").replaceChildren(makeButton(guideButton, ""), whatsNew, makeButton(recordsButton, ""), makeButton(settingsButton, ""), makeButton(transferButton, ""), toggle, $("app"), $("legal")); // „Installieren“ und „Update laden“ gehören auch hierher
   $("dialog").hidden = true; $("start").hidden = false; $("start").scrollTop = 0; $("start").inert = false; startShown = true; document.body.classList.add("start"); resize();
   if (!TOUCH.matches) $("start-" + (mode === "season" ? "season" : "week")).querySelector<HTMLElement>(".primary")!.focus({ preventScroll: true });
 }
@@ -1388,7 +1412,7 @@ map.addEventListener("pointerleave", () => mouse = null);
 $("bylaws").onclick = bylaws;
 $("records").onclick = () => { if (active && !open && !locked) recordFolder(); };
 const soundButton = () => $("sound").textContent = UI.sound[sound]; soundButton();
-$("sound").onclick = () => { sound = SOUND_MODES[(SOUND_MODES.indexOf(sound) + 1) % SOUND_MODES.length]!; soundButton(); try { localStorage.setItem("parzelle17.sound", sound); } catch (e) { /* ohne Speicher spielbar */ } if (sound === "off") ac?.suspend(); else playSound("money"); };
+$("sound").onclick = nextSound;
 
 /* ---------- Anzeige ---------- */
 function icon(drawIcon: (c: Ctx) => void) { const c = document.createElement("canvas"); c.width = c.height = 102; const x = c.getContext("2d")!; x.scale(3, 3); drawIcon(x); return c; }
@@ -1554,5 +1578,5 @@ setInterval(save, 5000); requestAnimationFrame(frame);
 // Für Tests und Ausbalancieren in der Browserkonsole
 Object.assign(window, { BALANCE, TEXTS, TEXT_POOL, SEASON_TEXTS: FIRST_YEAR_TEXTS, SECOND_YEAR });
 window.parzelle17 = { get state() { return state; }, get dialogOpen() { return !!open; }, get ready() { return !locked && cooldown <= 0 && (!open || performance.now() - openSince >= INPUT_DELAY); }, get game() { return game?.model; }, get startScreen() { return startShown; }, camera, neighbor: NPC, evaluateGarden, render, get records() { return records; },
-  get sound() { return { mode: sound, state: ac?.state, levels: soundLevels(), volume: ambienceVolume() }; } };
+  get sound() { return { mode: sound, state: ac?.state, levels: soundLevels(), volume: ambienceVolume(), background: backgroundMusic, time: ac?.currentTime }; } };
 })();
