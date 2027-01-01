@@ -62,7 +62,9 @@ Die „Spielanleitung“ auf dem Startbildschirm und unter „Ordnung“ erklär
 | R | Vereinsordnung und Pause |
 | F | Aktenordner |
 
-Im Garten singen Vögel, abends zirpen Grillen, und in der Mittagsruhe wird es hörbar still. Der Knopf „Ton an“ schaltet erst die Geräuschkulisse ab („Nur Effekte“), dann alles.
+Im Garten singen Vögel, abends zirpen Grillen, und in der Mittagsruhe wird es hörbar still. Der Knopf „Ton an“ schaltet erst die Geräuschkulisse ab („Nur Effekte“), dann alles. Zu hören ist sie auch auf dem Startbildschirm und in allen Menüs, sobald der Browser Ton erlaubt, spätestens ab der ersten Eingabe.
+
+Unter „Einstellungen“ (auf dem Startbildschirm und in der Vereinsordnung) stehen Uhr, Ton und „Musik im Hintergrund“. Ist das aus, verstummt das Spiel bei anderem Tab oder Fenster, minimiert und bei gesperrtem Handy, und macht bei der Rückkehr an derselben Stelle weiter.
 
 Auf dem Handy genügt Tippen. Die Karte zeigt dort einen Ausschnitt (Laube, Beet oder Zaun), der mitläuft. Wischen oder die Knöpfe am Kartenrand verschieben den Blick. Die Punkte am Knopf „Ordnung“ zeigen, welche Regeln gerade erfüllt sind.
 
@@ -183,7 +185,7 @@ npm test
 | `node tests/changelog.js` | Format und Übereinstimmung der beiden Changelogs, „Was ist neu?“ im Spiel | etwa 30 Sekunden |
 | `node tests/website-texts.js` | Erinnerung an die Texte für softcapgames.com: wann die Prüfung grün und wann sie rot ist | wenige Sekunden |
 | `node tests/mobile.js` | Handyansicht hochkant und quer, nur mit Tippen und Wischen, dazu schmale Handys ab 320 Pixel Breite | etwa 40 Sekunden |
-| `node tests/sound.js` | Geräuschkulisse je Tageszeit, Mittagsruhe, Chorprobe, Tonknopf | wenige Sekunden |
+| `node tests/sound.js` | Geräuschkulisse je Tageszeit, Mittagsruhe, Chorprobe, Tonknopf, erste Eingabe, Hintergrund und Rückkehr | etwa 35 Sekunden |
 | `node tests/move.js` | Umzug von der alten Adresse: Spielstand und Einstellungen kommen mit, installierte Apps finden den Weg | wenige Sekunden |
 | `npm run test:deploy` | Veröffentlichung auf dem Server, mit `CADDY=<Pfad>` auch die Seite in Caddy. Braucht bash und gehört nicht zu `npm test` | wenige Sekunden |
 | `node tests/pwa.js` | Veröffentlichte Dateien vollständig, Start ohne Netz, Wechsel auf eine neue Fassung | wenige Sekunden |

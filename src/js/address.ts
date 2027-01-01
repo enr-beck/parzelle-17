@@ -2,7 +2,7 @@
    Alles steht hinter dem #, das Browser an keinen Server senden.
    Wird vor language.ts eingebunden, weil auch Sprache, Ton, Gang der Uhr und Zahl der Nachträge mitkommen. */
 export const ADDRESS = "https://parzelle-17.softcapgames.com/";
-const PREFIX = "parzelle17.", SETTINGS = ["language", "sound", "pace", "amendments", "seenVersion"];
+const PREFIX = "parzelle17.", SETTINGS = ["language", "sound", "backgroundMusic", "pace", "amendments", "seenVersion"];
 
 /* code: verpackter Spielstand aus transfer.ts */
 export function addressWith(code: string) {

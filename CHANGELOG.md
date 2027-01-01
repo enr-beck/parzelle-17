@@ -4,6 +4,15 @@ All notable changes to Parzelle 17. The format follows [Keep a Changelog](https:
 
 Only what players notice is listed here, as the game shows it under “What’s new?”. Every pull request with visible changes gets the next patch version, in the order in which they are merged. Headings have a time in UTC and a title. The German version is [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## [0.1.41] - 2027-01-01 22:43 UTC - Birdsong at the door
+
+### Added
+- New under “Settings”: “Music in the background”. If it is off, as it is to begin with, all sound ceases as soon as you leave the game, and resumes at the same point on your return. ([#59](https://github.com/enr-beck/parzelle-17/pull/59))
+
+### Changed
+- The birds may now also be heard on the start screen and in all menus, at the latest from your first tap or key press. ([#59](https://github.com/enr-beck/parzelle-17/pull/59))
+- Clock and sound now reside jointly under “Settings”, on the start screen and in the Association Rules. ([#59](https://github.com/enr-beck/parzelle-17/pull/59))
+
 ## [0.1.40] - 2026-12-31 02:30 UTC - Duly signed
 
 ### Changed

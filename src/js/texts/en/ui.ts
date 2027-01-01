@@ -142,6 +142,12 @@ export const UI_EN: Translation<typeof UI> = {
     hint: (n, current) => `a day lasts ${n} ${n === 1 ? "minute" : "minutes"} at most${current ? ", the present setting" : ""}`,
     text: "<p>The clubhouse clock is adjustable. Frau Kowalke is aware of this and has entered it as maintenance.</p><p>Energy, growth and rules are the same at every pace. It applies to week and season alike and may be changed at any time.</p>",
   },
+  settings: {
+    button: "Settings", title: "Settings", text: "<p>These apply to this device, in week and season alike. By way of exception, no application is required.</p>",
+    soundHint: { on: "garden and tools", effects: "tools only, the garden keeps silent", off: "Midday Quiet, all day long" },
+    background: on => `Music in the background: ${on ? "on" : "off"}`,
+    backgroundHint: { on: "plays on, as far as your device tolerates it", off: "falls silent as soon as you leave the game" },
+  },
   amendments: {
     button: name => `Amendments: ${name}`, buttonHint: "none, two or four", title: "Extent of the Amendments", names: { none: "period of grace", usual: "customary", many: "Statutes of 1962" },
     options: { none: "Period of grace, for settling in", usual: "Customary, by resolution of the committee", many: "Statutes of 1962, for the experienced" },

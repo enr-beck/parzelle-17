@@ -151,6 +151,12 @@ export const UI = {
     hint: (n: number, current: boolean) => `ein Tag dauert höchstens ${String(n).replace(".", ",")} ${n === 1 ? "Minute" : "Minuten"}${current ? ", so geht sie jetzt" : ""}`,
     text: "<p>Die Uhr am Vereinsheim lässt sich verstellen. Frau Kowalke weiß davon und hat es als Wartung verbucht.</p><p>Energie, Wachstum und Regeln bleiben bei jedem Gang gleich. Er gilt für Woche und Saison und lässt sich jederzeit ändern.</p>",
   },
+  settings: {
+    button: "Einstellungen", title: "Einstellungen", text: "<p>Sie gelten für dieses Gerät, in Woche und Saison. Ein Antrag ist ausnahmsweise nicht erforderlich.</p>",
+    soundHint: { on: "Garten und Werkzeug", effects: "nur das Werkzeug, der Garten schweigt", off: "ganztägige Mittagsruhe" },
+    background: (on: boolean) => `Musik im Hintergrund: ${on ? "an" : "aus"}`,
+    backgroundHint: { on: "spielt weiter, soweit Ihr Gerät es duldet", off: "verstummt, sobald Sie das Spiel verlassen" },
+  },
   /* Zahl der Nachträge in der Einzelwoche */
   amendments: {
     button: (name: string) => `Nachträge: ${name}`, buttonHint: "keiner, zwei oder vier", title: "Umfang der Nachträge", names: { none: "Schonfrist", usual: "üblich", many: "Satzung von 1962" },

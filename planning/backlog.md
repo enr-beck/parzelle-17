@@ -114,7 +114,7 @@ Alle Werte stehen unter `FINDS` in `src/js/balance.ts`:
 
 ### Gang der Uhr
 
-Gemächlich, üblich oder verschärft, Faktoren unter `PACES` in `src/js/balance.ts`. Die Wahl gilt für das Gerät, in beiden Modi, und ist jederzeit änderbar. Eine Werkzeugaktion kostet immer gleich viele Spielminuten.
+Gemächlich, üblich oder verschärft, Faktoren unter `PACES` in `src/js/balance.ts`. Die Wahl gilt für das Gerät, in beiden Modi, und ist jederzeit unter „Einstellungen“ änderbar. Eine Werkzeugaktion kostet immer gleich viele Spielminuten.
 
 ### Einspruch gegen Abmahnungen
 

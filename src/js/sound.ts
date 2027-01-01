@@ -2,7 +2,7 @@
    Alles entsteht im Browser, es gibt keine Tondateien. Die einfachen Töne der übrigen Werkzeuge stehen in game.ts. */
 
 export interface Levels { wind: number; birds: number; crickets: number; choir: number }
-export interface Ambience { update(levels: Levels, volume: number): void }
+export interface Ambience { update(levels: Levels, volume: number, ahead?: number): void }
 type Bus = keyof Levels;
 type Voice = "blackbird" | "titmouse" | "cricket" | "choir";
 
@@ -54,22 +54,22 @@ export function playShears(ac: AudioContext, out: AudioNode = ac.destination) { 
 
 /* Amsel: ruhige, flötende Strophen, am Ende ein kurzes Zwitschern. Jede Zahl ist ein Ton (MIDI), Paare gleiten */
 const BLACKBIRD: (number | [from: number, to: number])[][] = [[[93, 95], 98, [97, 93], 90], [90, [93, 97], 97, [95, 91]], [[98, 95], [95, 98], 93, 93], [95, 91, [91, 96], [98, 94], 90]];
-function blackbird(ac: AudioContext, out: AudioNode) {
-  let t = ac.currentTime + .05; const shift = between(-.6, .6);
+function blackbird(ac: AudioContext, out: AudioNode, at: number) {
+  let t = at + .05; const shift = between(-.6, .6);
   pick(BLACKBIRD).forEach(n => { const [a, b] = [n].flat() as [number, number?], length = between(.13, .27); whistle(ac, out, { at: t, length, from: hz(a + shift), to: hz((b ?? a) + shift), volume: .05 }); t += length + between(.02, .07); });
   for (let i = 0; i < 5; i++) { const f = between(4200, 6200); whistle(ac, out, { at: t, length: .045, from: f, to: f * between(.75, 1.25), volume: .012 }); t += .055; }
 }
-function titmouse(ac: AudioContext, out: AudioNode) { // Kohlmeise, weiter weg: „zi-dä, zi-dä, zi-dä“
-  let t = ac.currentTime + .05; for (let i = 0; i < 3 + Math.random() * 2; i++) { whistle(ac, out, { at: t, length: .11, from: 5100, volume: .013 }); whistle(ac, out, { at: t + .14, length: .15, from: 3900, volume: .015 }); t += .36; }
+function titmouse(ac: AudioContext, out: AudioNode, at: number) { // Kohlmeise, weiter weg: „zi-dä, zi-dä, zi-dä“
+  let t = at + .05; for (let i = 0; i < 3 + Math.random() * 2; i++) { whistle(ac, out, { at: t, length: .11, from: 5100, volume: .013 }); whistle(ac, out, { at: t + .14, length: .15, from: 3900, volume: .015 }); t += .36; }
 }
-function cricket(ac: AudioContext, out: AudioNode) { for (let i = 0; i < 3; i++) whistle(ac, out, { at: ac.currentTime + .02 + i * .038, length: .028, from: between(4250, 4350), volume: .02 }); }
+function cricket(ac: AudioContext, out: AudioNode, start: number) { for (let i = 0; i < 3; i++) whistle(ac, out, { at: start + .02 + i * .038, length: .028, from: between(4250, 4350), volume: .02 }); }
 
 /* Eine Strophe für vier Stimmen, eigens für diesen Verein: je Akkord Bass, Tenor, Alt, Sopran (MIDI) und die Schläge */
 const BEAT = .72, SONG: [notes: number[], beats: number][] = [[[53, 60, 65, 69], 1], [[53, 60, 65, 72], 1], [[46, 58, 65, 70], 1], [[53, 57, 65, 69], 1], [[48, 58, 64, 67], 1], [[53, 57, 65, 69], 1], [[48, 55, 64, 67], 2], [[41, 57, 60, 65], 3]];
 const SINGERS = [{ late: 0, cents: 0 }, { late: .09, cents: -28 }, { late: .02, cents: 7 }, { late: 0, cents: 12 }]; // Der Tenor kommt etwas zu spät und etwas zu tief
 export const SONG_LENGTH = SONG.reduce((a, x) => a + x[1], 0) * BEAT;
-function sing(ac: AudioContext, out: AudioNode) {
-  let t = ac.currentTime + .1;
+function sing(ac: AudioContext, out: AudioNode, start: number) {
+  let t = start + .1;
   SONG.forEach(([notes, beats]) => {
     notes.forEach((note, i) => {
       const { late, cents } = SINGERS[i]!, at = t + late, end = t + beats * BEAT, g = gain(ac, 0), vibrato = ac.createOscillator(), depth = gain(ac, 9);
@@ -86,7 +86,8 @@ function choirRoom(ac: AudioContext, out: AudioNode) { // Formanten eines „Ah�
   const delay = ac.createDelay(1), feedback = gain(ac, .35); delay.delayTime.value = .11; wall.connect(delay); delay.connect(feedback).connect(delay); feedback.connect(out); return input;
 }
 
-/* Die Kulisse. update(levels, volume) darf bei jedem Bild aufgerufen werden; volume 0 blendet alles aus. */
+/* Die Kulisse. update(levels, volume) darf bei jedem Bild aufgerufen werden; volume 0 blendet alles aus.
+   ahead: so viele Sekunden im Voraus einplanen, wenn der nächste Aufruf auf sich warten lässt. */
 export function createAmbience(ac: AudioContext, out: AudioNode = ac.destination): Ambience {
   const master = gain(ac, 0), loudness = gain(ac, 2.6), bus = {} as Record<Bus, GainNode>, next: Partial<Record<Voice, number>> = {}; let last = -1; master.connect(loudness).connect(out);
   const pan = (x: number) => { const p = ac.createStereoPanner(); p.pan.value = x; return p; };
@@ -97,19 +98,19 @@ export function createAmbience(ac: AudioContext, out: AudioNode = ac.destination
   const s = noiseSource(ac, true), swell = gain(ac, .05), slow = ac.createOscillator(), depth = gain(ac, .025);
   s.playbackRate.value = .6; slow.frequency.value = .11; slow.connect(depth).connect(swell.gain); s.connect(filter(ac, "lowpass", 420, .3)).connect(swell).connect(bus.wind); s.start(); slow.start();
 
-  const VOICES: Record<Voice, [group: Bus, play: () => void, pause: () => number]> = { // Bus, Geräusch, Pause bis zum nächsten Mal in Sekunden
-    blackbird: ["birds", () => blackbird(ac, left), () => between(4, 8)], titmouse: ["birds", () => titmouse(ac, right), () => between(6, 13)],
-    cricket: ["crickets", () => cricket(ac, bus.crickets), () => between(.3, .55)], choir: ["choir", () => sing(ac, room), () => SONG_LENGTH + 1],
+  const VOICES: Record<Voice, [group: Bus, play: (at: number) => void, pause: () => number]> = { // Bus, Geräusch, Pause bis zum nächsten Mal in Sekunden
+    blackbird: ["birds", at => blackbird(ac, left, at), () => between(4, 8)], titmouse: ["birds", at => titmouse(ac, right, at), () => between(6, 13)],
+    cricket: ["crickets", at => cricket(ac, bus.crickets, at), () => between(.3, .55)], choir: ["choir", at => sing(ac, room, at), () => SONG_LENGTH + 1],
   };
   return {
-    update(levels, volume) {
+    update(levels, volume, ahead = 0) {
       const t = ac.currentTime; if (t < last + .1) return; last = t; // zehnmal je Sekunde genügt
       master.gain.setTargetAtTime(volume, t, .25);
       (Object.keys(bus) as Bus[]).forEach(name => bus[name].gain.setTargetAtTime(levels[name], t, .35));
       if (volume) (Object.entries(VOICES) as [Voice, typeof VOICES[Voice]][]).forEach(([name, [group, play, pause]]) => {
         if (levels[group] < .05) { next[name] = 0; return; }
         next[name] ||= t + (name === "blackbird" || name === "choir" ? .4 : between(.3, 3)); // Amsel und Chor setzen gleich ein, die übrigen nach und nach
-        if (t >= next[name]) { play(); next[name] = t + pause(); }
+        while (next[name]! <= t + ahead) { const at = Math.max(next[name]!, t); play(at); next[name] = at + pause(); }
       });
     },
   };
